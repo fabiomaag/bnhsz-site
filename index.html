@@ -116,6 +116,30 @@ a.card{display:block;color:inherit;text-decoration:none}.card:hover{transform:tr
 .passo h3{font-weight:800;font-size:17px;text-transform:uppercase;letter-spacing:.04em}
 .passo p{color:var(--texto-suave);font-size:14.5px;margin-top:6px}
 
+/* Assista e ganhe + Ao vivo juntos, com a arte do BNH no fundo */
+.recomp.com-arte{overflow:hidden;isolation:isolate;background:var(--fundo)}
+.recomp.com-arte .hero-bg{width:100%;opacity:.75;background-size:auto 100%;background-position:52% top;-webkit-mask-image:radial-gradient(ellipse 45% 70% at 52% 35%,#000 40%,transparent 100%);mask-image:radial-gradient(ellipse 45% 70% at 52% 35%,#000 40%,transparent 100%)}
+.recomp.com-arte .hero-bg::after{background:linear-gradient(0deg,var(--fundo) 0%,rgba(20,12,24,.8) 40%,rgba(20,12,24,.1) 70%)}
+.topo-recomp{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;margin-bottom:40px}
+.topo-recomp .cabeca{margin-bottom:0;flex:1 1 auto}
+.topo-recomp .cabeca p{max-width:420px;text-shadow:0 2px 10px rgba(0,0,0,.9)}
+.aovivo{flex:0 1 460px;text-align:right;display:flex;flex-direction:column;align-items:flex-end}
+.aovivo .script{font-size:clamp(30px,4vw,48px);margin-bottom:-.12em;margin-right:.6em;align-self:flex-end}
+.aovivo h1{font-size:clamp(60px,8vw,112px);position:relative;display:inline-block;text-shadow:0 4px 24px rgba(0,0,0,.6)}
+.aovivo h1 .x{position:absolute;right:-22px;top:28%;width:60px;height:60px;pointer-events:none}
+.aovivo .selo{display:flex;width:max-content;background:rgba(20,12,24,.55)}
+.aovivo p.lead{color:#e6dcec;font-size:16px;max-width:400px;margin:16px 0 22px;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.aovivo .acoes{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.recomp.com-arte .faixas{left:-160px;bottom:-150px}
+@media (max-width:900px){
+  .topo-recomp{flex-direction:column;gap:32px}
+  .aovivo{flex:none;align-self:stretch;text-align:left;align-items:flex-start}
+  .aovivo .script{align-self:flex-start;margin-right:0;margin-left:.4em}
+  .aovivo .acoes{justify-content:flex-start}
+  .recomp.com-arte .hero-bg{opacity:.4;background-size:190% auto;background-position:30% 40px;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 450px,transparent 770px);mask-image:linear-gradient(180deg,#000 0,#000 450px,transparent 770px)}
+  .recomp.com-arte .hero-bg::after{background:none}
+}
+
 /* parceiro */
 .parceiro{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:center;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);padding:32px;position:relative;overflow:hidden}
 .parceiro small{display:block;font:700 11px var(--f-texto);text-transform:uppercase;letter-spacing:.12em;color:var(--texto-suave);margin-bottom:10px}
@@ -521,29 +545,14 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   </div>
 </section>
 <div id="inicio"></div>
-<section class="bloco recomp" id="recompensas">
-  <div class="wrap">
-    <div class="cabeca rev"><span class="script">Assista e</span><h2 class="titulo">Ganhe</h2>
-      <p>Quem assiste à live acumula Points: 10 a cada 10 minutos, em dobro pra quem é sub e com bônus pra quem conversa no chat.</p></div>
-    <div class="passos rev">
-      <div class="passo"><h3>Instale a extensão</h3><p>A extensão do BNH no Chrome conta o seu tempo e abre a live sozinha quando o BNH fica online.</p></div>
-      <div class="passo"><h3>Assista à live</h3><p>Deixe a live aberta e tocando. A cada 10 minutos os Points caem na sua conta.</p></div>
-      <div class="passo"><h3>Troque e ganhe</h3><p>Use as moedas na loja e acompanhe os sorteios e as metas.</p></div>
-    </div>
-    <div class="cards rev">
-      <a class="card" href="#extensao"><div class="ico"><span class="rc pc" aria-hidden="true"></span></div><h3>Points</h3><p>A moeda do canal, ganha assistindo e participando.</p><span class="tag">Como ganhar</span></a>
-      <article class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 9h18v11H3zM3 9l3-5h12l3 5M12 9v11"/></svg></div><h3>Sorteios</h3><p>Diários, semanais e especiais, sorteados automaticamente.</p><span class="tag">Em breve</span></article>
-      <article class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1 13H6zM9 7a3 3 0 0 1 6 0"/></svg></div><h3>Loja</h3><p>Troque suas moedas por prêmios e itens.</p><span class="tag">Em breve</span></article>
-    </div>
-  </div>
-</section>
-
-<section class="hero" id="ao-vivo">
+<section class="bloco recomp com-arte" id="recompensas">
   <div class="hero-bg" role="img" aria-label="Arte do BNH: ninja de capuz roxo com raios"></div>
-  <div class="grid-lines"></div>
   <div class="faixas" aria-hidden="true"><span></span><span></span></div>
   <div class="wrap">
-    <div class="hero-txt">
+    <div class="topo-recomp">
+    <div class="cabeca rev"><span class="script">Assista e</span><h2 class="titulo">Ganhe</h2>
+      <p>Quem assiste à live acumula Points: 10 a cada 10 minutos, em dobro pra quem é sub e com bônus pra quem conversa no chat.</p></div>
+    <div class="aovivo rev" id="ao-vivo">
       <span class="script">Tibia todo dia</span>
       <h1 class="titulo">Ao vivo
         <svg class="x" viewBox="0 0 90 90" aria-hidden="true"><path d="M20 8 L66 86 M4 52 L88 34" stroke="#c13cff" stroke-width="4" stroke-linecap="round"/></svg>
@@ -554,6 +563,17 @@ body.pagina-extra main>section.pagina.ativa{display:block}
         <a class="btn btn-roxo" href="#live">Assistir agora</a>
         <a class="btn btn-linha" href="#videos">Ver vídeos</a>
       </div>
+    </div>
+    </div>
+    <div class="passos rev">
+      <div class="passo"><h3>Instale a extensão</h3><p>A extensão do BNH no Chrome conta o seu tempo e abre a live sozinha quando o BNH fica online.</p></div>
+      <div class="passo"><h3>Assista à live</h3><p>Deixe a live aberta e tocando. A cada 10 minutos os Points caem na sua conta.</p></div>
+      <div class="passo"><h3>Troque e ganhe</h3><p>Use as moedas na loja e acompanhe os sorteios e as metas.</p></div>
+    </div>
+    <div class="cards rev">
+      <a class="card" href="#extensao"><div class="ico"><span class="rc pc" aria-hidden="true"></span></div><h3>Points</h3><p>A moeda do canal, ganha assistindo e participando.</p><span class="tag">Como ganhar</span></a>
+      <article class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 9h18v11H3zM3 9l3-5h12l3 5M12 9v11"/></svg></div><h3>Sorteios</h3><p>Diários, semanais e especiais, sorteados automaticamente.</p><span class="tag">Em breve</span></article>
+      <article class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1 13H6zM9 7a3 3 0 0 1 6 0"/></svg></div><h3>Loja</h3><p>Troque suas moedas por prêmios e itens.</p><span class="tag">Em breve</span></article>
     </div>
   </div>
 </section>
