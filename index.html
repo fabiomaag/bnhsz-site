@@ -635,7 +635,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     <a class="voltar" href="#recompensas">Voltar para Assista e ganhe</a>
     <div class="cabeca"><span class="script">Extensão do</span><h2 class="titulo" id="ext-tit">BNH</h2><p>Ganhe Points assistindo às lives. A extensão conta o seu tempo sozinha e abre a live quando o BNH fica online.</p></div>
     <div class="passos ext-passos">
-      <div class="passo"><h3>Instale a extensão</h3><p>Funciona no Chrome, Edge, Brave e Opera no computador.</p><a class="btn btn-roxo" id="ext-loja" href="#" hidden target="_blank" rel="noopener">Adicionar ao Chrome</a><span class="tag" id="ext-loja-breve">Chega em breve na loja do Chrome</span></div>
+      <div class="passo"><h3>Instale a extensão</h3><p>Funciona no Chrome, Edge, Brave e Opera no computador.</p><a class="btn btn-roxo" id="ext-loja" href="https://chromewebstore.google.com/detail/ahbdddjnkaogkmkgmlkiebjbkcgaflfj" target="_blank" rel="noopener">Adicionar ao Chrome</a><span class="tag" id="ext-loja-breve" hidden>Chega em breve na loja do Chrome</span></div>
       <div class="passo"><h3>Conecte sua conta</h3><p>Liga a extensão à sua conta do site, a mesma da Twitch.</p><div class="ext-caixa" id="ext-status"><p>Carregando…</p></div></div>
       <div class="passo"><h3>Deixe a live tocando</h3><p>Com a live aberta e tocando, a cada 10 minutos os Points caem na sua conta. Vale na Twitch e no player aqui do site.</p></div>
     </div>
@@ -894,7 +894,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   }
 
   // ===== Extensão do Assista e ganhe =====
-  var EXT_LOJA='';// endereço da extensão na loja do Chrome (colocar quando for aprovada)
+  var EXT_LOJA='https://chromewebstore.google.com/detail/ahbdddjnkaogkmkgmlkiebjbkcgaflfj';// endereço da extensão na loja do Chrome (colocar quando for aprovada)
   if(EXT_LOJA){$('ext-loja').href=EXT_LOJA;$('ext-loja').hidden=false;$('ext-loja-breve').hidden=true}
   var ext={instalada:false,conectada:false,nome:''},extConectando=false;
   window.addEventListener('message',function(e){if(e.source!==window||!e.data||e.data.tipo!=='bnh-extensao')return;ext.instalada=true;ext.conectada=!!e.data.conectado;ext.nome=e.data.nome||'';extConectando=false;desenharExt()});
