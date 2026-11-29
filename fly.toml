@@ -8,9 +8,9 @@ primary_region = "iad"   # Virgínia (EUA)
 [http_service]
   internal_port = 8080
   force_https = true
-  auto_stop_machines = "stop"    # desliga sozinha quando ninguém está acessando (economiza)
+  auto_stop_machines = "off"     # fica sempre ligada: o "Assista e ganhe" precisa ouvir o chat da live o tempo todo
   auto_start_machines = true     # liga sozinha quando alguém entra no site
-  min_machines_running = 0
+  min_machines_running = 1
 
   [[http_service.checks]]
     grace_period = "10s"

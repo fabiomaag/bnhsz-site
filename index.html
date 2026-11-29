@@ -354,6 +354,23 @@ body.pagina-admin main>section:not(#admin-resgates){display:none}
 .ico:has(.rc){background:none}
 
 /* ===== Guias > PvP: grade de ícones e páginas ===== */
+/* ===== Extensão do Assista e ganhe ===== */
+.ext-passos .passo .btn{margin-top:14px}
+.btn[hidden],.tag[hidden]{display:none!important}
+.ext-caixa{margin-top:14px;padding:14px 16px;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);font-size:14.5px}
+.ext-caixa.ok{border-color:#3ee6a0;color:#3ee6a0;font-weight:700}
+.ext-caixa .btn{margin-top:10px}
+.ext-caixa p{margin:0;color:var(--texto-suave)}
+.ext-ganhos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:8px 0 28px}
+.ext-ganho{background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);padding:20px}
+.ext-ganho b{display:flex;align-items:center;gap:8px;font-family:var(--f-titulo);font-weight:400;font-size:34px;line-height:1.1}
+.ext-ganho p{color:var(--texto-suave);font-size:14px;margin-top:4px}
+.ext-exemplo{margin:0 0 28px;padding:16px 18px;border-left:3px solid var(--magenta);background:rgba(193,60,255,.08);font-size:14.5px}
+.ext-regras{margin:0 0 8px;padding-left:20px;color:var(--texto-suave);font-size:14.5px}
+.ext-regras li{margin:6px 0}
+.ext-h3{font-family:var(--f-titulo);font-weight:400;font-size:26px;text-transform:uppercase;margin:8px 0 12px}
+.mc-tempo{margin:-8px 0 26px;color:var(--texto-suave);font-size:14px}
+.mc-tempo b{color:var(--branco)}
 main>section.pagina{display:none;padding:72px 0 88px}
 body.pagina-extra main>section:not(.ativa){display:none}
 body.pagina-extra main>section.pagina.ativa{display:block}
@@ -451,7 +468,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   <a class="lat-live" href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener"><span class="dot">Canal bnhsz</span><b>Assistir na Twitch</b></a>
   <p class="lat-rotulo">Navegue pelo site</p>
   <nav class="lat-nav" aria-label="Principal">
-    <a class="lat-item ativo" href="#inicio" data-sec="inicio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></svg>Início</a><div class="grupo"><button class="lat-item" type="button" aria-expanded="false" aria-controls="sub-recompensas" data-sec="recompensas"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5h5"/></svg>Assista e ganhe<span class="seta" aria-hidden="true"></span></button><div class="sub" id="sub-recompensas"><ul><li><a href="#recompensas">Como funciona</a></li><li><a href="#recompensas">Points<span class="eb">Em breve</span></a></li><li><a href="#recompensas">Loja<span class="eb">Em breve</span></a></li><li><a href="#recompensas">Sorteios<span class="eb">Em breve</span></a></li><li><a href="#recompensas">Ranking<span class="eb">Em breve</span></a></li></ul></div></div><div class="grupo"><button class="lat-item" type="button" aria-expanded="false" aria-controls="sub-live" data-sec="live"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12"/><path d="m16 10 5-3v10l-5-3"/></svg>Live<span class="seta" aria-hidden="true"></span></button><div class="sub" id="sub-live"><ul><li><a href="#live">Assistir agora</a></li><li><a href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener">Seguir na Twitch<span class="ext" aria-hidden="true">↗</span></a></li><li><a href="#live">Melhores clipes<span class="eb">Em breve</span></a></li></ul></div></div><div class="grupo"><button class="lat-item" type="button" aria-expanded="false" aria-controls="sub-videos" data-sec="videos"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14"/><path d="m10 9 5 3-5 3z"/></svg>Vídeos<span class="seta" aria-hidden="true"></span></button><div class="sub" id="sub-videos"><ul><li><a href="#videos">Últimos vídeos</a></li><li><a href="https://www.youtube.com/@bnhsz?sub_confirmation=1" target="_blank" rel="noopener">Inscreva-se no YouTube<span class="ext" aria-hidden="true">↗</span></a></li></ul></div></div><div class="grupo"><button class="lat-item" type="button" aria-expanded="false" aria-controls="sub-guias" data-sec="guias"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z"/></svg>Guias<span class="seta" aria-hidden="true"></span></button><div class="sub" id="sub-guias"><ul><li><a href="#pvp">PvP</a></li><li><a href="#pve">PvE</a></li></ul></div></div><div class="grupo"><button class="lat-item" type="button" aria-expanded="false" aria-controls="sub-parceiros" data-sec="parceiros"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12 12 20 4 12V4h8z"/><circle cx="8.5" cy="8.5" r="1.5"/></svg>Parceiros<span class="seta" aria-hidden="true"></span></button><div class="sub" id="sub-parceiros"><ul><li><a href="#parceiros">Cupons de desconto</a></li><li><a href="#parceiros">Seja parceiro<span class="eb">Em breve</span></a></li></ul></div></div><div class="grupo"><button class="lat-item" type="button" aria-expanded="false" aria-controls="sub-sobre" data-sec="sobre"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Quem é o BNH<span class="seta" aria-hidden="true"></span></button><div class="sub" id="sub-sobre"><ul><li><a href="#sobre">A história</a></li><li><a href="https://instagram.com/fabio.bnh" target="_blank" rel="noopener">Instagram<span class="ext" aria-hidden="true">↗</span></a></li><li><a href="https://www.youtube.com/@bnhsz" target="_blank" rel="noopener">YouTube<span class="ext" aria-hidden="true">↗</span></a></li></ul></div></div>
+    <a class="lat-item ativo" href="#inicio" data-sec="inicio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></svg>Início</a><div class="grupo"><button class="lat-item" type="button" aria-expanded="false" aria-controls="sub-recompensas" data-sec="recompensas"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5h5"/></svg>Assista e ganhe<span class="seta" aria-hidden="true"></span></button><div class="sub" id="sub-recompensas"><ul><li><a href="#recompensas">Como funciona</a></li><li><a href="#extensao">Points e extensão</a></li><li><a href="#recompensas">Loja<span class="eb">Em breve</span></a></li><li><a href="#recompensas">Sorteios<span class="eb">Em breve</span></a></li><li><a href="#recompensas">Ranking<span class="eb">Em breve</span></a></li></ul></div></div><div class="grupo"><button class="lat-item" type="button" aria-expanded="false" aria-controls="sub-live" data-sec="live"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12"/><path d="m16 10 5-3v10l-5-3"/></svg>Live<span class="seta" aria-hidden="true"></span></button><div class="sub" id="sub-live"><ul><li><a href="#live">Assistir agora</a></li><li><a href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener">Seguir na Twitch<span class="ext" aria-hidden="true">↗</span></a></li><li><a href="#live">Melhores clipes<span class="eb">Em breve</span></a></li></ul></div></div><div class="grupo"><button class="lat-item" type="button" aria-expanded="false" aria-controls="sub-videos" data-sec="videos"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14"/><path d="m10 9 5 3-5 3z"/></svg>Vídeos<span class="seta" aria-hidden="true"></span></button><div class="sub" id="sub-videos"><ul><li><a href="#videos">Últimos vídeos</a></li><li><a href="https://www.youtube.com/@bnhsz?sub_confirmation=1" target="_blank" rel="noopener">Inscreva-se no YouTube<span class="ext" aria-hidden="true">↗</span></a></li></ul></div></div><div class="grupo"><button class="lat-item" type="button" aria-expanded="false" aria-controls="sub-guias" data-sec="guias"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z"/></svg>Guias<span class="seta" aria-hidden="true"></span></button><div class="sub" id="sub-guias"><ul><li><a href="#pvp">PvP</a></li><li><a href="#pve">PvE</a></li></ul></div></div><div class="grupo"><button class="lat-item" type="button" aria-expanded="false" aria-controls="sub-parceiros" data-sec="parceiros"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12 12 20 4 12V4h8z"/><circle cx="8.5" cy="8.5" r="1.5"/></svg>Parceiros<span class="seta" aria-hidden="true"></span></button><div class="sub" id="sub-parceiros"><ul><li><a href="#parceiros">Cupons de desconto</a></li><li><a href="#parceiros">Seja parceiro<span class="eb">Em breve</span></a></li></ul></div></div><div class="grupo"><button class="lat-item" type="button" aria-expanded="false" aria-controls="sub-sobre" data-sec="sobre"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Quem é o BNH<span class="seta" aria-hidden="true"></span></button><div class="sub" id="sub-sobre"><ul><li><a href="#sobre">A história</a></li><li><a href="https://instagram.com/fabio.bnh" target="_blank" rel="noopener">Instagram<span class="ext" aria-hidden="true">↗</span></a></li><li><a href="https://www.youtube.com/@bnhsz" target="_blank" rel="noopener">YouTube<span class="ext" aria-hidden="true">↗</span></a></li></ul></div></div>
   </nav>
   <div class="lat-pe">
     <span class="script">Segue lá</span>
@@ -484,6 +501,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
         <article class="mc-saldo"><span class="rc rc-48 pc" aria-hidden="true"></span><div><small>Points</small><b id="mc-points">0</b><p>Ganhos assistindo as lives</p></div></article>
         <article class="mc-saldo rubini"><span class="rc rc-48" aria-hidden="true"></span><div><small>Rubini Coins</small><b id="mc-rubini">0</b><p>Resgate quando quiser</p></div><button class="btn btn-verde mc-resgatar" type="button" id="mc-resgatar">Resgatar</button></article>
       </div>
+      <p class="mc-tempo" id="mc-tempo" hidden></p>
       <h3 class="mc-sub">Extrato</h3>
       <ul class="mc-extrato" id="mc-extrato"><li class="vazio">Nada por aqui ainda. Quando as recompensas começarem, tudo que você ganhar e gastar aparece nesta lista.</li></ul>
       <p class="mc-futuro"><span class="tag">Em breve</span>Loja, sorteios e outras coisas da sua conta vão aparecer aqui.</p>
@@ -506,14 +524,14 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 <section class="bloco recomp" id="recompensas">
   <div class="wrap">
     <div class="cabeca rev"><span class="script">Assista e</span><h2 class="titulo">Ganhe</h2>
-      <p>Estamos preparando o sistema de recompensas do canal: quem assiste à live acumula Points e concorre a prêmios.</p></div>
+      <p>Quem assiste à live acumula Points: 10 a cada 10 minutos, em dobro pra quem é sub e com bônus pra quem conversa no chat.</p></div>
     <div class="passos rev">
-      <div class="passo"><h3>Entre com a Twitch</h3><p>Login com a sua conta da Twitch, sem cadastro novo.</p></div>
-      <div class="passo"><h3>Assista à live</h3><p>Cada minuto assistindo vira Points e entradas nos sorteios.</p></div>
+      <div class="passo"><h3>Instale a extensão</h3><p>A extensão do BNH no Chrome conta o seu tempo e abre a live sozinha quando o BNH fica online.</p></div>
+      <div class="passo"><h3>Assista à live</h3><p>Deixe a live aberta e tocando. A cada 10 minutos os Points caem na sua conta.</p></div>
       <div class="passo"><h3>Troque e ganhe</h3><p>Use as moedas na loja e acompanhe os sorteios e as metas.</p></div>
     </div>
     <div class="cards rev">
-      <article class="card"><div class="ico"><span class="rc pc" aria-hidden="true"></span></div><h3>Points</h3><p>A moeda do canal, ganha assistindo e participando.</p><span class="tag">Em breve</span></article>
+      <a class="card" href="#extensao"><div class="ico"><span class="rc pc" aria-hidden="true"></span></div><h3>Points</h3><p>A moeda do canal, ganha assistindo e participando.</p><span class="tag">Como ganhar</span></a>
       <article class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 9h18v11H3zM3 9l3-5h12l3 5M12 9v11"/></svg></div><h3>Sorteios</h3><p>Diários, semanais e especiais, sorteados automaticamente.</p><span class="tag">Em breve</span></article>
       <article class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1 13H6zM9 7a3 3 0 0 1 6 0"/></svg></div><h3>Loja</h3><p>Troque suas moedas por prêmios e itens.</p><span class="tag">Em breve</span></article>
     </div>
@@ -610,6 +628,31 @@ body.pagina-extra main>section.pagina.ativa{display:block}
         <a class="btn btn-linha" href="https://instagram.com/fabio.bnh" target="_blank" rel="noopener">Instagram</a>
       </div>
     </div>
+  </div>
+</section>
+<section class="bloco pagina" id="extensao" aria-labelledby="ext-tit">
+  <div class="wrap">
+    <a class="voltar" href="#recompensas">Voltar para Assista e ganhe</a>
+    <div class="cabeca"><span class="script">Extensão do</span><h2 class="titulo" id="ext-tit">BNH</h2><p>Ganhe Points assistindo às lives. A extensão conta o seu tempo sozinha e abre a live quando o BNH fica online.</p></div>
+    <div class="passos ext-passos">
+      <div class="passo"><h3>Instale a extensão</h3><p>Funciona no Chrome, Edge, Brave e Opera no computador.</p><a class="btn btn-roxo" id="ext-loja" href="#" hidden target="_blank" rel="noopener">Adicionar ao Chrome</a><span class="tag" id="ext-loja-breve">Chega em breve na loja do Chrome</span></div>
+      <div class="passo"><h3>Conecte sua conta</h3><p>Liga a extensão à sua conta do site, a mesma da Twitch.</p><div class="ext-caixa" id="ext-status"><p>Carregando…</p></div></div>
+      <div class="passo"><h3>Deixe a live tocando</h3><p>Com a live aberta e tocando, a cada 10 minutos os Points caem na sua conta. Vale na Twitch e no player aqui do site.</p></div>
+    </div>
+    <h3 class="ext-h3">Quanto eu ganho</h3>
+    <div class="ext-ganhos">
+      <div class="ext-ganho"><b><span class="rc rc-36 pc" aria-hidden="true"></span>10</b><p>Points a cada 10 minutos assistindo.</p></div>
+      <div class="ext-ganho"><b><span class="rc rc-36 pc" aria-hidden="true"></span>x2</b><p>Quem é inscrito (sub) no canal ganha em dobro: 20 a cada 10 minutos.</p></div>
+      <div class="ext-ganho"><b><span class="rc rc-36 pc" aria-hidden="true"></span>+5</b><p>Bônus pra quem mandou mensagem no chat naqueles 10 minutos.</p></div>
+    </div>
+    <p class="ext-exemplo">Numa live de 3 horas: quem só assiste ganha <b>180 Points</b>, quem conversa no chat ganha <b>270</b> e um sub que conversa ganha <b>450</b>.</p>
+    <h3 class="ext-h3">Regras</h3>
+    <ul class="ext-regras">
+      <li>Só conta com o BNH ao vivo e com a live aberta e tocando (pausada não conta).</li>
+      <li>Abrir várias abas ou vários computadores não soma: conta uma vez só por conta.</li>
+      <li>Os Points aparecem na sua <a href="#minha-conta">Minha conta</a>, com uma linha no extrato pra cada live.</li>
+      <li>Quem tentar trapacear perde os Points.</li>
+    </ul>
   </div>
 </section>
 <section class="bloco pagina" id="pvp" aria-labelledby="pvp-tit">
@@ -797,7 +840,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   $('sair').addEventListener('click',sair);$('mc-sair').addEventListener('click',sair);
 
   function mostrarDeslogado(){
-    dentro.hidden=true;fora.hidden=false;mcDentro.hidden=true;mcFora.hidden=false;usuario=null;$('mc-foto-msg').textContent='';admin=false;$('lat-admin').hidden=true;$('ad-aviso').textContent='Entre com a conta da Twitch do BNH pra ver os pedidos.';$('ad-aviso').hidden=false;$('ad-painel').hidden=true;
+    dentro.hidden=true;fora.hidden=false;mcDentro.hidden=true;mcFora.hidden=false;usuario=null;$('mc-tempo').hidden=true;setTimeout(desenharExt);$('mc-foto-msg').textContent='';admin=false;$('lat-admin').hidden=true;$('ad-aviso').textContent='Entre com a conta da Twitch do BNH pra ver os pedidos.';$('ad-aviso').hidden=false;$('ad-painel').hidden=true;
     botoesEntrar.forEach(function(b){b.disabled=false});
   }
 
@@ -846,6 +889,33 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       if(location.hash==='#admin-resgates')abrirAdmin();
     });
     sb.from('extrato').select('moeda,quantidade,motivo,criado_em').order('criado_em',{ascending:false}).limit(20).then(function(r){if(r.data)extrato(r.data)});
+    sb.rpc('meu_tempo_assistido').then(function(r){var t=r.data,el=$('mc-tempo');if(!t||!t.minutos_total){el.hidden=true;return}var h=Math.floor(t.minutos_total/60),m=t.minutos_total%60;el.innerHTML='Tempo assistido: <b>'+(h?h+'h ':'')+m+'min</b> em '+t.lives+(t.lives===1?' live':' lives');el.hidden=false});
+    desenharExt();
+  }
+
+  // ===== Extensão do Assista e ganhe =====
+  var EXT_LOJA='';// endereço da extensão na loja do Chrome (colocar quando for aprovada)
+  if(EXT_LOJA){$('ext-loja').href=EXT_LOJA;$('ext-loja').hidden=false;$('ext-loja-breve').hidden=true}
+  var ext={instalada:false,conectada:false,nome:''},extConectando=false;
+  window.addEventListener('message',function(e){if(e.source!==window||!e.data||e.data.tipo!=='bnh-extensao')return;ext.instalada=true;ext.conectada=!!e.data.conectado;ext.nome=e.data.nome||'';extConectando=false;desenharExt()});
+  window.postMessage({tipo:'bnh-pergunta'},location.origin);
+  function desenharExt(msg){
+    var box=$('ext-status');if(!box)return;box.className='ext-caixa';
+    if(!usuario){box.innerHTML='<p>Primeiro entre no site com a sua conta da Twitch.</p><button class="btn btn-roxo" type="button" id="ext-entrar">Entrar com a Twitch</button>';$('ext-entrar').onclick=login;return}
+    if(!ext.instalada){box.innerHTML='<p>Instale a extensão (passo 1) e depois recarregue esta página.</p>';return}
+    if(ext.conectada){box.className='ext-caixa ok';box.textContent='Extensão conectada'+(ext.nome?' na conta de '+ext.nome:'')+'. Agora é só assistir!';return}
+    box.innerHTML='<p>'+(msg||'A extensão está instalada. Falta ligar ela à sua conta.')+'</p><button class="btn btn-roxo" type="button" id="ext-conectar">Conectar extensão</button>';
+    $('ext-conectar').disabled=extConectando;$('ext-conectar').onclick=conectarExt;
+  }
+  function conectarExt(){
+    extConectando=true;desenharExt();
+    sb.auth.getSession().then(function(r){
+      var s=r.data&&r.data.session;if(!s){extConectando=false;return login()}
+      return fetch('/api/extensao/conectar',{method:'POST',headers:{Authorization:'Bearer '+s.access_token}}).then(function(x){return x.json().then(function(j){
+        if(!x.ok||!j.token)throw new Error(j.erro||'erro');
+        window.postMessage({tipo:'bnh-conectar',token:j.token,nome:j.nome},location.origin);
+      })});
+    }).catch(function(){extConectando=false;desenharExt('Não deu pra conectar agora. Tente de novo em alguns minutos.')});
   }
 
 

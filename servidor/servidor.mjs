@@ -1,0 +1,360 @@
+// Servidor do "Assista e ganhe" do site bnhsz.com.br
+// Roda junto com o site na Fly.io. Sem bibliotecas extras: só o Node.
+//
+// O que ele faz:
+//  - de minuto em minuto pergunta à Twitch se o BNH está ao vivo
+//  - fica "ouvindo" o chat da live (sem login, só lendo) pra saber quem falou e quem é sub
+//  - de 10 em 10 minutos, se o BNH autorizou, baixa a lista de inscritos (subs)
+//  - recebe da extensão o aviso "estou assistindo" e manda o Supabase somar os Points
+//
+// Variáveis (ficam nos "Secrets" da Fly, nunca no código):
+//  SUPABASE_SECRET       chave secreta do Supabase (sb_secret_...)
+//  TWITCH_CLIENT_ID      do app "bnhsz-robo" na Twitch
+//  TWITCH_CLIENT_SECRET  do app "bnhsz-robo" na Twitch
+//  EXT_SEGREDO           frase aleatória usada pra assinar o "crachá" da extensão
+
+import http from 'node:http';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+
+const PORTA = Number(process.env.PORTA || 3000);
+const CANAL = (process.env.CANAL || 'bnhsz').toLowerCase();
+const SITE = process.env.SITE || 'https://bnhsz.com.br';
+const SUPABASE_URL = process.env.SUPABASE_URL || 'https://gsjecjeozodbcxontbsr.supabase.co';
+const SUPABASE_PUBLICA = process.env.SUPABASE_PUBLICA || 'sb_publishable_owJ1aRu5gNC-ck2hW4EbCw_2Cro075_';
+const SUPABASE_SECRET = process.env.SUPABASE_SECRET || '';
+const TWITCH_ID = process.env.TWITCH_CLIENT_ID || '';
+const TWITCH_SEGREDO = process.env.TWITCH_CLIENT_SECRET || '';
+const EXT_SEGREDO = process.env.EXT_SEGREDO || '';
+const PASTA_DADOS = process.env.PASTA_DADOS || '/data';
+const ARQ_TWITCH = PASTA_DADOS + '/twitch-bnh.json';
+const TESTE = process.env.MODO_TESTE === '1'; // só pra testar sem Twitch/Supabase de verdade
+
+const log = (...a) => console.log(new Date().toISOString(), ...a);
+
+// ---------- estado ----------
+const live = { aoVivo: false, id: null, inicio: null, titulo: '', jogo: '', espectadores: 0, conferidoEm: 0 };
+const falouEm = new Map();   // twitch_id -> último horário que mandou mensagem
+const subsChat = new Map();  // twitch_id -> horário em que vimos o selo de sub no chat
+let subs = new Set();        // lista oficial de subs (precisa da autorização do BNH)
+let subsAtualizadoEm = 0;
+const ultimoAviso = new Map(); // perfil -> horário (trava rápida antes do banco)
+const cachePerfil = new Map(); // perfil -> { twitch_id, login, nome, em }
+
+// ---------- Twitch: chave do app ----------
+let tokenApp = null, tokenAppExpira = 0;
+async function chaveApp() {
+  if (tokenApp && Date.now() < tokenAppExpira - 60000) return tokenApp;
+  const r = await fetch('https://id.twitch.tv/oauth2/token', {
+    method: 'POST',
+    body: new URLSearchParams({ client_id: TWITCH_ID, client_secret: TWITCH_SEGREDO, grant_type: 'client_credentials' }),
+  });
+  if (!r.ok) throw new Error('twitch token app ' + r.status);
+  const j = await r.json();
+  tokenApp = j.access_token; tokenAppExpira = Date.now() + j.expires_in * 1000;
+  return tokenApp;
+}
+
+async function helix(caminho, token) {
+  const r = await fetch('https://api.twitch.tv/helix/' + caminho, {
+    headers: { 'Client-Id': TWITCH_ID, Authorization: 'Bearer ' + token },
+  });
+  if (!r.ok) throw new Error('helix ' + caminho.split('?')[0] + ' ' + r.status);
+  return r.json();
+}
+
+// ---------- está ao vivo? ----------
+async function conferirLive() {
+  if (TESTE) { Object.assign(live, { aoVivo: true, id: 'teste-1', inicio: new Date().toISOString(), titulo: 'Live de teste', conferidoEm: Date.now() }); return; }
+  if (!TWITCH_ID || !TWITCH_SEGREDO) return;
+  try {
+    const j = await helix('streams?user_login=' + CANAL, await chaveApp());
+    const s = j.data && j.data[0];
+    const antes = live.aoVivo;
+    if (s && s.type === 'live') {
+      Object.assign(live, { aoVivo: true, id: s.id, inicio: s.started_at, titulo: s.title, jogo: s.game_name, espectadores: s.viewer_count });
+    } else {
+      Object.assign(live, { aoVivo: false, espectadores: 0 });
+    }
+    live.conferidoEm = Date.now();
+    if (antes !== live.aoVivo) log(live.aoVivo ? 'LIVE COMEÇOU ' + live.id : 'live terminou');
+  } catch (e) { log('erro ao conferir live:', e.message); }
+}
+
+// ---------- chat (leitura anônima) ----------
+let ws = null, wsTentativas = 0;
+function ligarChat() {
+  if (TESTE) return;
+  try { ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443'); } catch (e) { return setTimeout(ligarChat, 15000); }
+  ws.onopen = () => {
+    wsTentativas = 0;
+    ws.send('CAP REQ :twitch.tv/tags');
+    ws.send('PASS SCHMOOPIIE');
+    ws.send('NICK justinfan' + Math.floor(10000 + Math.random() * 80000));
+    ws.send('JOIN #' + CANAL);
+    log('chat conectado');
+  };
+  ws.onmessage = (ev) => {
+    for (const linha of String(ev.data).split('\r\n')) {
+      if (!linha) continue;
+      if (linha.startsWith('PING')) { ws.send('PONG :tmi.twitch.tv'); continue; }
+      if (linha.includes(' PRIVMSG #')) lerMensagem(linha);
+    }
+  };
+  ws.onclose = () => {
+    wsTentativas++;
+    const espera = Math.min(60000, 2000 * wsTentativas);
+    log('chat caiu, religando em', espera / 1000, 's');
+    setTimeout(ligarChat, espera);
+  };
+  ws.onerror = () => {};
+}
+
+export function lerMensagem(linha) {
+  if (!linha.startsWith('@')) return;
+  const tags = {};
+  for (const par of linha.slice(1, linha.indexOf(' ')).split(';')) {
+    const i = par.indexOf('=');
+    tags[par.slice(0, i)] = par.slice(i + 1);
+  }
+  const id = tags['user-id'];
+  if (!id) return;
+  falouEm.set(id, Date.now());
+  const selos = (tags['badges'] || '') + ',' + (tags['badge-info'] || '');
+  if (/(^|,)(subscriber|founder)\//.test(selos)) subsChat.set(id, Date.now());
+}
+
+// ---------- lista de subs (com autorização do BNH) ----------
+function lerAutorizacao() {
+  try { return JSON.parse(fs.readFileSync(ARQ_TWITCH, 'utf8')); } catch { return null; }
+}
+function salvarAutorizacao(dados) {
+  fs.mkdirSync(PASTA_DADOS, { recursive: true });
+  fs.writeFileSync(ARQ_TWITCH, JSON.stringify(dados), { mode: 0o600 });
+}
+async function chaveBnh() {
+  const a = lerAutorizacao();
+  if (!a) return null;
+  if (a.access_token && Date.now() < (a.expira || 0) - 60000) return a;
+  const r = await fetch('https://id.twitch.tv/oauth2/token', {
+    method: 'POST',
+    body: new URLSearchParams({ client_id: TWITCH_ID, client_secret: TWITCH_SEGREDO, grant_type: 'refresh_token', refresh_token: a.refresh_token }),
+  });
+  if (!r.ok) { log('autorização do BNH expirou (' + r.status + '), precisa autorizar de novo'); return null; }
+  const j = await r.json();
+  const novo = { ...a, access_token: j.access_token, refresh_token: j.refresh_token || a.refresh_token, expira: Date.now() + j.expires_in * 1000 };
+  salvarAutorizacao(novo);
+  return novo;
+}
+async function atualizarSubs() {
+  if (TESTE || !live.aoVivo) return;
+  try {
+    const a = await chaveBnh();
+    if (!a) return;
+    const nova = new Set();
+    let cursor = '';
+    for (let pag = 0; pag < 100; pag++) {
+      const j = await helix('subscriptions?broadcaster_id=' + a.user_id + '&first=100' + (cursor ? '&after=' + cursor : ''), a.access_token);
+      for (const s of j.data || []) if (s.user_id !== a.user_id) nova.add(s.user_id);
+      cursor = j.pagination && j.pagination.cursor;
+      if (!cursor) break;
+    }
+    subs = nova; subsAtualizadoEm = Date.now();
+    log('subs atualizados:', subs.size);
+  } catch (e) { log('erro ao baixar subs:', e.message); }
+}
+function ehSub(twitchId) {
+  if (subs.has(twitchId)) return true;
+  const visto = subsChat.get(twitchId);
+  return !!visto && Date.now() - visto < 12 * 3600 * 1000;
+}
+
+// ---------- crachá da extensão ----------
+function b64u(buf) { return Buffer.from(buf).toString('base64url'); }
+export function assinar(dados) {
+  const corpo = b64u(JSON.stringify(dados));
+  const sig = b64u(crypto.createHmac('sha256', EXT_SEGREDO).update(corpo).digest());
+  return corpo + '.' + sig;
+}
+export function conferirCracha(token) {
+  if (!token || !EXT_SEGREDO) return null;
+  const [corpo, sig] = String(token).split('.');
+  if (!corpo || !sig) return null;
+  const esperado = b64u(crypto.createHmac('sha256', EXT_SEGREDO).update(corpo).digest());
+  const a = Buffer.from(sig), b = Buffer.from(esperado);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try { return JSON.parse(Buffer.from(corpo, 'base64url').toString()); } catch { return null; }
+}
+
+// ---------- Supabase ----------
+async function usuarioDoSite(tokenSite) {
+  if (TESTE) return tokenSite === 'teste' ? { id: '00000000-0000-0000-0000-000000000001' } : null;
+  const r = await fetch(SUPABASE_URL + '/auth/v1/user', { headers: { apikey: SUPABASE_PUBLICA, Authorization: 'Bearer ' + tokenSite } });
+  if (!r.ok) return null;
+  return r.json();
+}
+async function rest(caminho, opcoes = {}) {
+  const r = await fetch(SUPABASE_URL + '/rest/v1/' + caminho, {
+    ...opcoes,
+    headers: { apikey: SUPABASE_SECRET, Authorization: 'Bearer ' + SUPABASE_SECRET, 'Content-Type': 'application/json', ...(opcoes.headers || {}) },
+  });
+  const txt = await r.text();
+  if (!r.ok) throw new Error('supabase ' + r.status + ' ' + txt.slice(0, 200));
+  return txt ? JSON.parse(txt) : null;
+}
+async function perfil(id) {
+  const c = cachePerfil.get(id);
+  if (c && Date.now() - c.em < 10 * 60000) return c;
+  if (TESTE) { const t = { twitch_id: '111', login: 'viewer_teste', nome: 'Viewer Teste', points: 0, em: Date.now() }; cachePerfil.set(id, t); return t; }
+  const l = await rest('perfis?select=twitch_id,twitch_login,nome,points&id=eq.' + encodeURIComponent(id));
+  if (!l || !l[0]) return null;
+  const p = { twitch_id: l[0].twitch_id, login: l[0].twitch_login, nome: l[0].nome, points: l[0].points, em: Date.now() };
+  cachePerfil.set(id, p);
+  return p;
+}
+async function registrar(perfilId, sub, falou) {
+  if (TESTE) return { contou: true, minutos: 5, points_live: 0, ganho: 0, saldo: 0, sub };
+  return rest('rpc/registrar_assistindo', {
+    method: 'POST',
+    body: JSON.stringify({ p_perfil: perfilId, p_live_id: live.id, p_live_inicio: live.inicio, p_sub: sub, p_falou: falou }),
+  });
+}
+
+// ---------- respostas ----------
+function json(res, codigo, dados) {
+  res.writeHead(codigo, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  });
+  res.end(JSON.stringify(dados));
+}
+function html(res, codigo, titulo, texto) {
+  res.writeHead(codigo, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${titulo}</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#140c18;color:#f3eaff;font:16px/1.5 system-ui,sans-serif;padding:16px}
+div{max-width:460px;text-align:center}h1{font:400 34px Anton,Impact,sans-serif;text-transform:uppercase;color:#c13cff;margin:0 0 8px}a{color:#c13cff}</style>
+<div><h1>${titulo}</h1><p>${texto}</p><p><a href="${SITE}">Voltar para o site</a></p></div>`);
+}
+function lerCorpo(req) {
+  return new Promise((ok) => {
+    let d = ''; req.on('data', (c) => { d += c; if (d.length > 4096) req.destroy(); });
+    req.on('end', () => { try { ok(d ? JSON.parse(d) : {}); } catch { ok({}); } });
+  });
+}
+function bearer(req) { const h = req.headers.authorization || ''; return h.startsWith('Bearer ') ? h.slice(7) : ''; }
+
+const estadosOAuth = new Map();
+
+async function rotear(req, res) {
+  const url = new URL(req.url, 'http://x');
+  const p = url.pathname;
+  if (req.method === 'OPTIONS') return json(res, 204, {});
+
+  // a live está no ar? (a extensão pergunta de minuto em minuto)
+  if (p === '/api/status') {
+    return json(res, 200, { canal: CANAL, aoVivo: live.aoVivo, liveId: live.aoVivo ? live.id : null, titulo: live.aoVivo ? live.titulo : '', inicio: live.aoVivo ? live.inicio : null });
+  }
+
+  // o site entrega à extensão um "crachá" da pessoa logada
+  if (p === '/api/extensao/conectar' && req.method === 'POST') {
+    const u = await usuarioDoSite(bearer(req));
+    if (!u || !u.id) return json(res, 401, { erro: 'Entre no site com a Twitch primeiro.' });
+    const pf = await perfil(u.id).catch(() => null);
+    return json(res, 200, { token: assinar({ p: u.id, em: Date.now() }), nome: pf ? pf.nome || pf.login : '' });
+  }
+
+  // a extensão pergunta "quem sou eu e quanto tenho"
+  if (p === '/api/extensao/eu') {
+    const c = conferirCracha(bearer(req));
+    if (!c) return json(res, 401, { erro: 'Conecte a extensão de novo.' });
+    cachePerfil.delete(c.p);
+    const pf = await perfil(c.p).catch(() => null);
+    if (!pf) return json(res, 404, { erro: 'Conta não encontrada.' });
+    return json(res, 200, { nome: pf.nome || pf.login, login: pf.login, points: pf.points || 0, aoVivo: live.aoVivo });
+  }
+
+  // a extensão avisa "estou assistindo" (a cada 5 min)
+  if (p === '/api/assistindo' && req.method === 'POST') {
+    const c = conferirCracha(bearer(req));
+    if (!c) return json(res, 401, { erro: 'Conecte a extensão de novo.' });
+    const corpo = await lerCorpo(req);
+    if (!live.aoVivo || !live.id) return json(res, 200, { contou: false, motivo: 'offline' });
+    if (corpo.tocando !== true) return json(res, 200, { contou: false, motivo: 'parado' });
+    const ant = ultimoAviso.get(c.p) || 0;
+    if (Date.now() - ant < 4.5 * 60000) return json(res, 200, { contou: false, motivo: 'cedo' });
+    const pf = await perfil(c.p).catch(() => null);
+    if (!pf || !pf.twitch_id) return json(res, 404, { erro: 'Conta não encontrada.' });
+    ultimoAviso.set(c.p, Date.now());
+    const falou = (Date.now() - (falouEm.get(pf.twitch_id) || 0)) < 5.5 * 60000;
+    try {
+      const r = await registrar(c.p, ehSub(pf.twitch_id), falou);
+      return json(res, 200, { ...r, falou });
+    } catch (e) {
+      ultimoAviso.delete(c.p);
+      log('erro ao registrar:', e.message);
+      return json(res, 500, { erro: 'Não deu pra contar agora.' });
+    }
+  }
+
+  // o BNH autoriza o site a ver a lista de subs (uma vez só)
+  if (p === '/api/twitch/autorizar') {
+    if (!TWITCH_ID) return html(res, 500, 'Falta configurar', 'O app da Twitch ainda não foi colocado no servidor.');
+    const estado = crypto.randomBytes(16).toString('hex');
+    estadosOAuth.set(estado, Date.now());
+    const q = new URLSearchParams({ client_id: TWITCH_ID, redirect_uri: SITE + '/api/twitch/retorno', response_type: 'code', scope: 'channel:read:subscriptions', state: estado, force_verify: 'true' });
+    res.writeHead(302, { Location: 'https://id.twitch.tv/oauth2/authorize?' + q });
+    return res.end();
+  }
+  if (p === '/api/twitch/retorno') {
+    const estado = url.searchParams.get('state'), code = url.searchParams.get('code');
+    if (!estado || !estadosOAuth.has(estado) || Date.now() - estadosOAuth.get(estado) > 10 * 60000) return html(res, 400, 'Tente de novo', 'O link expirou. Abra o endereço de autorizar outra vez.');
+    estadosOAuth.delete(estado);
+    if (!code) return html(res, 400, 'Cancelado', 'A autorização foi cancelada.');
+    const r = await fetch('https://id.twitch.tv/oauth2/token', {
+      method: 'POST',
+      body: new URLSearchParams({ client_id: TWITCH_ID, client_secret: TWITCH_SEGREDO, code, grant_type: 'authorization_code', redirect_uri: SITE + '/api/twitch/retorno' }),
+    });
+    if (!r.ok) return html(res, 400, 'Não deu certo', 'A Twitch recusou. Tente de novo.');
+    const j = await r.json();
+    const v = await fetch('https://id.twitch.tv/oauth2/validate', { headers: { Authorization: 'OAuth ' + j.access_token } }).then((x) => x.json());
+    if ((v.login || '').toLowerCase() !== CANAL) return html(res, 403, 'Conta errada', 'Só a conta da Twitch do canal ' + CANAL + ' pode autorizar. Saia da Twitch e entre com a conta certa.');
+    salvarAutorizacao({ user_id: v.user_id, login: v.login, access_token: j.access_token, refresh_token: j.refresh_token, expira: Date.now() + j.expires_in * 1000 });
+    atualizarSubs();
+    return html(res, 200, 'Pronto!', 'O site agora consegue ver quem é inscrito no canal. Os subs vão ganhar Points em dobro.');
+  }
+
+  // painel rápido pro BNH conferir se está tudo ligado
+  if (p === '/api/saude-assista') {
+    const a = lerAutorizacao();
+    return json(res, 200, {
+      twitch_configurada: !!(TWITCH_ID && TWITCH_SEGREDO), supabase_configurado: !!SUPABASE_SECRET, extensao_configurada: !!EXT_SEGREDO,
+      bnh_autorizou_subs: !!a, chat_conectado: !!ws && ws.readyState === 1, ao_vivo: live.aoVivo,
+      subs_na_lista: subs.size, conferido_ha_seg: live.conferidoEm ? Math.round((Date.now() - live.conferidoEm) / 1000) : null,
+    });
+  }
+
+  return json(res, 404, { erro: 'não encontrado' });
+}
+
+export function iniciar() {
+  const srv = http.createServer((req, res) => {
+    rotear(req, res).catch((e) => { log('erro:', e.message); try { json(res, 500, { erro: 'erro interno' }); } catch {} });
+  });
+  srv.listen(PORTA, '127.0.0.1', () => log('servidor do Assista e ganhe na porta', PORTA, TESTE ? '(MODO TESTE)' : ''));
+  conferirLive(); setInterval(conferirLive, 60000);
+  ligarChat();
+  setTimeout(atualizarSubs, 15000); setInterval(atualizarSubs, 10 * 60000);
+  // limpa a memória de vez em quando
+  setInterval(() => {
+    const limite = Date.now() - 24 * 3600 * 1000;
+    for (const [k, v] of falouEm) if (v < limite) falouEm.delete(k);
+    for (const [k, v] of ultimoAviso) if (v < limite) ultimoAviso.delete(k);
+    for (const [k, v] of estadosOAuth) if (v < Date.now() - 600000) estadosOAuth.delete(k);
+  }, 3600 * 1000);
+  return { srv, live };
+}
+
+if (import.meta.url === 'file://' + process.argv[1]) iniciar();
