@@ -356,6 +356,9 @@ body.pagina-admin main>section:not(#admin-resgates){display:none}
 
 /* ===== Guias > PvP: grade de ícones e páginas ===== */
 /* ===== Extensão do Assista e ganhe ===== */
+.passo .passo-btn{margin-top:16px}
+.passo-btn-off{opacity:.55;cursor:default;pointer-events:none}
+.passo-btn-off small{font-size:10.5px;margin-left:6px;padding:2px 6px;background:rgba(193,60,255,.18);color:var(--magenta-brilho)}
 #extensao{position:relative;overflow:hidden;isolation:isolate}
 .ext-arte{position:absolute;top:0;right:0;width:56%;height:760px;z-index:-1;background:var(--arte-bnh) center top/cover no-repeat;opacity:.42;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 45%),linear-gradient(0deg,transparent 0,#000 40%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 45%),linear-gradient(0deg,transparent 0,#000 40%);mask-composite:intersect;pointer-events:none}
 @media (max-width:760px){.ext-arte{width:100%;height:520px;opacity:.3}}
@@ -530,9 +533,9 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     <div class="cabeca rev"><span class="script">Assista e</span><h2 class="titulo">Ganhe</h2>
       <p>Quem assiste à live acumula Points: 10 a cada 10 minutos, em dobro pra quem é sub e com bônus pra quem conversa no chat.</p></div>
     <div class="passos rev">
-      <div class="passo"><h3>Instale a extensão</h3><p>A extensão do BNH no Chrome conta o seu tempo e abre a live sozinha quando o BNH fica online.</p></div>
-      <div class="passo"><h3>Assista à live</h3><p>Deixe a live aberta e tocando. A cada 10 minutos os Points caem na sua conta.</p></div>
-      <div class="passo"><h3>Troque e ganhe</h3><p>Use as moedas na loja e acompanhe os sorteios e as metas.</p></div>
+      <div class="passo"><h3>Instale a extensão</h3><p>A extensão do BNH no Chrome conta o seu tempo e abre a live sozinha quando o BNH fica online.</p><a class="btn btn-roxo passo-btn" href="#extensao">Extensão</a></div>
+      <div class="passo"><h3>Assista à live</h3><p>Deixe a live aberta e tocando. A cada 10 minutos os Points caem na sua conta.</p><a class="btn btn-roxo passo-btn" href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener">Assistir na Twitch</a></div>
+      <div class="passo"><h3>Troque e ganhe</h3><p>Use as moedas na loja e acompanhe os sorteios e as metas.</p><span class="btn btn-linha passo-btn passo-btn-off" aria-disabled="true">Loja <small>Em breve</small></span></div>
     </div>
     <div class="cards rev">
       <a class="card" href="#extensao"><div class="ico"><span class="rc pc" aria-hidden="true"></span></div><h3>Points</h3><p>A moeda do canal, ganha assistindo e participando.</p><span class="tag">Como ganhar</span></a>
