@@ -11,6 +11,7 @@ COPY fly/nginx.conf /etc/nginx/conf.d/default.conf
 COPY fly/iniciar.sh /iniciar.sh
 COPY servidor/servidor.mjs /app/servidor.mjs
 COPY index.html /usr/share/nginx/html/index.html
+COPY privacidade.html /usr/share/nginx/html/privacidade.html
 COPY mapa /usr/share/nginx/html/mapa
 EXPOSE 8080
 CMD ["/iniciar.sh"]
