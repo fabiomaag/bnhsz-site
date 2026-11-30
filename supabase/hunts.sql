@@ -112,6 +112,107 @@ $$;
 revoke execute on function public.escolher_hunt(integer) from public, anon;
 grant execute on function public.escolher_hunt(integer) to authenticated;
 
+-- 4b) Boosts da Loja (aba Leveling): mais EXP ou mais Cash por 10 HORAS DE LIVE ASSISTIDA
+--     (decidido em 30/11/2026). O tempo só corre enquanto a pessoa ganha EXP assistindo a live. Dá pra ter as 4 ativas juntas: as porcentagens somam
+--     (EXP 50% + EXP 100% = +150% de EXP). Comprar de novo uma boost ativa soma mais 10 horas nela.
+--     Pra mudar preço ou porcentagem: troque os números aqui e rode o arquivo de novo.
+create table if not exists public.loja_boosts (
+  id text primary key,
+  nome text not null,
+  tipo text not null check (tipo in ('exp','cash')),
+  pct integer not null check (pct > 0),
+  moeda text not null check (moeda in ('gold_coins','rubini_coins')),
+  preco bigint not null check (preco > 0),
+  horas integer not null default 10 check (horas > 0),
+  ordem integer not null default 0,
+  ativo boolean not null default true
+);
+insert into public.loja_boosts (id, nome, tipo, pct, moeda, preco, horas, ordem, ativo) values
+  ('exp-50',   'Boost Experiência 50%',  'exp',   50, 'gold_coins',   1000000, 10, 1, true),
+  ('exp-100',  'Boost Experiência 100%', 'exp',  100, 'gold_coins',   2000000, 10, 2, true),
+  ('cash-50',  'Boost Cash 50%',         'cash',  50, 'rubini_coins',       5, 10, 3, true),
+  ('cash-100', 'Boost Cash 100%',        'cash', 100, 'rubini_coins',      10, 10, 4, true)
+on conflict (id) do update set
+  nome = excluded.nome, tipo = excluded.tipo, pct = excluded.pct, moeda = excluded.moeda,
+  preco = excluded.preco, horas = excluded.horas, ordem = excluded.ordem, ativo = excluded.ativo;
+alter table public.loja_boosts enable row level security;
+revoke insert, update, delete on public.loja_boosts from anon, authenticated;
+grant select on public.loja_boosts to anon, authenticated;
+drop policy if exists "Ver as boosts" on public.loja_boosts;
+create policy "Ver as boosts" on public.loja_boosts for select to anon, authenticated using (ativo);
+
+-- boosts que cada pessoa tem ativas (minutos de live assistida que ainda faltam)
+create table if not exists public.boosts_ativos (
+  perfil_id uuid not null references public.perfis(id) on delete cascade,
+  boost_id text not null references public.loja_boosts(id) on delete cascade,
+  minutos_restantes integer not null default 0 check (minutos_restantes >= 0),
+  atualizado_em timestamptz not null default now(),
+  primary key (perfil_id, boost_id)
+);
+alter table public.boosts_ativos add column if not exists minutos_restantes integer not null default 0;
+alter table public.boosts_ativos enable row level security;
+revoke all on public.boosts_ativos from anon, authenticated;
+
+-- minhas boosts ligadas e quantos minutos de live assistida ainda faltam em cada uma
+create or replace function public.minhas_boosts()
+returns table (boost_id text, minutos_restantes integer)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select ba.boost_id, ba.minutos_restantes
+  from public.boosts_ativos ba
+  where ba.perfil_id = (select auth.uid()) and ba.minutos_restantes > 0;
+$$;
+revoke execute on function public.minhas_boosts() from public, anon;
+grant execute on function public.minhas_boosts() to authenticated;
+
+-- comprar uma boost: confere o saldo, desconta e liga a boost (ou soma mais 10h)
+create or replace function public.comprar_boost(p_boost text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  eu uuid := (select auth.uid());
+  b public.loja_boosts;
+  pf record;
+  resta integer;
+begin
+  if eu is null then raise exception 'Entre com a Twitch primeiro'; end if;
+  select * into b from public.loja_boosts where id = p_boost and ativo;
+  if b.id is null then raise exception 'Essa boost não está à venda'; end if;
+  select gold_coins, rubini_coins into pf from public.perfis where id = eu for update;
+  if not found then raise exception 'Conta não encontrada'; end if;
+
+  if b.moeda = 'gold_coins' then
+    if pf.gold_coins < b.preco then raise exception 'Cash insuficiente'; end if;
+    update public.perfis set gold_coins = gold_coins - b.preco where id = eu;
+  else
+    if pf.rubini_coins < b.preco then raise exception 'Rubini Coins insuficientes'; end if;
+    update public.perfis set rubini_coins = rubini_coins - b.preco where id = eu;
+  end if;
+
+  insert into public.extrato (perfil_id, moeda, quantidade, motivo)
+    values (eu, b.moeda, -b.preco, 'Loja: ' || b.nome || ' (' || b.horas || 'h de live)');
+
+  insert into public.boosts_ativos (perfil_id, boost_id, minutos_restantes, atualizado_em)
+    values (eu, b.id, b.horas * 60, now())
+    on conflict (perfil_id, boost_id) do update
+      set minutos_restantes = public.boosts_ativos.minutos_restantes + excluded.minutos_restantes,
+          atualizado_em = now()
+    returning minutos_restantes into resta;
+
+  select gold_coins, rubini_coins into pf from public.perfis where id = eu;
+  return jsonb_build_object('boost', b.id, 'minutos_restantes', resta,
+                            'gold_coins', pf.gold_coins, 'rubini_coins', pf.rubini_coins);
+end;
+$$;
+revoke execute on function public.comprar_boost(text) from public, anon;
+grant execute on function public.comprar_boost(text) to authenticated;
+
 -- 5) O aviso "estou assistindo" (mesmo de antes) agora também dá EXP e Cash da hunt
 create or replace function public.registrar_assistindo(
   p_perfil uuid, p_live_id text, p_live_inicio timestamptz, p_sub boolean, p_falou boolean
@@ -131,6 +232,8 @@ declare
   pf record;
   dia text;
   tempo text;
+  boost_exp integer := 0;
+  boost_cash integer := 0;
 begin
   select * into c from public.assista_config where id = 1;
 
@@ -169,6 +272,18 @@ begin
       ganho_cash := round(h.cash_bloco * (case when p_sub then coalesce(c.multiplicador_sub_hunt, 1) else 1 end)
                     * (case when a.falou_no_bloco then 1 + coalesce(c.bonus_chat_hunt_pct, 0) / 100.0 else 1 end));
     end if;
+    -- boosts compradas na Loja: somam % de EXP e de Cash e gastam 10 min de cada boost ativa
+    select coalesce(sum(lb.pct) filter (where lb.tipo = 'exp'), 0),
+           coalesce(sum(lb.pct) filter (where lb.tipo = 'cash'), 0)
+      into boost_exp, boost_cash
+      from public.boosts_ativos ba join public.loja_boosts lb on lb.id = ba.boost_id
+      where ba.perfil_id = p_perfil and ba.minutos_restantes > 0;
+    ganho_exp  := round(ganho_exp  * (1 + boost_exp  / 100.0));
+    ganho_cash := round(ganho_cash * (1 + boost_cash / 100.0));
+    update public.boosts_ativos
+      set minutos_restantes = greatest(0, minutos_restantes - c.minutos_por_bloco), atualizado_em = now()
+      where perfil_id = p_perfil and minutos_restantes > 0;
+
     a.falou_no_bloco := false;
     a.exp := a.exp + ganho_exp;
     a.cash := a.cash + ganho_cash;
@@ -214,6 +329,7 @@ begin
   return jsonb_build_object('contou', true, 'minutos', a.minutos, 'points_live', a.points,
                             'ganho', ganho, 'saldo', pf.points, 'sub', p_sub,
                             'ganho_exp', ganho_exp, 'ganho_cash', ganho_cash,
+                            'boost_exp', boost_exp, 'boost_cash', boost_cash,
                             'exp', pf.exp, 'level', public.level_da_exp(pf.exp), 'cash', pf.gold_coins);
 end;
 $$;
@@ -221,6 +337,8 @@ $$;
 -- ninguém pelo site pode chamar isso, só o servidor (com a chave secreta)
 revoke execute on function public.registrar_assistindo(uuid, text, timestamptz, boolean, boolean) from public, anon, authenticated;
 grant execute on function public.registrar_assistindo(uuid, text, timestamptz, boolean, boolean) to service_role;
+
+notify pgrst, 'reload schema';
 
 -- Obs.: a tabela perfis já não deixa ninguém mudar nada pelo site (só ler).
 -- A hunt só muda pela função escolher_hunt, e EXP/Cash só pelo servidor.
