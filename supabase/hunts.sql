@@ -63,6 +63,10 @@ alter table public.assistido add column if not exists exp bigint not null defaul
 alter table public.assistido add column if not exists cash bigint not null default 0;
 alter table public.assistido add column if not exists extrato_cash_id bigint references public.extrato(id) on delete set null;
 
+-- extrato: cada live vira UMA linha que vai somando Points, Cash, EXP e minutos (pedido em 30/11/2026)
+alter table public.extrato add column if not exists cash bigint;
+alter table public.extrato add column if not exists exp bigint;
+
 -- 3) Level a partir da EXP (tabela do Tibia: level L precisa de 50/3 × ((L-1)³ − 3(L-1)² + 8(L-1)) de EXP)
 create or replace function public.level_da_exp(p_exp bigint)
 returns integer
@@ -126,6 +130,7 @@ declare
   lv integer;
   pf record;
   dia text;
+  tempo text;
 begin
   select * into c from public.assista_config where id = 1;
 
@@ -172,23 +177,29 @@ begin
       set points = points + ganho, exp = exp + ganho_exp, gold_coins = gold_coins + ganho_cash
       where id = p_perfil;
 
-    -- no extrato fica uma linha só por live pra cada moeda, que vai somando
+    -- no extrato: UMA linha por live, que vai somando Points, Cash, EXP e minutos a cada 10 min
+    tempo := case when a.minutos >= 60
+                  then (a.minutos / 60) || 'h' || case when a.minutos % 60 > 0 then lpad((a.minutos % 60)::text, 2, '0') else '' end
+                  else a.minutos || ' min' end;
     if a.extrato_id is null then
-      insert into public.extrato (perfil_id, moeda, quantidade, motivo)
-        values (p_perfil, 'points', ganho, 'Assistiu a live de ' || dia)
+      insert into public.extrato (perfil_id, moeda, quantidade, cash, exp, motivo)
+        values (p_perfil, 'points', ganho, ganho_cash, ganho_exp, 'Live de ' || dia || ' (' || tempo || ' assistidos)')
         returning id into a.extrato_id;
     else
-      update public.extrato set quantidade = quantidade + ganho where id = a.extrato_id;
+      update public.extrato
+        set quantidade = quantidade + ganho,
+            cash = coalesce(cash, 0) + ganho_cash,
+            exp = coalesce(exp, 0) + ganho_exp,
+            motivo = 'Live de ' || dia || ' (' || tempo || ' assistidos)'
+        where id = a.extrato_id;
     end if;
-
-    if ganho_cash > 0 then
-      if a.extrato_cash_id is null then
-        insert into public.extrato (perfil_id, moeda, quantidade, motivo)
-          values (p_perfil, 'gold_coins', ganho_cash, 'Hunt na live de ' || dia)
-          returning id into a.extrato_cash_id;
-      else
-        update public.extrato set quantidade = quantidade + ganho_cash where id = a.extrato_cash_id;
-      end if;
+    -- se essa live já tinha uma linha separada de Cash (versão antiga), junta tudo na mesma linha
+    if a.extrato_cash_id is not null then
+      update public.extrato e
+        set cash = coalesce(e.cash, 0) + coalesce((select x.quantidade from public.extrato x where x.id = a.extrato_cash_id), 0)
+        where e.id = a.extrato_id;
+      delete from public.extrato where id = a.extrato_cash_id;
+      a.extrato_cash_id := null;
     end if;
   end if;
 
