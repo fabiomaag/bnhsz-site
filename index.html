@@ -552,7 +552,6 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       <h3 class="mc-sub">Extrato</h3>
       <ul class="mc-extrato" id="mc-extrato"><li class="vazio">Nada por aqui ainda. Quando as recompensas começarem, tudo que você ganhar e gastar aparece nesta lista.</li></ul>
       <p class="mc-futuro"><span class="tag">Em breve</span>Loja, sorteios e outras coisas da sua conta vão aparecer aqui.</p>
-      <button class="btn btn-linha" type="button" id="mc-sair">Sair da conta</button>
     </div>
   </div>
 </section>
@@ -918,7 +917,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   botoesEntrar.forEach(function(b){b.addEventListener('click',login)});
 
   function sair(){sb.auth.signOut().finally(function(){mostrarDeslogado();if(location.hash==='#minha-conta'||location.hash==='#admin-resgates')location.hash='#inicio'})}
-  $('sair').addEventListener('click',sair);$('mc-sair').addEventListener('click',sair);
+  $('sair').addEventListener('click',sair);
 
   function mostrarDeslogado(){
     dentro.hidden=true;fora.hidden=false;mcDentro.hidden=true;mcFora.hidden=false;usuario=null;$('mc-tempo').hidden=true;setTimeout(desenharExt);$('mc-foto-msg').textContent='';admin=false;$('lat-admin').hidden=true;$('ad-aviso').textContent='Entre com a conta da Twitch do BNH pra ver os pedidos.';$('ad-aviso').hidden=false;$('ad-painel').hidden=true;
