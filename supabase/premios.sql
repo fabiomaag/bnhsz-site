@@ -21,11 +21,11 @@ insert into public.loja_premios (id, nome, descricao, imagem, preco, estoque, or
   ('teclado-hyperx-mkw100', 'Teclado HyperX Alloy MKW100',
    'Teclado Mecânico Gamer HyperX Alloy MKW100, RGB, Switch Red, Full Size, US, Preto',
    '/premios/teclado-hyperx-mkw100.webp',
-   232000, 1, 1, true),
+   158000, 1, 1, true),
   ('mouse-attack-shark-x11', 'Mouse Attack Shark X11',
    'Mouse Gamer sem Fio Attack Shark X11 com Base de Carregamento Magnético RGB, Tri-Mode, 22.000 DPI, 5 Botões, Preto',
    '/premios/mouse-attack-shark-x11.webp',
-   137000, 1, 2, true)
+   95000, 1, 2, true)
 on conflict (id) do update
   set nome = excluded.nome, descricao = excluded.descricao, imagem = excluded.imagem,
       preco = excluded.preco, estoque = excluded.estoque, ordem = excluded.ordem, ativo = excluded.ativo;
