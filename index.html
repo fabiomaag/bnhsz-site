@@ -790,7 +790,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 <section class="bloco pagina" id="loja" aria-labelledby="lj-tit">
   <div class="wrap">
     <a class="voltar" href="#recompensas">Voltar para Assista e ganhe</a>
-    <div class="cabeca"><span class="script">Loja do</span><h2 class="titulo" id="lj-tit">BNH</h2><p>Troque os Points que você ganhou assistindo às lives por Rubini Coins, a moeda do RubinOT. As moedas caem na sua conta na hora e você resgata direto pro seu personagem.</p></div>
+    <div class="cabeca"><span class="script">Loja do</span><h2 class="titulo" id="lj-tit">BNH</h2><p>Troque os Points que você ganhou assistindo às lives por Rubini Coins, a moeda do RubinOT. Depois é só pedir o resgate que o BNH envia as moedas pro seu personagem.</p></div>
     <div class="lj-topo" id="lj-topo">
       <div id="lj-topo-fora"><small>Sua conta</small><p>Entre com a Twitch pra ver seus Points e trocar na loja.</p></div>
       <div id="lj-topo-dentro" hidden><small>Seus saldos</small><div class="lj-saldos"><b><span class="rc pc" aria-hidden="true"></span><span id="lj-points">0</span><span class="sr">Points</span></b><b><span class="rc" aria-hidden="true"></span><span id="lj-rubini">0</span><span class="sr">Rubini Coins</span></b></div></div>
@@ -803,8 +803,8 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     <h3 class="ext-h3">Como funciona</h3>
     <div class="passos lj-passos">
       <div class="passo"><h3><span class="rc pc" aria-hidden="true"></span>Junte Points</h3><p>Assista às lives com a <a class="mc-link" href="#extensao">extensão</a> ligada. São 10 Points a cada 10 minutos, 20 pra quem é sub.</p></div>
-      <div class="passo"><h3><span class="rc" aria-hidden="true"></span>Troque aqui</h3><p>Escolha um pacote e confirme. Os Points saem e as Rubini Coins entram na sua conta na mesma hora.</p></div>
-      <div class="passo"><h3>Receba no jogo</h3><p>Clique em Resgatar, escreva o nome do seu personagem e o BNH manda as Rubini Coins pra você no RubinOT.</p></div>
+      <div class="passo"><h3><span class="rc" aria-hidden="true"></span>Troque aqui</h3><p>Escolha um pacote e confirme. Os Points viram Rubini Coins e ficam guardadas no seu saldo aqui do site.</p></div>
+      <div class="passo"><h3>Receba no jogo</h3><p>Clique em Resgatar e escreva o nome do seu personagem. O BNH confere o pedido e envia as Rubini Coins pra você no RubinOT.</p></div>
     </div>
   </div>
 </section>
@@ -1191,7 +1191,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       }
       var d=r.data||{};saldoPoints=Number(d.points)||0;saldoRubini=Number(d.rubini_coins)||0;
       $('mc-points').textContent=fmt(saldoPoints);$('br-points').textContent=fmt(saldoPoints);$('mc-rubini').textContent=fmt(saldoRubini);$('br-rubini').textContent=fmt(saldoRubini);
-      $('lj-feito-txt').textContent=fmt(p.quantidade)+' Rubini Coins já estão na sua conta. Agora você tem '+fmt(saldoRubini)+' Rubini Coins pra resgatar no jogo.';
+      $('lj-feito-txt').textContent=fmt(p.quantidade)+' Rubini Coins foram pro seu saldo do site (agora você tem '+fmt(saldoRubini)+'). Pra receber no jogo, peça o resgate e o BNH envia pro seu personagem.';
       $('lj-confirmar').hidden=true;$('lj-feito').hidden=false;desenharLoja();
       sb.from('extrato').select('moeda,quantidade,motivo,criado_em').order('criado_em',{ascending:false}).limit(20).then(function(x){if(x.data)extrato(x.data)});
     });
