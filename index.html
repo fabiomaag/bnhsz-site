@@ -458,7 +458,7 @@ body.pagina-conta main>section:not(#minha-conta){display:none}
 .bs-pilula{display:inline-flex;align-items:center;gap:6px;background:var(--fundo);border:1px solid var(--roxo-sombra);padding:4px 12px 4px 4px;font-size:13px;color:var(--texto-suave)}
 .bs-pilula b{color:#fff;font-size:15px}
 .bs-pilula.zero b{color:var(--texto-suave)}
-.bs-card .bs-pilula .bs-ico,.bs-card .bs-pilula .rc.bau,.bs-pilula .bs-ico,.bs-pilula .rc,.bs-pilula .chv{width:34px;height:34px;margin:0;flex:none;filter:none}
+.bs-card .bs-pilula .bs-ico,.bs-card .bs-pilula .rc.bau,.bs-pilula .bs-ico,.bs-pilula .rc,.bs-pilula .chv{width:34px;height:34px;margin:0;flex:none}
 .bs-card .bs-tem{flex-direction:column;align-items:stretch;gap:6px;width:100%}
 .bs-card .bs-pilula{justify-content:flex-start;text-align:left}
 .bs-como{margin:14px 0 0;padding-top:12px;border-top:1px dashed var(--roxo-sombra);font-size:13px;color:var(--texto-suave);text-align:center}
@@ -467,7 +467,7 @@ body.pagina-conta main>section:not(#minha-conta){display:none}
 .bs-abrir{margin-top:16px}
 .bs-abrir[disabled]{opacity:.55;cursor:not-allowed}
 .bs-grade{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin-bottom:36px}
-.bs-especiais{grid-template-columns:repeat(4,1fr)}
+.bs-especiais,.bs-loja{grid-template-columns:repeat(4,1fr)}
 .bs-card{position:relative;display:flex;flex-direction:column;align-items:center;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);padding:34px 16px 18px;text-align:center;overflow:hidden}
 .bs-card .bs-ico{width:96px;height:96px;margin-bottom:8px}
 .bs-card .rc.bau{width:84px;height:84px;margin:6px 0 14px}
@@ -485,7 +485,7 @@ body.pagina-conta main>section:not(#minha-conta){display:none}
 .bs-sel{position:absolute;top:0;left:0;padding:5px 12px;background:var(--magenta);color:#fff;font:800 10.5px var(--f-texto);letter-spacing:.1em;text-transform:uppercase;z-index:1}
 .bs-fora-aviso{text-align:center;color:var(--texto-suave);font-size:14px;margin:-24px auto 32px;max-width:560px}
 .bs-fora-aviso button{background:none;border:0;color:var(--roxo-claro);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
-@media (max-width:900px){.bs-especiais{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){.bs-especiais,.bs-loja{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.bs-diario-card .bs-grande{width:160px;height:160px}.bs-diario-card .bs-nome{font-size:34px}.bs-grade{grid-template-columns:1fr 1fr;gap:12px}.bs-card{padding:30px 10px 14px}.bs-card .bs-ico{width:72px;height:72px}.bs-card .rc.bau{width:64px;height:64px}.bs-nome{font-size:19px}.bs-pilula{font-size:12px}.bs-card .bs-pilula .bs-ico,.bs-card .bs-pilula .rc.bau,.bs-pilula .bs-ico,.bs-pilula .rc,.bs-pilula .chv{width:28px;height:28px}}
 /* ===== Status do farm (botão na barra de cima) ===== */
 .br-farm::after{content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:#6b5878}
@@ -1145,7 +1145,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       <article class="bs-card haha"><span class="bs-sel">Em breve</span><span class="bs-ico bs-haha" style="background-image:var(--bau-haha)" aria-hidden="true"></span><div class="bs-nome">Baú Haha</div><p class="bs-desc">Com a identidade visual do BNH.</p><div class="bs-tem"><span class="bs-pilula zero" data-inv="bau-haha"><span class="bs-ico" style="background-image:var(--bau-haha)" aria-hidden="true"></span><span><b>0</b> baús</span></span><span class="bs-pilula zero" data-inv="chave-haha"><span class="bs-ico" style="background-image:var(--chave-haha)" aria-hidden="true"></span><span><b>0</b> chaves</span></span></div><p class="bs-como"><b>Como conseguir</b>Cai dos Baús Lendário e Mítico, junto com a chave dele.</p></article>
     </div>
     <h3 class="ext-h3">Baús da Loja</h3>
-    <div class="bs-grade">
+    <div class="bs-grade bs-loja">
       <article class="bs-card"><span class="rc bau bau-madeira" aria-hidden="true"></span><div class="bs-nome">Baú de Madeira</div><div class="bs-tem"><span class="bs-pilula zero" data-inv="bau-madeira"><span class="rc bau bau-madeira" aria-hidden="true"></span><span><b>0</b> baús</span></span><span class="bs-pilula zero" data-inv="chave-madeira"><span class="chv bau-madeira" aria-hidden="true"></span><span><b>0</b> chaves</span></span></div><p class="bs-como"><b>Como conseguir</b>Na Loja, na aba Baús.<br><a class="btn btn-linha" href="#loja" data-loja-aba="baus">Ver na Loja</a></p></article>
       <article class="bs-card"><span class="rc bau bau-pedra" aria-hidden="true"></span><div class="bs-nome">Baú de Pedra</div><div class="bs-tem"><span class="bs-pilula zero" data-inv="bau-pedra"><span class="rc bau bau-pedra" aria-hidden="true"></span><span><b>0</b> baús</span></span><span class="bs-pilula zero" data-inv="chave-pedra"><span class="chv bau-pedra" aria-hidden="true"></span><span><b>0</b> chaves</span></span></div><p class="bs-como"><b>Como conseguir</b>Na Loja, na aba Baús.<br><a class="btn btn-linha" href="#loja" data-loja-aba="baus">Ver na Loja</a></p></article>
       <article class="bs-card"><span class="rc bau bau-bronze" aria-hidden="true"></span><div class="bs-nome">Baú de Bronze</div><div class="bs-tem"><span class="bs-pilula zero" data-inv="bau-bronze"><span class="rc bau bau-bronze" aria-hidden="true"></span><span><b>0</b> baús</span></span><span class="bs-pilula zero" data-inv="chave-bronze"><span class="chv bau-bronze" aria-hidden="true"></span><span><b>0</b> chaves</span></span></div><p class="bs-como"><b>Como conseguir</b>Na Loja, na aba Baús.<br><a class="btn btn-linha" href="#loja" data-loja-aba="baus">Ver na Loja</a></p></article>
