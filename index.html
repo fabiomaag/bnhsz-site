@@ -1276,7 +1276,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   window.postMessage({tipo:'bnh-pergunta'},location.origin);
   function desenharExt(msg){
     var box=$('ext-status');if(!box)return;box.className='ext-caixa';
-    if(!usuario){box.innerHTML='<p>Primeiro entre no site com a sua conta da Twitch.</p><button class="btn btn-roxo" type="button" id="ext-entrar">Entrar com a Twitch</button>';$('ext-entrar').onclick=login;return}
+    if(!usuario){box.innerHTML='<p>Primeiro entre no site com a sua conta da Twitch.</p><p style="color:#ff4d5e;font-weight:700">Depois volte aqui para conectar a extensão à conta do site.</p><button class="btn btn-roxo" type="button" id="ext-entrar">Entrar com a Twitch</button>';$('ext-entrar').onclick=login;return}
     if(!ext.instalada){box.innerHTML='<p>Instale a extensão (passo 1) e depois recarregue esta página.</p>';return}
     if(ext.conectada){box.className='ext-caixa ok';box.textContent='Extensão conectada'+(ext.nome?' na conta de '+ext.nome:'')+'. Agora é só assistir!';return}
     box.innerHTML='<p>'+(msg||'A extensão está instalada. Falta ligar ela à sua conta.')+'</p><button class="btn btn-roxo" type="button" id="ext-conectar">Conectar extensão</button>';
