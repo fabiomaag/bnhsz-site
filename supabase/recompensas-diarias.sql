@@ -153,6 +153,23 @@ $$;
 revoke execute on function public.minha_season() from public;
 grant execute on function public.minha_season() to anon, authenticated;
 
+-- Inventário de baús e chaves de cada pessoa (página Baús).
+-- item = 'bau-<tipo>' ou 'chave-<tipo>'. Só o banco mexe; cada pessoa só vê o próprio.
+create table if not exists public.inventario (
+  perfil_id uuid not null references public.perfis(id) on delete cascade,
+  item text not null,
+  quantidade integer not null default 0 check (quantidade >= 0),
+  atualizado_em timestamptz not null default now(),
+  primary key (perfil_id, item)
+);
+alter table public.inventario enable row level security;
+revoke all on public.inventario from anon;
+revoke insert, update, delete on public.inventario from authenticated;
+grant select on public.inventario to authenticated;
+drop policy if exists "Ver o proprio inventario" on public.inventario;
+create policy "Ver o proprio inventario" on public.inventario
+  for select to authenticated using (perfil_id = (select auth.uid()) or (select public.sou_admin()));
+
 -- 6) Abrir o presente de hoje: confere tudo no banco e dá o prêmio
 create or replace function public.abrir_presente()
 returns jsonb
@@ -194,8 +211,12 @@ begin
   insert into public.extrato (perfil_id, moeda, quantidade, motivo)
     values (v_id, p.moeda, p.quantidade, s.nome || ': presente do Dia ' || v_dia);
 
+  -- todo dia que abre o presente também ganha 1 chave do Baú Diário (pedido em 30/11/2026)
+  insert into public.inventario (perfil_id, item, quantidade) values (v_id, 'chave-diario', 1)
+    on conflict (perfil_id, item) do update set quantidade = public.inventario.quantidade + 1, atualizado_em = now();
+
   return (select jsonb_build_object('dia', v_dia, 'moeda', p.moeda, 'quantidade', p.quantidade,
-                 'nome_moeda', v_nomes->>p.moeda,
+                 'nome_moeda', v_nomes->>p.moeda, 'chave_diaria', 1,
                  'points', points, 'rubini_coins', rubini_coins, 'gold_coins', gold_coins)
             from public.perfis where id = v_id);
 end;
