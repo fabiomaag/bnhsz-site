@@ -527,6 +527,20 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 .br-ico:hover,.br-ico[aria-expanded="true"]{color:var(--branco);background:var(--fundo-elevado);border-color:var(--roxo-sombra)}
 .br-ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .br-cal{margin-right:2px}
+.br-live,.br-loja{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;font:800 12.5px var(--f-texto);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);transition:filter .15s,background .3s,border-color .3s,color .3s}
+.br-live:hover,.br-loja:hover{filter:brightness(1.2)}
+.br-live small{font:inherit}
+.br-atalhos{display:flex;align-items:center;gap:6px}
+.br-faixa{display:none}
+@media (max-width:560px){.br-faixa{display:block;border-top:1px solid var(--roxo-sombra)}.br-faixa .br-atalhos{justify-content:center;gap:8px;padding:7px 14px}.br-faixa .br-live,.br-faixa .br-loja{flex:1;max-width:180px;justify-content:center;height:34px;font-size:12px}.br-faixa .br-loja .rc{width:20px;height:20px}}
+.br-loja{color:#fff;background:linear-gradient(180deg,#2c1639,#1a0e22);border:1px solid #4a2266}
+.br-loja .rc{width:22px;height:22px}
+.br-live{color:#ffd0d8;background:linear-gradient(180deg,#4a0f1c,#2a0811);border:1px solid #c8304e}
+.br-live .br-bola{width:10px;height:10px;flex:none;border-radius:999px;background:#ff3b5c;box-shadow:0 0 6px #ff3b5c,0 0 14px rgba(255,59,92,.7);animation:br-pisca 1.5s ease-in-out infinite}
+.br-live.on{color:#c9ffe4;background:linear-gradient(180deg,#0f4a2c,#082a19);border-color:#2fd47f}
+.br-live.on .br-bola{background:#3ef08f;box-shadow:0 0 6px #3ef08f,0 0 14px rgba(62,240,143,.75)}
+@keyframes br-pisca{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.75)}}
+@media (prefers-reduced-motion:reduce){.br-live .br-bola{animation:none}}
 .br-cal::after{content:"";position:absolute;top:7px;right:7px;width:7px;height:7px;background:var(--magenta);box-shadow:0 0 8px var(--magenta)}
 .br-div{width:1px;height:26px;background:var(--roxo-sombra);margin:0 4px}
 .br-saldo{display:flex;align-items:center;gap:7px;height:40px;padding:0 16px;background:linear-gradient(180deg,#2c1639,#1a0e22);border:1px solid #4a2266;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);transition:filter .15s}
@@ -593,6 +607,8 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   .nav .br-saldo .rc{width:20px;height:20px}
   .nav .br-sep{margin:0 3px}
   .nav .br-entrar{height:36px;padding:0 14px;font-size:12px}
+  .nav .br-live,.nav .br-loja{height:36px;padding:0 11px;font-size:11.5px;gap:6px}
+  .nav .br-loja .rc{width:20px;height:20px}
   .nav .br-div{display:none}
   .nav .br-pop{position:fixed;top:72px;left:10px;right:10px;width:auto;max-width:420px;max-height:calc(100vh - 84px);margin:0 auto;transform:none}
 }
@@ -692,6 +708,11 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 <div class="lat-fundo" aria-hidden="true"></div>
 
 <div class="barra" id="barra">
+  <div class="br-atalhos" id="br-atalhos">
+  <a class="br-live" id="br-live" href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener" title="Live off: abrir o canal na Twitch"><i class="br-bola" aria-hidden="true"></i><span>Live <small id="br-live-txt">off</small></span></a>
+  <a class="br-loja" href="#loja" title="Abrir a loja"><span class="rc lc" aria-hidden="true"></span><span>Loja</span></a>
+  </div>
+  <span class="br-div" aria-hidden="true"></span>
   <button class="br-ico br-cal" type="button" id="br-cal" aria-expanded="false" aria-controls="br-pop" aria-label="Recompensas diárias" title="Recompensas diárias"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8.5 14h2M13.5 14h2M8.5 17h2"/></svg></button>
   <span class="br-div" aria-hidden="true"></span>
   <div class="br-fora">
@@ -1054,9 +1075,18 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 
   // ===== barra fixa do canto superior direito =====
   var barra=$('barra'),brNav=document.querySelector('header .nav'),brMenu=document.querySelector('.menu-btn'),brMq=window.matchMedia('(max-width:1023px)');
+  var brAtalhos=$('br-atalhos'),brFaixa=document.createElement('div'),brMqP=window.matchMedia('(max-width:560px)');brFaixa.className='br-faixa';brNav.insertAdjacentElement('afterend',brFaixa);
+  function posAtalhos(){if(brMqP.matches){if(brAtalhos.parentNode!==brFaixa)brFaixa.appendChild(brAtalhos)}else if(brAtalhos.parentNode!==barra)barra.insertBefore(brAtalhos,barra.firstChild)}
+  posAtalhos();brMqP.addEventListener?brMqP.addEventListener('change',posAtalhos):brMqP.addListener(posAtalhos);
   function posBarra(){if(brMq.matches){if(barra.parentNode!==brNav)brNav.insertBefore(barra,brMenu)}else if(barra.parentNode!==document.body)document.body.insertBefore(barra,document.querySelector('header'))}
   if(brMq.addEventListener)brMq.addEventListener('change',posBarra);else brMq.addListener(posBarra);posBarra();
   var brCal=$('br-cal'),brPop=$('br-pop');
+  (function(){
+    var el=$('br-live'),txt=$('br-live-txt');
+    function poe(on){el.classList.toggle('on',on);txt.textContent=on?'on':'off';el.title=on?'Live on: assistir agora na Twitch':'Live off: abrir o canal na Twitch'}
+    function confere(){fetch('/api/status',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){poe(!!j.aoVivo)}).catch(function(){})}
+    confere();setInterval(confere,60000);
+  })();
   function popCal(abrir){brPop.hidden=!abrir;brCal.setAttribute('aria-expanded',abrir?'true':'false');if(abrir&&window.bnhDiaria)window.bnhDiaria()}
   brCal.addEventListener('click',function(e){e.stopPropagation();popCal(brPop.hidden)});
   brPop.addEventListener('click',function(e){e.stopPropagation()});
