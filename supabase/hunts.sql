@@ -63,6 +63,10 @@ alter table public.assistido add column if not exists exp bigint not null defaul
 alter table public.assistido add column if not exists cash bigint not null default 0;
 alter table public.assistido add column if not exists extrato_cash_id bigint references public.extrato(id) on delete set null;
 
+-- extrato: cada 10 minutos de live vira UMA linha com Points, Cash e EXP juntos (pedido em 30/11/2026)
+alter table public.extrato add column if not exists cash bigint;
+alter table public.extrato add column if not exists exp bigint;
+
 -- 3) Level a partir da EXP (tabela do Tibia: level L precisa de 50/3 × ((L-1)³ − 3(L-1)² + 8(L-1)) de EXP)
 create or replace function public.level_da_exp(p_exp bigint)
 returns integer
@@ -172,24 +176,11 @@ begin
       set points = points + ganho, exp = exp + ganho_exp, gold_coins = gold_coins + ganho_cash
       where id = p_perfil;
 
-    -- no extrato fica uma linha só por live pra cada moeda, que vai somando
-    if a.extrato_id is null then
-      insert into public.extrato (perfil_id, moeda, quantidade, motivo)
-        values (p_perfil, 'points', ganho, 'Assistiu a live de ' || dia)
-        returning id into a.extrato_id;
-    else
-      update public.extrato set quantidade = quantidade + ganho where id = a.extrato_id;
-    end if;
-
-    if ganho_cash > 0 then
-      if a.extrato_cash_id is null then
-        insert into public.extrato (perfil_id, moeda, quantidade, motivo)
-          values (p_perfil, 'gold_coins', ganho_cash, 'Hunt na live de ' || dia)
-          returning id into a.extrato_cash_id;
-      else
-        update public.extrato set quantidade = quantidade + ganho_cash where id = a.extrato_cash_id;
-      end if;
-    end if;
+    -- no extrato: uma linha a cada 10 minutos, com Points, Cash e EXP juntos
+    insert into public.extrato (perfil_id, moeda, quantidade, cash, exp, motivo)
+      values (p_perfil, 'points', ganho, ganho_cash, ganho_exp,
+              'Live de ' || dia || ': 10 min assistidos'
+              || case when h.nome is not null then ' (' || h.nome || ')' else '' end);
   end if;
 
   update public.assistido

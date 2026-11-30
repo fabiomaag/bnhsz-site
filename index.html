@@ -338,6 +338,15 @@ body.pagina-conta main>section:not(#minha-conta){display:none}
 .mc-extrato li b.mais{color:#3ee6a0}
 .mc-extrato li b.menos{color:#ff8a9a}
 .mc-extrato li.vazio{color:var(--texto-suave);display:block}
+.mc-extrato{margin-bottom:12px}
+.mc-ext-valores{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px 16px;flex:none;max-width:60%}
+.mc-ext-exp i{font-style:normal;font:800 9.5px var(--f-texto);letter-spacing:.08em;padding:3px 5px;margin-right:6px;background:var(--roxo);color:#fff;vertical-align:2px}
+.mc-ext-pags{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 28px;font-size:13px;color:var(--texto-suave)}
+.mc-ext-pags[hidden]{display:none}
+.mc-ext-btn{background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);color:#fff;font:700 12px var(--f-texto);text-transform:uppercase;letter-spacing:.06em;padding:8px 14px;cursor:pointer}
+.mc-ext-btn:hover:not(:disabled){border-color:var(--magenta)}
+.mc-ext-btn:disabled{opacity:.35;cursor:default}
+@media (max-width:560px){.mc-extrato li{flex-direction:column;gap:6px}.mc-ext-valores{justify-content:flex-start;max-width:none}}
 .mc-futuro{color:var(--texto-suave);font-size:14.5px;margin-bottom:28px}
 .mc-futuro .tag{margin:0 8px 0 0}
 /* ===== Level da conta e Hunts ===== */
@@ -875,6 +884,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       <p class="mc-tempo" id="mc-tempo" hidden></p>
       <h3 class="mc-sub">Extrato</h3>
       <ul class="mc-extrato" id="mc-extrato"><li class="vazio">Nada por aqui ainda. Quando as recompensas começarem, tudo que você ganhar e gastar aparece nesta lista.</li></ul>
+      <div class="mc-ext-pags" id="mc-extrato-pags" hidden><button type="button" class="mc-ext-btn" id="mc-ext-ant">&lsaquo; Anterior</button><span id="mc-ext-pag">Página 1 de 1</span><button type="button" class="mc-ext-btn" id="mc-ext-prox">Próxima &rsaquo;</button></div>
       <div class="mc-hunts" id="mc-hunts">
         <div class="mc-hunts-topo"><h3 class="mc-sub">Hunts</h3><button class="mc-hunts-abrir" type="button" id="mc-hunts-abrir" aria-expanded="false" aria-controls="mc-hunts-janela"><img id="mc-hunt-img" src="mapa/sprites/rat.gif" alt="" width="40" height="40"><span><small>Caçando agora</small><span id="mc-hunt-nome">Rat e Cave Rat</span></span><span class="seta" aria-hidden="true">&#9656;</span></button></div>
         <div class="mc-hunts-janela" id="mc-hunts-janela" hidden>
@@ -1325,22 +1335,44 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 
   var NOMES={points:'Points',rubini_coins:'Rubini Coins',gold_coins:'Cash'};
   function comMoeda(elem,texto,moeda){elem.textContent='';var c=document.createElement('span');c.className=CLASSE_MOEDA[moeda]||'rc';c.setAttribute('aria-hidden','true');elem.appendChild(c);elem.appendChild(document.createTextNode(' '+texto))}
-  function extrato(lista){
-    var ul=$('mc-extrato');
-    if(!lista||!lista.length)return;
-    ul.textContent='';
-    lista.forEach(function(m){
-      var li=document.createElement('li'),sp=document.createElement('span'),sm=document.createElement('small'),b=document.createElement('b');
-      sp.textContent=m.motivo;
-      sm.textContent=new Date(m.criado_em).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'});
-      sp.appendChild(sm);
-      var q=Number(m.quantidade)||0;
-      var txt=(q>0?'+':'')+fmt(q)+' '+(NOMES[m.moeda]||m.moeda);
-      if(CLASSE_MOEDA[m.moeda])comMoeda(b,txt,m.moeda);else b.textContent=txt;
-      b.className=q<0?'menos':'mais';
-      li.appendChild(sp);li.appendChild(b);ul.appendChild(li);
+  var POR_PAGINA=10,extratoPag=0,extratoTotal=0,extratoNovo=true;
+  function carregarExtrato(pag){
+    if(!usuario)return;pag=Math.max(0,pag||0);
+    var de=pag*POR_PAGINA,ate=de+POR_PAGINA-1;
+    function pedir(cols){return sb.from('extrato').select(cols,{count:'exact'}).order('criado_em',{ascending:false}).order('id',{ascending:false}).range(de,ate)}
+    pedir(extratoNovo?'id,moeda,quantidade,cash,exp,motivo,criado_em':'id,moeda,quantidade,motivo,criado_em').then(function(r){
+      if(r.error&&extratoNovo){extratoNovo=false;carregarExtrato(pag);return}
+      if(!r.data)return;
+      if(!r.data.length&&pag>0){carregarExtrato(pag-1);return}
+      extratoPag=pag;extratoTotal=r.count||r.data.length;extrato(r.data);
     });
   }
+  function pedacoMoeda(q,moeda){
+    var sp=document.createElement('b');var txt=(q>0?'+':'')+fmt(q)+' '+(NOMES[moeda]||moeda);
+    if(CLASSE_MOEDA[moeda])comMoeda(sp,txt,moeda);else sp.textContent=txt;
+    sp.className=q<0?'menos':'mais';return sp;
+  }
+  function extrato(lista){
+    var ul=$('mc-extrato'),nav=$('mc-extrato-pags');
+    if(!lista||!lista.length){nav.hidden=true;return}
+    ul.textContent='';
+    lista.forEach(function(m){
+      var li=document.createElement('li'),sp=document.createElement('span'),sm=document.createElement('small'),dir=document.createElement('div');
+      sp.textContent=m.motivo;
+      sm.textContent=new Date(m.criado_em).toLocaleString('pt-BR',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+      sp.appendChild(sm);dir.className='mc-ext-valores';
+      var q=Number(m.quantidade)||0;
+      if(q||!(m.cash||m.exp))dir.appendChild(pedacoMoeda(q,m.moeda));
+      if(Number(m.cash))dir.appendChild(pedacoMoeda(Number(m.cash),'gold_coins'));
+      if(Number(m.exp)){var e=document.createElement('b');e.className='mais mc-ext-exp';e.innerHTML='<i>EXP</i>';e.appendChild(document.createTextNode('+'+fmt(Number(m.exp))));dir.appendChild(e)}
+      li.appendChild(sp);li.appendChild(dir);ul.appendChild(li);
+    });
+    var tot=Math.max(1,Math.ceil(extratoTotal/POR_PAGINA));
+    nav.hidden=tot<2;$('mc-ext-pag').textContent='Página '+(extratoPag+1)+' de '+tot;
+    $('mc-ext-ant').disabled=extratoPag<=0;$('mc-ext-prox').disabled=extratoPag>=tot-1;
+  }
+  $('mc-ext-ant').addEventListener('click',function(){carregarExtrato(extratoPag-1)});
+  $('mc-ext-prox').addEventListener('click',function(){carregarExtrato(extratoPag+1)});
 
   var usuario=null,admin=false,saldoRubini=0,saldoPoints=0,saldoGold=0;
 
@@ -1404,7 +1436,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       admin=r.data===true;$('lat-admin').hidden=!admin;
       if(location.hash==='#admin-resgates')abrirAdmin();
     });
-    sb.from('extrato').select('moeda,quantidade,motivo,criado_em').order('criado_em',{ascending:false}).limit(20).then(function(r){if(r.data)extrato(r.data)});
+    carregarExtrato(0);
     sb.rpc('meu_tempo_assistido').then(function(r){var t=r.data,el=$('mc-tempo');if(!t||!t.minutos_total){el.hidden=true;return}var h=Math.floor(t.minutos_total/60),m=t.minutos_total%60;el.innerHTML='Tempo assistido: <b>'+(h?h+'h ':'')+m+'min</b> em '+t.lives+(t.lives===1?' live':' lives');el.hidden=false});
     carregarUltimaContagem();desenharExt();carregarHunts();if(window.bnhDiaria)window.bnhDiaria();
   }
@@ -1559,7 +1591,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       $('mc-points').textContent=fmt(saldoPoints);$('br-points').textContent=fmt(saldoPoints);$('mc-rubini').textContent=fmt(saldoRubini);$('br-rubini').textContent=fmt(saldoRubini);
       $('lj-feito-txt').textContent=fmt(p.quantidade)+' Rubini Coins foram pro seu saldo do site (agora você tem '+fmt(saldoRubini)+'). Pra receber no jogo, peça o resgate e o BNH envia pro seu personagem.';
       $('lj-confirmar').hidden=true;$('lj-feito').hidden=false;desenharLoja();
-      sb.from('extrato').select('moeda,quantidade,motivo,criado_em').order('criado_em',{ascending:false}).limit(20).then(function(x){if(x.data)extrato(x.data)});
+      carregarExtrato(0);
     });
   });
   carregarPacotes();
@@ -1636,7 +1668,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       $('pj-feito-txt').textContent='Seu pedido do '+p.nome+' foi registrado. O BNH vai chamar você pela Twitch pra combinar a entrega.';
       $('pj-passo1').hidden=true;$('pj-feito').hidden=false;
       carregarPremios();desenharLoja();
-      sb.from('extrato').select('moeda,quantidade,motivo,criado_em').order('criado_em',{ascending:false}).limit(20).then(function(x){if(x.data)extrato(x.data)});
+      carregarExtrato(0);
     });
   });
   // abas da loja
@@ -1711,7 +1743,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       var x=r.data||{};presGanhou={moeda:x.moeda,quantidade:Number(x.quantidade)||0};season.abertos=x.dia||season.abertos+1;season.abriu_hoje=true;
       atualizarSaldos(x.points,x.rubini_coins,x.gold_coins);
       desenharSeason();
-      sb.from('extrato').select('moeda,quantidade,motivo,criado_em').order('criado_em',{ascending:false}).limit(20).then(function(e){if(e.data)extrato(e.data)});
+      carregarExtrato(0);
     },function(){presAbrindo=false;presErro='Não deu pra abrir agora. Tente de novo em alguns minutos.';desenharSeason()});
   }
   window.bnhDiaria=function(){presGanhou=null;presErro='';desenharSeason();carregarSeason()};
@@ -1792,7 +1824,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       saldoRubini=Number(r.data)||0;$('mc-rubini').textContent=fmt(saldoRubini);$('br-rubini').textContent=fmt(saldoRubini);desenharLoja();
       comMoeda($('rj-ok-txt'),fmt(q)+' Rubini Coins para '+nome+'. O BNH vai mandar no jogo, é só aguardar.');
       $('rj-pedido').hidden=true;$('rj-ok').hidden=false;
-      sb.from('extrato').select('moeda,quantidade,motivo,criado_em').order('criado_em',{ascending:false}).limit(20).then(function(x){if(x.data)extrato(x.data)});
+      carregarExtrato(0);
     }).finally(function(){rjEnviar.disabled=false;rjEnviar.textContent='Pedir resgate'});
   });
 
