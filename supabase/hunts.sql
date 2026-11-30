@@ -112,9 +112,8 @@ $$;
 revoke execute on function public.escolher_hunt(integer) from public, anon;
 grant execute on function public.escolher_hunt(integer) to authenticated;
 
--- 4b) Boosts da Loja (aba Leveling): mais EXP ou mais Cash durante as PRÓXIMAS 10 HORAS DE LIVE
---     do BNH (decidido em 30/11/2026). O tempo corre enquanto a live estiver aberta, assistindo ou não.
---     Fora da live o tempo fica parado. Dá pra ter as 4 ativas juntas: as porcentagens somam
+-- 4b) Boosts da Loja (aba Leveling): mais EXP ou mais Cash por 10 HORAS DE LIVE ASSISTIDA
+--     (decidido em 30/11/2026). O tempo só corre enquanto a pessoa ganha EXP assistindo a live. Dá pra ter as 4 ativas juntas: as porcentagens somam
 --     (EXP 50% + EXP 100% = +150% de EXP). Comprar de novo uma boost ativa soma mais 10 horas nela.
 --     Pra mudar preço ou porcentagem: troque os números aqui e rode o arquivo de novo.
 create table if not exists public.loja_boosts (
@@ -142,44 +141,19 @@ grant select on public.loja_boosts to anon, authenticated;
 drop policy if exists "Ver as boosts" on public.loja_boosts;
 create policy "Ver as boosts" on public.loja_boosts for select to anon, authenticated using (ativo);
 
--- "relógio de live": quanto tempo de live o BNH já fez no total (em minutos).
--- Cada live começa no horário da Twitch e vai até o último aviso da extensão de alguém assistindo.
-create table if not exists public.lives (
-  live_id text primary key,
-  inicio timestamptz not null,
-  ultimo_visto timestamptz not null
-);
-alter table public.lives enable row level security;
-revoke all on public.lives from anon, authenticated;
-
-create or replace function public.relogio_live()
-returns numeric
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select coalesce(sum(extract(epoch from (
-           case when l.ultimo_visto > now() - interval '7 minutes' then now() else l.ultimo_visto end
-           - l.inicio)) / 60), 0)
-  from public.lives l;
-$$;
-revoke execute on function public.relogio_live() from public, anon;
-
--- boosts de cada pessoa: vale até o relógio de live chegar em fim_relogio
+-- boosts que cada pessoa tem ativas (minutos de live assistida que ainda faltam)
 create table if not exists public.boosts_ativos (
   perfil_id uuid not null references public.perfis(id) on delete cascade,
   boost_id text not null references public.loja_boosts(id) on delete cascade,
-  fim_relogio numeric not null default 0,
+  minutos_restantes integer not null default 0 check (minutos_restantes >= 0),
   atualizado_em timestamptz not null default now(),
   primary key (perfil_id, boost_id)
 );
-alter table public.boosts_ativos add column if not exists fim_relogio numeric not null default 0;
-alter table public.boosts_ativos drop column if exists minutos_restantes;
+alter table public.boosts_ativos add column if not exists minutos_restantes integer not null default 0;
 alter table public.boosts_ativos enable row level security;
 revoke all on public.boosts_ativos from anon, authenticated;
 
--- minhas boosts ligadas e quantos minutos de live ainda faltam em cada uma
+-- minhas boosts ligadas e quantos minutos de live assistida ainda faltam em cada uma
 create or replace function public.minhas_boosts()
 returns table (boost_id text, minutos_restantes integer)
 language sql
@@ -187,9 +161,9 @@ stable
 security definer
 set search_path = ''
 as $$
-  select ba.boost_id, ceil(ba.fim_relogio - r.agora)::integer
-  from public.boosts_ativos ba, (select public.relogio_live() as agora) r
-  where ba.perfil_id = (select auth.uid()) and ba.fim_relogio > r.agora;
+  select ba.boost_id, ba.minutos_restantes
+  from public.boosts_ativos ba
+  where ba.perfil_id = (select auth.uid()) and ba.minutos_restantes > 0;
 $$;
 revoke execute on function public.minhas_boosts() from public, anon;
 grant execute on function public.minhas_boosts() to authenticated;
@@ -206,7 +180,6 @@ declare
   b public.loja_boosts;
   pf record;
   resta integer;
-  agora numeric := public.relogio_live();
 begin
   if eu is null then raise exception 'Entre com a Twitch primeiro'; end if;
   select * into b from public.loja_boosts where id = p_boost and ativo;
@@ -225,12 +198,12 @@ begin
   insert into public.extrato (perfil_id, moeda, quantidade, motivo)
     values (eu, b.moeda, -b.preco, 'Loja: ' || b.nome || ' (' || b.horas || 'h de live)');
 
-  insert into public.boosts_ativos (perfil_id, boost_id, fim_relogio, atualizado_em)
-    values (eu, b.id, agora + b.horas * 60, now())
+  insert into public.boosts_ativos (perfil_id, boost_id, minutos_restantes, atualizado_em)
+    values (eu, b.id, b.horas * 60, now())
     on conflict (perfil_id, boost_id) do update
-      set fim_relogio = greatest(public.boosts_ativos.fim_relogio, agora) + b.horas * 60,
+      set minutos_restantes = public.boosts_ativos.minutos_restantes + excluded.minutos_restantes,
           atualizado_em = now()
-    returning ceil(fim_relogio - agora)::integer into resta;
+    returning minutos_restantes into resta;
 
   select gold_coins, rubini_coins into pf from public.perfis where id = eu;
   return jsonb_build_object('boost', b.id, 'minutos_restantes', resta,
@@ -263,13 +236,6 @@ declare
   boost_cash integer := 0;
 begin
   select * into c from public.assista_config where id = 1;
-
-  -- relógio de live (pras boosts): marca que a live está aberta agora
-  if p_live_id is not null then
-    insert into public.lives (live_id, inicio, ultimo_visto)
-      values (p_live_id, coalesce(p_live_inicio, now()), now())
-      on conflict (live_id) do update set ultimo_visto = greatest(public.lives.ultimo_visto, now());
-  end if;
 
   insert into public.assistido (perfil_id, live_id, live_inicio)
     values (p_perfil, p_live_id, p_live_inicio)
@@ -306,14 +272,17 @@ begin
       ganho_cash := round(h.cash_bloco * (case when p_sub then coalesce(c.multiplicador_sub_hunt, 1) else 1 end)
                     * (case when a.falou_no_bloco then 1 + coalesce(c.bonus_chat_hunt_pct, 0) / 100.0 else 1 end));
     end if;
-    -- boosts compradas na Loja (ainda dentro das 10h de live): somam % de EXP e de Cash
+    -- boosts compradas na Loja: somam % de EXP e de Cash e gastam 10 min de cada boost ativa
     select coalesce(sum(lb.pct) filter (where lb.tipo = 'exp'), 0),
            coalesce(sum(lb.pct) filter (where lb.tipo = 'cash'), 0)
       into boost_exp, boost_cash
       from public.boosts_ativos ba join public.loja_boosts lb on lb.id = ba.boost_id
-      where ba.perfil_id = p_perfil and ba.fim_relogio > public.relogio_live();
+      where ba.perfil_id = p_perfil and ba.minutos_restantes > 0;
     ganho_exp  := round(ganho_exp  * (1 + boost_exp  / 100.0));
     ganho_cash := round(ganho_cash * (1 + boost_cash / 100.0));
+    update public.boosts_ativos
+      set minutos_restantes = greatest(0, minutos_restantes - c.minutos_por_bloco), atualizado_em = now()
+      where perfil_id = p_perfil and minutos_restantes > 0;
 
     a.falou_no_bloco := false;
     a.exp := a.exp + ganho_exp;

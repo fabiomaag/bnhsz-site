@@ -1090,7 +1090,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     </div>
     <div class="lj-aba" id="lj-aba-leveling" hidden>
     <h3 class="ext-h3">Boosts</h3>
-    <p class="lj-aviso lj-aviso-topo">Cada boost vale pelas <b>próximas 10 horas de live</b> do BNH, contando a partir da compra. O tempo corre enquanto a live estiver aberta, mesmo que você não esteja assistindo, e fica parado quando a live acaba. Dá pra ter as 4 ligadas ao mesmo tempo, e as porcentagens somam. Comprar de novo uma boost ativa soma mais 10 horas.</p>
+    <p class="lj-aviso lj-aviso-topo">Cada boost vale por <b>10 horas de live assistida</b>: o tempo só corre enquanto você está assistindo a live e ganhando EXP. Dá pra ter as 4 ligadas ao mesmo tempo, e as porcentagens somam. Comprar de novo uma boost ativa soma mais 10 horas.</p>
     <div class="lj-grade lj-grade-boosts" id="lj-boosts"><p class="lj-msg">Carregando as boosts…</p></div>
     <h3 class="ext-h3">Baús</h3>
     <div class="lj-grade lj-grade-baus">
@@ -1293,7 +1293,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       <h3 id="bj-tit">Comprar boost</h3>
       <p class="rj-sub">Confira antes de comprar. Essa compra não pode ser desfeita.</p>
       <div class="pj-premio bj-boost"><span class="bj-ico" id="bj-ico" aria-hidden="true"></span><div><b id="bj-nome">Boost</b><span><span class="rc gc" id="bj-moeda" aria-hidden="true"></span><span id="bj-preco">0</span></span></div></div>
-      <p class="dica">Vale pelas próximas 10 horas de live do BNH. Se você não estiver assistindo, o tempo corre do mesmo jeito. Depois da compra você fica com <b id="bj-sobra">0</b>.</p>
+      <p class="dica">Vale por 10 horas de live assistida: o tempo só corre enquanto você assiste. Depois da compra você fica com <b id="bj-sobra">0</b>.</p>
       <p class="mc-msg erro" id="bj-erro" role="alert"></p>
       <div class="botoes"><button class="btn btn-linha" type="button" id="bj-cancelar">Cancelar</button><button class="btn btn-verde" type="button" id="bj-ok">Confirmar compra</button></div>
     </div>
@@ -1766,7 +1766,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       carregarExtrato(0);
     });
   });
-  // ===== Loja > Leveling: boosts de EXP e Cash (próximas 10 horas de live do BNH) =====
+  // ===== Loja > Leveling: boosts de EXP e Cash (10 horas de live assistida) =====
   // Preço e porcentagem de verdade ficam no banco (tabela loja_boosts). Esta lista só aparece se o banco não responder.
   var BOOSTS_PADRAO=[{id:'exp-50',nome:'Boost Experiência 50%',tipo:'exp',pct:50,moeda:'gold_coins',preco:1000000,horas:10},{id:'exp-100',nome:'Boost Experiência 100%',tipo:'exp',pct:100,moeda:'gold_coins',preco:2000000,horas:10},{id:'cash-50',nome:'Boost Cash 50%',tipo:'cash',pct:50,moeda:'rubini_coins',preco:5,horas:10},{id:'cash-100',nome:'Boost Cash 100%',tipo:'cash',pct:100,moeda:'rubini_coins',preco:10,horas:10}];
   var boosts=null,meusBoosts={},boostEscolhido=null,bjJanela=$('boost-janela');
@@ -1790,7 +1790,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     var box=$('lv-boosts-lista');if(!box||!boosts)return;var lista=boosts.filter(function(b){return meusBoosts[b.id]>0});
     if(!lista.length){box.innerHTML='<p>Nenhuma boost ligada. <a class="mc-link" href="#loja" data-loja-aba="leveling">Ver boosts na Loja</a></p>';return}
     box.textContent='';var te=0,tc=0;
-    lista.forEach(function(b){if(b.tipo==='exp')te+=b.pct;else tc+=b.pct;var d=document.createElement('span');d.className='lv-bst';d.innerHTML='<i style="background-image:'+icoBoost(b)+'"></i><span><b>+'+b.pct+'% '+(b.tipo==='exp'?'EXP':'Cash')+'</b> · faltam '+horasMin(meusBoosts[b.id])+' de live</span>';box.appendChild(d)});
+    lista.forEach(function(b){if(b.tipo==='exp')te+=b.pct;else tc+=b.pct;var d=document.createElement('span');d.className='lv-bst';d.innerHTML='<i style="background-image:'+icoBoost(b)+'"></i><span><b>+'+b.pct+'% '+(b.tipo==='exp'?'EXP':'Cash')+'</b> · faltam '+horasMin(meusBoosts[b.id])+' de live assistida</span>';box.appendChild(d)});
     var t=document.createElement('p');t.className='lv-bst-total';t.style.cssText='flex-basis:100%;font-size:13px;color:var(--texto-suave)';t.textContent='Somando tudo: '+(te?'+'+te+'% de EXP':'')+(te&&tc?' e ':'')+(tc?'+'+tc+'% de Cash':'')+' em cada 10 minutos de live.';box.appendChild(t);
   }
   function desenharBoosts(){
@@ -1799,7 +1799,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     boosts.forEach(function(b){
       var cor=corBoost(b),ativa=meusBoosts[b.id]>0,c=document.createElement('article');
       c.className='lj-card lj-boost '+cor+(ativa?' ligada':'');
-      c.innerHTML='<span class="bst-ico bst-'+b.tipo+' '+cor+'" aria-hidden="true"></span><div class="lj-qtd"><b>+'+b.pct+'%</b><span>'+(b.tipo==='exp'?'Experiência':'Cash')+'</span></div><p class="bst-dura">Próximas '+b.horas+' horas de live</p><div class="lj-preco"><span class="'+(b.moeda==='gold_coins'?'rc gc':'rc')+'" aria-hidden="true"></span>'+fmt(b.preco)+' <small>'+nomeMoeda(b.moeda)+'</small></div><span class="bst-ativa">'+(ativa?'Ativa · faltam '+horasMin(meusBoosts[b.id]):'')+'</span>';
+      c.innerHTML='<span class="bst-ico bst-'+b.tipo+' '+cor+'" aria-hidden="true"></span><div class="lj-qtd"><b>+'+b.pct+'%</b><span>'+(b.tipo==='exp'?'Experiência':'Cash')+'</span></div><p class="bst-dura">'+b.horas+' horas de live assistida</p><div class="lj-preco"><span class="'+(b.moeda==='gold_coins'?'rc gc':'rc')+'" aria-hidden="true"></span>'+fmt(b.preco)+' <small>'+nomeMoeda(b.moeda)+'</small></div><span class="bst-ativa">'+(ativa?'Ativa · faltam '+horasMin(meusBoosts[b.id]):'')+'</span>';
       c.setAttribute('aria-label',b.nome);
       var bt=document.createElement('button');bt.type='button';bt.className='btn btn-roxo';var saldo=saldoDe(b.moeda);
       if(!usuario){bt.textContent='Entrar pra comprar';bt.onclick=login;c.appendChild(bt)}
@@ -1833,7 +1833,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       }
       var d=r.data||{};mostrarGold(d.gold_coins);saldoRubini=Number(d.rubini_coins)||0;$('mc-rubini').textContent=fmt(saldoRubini);$('br-rubini').textContent=fmt(saldoRubini);
       meusBoosts[b.id]=Number(d.minutos_restantes)||0;
-      $('bj-feito-txt').textContent=b.nome+' ligada! Ela vale pelas próximas '+horasMin(meusBoosts[b.id])+' de live do BNH. O tempo corre com a live aberta, então assista pra aproveitar.';
+      $('bj-feito-txt').textContent=b.nome+' ligada! Faltam '+horasMin(meusBoosts[b.id])+' de live assistida nela. O tempo só corre enquanto você assiste.';
       $('bj-passo1').hidden=true;$('bj-feito').hidden=false;desenharLoja();carregarExtrato(0);
     });
   });
