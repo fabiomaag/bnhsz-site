@@ -1316,7 +1316,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       else{
         var f=document.createElement('div'),falta=p.preco-saldoPoints,horas=Math.ceil(falta/60);
         f.className='lj-falta';
-        f.innerHTML='<div class="lj-barra"><i style="width:'+Math.max(2,Math.floor(saldoPoints/p.preco*100))+'%"></i></div><p>Faltam <b>'+fmt(falta)+'</b> Points (uns '+horas+(horas===1?' hora':' horas')+' de live)</p>';
+        f.innerHTML='<div class="lj-barra"><i style="width:'+Math.max(2,Math.floor(saldoPoints/p.preco*100))+'%"></i></div><p>Faltam <b>'+fmt(falta)+'</b> Points</p>';
         b.textContent='Points insuficientes';b.disabled=true;b.setAttribute('aria-disabled','true');f.appendChild(b);c.appendChild(f);
       }
       grade.appendChild(c);
@@ -1393,7 +1393,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       else{
         var f=document.createElement('div'),falta=p.preco-saldoPoints,horas=Math.ceil(falta/60);
         f.className='lj-falta';
-        f.innerHTML='<div class="lj-barra"><i style="width:'+Math.max(2,Math.floor(saldoPoints/p.preco*100))+'%"></i></div><p>Faltam <b>'+fmt(falta)+'</b> Points (uns '+fmt(horas)+(horas===1?' hora':' horas')+' de live)</p>';
+        f.innerHTML='<div class="lj-barra"><i style="width:'+Math.max(2,Math.floor(saldoPoints/p.preco*100))+'%"></i></div><p>Faltam <b>'+fmt(falta)+'</b> Points</p>';
         b.textContent='Points insuficientes';b.disabled=true;b.setAttribute('aria-disabled','true');f.appendChild(b);c.appendChild(f);
       }
       grade.appendChild(c);
