@@ -633,8 +633,9 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 .lj-topo p{color:var(--texto-suave);font-size:14.5px;max-width:520px}
 .lj-topo .btn{padding:12px 18px;font-size:13px}
 .lj-abas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
-.lj-abas span{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;font:800 12.5px var(--f-texto);text-transform:uppercase;letter-spacing:.08em;border:1px solid var(--roxo-sombra);color:var(--texto-suave)}
-.lj-abas span.on{background:var(--roxo);border-color:var(--roxo);color:#fff;box-shadow:0 0 18px rgba(135,0,255,.45)}
+.lj-abas span,.lj-abas button{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;font:800 12.5px var(--f-texto);text-transform:uppercase;letter-spacing:.08em;border:1px solid var(--roxo-sombra);color:var(--texto-suave)}
+.lj-abas button{background:none;cursor:pointer;transition:border-color .2s,color .2s}.lj-abas button:hover{border-color:var(--roxo-claro);color:#fff}
+.lj-abas .on,.lj-abas button.on{background:var(--roxo);border-color:var(--roxo);color:#fff;box-shadow:0 0 18px rgba(135,0,255,.45)}
 .lj-abas small{font-size:10px;padding:2px 6px;background:rgba(193,60,255,.18);color:var(--magenta-brilho)}
 .lj-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;margin-bottom:18px}
 .lj-card{position:relative;display:flex;flex-direction:column;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);padding:26px 20px 20px;overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s}
@@ -674,10 +675,33 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 .lj-troca b{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-titulo);font-weight:400;font-size:26px;line-height:1.1}
 .lj-troca em{font-style:normal;font-size:12.5px;color:var(--texto-suave);display:block}
 .lj-troca .seta{width:14px;height:14px;border-top:3px solid var(--magenta);border-right:3px solid var(--magenta);transform:rotate(45deg)}
+.lj-premio .lj-foto{position:relative;height:170px;margin:-26px -20px 16px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:1px solid var(--roxo-sombra)}
+.lj-premio .lj-foto img{max-width:88%;max-height:150px;object-fit:contain}
+.lj-premio .lj-foto.sem-foto{background:var(--fundo)}
+.lj-premio .lj-foto.sem-foto::after{content:"Foto do prêmio";font:800 11px var(--f-texto);letter-spacing:.14em;text-transform:uppercase;color:var(--texto-suave)}
+.lj-premio::before{display:none}
+.lj-premio .lj-nome{font-family:var(--f-titulo);font-weight:400;text-transform:uppercase;font-size:26px;line-height:1.05;text-align:center}
+.lj-premio .lj-full{font-size:12px;color:var(--texto-suave);text-align:center;margin-top:6px}
+.lj-premio .lj-estoque{text-align:center;font-size:12.5px;color:#3ee6a0;min-height:19px;margin-bottom:12px}
+.lj-premio.esgotado .lj-foto img{filter:grayscale(1);opacity:.6}
+.lj-premio.esgotado .lj-estoque{color:#ff6b7a}
+.lj-grade.lj-grade-premios{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+@media (max-width:560px){.lj-grade.lj-grade-premios{grid-template-columns:1fr}}
+.janela.pj{width:min(460px,calc(100vw - 32px))}
+.pj-premio{display:flex;align-items:center;gap:14px;background:var(--fundo);border:1px solid var(--roxo-sombra);padding:10px;margin-bottom:6px}
+.pj-premio img[hidden]{display:none}
+.pj-premio img{width:72px;height:56px;object-fit:contain;background:#fff;flex:none}
+.pj-premio b{display:block;font-family:var(--f-titulo);font-weight:400;text-transform:uppercase;font-size:20px;line-height:1.1}
+.pj-premio span{display:inline-flex;align-items:center;gap:6px;font:800 14px var(--f-texto);font-variant-numeric:tabular-nums}
+.ad-h3{font-family:var(--f-titulo);font-weight:400;text-transform:uppercase;font-size:30px;margin:44px 0 14px}
+.ad-end{font-size:13.5px;color:var(--texto-suave);line-height:1.5;margin:-4px 0 14px}
+.ad-rastreio{display:flex;gap:6px;margin-top:8px}
+.ad-rastreio input{flex:1;min-width:0;padding:9px 10px;background:var(--fundo);border:1px solid var(--roxo-sombra);color:#fff;font:600 14px var(--f-texto)}
+.st-enviado{background:rgba(62,230,160,.15);color:#3ee6a0}
 .lj-topo .btn[hidden],.lj-topo>div[hidden]{display:none}
 .mc-saldo .mc-loja{flex:none;padding:12px 18px;font-size:13px}
 @media (max-width:420px){.mc-saldo:not(.rubini){flex-wrap:wrap}.mc-saldo .mc-loja{width:100%;justify-content:center}}
-@media (max-width:560px){.lj-grade{grid-template-columns:1fr 1fr;gap:12px}.lj-card{padding:20px 12px 14px}.lj-pilha{height:72px}.lj-pilha .rc{width:46px;height:46px;margin:0 -10px}.lj-qtd b{font-size:42px}.lj-qtd span{font-size:14px}.lj-preco{font-size:15px;flex-wrap:wrap;gap:4px 6px}.lj-card .btn{padding:12px 10px;font-size:12px}.lj-selo{font-size:9px;padding:4px 8px}.lj-saldos b{font-size:26px}}
+@media (max-width:560px){.lj-premio .lj-foto{margin:-20px -12px 14px}.lj-grade{grid-template-columns:1fr 1fr;gap:12px}.lj-card{padding:20px 12px 14px}.lj-pilha{height:72px}.lj-pilha .rc{width:46px;height:46px;margin:0 -10px}.lj-qtd b{font-size:42px}.lj-qtd span{font-size:14px}.lj-preco{font-size:15px;flex-wrap:wrap;gap:4px 6px}.lj-card .btn{padding:12px 10px;font-size:12px}.lj-selo{font-size:9px;padding:4px 8px}.lj-saldos b{font-size:26px}}
 </style>
 </head>
 <body>
@@ -774,6 +798,9 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       <div class="ad-resumo"><div><small>Pendentes</small><b id="ad-n-pend">0</b></div><div><small>Rubini Coins a pagar</small><b id="ad-q-pend" class="rc-txt">0</b></div><div><small>Rubini Coins já pagas</small><b id="ad-q-pago" class="rc-txt">0</b></div></div>
       <div class="ad-filtros" role="group" aria-label="Mostrar"><button type="button" data-filtro="pendente" aria-pressed="true">Pendentes</button><button type="button" data-filtro="pago" aria-pressed="false">Pagos</button><button type="button" data-filtro="recusado" aria-pressed="false">Recusados</button><button type="button" data-filtro="todos" aria-pressed="false">Todos</button><button type="button" id="ad-atualizar" aria-pressed="false">Atualizar</button></div>
       <ul class="ad-lista" id="ad-lista"></ul>
+      <h3 class="ad-h3">Pedidos de prêmios</h3>
+      <p class="ad-end">Chame a pessoa pela Twitch pra combinar o endereço, envie o prêmio e depois marque como enviado. Se recusar, os Points voltam pra pessoa.</p>
+      <ul class="ad-lista" id="ad-premios"></ul>
     </div>
   </div>
 </section>
@@ -879,9 +906,15 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       <button class="btn btn-roxo" type="button" data-entrar id="lj-entrar">Entrar com a Twitch</button>
       <button class="btn btn-verde" type="button" id="lj-resgatar" hidden>Resgatar no jogo</button>
     </div>
-    <div class="lj-abas" aria-label="Categorias"><span class="on">Rubini Coins</span><span>Itens do jogo <small>Em breve</small></span><span>Prêmios <small>Em breve</small></span></div>
+    <div class="lj-abas" aria-label="Categorias"><button type="button" class="on" data-aba="rc" aria-pressed="true">Rubini Coins</button><button type="button" data-aba="premios" aria-pressed="false">Prêmios</button></div>
+    <div class="lj-aba" id="lj-aba-rc">
     <div class="lj-grade" id="lj-grade"><p class="lj-msg">Carregando a loja…</p></div>
     <p class="lj-aviso">Os pacotes maiores saem mais baratos. As Rubini Coins compradas ficam no seu saldo até você pedir o resgate na <a href="#minha-conta" class="mc-link">Minha conta</a>.</p>
+    </div>
+    <div class="lj-aba" id="lj-aba-premios" hidden>
+    <div class="lj-grade lj-grade-premios" id="lj-premios"><p class="lj-msg">Carregando os prêmios…</p></div>
+    <p class="lj-aviso">Prêmios de verdade, entregues na sua casa. Depois da troca o BNH chama você pela Twitch pra combinar o endereço e envia o prêmio. <b>A entrega é feita pelo BNH e pode levar alguns dias.</b></p>
+    </div>
     <h3 class="ext-h3">Como funciona</h3>
     <div class="passos lj-passos">
       <div class="passo"><h3><span class="rc pc" aria-hidden="true"></span>Junte Points</h3><p>Assista às lives com a <a class="mc-link" href="#extensao">extensão</a> ligada. São 10 Points a cada 10 minutos, 20 pra quem é sub.</p></div>
@@ -1064,6 +1097,24 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     </div>
   </form>
 </dialog>
+<dialog class="janela pj" id="premio-janela" aria-labelledby="pj-tit">
+  <form method="dialog" novalidate id="pj-form">
+    <div id="pj-passo1">
+      <h3 id="pj-tit">Trocar prêmio</h3>
+      <p class="rj-sub">Confira antes de trocar. Essa troca não pode ser desfeita.</p>
+      <div class="pj-premio"><img id="pj-img" alt=""><div><b id="pj-nome"></b><span><span class="rc pc" aria-hidden="true"></span><span id="pj-preco">0</span> Points</span></div></div>
+      <p class="dica">Depois da troca você fica com <b id="pj-sobra">0</b> Points.</p>
+      <p class="dica">Depois da troca o BNH chama você pela Twitch pra combinar a entrega. Fique de olho nas mensagens.</p>
+      <p class="mc-msg erro" id="pj-erro" role="alert"></p>
+      <div class="botoes"><button class="btn btn-linha" type="button" id="pj-cancelar">Cancelar</button><button class="btn btn-verde" type="button" id="pj-ok">Confirmar troca</button></div>
+    </div>
+    <div class="ok-box" id="pj-feito" hidden>
+      <b>Pedido feito!</b>
+      <p id="pj-feito-txt"></p>
+      <div class="botoes"><button class="btn btn-roxo" type="button" id="pj-fechar">Continuar na loja</button></div>
+    </div>
+  </form>
+</dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 (function(){
@@ -1238,6 +1289,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     var grade=$('lj-grade');if(!grade)return;
     $('lj-topo-fora').hidden=!!usuario;$('lj-topo-dentro').hidden=!usuario;$('lj-entrar').hidden=!!usuario;$('lj-resgatar').hidden=!usuario;
     $('lj-points').textContent=fmt(saldoPoints);$('lj-rubini').textContent=fmt(saldoRubini);
+    desenharPremios();
     if(!pacotes)return;
     grade.textContent='';
     var base=pacotes.reduce(function(m,p){var v=p.preco/p.quantidade;return m===null||v>m?v:m},null);
@@ -1289,6 +1341,85 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     });
   });
   carregarPacotes();
+
+  // ===== Loja > Prêmios: trocar Points por prêmios físicos =====
+  // Preço e estoque de verdade ficam no banco (tabela loja_premios). Esta lista só aparece se o banco não responder.
+  var PREMIOS_PADRAO=[
+    {id:'teclado-hyperx-mkw100',nome:'Teclado HyperX Alloy MKW100',descricao:'Teclado Mecânico Gamer HyperX Alloy MKW100, RGB, Switch Red, Full Size, US, Preto',imagem:'https://images.kabum.com.br/produtos/fotos/371586/teclado-mecanico-gamer-hyperx-alloy-mkw100-rgb-switch-red-full-size-us-preto-4p5e1aa-aba_1722882381_gg.jpg',preco:232000,estoque:1},
+    {id:'mouse-attack-shark-x11',nome:'Mouse Attack Shark X11',descricao:'Mouse Gamer sem Fio Attack Shark X11 com Base de Carregamento Magnético RGB, Tri-Mode, 22.000 DPI, 5 Botões, Preto',imagem:'https://images.kabum.com.br/produtos/fotos/904345/mouse-gamer-sem-fio-attack-shark-x11-com-dock-black_1767892101_gg.jpg',preco:137000,estoque:1}
+  ];
+  var premios=null,premioEscolhido=null,pjJanela=$('premio-janela');
+  function carregarPremios(){
+    sb.from('loja_premios').select('id,nome,descricao,imagem,preco,estoque,ordem').eq('ativo',true).order('ordem').then(function(r){
+      premios=(r.data&&r.data.length)?r.data:PREMIOS_PADRAO;desenharPremios();
+    },function(){premios=PREMIOS_PADRAO;desenharPremios()});
+  }
+  function fotoPremio(src,alt){
+    var box=document.createElement('div');box.className='lj-foto';
+    if(!src){box.classList.add('sem-foto');return box}
+    var i=document.createElement('img');i.alt=alt||'';i.loading='lazy';i.referrerPolicy='no-referrer';i.src=src;
+    i.onerror=function(){i.remove();box.classList.add('sem-foto')};box.appendChild(i);return box;
+  }
+  function desenharPremios(){
+    var grade=$('lj-premios');if(!grade||!premios)return;
+    grade.textContent='';
+    premios.forEach(function(p){
+      var esgotado=p.estoque!=null&&p.estoque<1;
+      var c=document.createElement('article');c.className='lj-card lj-premio'+(esgotado?' esgotado':'');
+      c.appendChild(fotoPremio(p.imagem,p.nome));
+      var n=document.createElement('div');n.className='lj-nome';n.textContent=p.nome;c.appendChild(n);
+      if(p.descricao){var d=document.createElement('p');d.className='lj-full';d.textContent=p.descricao;c.appendChild(d)}
+      var pr=document.createElement('div');pr.className='lj-preco';pr.innerHTML='<span class="rc pc" aria-hidden="true"></span>'+fmt(p.preco)+' <small>Points</small>';c.appendChild(pr);
+      var e=document.createElement('p');e.className='lj-estoque';
+      e.textContent=esgotado?'Esgotado':p.estoque==null?'':p.estoque===1?'Só 1 unidade':'Restam '+fmt(p.estoque)+' unidades';c.appendChild(e);
+      var b=document.createElement('button');b.type='button';b.className='btn btn-roxo';
+      if(esgotado){b.textContent='Esgotado';b.disabled=true;c.appendChild(b)}
+      else if(!usuario){b.textContent='Entrar pra trocar';b.onclick=login;c.appendChild(b)}
+      else if(saldoPoints>=p.preco){b.textContent='Trocar';b.onclick=function(){abrirPremio(p)};c.appendChild(b)}
+      else{
+        var f=document.createElement('div'),falta=p.preco-saldoPoints,horas=Math.ceil(falta/60);
+        f.className='lj-falta';
+        f.innerHTML='<div class="lj-barra"><i style="width:'+Math.max(2,Math.floor(saldoPoints/p.preco*100))+'%"></i></div><p>Faltam <b>'+fmt(falta)+'</b> Points (uns '+fmt(horas)+(horas===1?' hora':' horas')+' de live)</p>';
+        b.textContent='Points insuficientes';b.disabled=true;b.setAttribute('aria-disabled','true');f.appendChild(b);c.appendChild(f);
+      }
+      grade.appendChild(c);
+    });
+  }
+  function abrirPremio(p){
+    premioEscolhido=p;$('pj-passo1').hidden=false;$('pj-feito').hidden=true;$('pj-erro').textContent='';
+    var img=$('pj-img');img.onerror=function(){img.hidden=true};if(p.imagem){img.hidden=false;img.src=p.imagem}else img.hidden=true;
+    $('pj-nome').textContent=p.nome;$('pj-preco').textContent=fmt(p.preco);$('pj-sobra').textContent=fmt(saldoPoints-p.preco);
+    $('pj-ok').disabled=false;$('pj-ok').textContent='Confirmar troca';
+    if(pjJanela.showModal)pjJanela.showModal();else pjJanela.setAttribute('open','');
+  }
+  function fecharPremio(){if(pjJanela.close)pjJanela.close();else pjJanela.removeAttribute('open')}
+  $('pj-cancelar').addEventListener('click',fecharPremio);
+  $('pj-fechar').addEventListener('click',fecharPremio);
+  pjJanela.addEventListener('click',function(e){if(e.target===pjJanela)fecharPremio()});
+  $('pj-ok').addEventListener('click',function(){
+    var p=premioEscolhido,bt=$('pj-ok');if(!p)return;
+    bt.disabled=true;bt.textContent='Trocando…';$('pj-erro').textContent='';
+    sb.rpc('trocar_premio',{p_premio:p.id}).then(function(r){
+      if(r.error){
+        var m=r.error.message||'';
+        $('pj-erro').textContent=/insuficientes/.test(m)?'Você não tem Points suficientes pra esse prêmio.':/esgotado/.test(m)?'Esse prêmio acabou de esgotar.':/não está à venda/.test(m)?'Esse prêmio saiu da loja. Atualize a página.':/Entre com/.test(m)?'Sua sessão acabou. Entre com a Twitch de novo.':'Não deu pra trocar agora. Tente de novo em alguns minutos.';
+        bt.disabled=false;bt.textContent='Confirmar troca';if(/esgotado|não está/.test(m))carregarPremios();return;
+      }
+      var d=r.data||{};saldoPoints=Number(d.points)||0;
+      $('mc-points').textContent=fmt(saldoPoints);$('br-points').textContent=fmt(saldoPoints);
+      $('pj-feito-txt').textContent='Seu pedido do '+p.nome+' foi registrado. O BNH vai chamar você pela Twitch pra combinar a entrega.';
+      $('pj-passo1').hidden=true;$('pj-feito').hidden=false;
+      carregarPremios();desenharLoja();
+      sb.from('extrato').select('moeda,quantidade,motivo,criado_em').order('criado_em',{ascending:false}).limit(20).then(function(x){if(x.data)extrato(x.data)});
+    });
+  });
+  // abas da loja
+  [].forEach.call(document.querySelectorAll('.lj-abas [data-aba]'),function(b){
+    b.addEventListener('click',function(){
+      [].forEach.call(document.querySelectorAll('.lj-abas [data-aba]'),function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false');$('lj-aba-'+x.dataset.aba).hidden=!on});
+    });
+  });
+  carregarPremios();
 
   // ===== Recompensas diárias: season mensal (calendário da barra) =====
   // Os prêmios e as regras de verdade ficam no banco (seasons, season_premios, minha_season, abrir_presente).
@@ -1483,7 +1614,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   function carregarPedidos(){
     sb.from('resgates').select('id,twitch_login,nome,personagem,quantidade,status,criado_em,resolvido_em').order('criado_em',{ascending:false}).limit(500).then(function(r){
       if(r.error){$('ad-aviso').textContent='Não deu pra carregar os pedidos. Atualize a página.';$('ad-aviso').hidden=false;return}
-      pedidos=r.data||[];$('ad-aviso').hidden=true;$('ad-painel').hidden=false;desenharAdmin();
+      pedidos=r.data||[];$('ad-aviso').hidden=true;$('ad-painel').hidden=false;desenharAdmin();carregarPedidosPremio();
     });
   }
   function abrirAdmin(){
@@ -1500,6 +1631,48 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     });
   });
   $('ad-atualizar').addEventListener('click',carregarPedidos);
+
+  // ===== página do admin: pedidos de prêmios =====
+  var pedidosPremio=[],ST_PR={pendente:'Pendente',enviado:'Enviado',recusado:'Recusado'};
+  function desenharAdminPremios(){
+    var ul=$('ad-premios');ul.textContent='';
+    var lista=pedidosPremio.filter(function(p){return filtro==='todos'||p.status===filtro||(filtro==='pago'&&p.status==='enviado')});
+    if(!lista.length){ul.appendChild(el('li','vazio',filtro==='pendente'?'Nenhum prêmio esperando envio.':'Nada por aqui.'));return}
+    lista.forEach(function(p){
+      var li=el('li'),esq=el('div');
+      esq.appendChild(el('span','ad-pers',p.premio_nome));
+      esq.appendChild(el('span','ad-info','Twitch: '+(p.twitch_login||p.apelido||'?')+' · pedido em '+dataHora(p.criado_em)+(p.resolvido_em?' · resolvido em '+dataHora(p.resolvido_em):'')+(p.rastreio?' · rastreio '+p.rastreio:'')));
+      if(p.twitch_login){var lk=el('a','mc-link','Abrir o perfil na Twitch');lk.href='https://www.twitch.tv/'+encodeURIComponent(p.twitch_login);lk.target='_blank';lk.rel='noopener';esq.appendChild(lk)}
+      var qtd=el('div','ad-qtd',fmt(p.preco));qtd.appendChild(el('small',null,'Points'));
+      var acoes=el('div','ad-acoes');acoes.appendChild(el('span','st st-'+p.status,ST_PR[p.status]||p.status));
+      if(p.status==='pendente'){
+        var rast=el('div','ad-rastreio'),inp=el('input');inp.placeholder='Código de rastreio (opcional)';inp.maxLength=40;rast.appendChild(inp);
+        var env=el('button','btn btn-verde','Marcar como enviado'),rec=el('button','btn btn-vermelho','Recusar');
+        env.type=rec.type='button';
+        env.addEventListener('click',function(){marcarPremio(p,'enviado',inp.value,[env,rec])});
+        rec.addEventListener('click',function(){
+          if(rec.dataset.certeza!=='1'){rec.dataset.certeza='1';rec.textContent='Confirmar recusa (devolve os Points)';return}
+          marcarPremio(p,'recusado','',[env,rec]);
+        });
+        acoes.appendChild(rast);acoes.appendChild(env);acoes.appendChild(rec);
+      }
+      li.appendChild(esq);li.appendChild(qtd);li.appendChild(acoes);ul.appendChild(li);
+    });
+  }
+  function marcarPremio(p,status,rastreio,bts){
+    bts.forEach(function(b){b.disabled=true});
+    sb.rpc('marcar_premio',{p_id:p.id,p_status:status,p_rastreio:rastreio||null}).then(function(r){
+      if(r.error){bts.forEach(function(b){b.disabled=false});alertaAdmin(r.error.message==='Esse pedido já foi resolvido'?'Esse pedido já tinha sido resolvido.':'Não deu pra salvar. Tente de novo.');carregarPedidosPremio();return}
+      p.status=status;p.rastreio=rastreio||null;p.resolvido_em=new Date().toISOString();desenharAdminPremios();
+    });
+  }
+  function carregarPedidosPremio(){
+    sb.from('premio_pedidos').select('*').order('criado_em',{ascending:false}).limit(500).then(function(r){
+      pedidosPremio=(r&&r.data)||[];desenharAdminPremios();
+    },function(){});
+  }
+  $('ad-atualizar').addEventListener('click',carregarPedidosPremio);
+  [].forEach.call(document.querySelectorAll('[data-filtro]'),function(b){b.addEventListener('click',desenharAdminPremios)});
 
   sb.auth.onAuthStateChange(function(evento,sessao){
     setTimeout(function(){
