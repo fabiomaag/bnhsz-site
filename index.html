@@ -339,18 +339,16 @@ body.pagina-conta main>section:not(#minha-conta){display:none}
 .mc-extrato li.vazio{color:var(--texto-suave);display:block}
 .mc-futuro{color:var(--texto-suave);font-size:14.5px;margin-bottom:28px}
 .mc-futuro .tag{margin:0 8px 0 0}
-/* ===== Status do farm (Minha conta) ===== */
-.mc-topo{display:grid;grid-template-columns:auto minmax(0,620px);gap:28px 56px;align-items:center;margin-bottom:28px}
-.mc-topo .cabeca{margin-bottom:28px}
-.mc-topo .mc-perfil{margin-bottom:0}
-.mc-status{position:relative;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);border-left:3px solid var(--roxo);padding:18px 20px 8px;min-width:0}
-.mc-status[hidden],.mc-perfil[hidden]{display:none!important}
-.ms-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
-.ms-tit{font-family:var(--f-titulo);font-weight:400;text-transform:uppercase;font-size:24px;line-height:1;letter-spacing:.01em}
-.ms-geral{font:800 11px var(--f-texto);letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;background:rgba(193,60,255,.14);color:var(--magenta-brilho)}
+/* ===== Status do farm (botão na barra de cima) ===== */
+.br-farm::after{content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:#6b5878}
+.br-farm.ok::after{background:#3ee6a0;box-shadow:0 0 8px #3ee6a0}
+.br-farm.falta::after{background:#ff4d5e;box-shadow:0 0 8px #ff4d5e;animation:br-pisca 1.5s ease-in-out infinite}
+.br-farm.aviso::after{background:#ffc83d;box-shadow:0 0 8px #ffc83d}
+.br-farm-pop{width:420px}
+.ms-geral{display:inline-block;margin:8px 0 6px;font:800 11px var(--f-texto);letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;background:rgba(193,60,255,.14);color:var(--magenta-brilho)}
 .ms-geral.ok{background:rgba(62,230,160,.14);color:#3ee6a0}
 .ms-geral.falta{background:rgba(255,77,94,.14);color:#ff7a88}
-.ms-lista{list-style:none;margin:0;padding:0}
+.ms-lista,.nav .ms-lista{display:block;list-style:none;margin:0;padding:0}
 .ms-lista li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--roxo-sombra)}
 .ms-lista li:first-child{border-top:none}
 .ms-bola{flex:none;width:12px;height:12px;border-radius:50%;background:#6b5878}
@@ -359,12 +357,11 @@ body.pagina-conta main>section:not(#minha-conta){display:none}
 .ms-lista li.aviso .ms-bola{background:#ffc83d;box-shadow:0 0 10px rgba(255,200,61,.7)}
 .ms-lista li.ok.vivo .ms-bola{animation:ms-pulso 1.6s ease-in-out infinite}
 @keyframes ms-pulso{50%{box-shadow:0 0 2px rgba(62,230,160,.4)}}
-.ms-txt{flex:1;min-width:0;font-size:14.5px;font-weight:700;line-height:1.3}
-.ms-txt small{display:block;font-weight:500;font-size:12.5px;color:var(--texto-suave);margin-top:2px}
-.ms-lista .btn{flex:none;padding:8px 14px;font-size:11.5px}
-@media (prefers-reduced-motion:reduce){.ms-lista li.ok.vivo .ms-bola{animation:none}}
-@media (max-width:899px){.mc-topo{grid-template-columns:minmax(0,1fr);gap:24px}}
-@media (max-width:480px){.mc-status{padding:16px 14px 6px}.ms-lista li{flex-wrap:wrap}.ms-lista .btn{margin-left:24px}}
+.ms-txt{flex:1;min-width:0;font-size:14px;font-weight:700;line-height:1.3;color:var(--branco)}
+.ms-txt small{display:block;font-weight:500;font-size:12px;color:var(--texto-suave);margin-top:2px}
+.ms-lista .btn,.nav .ms-lista a.btn{color:#fff;flex:none;padding:8px 12px;font-size:11px;gap:6px}
+@media (prefers-reduced-motion:reduce){.ms-lista li.ok.vivo .ms-bola,.br-farm.falta::after{animation:none}}
+@media (max-width:560px){.nav .br-pop.br-farm-pop{top:124px;max-height:calc(100vh - 136px)}.br-faixa .br-farm{flex:none;width:34px;height:34px}.br-faixa .br-farm::after{top:5px;right:5px}}
 /* ===== foto de perfil, resgate e admin ===== */
 .mc-foto-box{position:relative;width:76px;height:76px;flex:none}
 .mc-foto-vazia{width:76px;height:76px;display:grid;place-items:center;border:3px solid var(--magenta);background:var(--roxo-profundo);font:400 34px var(--f-titulo);box-shadow:0 0 22px rgba(193,60,255,.45)}
@@ -776,6 +773,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 
 <div class="barra" id="barra">
   <div class="br-atalhos" id="br-atalhos">
+  <button class="br-ico br-farm" type="button" id="br-farm" aria-expanded="false" aria-controls="br-farm-pop" aria-label="Status do farm" title="Status do farm: está tudo certo pra ganhar Points?"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h4l2.5-6 4 12 2.5-6h6"/></svg></button>
   <a class="br-live" id="br-live" href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener" title="Live off: abrir o canal na Twitch"><i class="br-bola" aria-hidden="true"></i><span>Live <small id="br-live-txt">off</small></span></a>
   <a class="br-loja" href="#loja" title="Abrir a loja"><span class="rc lc" aria-hidden="true"></span><span>Loja</span></a>
   </div>
@@ -789,6 +787,11 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     <a class="br-saldo" href="#minha-conta" title="Seus saldos (abrir Minha conta)"><span class="rc pc" aria-hidden="true"></span><b id="br-points">0</b><span class="sr">Points</span><i class="br-sep" aria-hidden="true"></i><span class="rc" aria-hidden="true"></span><b id="br-rubini">0</b><span class="sr">Rubini Coins</span><i class="br-sep" aria-hidden="true"></i><span class="rc gc" aria-hidden="true"></span><b id="br-gold">0</b><span class="sr">Cash</span></a>
     <a class="br-foto" href="#minha-conta" aria-label="Minha conta" title="Minha conta"><img id="br-foto" alt="" hidden><span id="br-inicial">?</span></a>
     <button class="br-ico br-sair" type="button" id="br-sair" aria-label="Sair da conta" title="Sair da conta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></button>
+  </div>
+  <div class="br-pop br-farm-pop" id="br-farm-pop" hidden>
+    <span class="br-script">Seu</span><h3>Status do farm</h3>
+    <span class="ms-geral" id="ms-geral">Conferindo…</span>
+    <ul class="ms-lista" id="ms-lista"></ul>
   </div>
   <div class="br-pop" id="br-pop" hidden>
     <span class="br-script">Recompensas</span><h3>Diárias</h3>
@@ -813,21 +816,13 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 <main id="conteudo">
 <section class="bloco" id="minha-conta" aria-labelledby="mc-tit">
   <div class="wrap">
-    <div class="mc-topo">
-      <div class="mc-esq">
-        <div class="cabeca"><span class="script">Minha</span><h2 class="titulo" id="mc-tit">Conta</h2></div>
-        <div class="mc-perfil" id="mc-perfil" hidden><div class="mc-foto-box"><img id="mc-foto" alt="Sua foto de perfil" width="76" height="76" hidden><span class="mc-foto-vazia" id="mc-foto-vazia" aria-hidden="true">?</span></div><div><b id="mc-nome">viewer</b><small id="mc-login"></small><div class="mc-foto-acoes"><button class="mc-link" type="button" id="mc-trocar-foto">Trocar foto</button><button class="mc-link" type="button" id="mc-foto-twitch" hidden>Usar a foto da Twitch</button></div><input type="file" id="mc-arquivo" accept="image/jpeg,image/png,image/webp" hidden><p class="mc-msg" id="mc-foto-msg" role="status"></p></div></div>
-      </div>
-      <aside class="mc-status" id="mc-status" aria-labelledby="ms-tit" hidden>
-        <div class="ms-topo"><h3 class="ms-tit" id="ms-tit">Status do farm</h3><span class="ms-geral" id="ms-geral">Conferindo…</span></div>
-        <ul class="ms-lista" id="ms-lista"></ul>
-      </aside>
-    </div>
+    <div class="cabeca"><span class="script">Minha</span><h2 class="titulo" id="mc-tit">Conta</h2></div>
     <div class="mc-fora" id="mc-fora">
       <p id="mc-fora-txt">Entre com a sua conta da Twitch pra ver seus Points e Rubini Coins. Não precisa criar cadastro.</p>
       <button class="btn btn-roxo" type="button" data-entrar>Entrar com a Twitch</button>
     </div>
     <div id="mc-dentro" hidden>
+      <div class="mc-perfil"><div class="mc-foto-box"><img id="mc-foto" alt="Sua foto de perfil" width="76" height="76" hidden><span class="mc-foto-vazia" id="mc-foto-vazia" aria-hidden="true">?</span></div><div><b id="mc-nome">viewer</b><small id="mc-login"></small><div class="mc-foto-acoes"><button class="mc-link" type="button" id="mc-trocar-foto">Trocar foto</button><button class="mc-link" type="button" id="mc-foto-twitch" hidden>Usar a foto da Twitch</button></div><input type="file" id="mc-arquivo" accept="image/jpeg,image/png,image/webp" hidden><p class="mc-msg" id="mc-foto-msg" role="status"></p></div></div>
       <div class="mc-saldos">
         <article class="mc-saldo"><span class="rc rc-48 pc" aria-hidden="true"></span><div><small>Points</small><b id="mc-points">0</b><p>Ganhos assistindo as lives</p></div><a class="btn btn-roxo mc-loja" href="#loja">Loja</a></article>
         <article class="mc-saldo rubini"><span class="rc rc-48" aria-hidden="true"></span><div><small>Rubini Coins</small><b id="mc-rubini">0</b><p>Resgate quando quiser</p></div><button class="btn btn-verde mc-resgatar" type="button" id="mc-resgatar">Resgatar</button></article>
@@ -1189,7 +1184,13 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     function confere(){fetch('/api/status',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){poe(!!j.aoVivo)}).catch(function(){if(window.bnhLiveOn===undefined){window.bnhLiveOn=null;if(window.bnhStatus)window.bnhStatus()}})}
     confere();setInterval(confere,60000);
   })();
-  function popCal(abrir){brPop.hidden=!abrir;brCal.setAttribute('aria-expanded',abrir?'true':'false');if(abrir&&window.bnhDiaria)window.bnhDiaria()}
+  var brFarm=$('br-farm'),brFarmPop=$('br-farm-pop');
+  function popFarm(abrir){brFarmPop.hidden=!abrir;brFarm.setAttribute('aria-expanded',abrir?'true':'false');if(abrir){if(!brPop.hidden)popCal(false);if(window.bnhStatusAbrir)window.bnhStatusAbrir()}}
+  brFarm.addEventListener('click',function(e){e.stopPropagation();popFarm(brFarmPop.hidden)});
+  brFarmPop.addEventListener('click',function(e){e.stopPropagation()});
+  document.addEventListener('click',function(e){if(!brFarmPop.hidden&&!brFarmPop.contains(e.target))popFarm(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!brFarmPop.hidden){popFarm(false);brFarm.focus()}});
+  function popCal(abrir){if(abrir&&!brFarmPop.hidden)popFarm(false);brPop.hidden=!abrir;brCal.setAttribute('aria-expanded',abrir?'true':'false');if(abrir&&window.bnhDiaria)window.bnhDiaria()}
   brCal.addEventListener('click',function(e){e.stopPropagation();popCal(brPop.hidden)});
   brPop.addEventListener('click',function(e){e.stopPropagation()});
   document.addEventListener('click',function(e){if(!brPop.hidden&&!brPop.contains(e.target))popCal(false)});
@@ -1238,7 +1239,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   $('sair').addEventListener('click',sair);$('br-sair').addEventListener('click',sair);
 
   function mostrarDeslogado(){
-    dentro.hidden=true;fora.hidden=false;setTimeout(desenharLoja);barra.querySelector('.br-dentro').hidden=true;barra.querySelector('.br-fora').hidden=false;mcDentro.hidden=true;mcFora.hidden=false;$('mc-perfil').hidden=true;$('mc-status').hidden=true;usuario=null;ultimaContagem=null;$('mc-tempo').hidden=true;setTimeout(desenharExt);$('mc-foto-msg').textContent='';admin=false;$('lat-admin').hidden=true;$('ad-aviso').textContent='Entre com a conta da Twitch do BNH pra ver os pedidos.';$('ad-aviso').hidden=false;$('ad-painel').hidden=true;
+    dentro.hidden=true;fora.hidden=false;setTimeout(desenharLoja);barra.querySelector('.br-dentro').hidden=true;barra.querySelector('.br-fora').hidden=false;mcDentro.hidden=true;mcFora.hidden=false;usuario=null;ultimaContagem=null;setTimeout(desenharStatus);$('mc-tempo').hidden=true;setTimeout(desenharExt);$('mc-foto-msg').textContent='';admin=false;$('lat-admin').hidden=true;$('ad-aviso').textContent='Entre com a conta da Twitch do BNH pra ver os pedidos.';$('ad-aviso').hidden=false;$('ad-painel').hidden=true;
     botoesEntrar.forEach(function(b){b.disabled=false});
     if(window.bnhDiaria)window.bnhDiaria();
   }
@@ -1289,7 +1290,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   function mostrarLogado(sessao){
     var u=sessao.user,md=u.user_metadata||{};usuario=u;$('mc-foto-msg').textContent='';
     preencher(md.nickname||md.slug||md.name||'viewer',md.name||'',md.avatar_url||md.picture||'',0,0);
-    fora.hidden=true;dentro.hidden=false;barra.querySelector('.br-fora').hidden=true;barra.querySelector('.br-dentro').hidden=false;mcFora.hidden=true;mcDentro.hidden=false;$('mc-perfil').hidden=false;$('mc-status').hidden=false;
+    fora.hidden=true;dentro.hidden=false;barra.querySelector('.br-fora').hidden=true;barra.querySelector('.br-dentro').hidden=false;mcFora.hidden=true;mcDentro.hidden=false;
     sb.from('perfis').select('*').eq('id',u.id).maybeSingle().then(function(r){
       if(r.data){var p=r.data;preencher(p.nome||$('mc-nome').textContent,p.twitch_login||md.name||'',p.foto_url||md.avatar_url||'',p.points,p.rubini_coins);mostrarGold(p.gold_coins)}
     });
@@ -1339,15 +1340,17 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       ultimaContagem=(r.data&&r.data[0]&&r.data[0].ultimo_aviso)?new Date(r.data[0].ultimo_aviso):false;desenharStatus();
     });
   }
-  setInterval(function(){if(usuario&&location.hash==='#minha-conta')carregarUltimaContagem()},60000);
+  setInterval(function(){if(usuario)carregarUltimaContagem()},120000);
+  window.bnhStatusAbrir=function(){carregarUltimaContagem();window.postMessage({tipo:'bnh-pergunta'},location.origin);desenharStatus()};
   function haQuanto(d){var m=Math.max(0,Math.round((Date.now()-d.getTime())/60000));if(m<1)return 'agora há pouco';if(m<60)return 'há '+m+(m===1?' minuto':' minutos');var h=Math.round(m/60);if(h<24)return 'há '+h+(h===1?' hora':' horas');var dd=Math.round(h/24);return 'há '+dd+(dd===1?' dia':' dias')}
   function mesmoDono(){if(!ext.nome)return true;var n=ext.nome.toLowerCase(),a=($('mc-nome').textContent||'').toLowerCase(),b=($('mc-login').textContent||'').replace('twitch.tv/','').toLowerCase();return n===a||n===b}
   function desenharStatus(){
-    var ul=$('ms-lista');if(!ul||!usuario)return;
+    var ul=$('ms-lista');if(!ul)return;
     var celular=window.matchMedia('(pointer:coarse)').matches&&!window.matchMedia('(pointer:fine)').matches;
     var live=window.bnhLiveOn,itens=[],falta=0;
     // 1) conta
-    itens.push({c:'ok',t:'Conta logada com a Twitch',s:'Entrou como '+($('mc-nome').textContent||'viewer')});
+    if(usuario)itens.push({c:'ok',t:'Conta logada com a Twitch',s:'Entrou como '+($('mc-nome').textContent||'viewer')});
+    else{falta++;itens.push({c:'erro',t:'Conta não logada',s:'Entre no site com a sua conta da Twitch.',b:{txt:'Entrar',fn:login}})}
     // 2) extensão instalada
     if(ext.instalada)itens.push({c:'ok',t:'Extensão instalada',s:'Está funcionando neste navegador'});
     else if(!extRespondeu)itens.push({c:'',t:'Extensão instalada',s:'Conferindo…'});
@@ -1355,6 +1358,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     else{falta++;itens.push({c:'erro',t:'Extensão não encontrada',s:'Instale no Chrome e depois recarregue esta página.',b:{txt:'Instalar',href:EXT_LOJA||'#extensao'}})}
     // 3) extensão conectada
     if(!ext.instalada){falta++;itens.push({c:extRespondeu?'erro':'',t:'Extensão conectada à sua conta',s:extRespondeu?'Primeiro instale a extensão.':'Conferindo…'})}
+    else if(!usuario){falta++;itens.push({c:'erro',t:'Extensão conectada à sua conta',s:'Primeiro entre com a Twitch.'})}
     else if(!ext.conectada){falta++;itens.push({c:'erro',t:'Extensão não conectada',s:'Falta ligar a extensão à sua conta do site.',b:{txt:extConectando?'Conectando…':'Conectar',fn:conectarExt,off:extConectando}})}
     else if(!mesmoDono()){falta++;itens.push({c:'aviso',t:'Extensão em outra conta',s:'Ela está conectada na conta de '+ext.nome+'.',b:{txt:'Usar esta conta',fn:conectarExt,off:extConectando}})}
     else itens.push({c:'ok',t:'Extensão conectada à sua conta',s:'Os Points caem nesta conta'});
@@ -1364,7 +1368,8 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     else itens.push({c:'',t:'Live do BNH',s:'Conferindo…'});
     // 5) último tempo contado
     var recente=ultimaContagem&&(Date.now()-ultimaContagem.getTime()<12*60000);
-    if(ultimaContagem===null)itens.push({c:'',t:'Último tempo contado',s:'Conferindo…'});
+    if(!usuario)itens.push({c:'',t:'Último tempo contado',s:'Entre com a Twitch pra ver.'});
+    else if(ultimaContagem===null)itens.push({c:'',t:'Último tempo contado',s:'Conferindo…'});
     else if(!ultimaContagem)itens.push({c:live===true&&falta===0?'aviso':'',t:'Último tempo contado',s:live===true&&falta===0?'Ainda nada. Abra a live e dê play; conta a cada 5 minutos.':'Nenhuma live assistida ainda'});
     else if(live===true&&!recente&&falta===0)itens.push({c:'aviso',t:'Último tempo contado '+haQuanto(ultimaContagem),s:'Confira se a live está aberta e tocando (não pausada).'});
     else itens.push({c:recente?'ok':'',t:'Último tempo contado '+haQuanto(ultimaContagem),s:recente?'Seu tempo está sendo contado agora':'Na última live que você assistiu'});
@@ -1377,11 +1382,12 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       if(i.b){var b;if(i.b.href){b=document.createElement('a');b.href=i.b.href;if(/^https?:/.test(i.b.href)){b.target='_blank';b.rel='noopener'}}else{b=document.createElement('button');b.type='button';b.onclick=i.b.fn;b.disabled=!!i.b.off}b.className='btn '+(i.b.verde?'btn-verde':'btn-roxo');b.textContent=i.b.txt;li.appendChild(b)}
       ul.appendChild(li);
     });
-    var g=$('ms-geral');
+    var g=$('ms-geral'),bt=$('br-farm');
     if(falta){g.className='ms-geral falta';g.textContent=falta===1?'Falta 1 passo':'Faltam '+falta+' passos'}
     else if(live===true&&recente){g.className='ms-geral ok';g.textContent='Tudo certo: farmando!'}
     else if(live===true){g.className='ms-geral';g.textContent='Pronto, abra a live'}
     else{g.className='ms-geral ok';g.textContent='Tudo certo'}
+    bt.classList.remove('ok','falta','aviso');bt.classList.add(falta?'falta':(live===true&&!recente)?'aviso':'ok');
   }
   window.bnhStatus=desenharStatus;
 
