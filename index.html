@@ -340,6 +340,49 @@ body.pagina-conta main>section:not(#minha-conta){display:none}
 .mc-extrato li.vazio{color:var(--texto-suave);display:block}
 .mc-futuro{color:var(--texto-suave);font-size:14.5px;margin-bottom:28px}
 .mc-futuro .tag{margin:0 8px 0 0}
+/* ===== Level da conta e Hunts ===== */
+.mc-perfil>div:nth-child(2){flex:1;min-width:180px}
+.mc-level{flex:none;min-width:220px;max-width:300px;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);border-left:4px solid var(--roxo);padding:12px 16px}
+.mc-level-topo{display:flex;align-items:baseline;gap:10px}
+.mc-level small{font:800 11px var(--f-texto);letter-spacing:.14em;text-transform:uppercase;color:var(--magenta-brilho);margin:0}
+.mc-perfil .mc-level b{display:inline;font-family:var(--f-titulo);font-size:44px;line-height:1;color:#fff;text-shadow:0 0 18px rgba(193,60,255,.6)}
+.mc-level-barra{height:8px;background:var(--roxo-sombra);margin:8px 0 6px;overflow:hidden}
+.mc-level-barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--roxo),var(--magenta));box-shadow:0 0 10px rgba(193,60,255,.7);transition:width .6s ease}
+.mc-perfil .mc-level p{margin:0;font-size:12px;color:var(--texto-suave);font-variant-numeric:tabular-nums}
+@media (max-width:560px){.mc-level{flex:1 1 100%;max-width:none}}
+.mc-hunts-topo{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;margin-bottom:12px}
+.mc-hunts-topo .mc-sub{margin:0}
+.mc-hunts-abrir{display:inline-flex;align-items:center;gap:10px;min-width:0;max-width:100%;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);color:#fff;padding:6px 14px 6px 8px;font:700 14px var(--f-texto);cursor:pointer;text-align:left}
+.mc-hunts-abrir:hover,.mc-hunts-abrir[aria-expanded="true"]{border-color:var(--magenta);box-shadow:0 0 16px rgba(193,60,255,.3)}
+.mc-hunts-abrir img{width:40px;height:40px;image-rendering:pixelated;flex:none}
+.mc-hunts-abrir span{min-width:0}
+.mc-hunts-abrir small{display:block;font:800 10px var(--f-texto);letter-spacing:.12em;text-transform:uppercase;color:var(--magenta-brilho)}
+.mc-hunts-abrir .seta{flex:none;font-size:18px;color:var(--magenta-brilho);transition:transform .2s ease}
+.mc-hunts-abrir[aria-expanded="true"] .seta{transform:rotate(90deg)}
+.mc-hunts-janela{background:var(--fundo-elevado);border:1px solid var(--magenta);box-shadow:0 0 30px rgba(193,60,255,.22);padding:18px 18px 6px;margin-bottom:28px}
+.mc-hunts-janela[hidden]{display:none}
+.mc-hunts-janela>p{color:var(--texto-suave);font-size:13.5px;margin:0 0 14px}
+.mc-hunts-msg{color:#ffc83d!important}
+.mc-hunts-msg:empty{display:none}
+.hf{margin-bottom:16px}
+.hf h4{font-family:var(--f-titulo);font-weight:400;text-transform:uppercase;font-size:20px;letter-spacing:.02em;margin:0 0 8px;color:var(--magenta-brilho)}
+.hf-lista{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:760px){.hf-lista{grid-template-columns:1fr}}
+.hc{position:relative;display:flex;flex-direction:column;gap:6px;background:var(--fundo);border:1px solid var(--roxo-sombra);padding:12px;color:#fff;font:inherit;text-align:left;cursor:pointer;transition:border-color .2s,box-shadow .2s,opacity .2s}
+.hc:hover:not(:disabled){border-color:var(--roxo-claro)}
+.hc:disabled{cursor:default}
+.hc.trancada{opacity:.35}
+.hc.atual{border-color:var(--magenta);box-shadow:0 0 18px rgba(193,60,255,.35);background:linear-gradient(180deg,rgba(135,0,255,.16),var(--fundo))}
+.hc-sprites{display:flex;flex-wrap:wrap;align-items:flex-end;min-height:64px;margin:-8px 0 -4px -10px}
+.hc-sprites img{width:64px;height:64px;margin-right:-16px;image-rendering:pixelated}
+.mc-hunts-abrir img{margin:-10px -6px -6px -10px;width:56px;height:56px}
+.hc b{font-size:14px;line-height:1.25}
+.hc-lv{font:800 11px var(--f-texto);letter-spacing:.1em;text-transform:uppercase;color:var(--texto-suave)}
+.hc-ganho{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--texto-suave);font-variant-numeric:tabular-nums}
+.hc-ganho span{white-space:nowrap}
+.hc-ganho .rc{width:16px;height:16px;vertical-align:-3px;margin-right:3px}
+.hc-ganho em{font-style:normal;font-weight:800;color:#3ee6a0}
+.hc-tag{position:absolute;top:8px;right:8px;font:800 10px var(--f-texto);letter-spacing:.1em;text-transform:uppercase;padding:3px 7px;background:var(--magenta);color:#fff}
 /* ===== Status do farm (botão na barra de cima) ===== */
 .br-farm::after{content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:#6b5878}
 .br-farm.ok::after{background:#3ee6a0;box-shadow:0 0 8px #3ee6a0}
@@ -823,15 +866,23 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       <button class="btn btn-roxo" type="button" data-entrar>Entrar com a Twitch</button>
     </div>
     <div id="mc-dentro" hidden>
-      <div class="mc-perfil"><div class="mc-foto-box"><img id="mc-foto" alt="Sua foto de perfil" width="76" height="76" hidden><span class="mc-foto-vazia" id="mc-foto-vazia" aria-hidden="true">?</span></div><div><b id="mc-nome">viewer</b><small id="mc-login"></small><div class="mc-foto-acoes"><button class="mc-link" type="button" id="mc-trocar-foto">Trocar foto</button><button class="mc-link" type="button" id="mc-foto-twitch" hidden>Usar a foto da Twitch</button></div><input type="file" id="mc-arquivo" accept="image/jpeg,image/png,image/webp" hidden><p class="mc-msg" id="mc-foto-msg" role="status"></p></div></div>
+      <div class="mc-perfil"><div class="mc-foto-box"><img id="mc-foto" alt="Sua foto de perfil" width="76" height="76" hidden><span class="mc-foto-vazia" id="mc-foto-vazia" aria-hidden="true">?</span></div><div><b id="mc-nome">viewer</b><small id="mc-login"></small><div class="mc-foto-acoes"><button class="mc-link" type="button" id="mc-trocar-foto">Trocar foto</button><button class="mc-link" type="button" id="mc-foto-twitch" hidden>Usar a foto da Twitch</button></div><input type="file" id="mc-arquivo" accept="image/jpeg,image/png,image/webp" hidden><p class="mc-msg" id="mc-foto-msg" role="status"></p></div><div class="mc-level" id="mc-level"><div class="mc-level-topo"><small>Level</small><b id="mc-lv">0</b></div><div class="mc-level-barra" aria-hidden="true"><i id="mc-lv-barra"></i></div><p id="mc-lv-txt">0 EXP</p></div></div>
       <div class="mc-saldos">
         <article class="mc-saldo"><span class="rc rc-48 pc" aria-hidden="true"></span><div><small>Points</small><b id="mc-points">0</b><p>Ganhos assistindo as lives</p></div><a class="btn btn-roxo mc-loja" href="#loja">Loja</a></article>
         <article class="mc-saldo rubini"><span class="rc rc-48" aria-hidden="true"></span><div><small>Rubini Coins</small><b id="mc-rubini">0</b><p>Resgate quando quiser</p></div><button class="btn btn-verde mc-resgatar" type="button" id="mc-resgatar">Resgatar</button></article>
-        <article class="mc-saldo gold"><span class="rc rc-48 gc" aria-hidden="true"></span><div><small>Cash</small><b id="mc-gold">0</b><p>Ganhos nas recompensas diárias</p></div></article>
+        <article class="mc-saldo gold"><span class="rc rc-48 gc" aria-hidden="true"></span><div><small>Cash</small><b id="mc-gold">0</b><p>Ganhos nas recompensas diárias e nas hunts</p></div></article>
       </div>
       <p class="mc-tempo" id="mc-tempo" hidden></p>
       <h3 class="mc-sub">Extrato</h3>
       <ul class="mc-extrato" id="mc-extrato"><li class="vazio">Nada por aqui ainda. Quando as recompensas começarem, tudo que você ganhar e gastar aparece nesta lista.</li></ul>
+      <div class="mc-hunts" id="mc-hunts">
+        <div class="mc-hunts-topo"><h3 class="mc-sub">Hunts</h3><button class="mc-hunts-abrir" type="button" id="mc-hunts-abrir" aria-expanded="false" aria-controls="mc-hunts-janela"><img id="mc-hunt-img" src="mapa/sprites/rat.gif" alt="" width="40" height="40"><span><small>Caçando agora</small><span id="mc-hunt-nome">Rat e Cave Rat</span></span><span class="seta" aria-hidden="true">&#9656;</span></button></div>
+        <div class="mc-hunts-janela" id="mc-hunts-janela" hidden>
+          <p>A cada 10 minutos assistindo a live, sua conta ganha a EXP e o Cash da hunt escolhida, junto com os Points. Sub ganha EXP e Cash em dobro, e quem conversar no chat ganha +25%. As hunts apagadas liberam quando você chegar no level delas.</p>
+          <p class="mc-hunts-msg" id="mc-hunts-msg" role="status"></p>
+          <div id="mc-hunts-lista"></div>
+        </div>
+      </div>
       <p class="mc-futuro"><span class="tag">Em breve</span>Baús e outras coisas da sua conta vão aparecer aqui.</p>
     </div>
   </div>
@@ -1244,7 +1295,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   $('sair').addEventListener('click',sair);$('br-sair').addEventListener('click',sair);
 
   function mostrarDeslogado(){
-    dentro.hidden=true;fora.hidden=false;setTimeout(desenharLoja);barra.querySelector('.br-dentro').hidden=true;barra.querySelector('.br-fora').hidden=false;mcDentro.hidden=true;mcFora.hidden=false;usuario=null;ultimaContagem=null;setTimeout(desenharStatus);$('mc-tempo').hidden=true;setTimeout(desenharExt);$('mc-foto-msg').textContent='';admin=false;$('lat-admin').hidden=true;$('ad-aviso').textContent='Entre com a conta da Twitch do BNH pra ver os pedidos.';$('ad-aviso').hidden=false;$('ad-painel').hidden=true;
+    dentro.hidden=true;fora.hidden=false;setTimeout(desenharLoja);barra.querySelector('.br-dentro').hidden=true;barra.querySelector('.br-fora').hidden=false;mcDentro.hidden=true;mcFora.hidden=false;usuario=null;ultimaContagem=null;setTimeout(desenharStatus);$('mc-tempo').hidden=true;setTimeout(desenharExt);$('mc-foto-msg').textContent='';admin=false;$('lat-admin').hidden=true;minhaExp=0;minhaHunt=1;desenharLevel();desenharHunts();$('ad-aviso').textContent='Entre com a conta da Twitch do BNH pra ver os pedidos.';$('ad-aviso').hidden=false;$('ad-painel').hidden=true;
     botoesEntrar.forEach(function(b){b.disabled=false});
     if(window.bnhDiaria)window.bnhDiaria();
   }
@@ -1292,12 +1343,62 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   }
 
   var usuario=null,admin=false,saldoRubini=0,saldoPoints=0,saldoGold=0;
+
+  /* ===== Level da conta e Hunts ===== */
+  var HUNTS_PADRAO=[[1,'Level 0 a 8','Rat e Cave Rat','rat,cave-rat',0,280,1000],[2,'Level 0 a 8','Snake, Bug e Spider','snake,bug,spider',3,330,1150],[3,'Level 0 a 8','Troll, Orc e Minotaur','troll,orc,minotaur',6,370,1350],[4,'Level 8 a 20','Orc Spearman, Orc Warrior e Orc Berserker','orc-spearman,orc-warrior,orc-berserker',8,3400,1550],[5,'Level 8 a 20','Minotaur, Minotaur Archer, Guard e Mage','minotaur,minotaur-archer,minotaur-guard,minotaur-mage',12,3900,1750],[6,'Level 8 a 20','Dwarf, Dwarf Soldier e Dwarf Guard','dwarf,dwarf-soldier,dwarf-guard',16,4500,2000],[7,'Level 20 a 50','Cyclops, Cyclops Drone e Cyclops Smith','cyclops,cyclops-drone,cyclops-smith',20,10000,2250],[8,'Level 20 a 50','Stonerefiner','stonerefiner',30,11500,2550],[9,'Level 20 a 50','Dragon','dragon',40,13500,2900],[10,'Level 50 a 100','Adept, Acolyte e Enlightened of the Cult','adept-of-the-cult,acolyte-of-the-cult,enlightened-of-the-cult',50,27500,3250],[11,'Level 50 a 100','Ghoul, Mummy, Vampire e Stalker','ghoul,mummy,vampire,stalker',65,31500,3700],[12,'Level 50 a 100','Larva, Scarab e Ancient Scarab','larva,scarab,ancient-scarab',80,36000,4150],[13,'Level 100 a 200','Dragon e Dragon Lord','dragon,dragon-lord',100,158000,4700],[14,'Level 100 a 200','Lizard Chosen','lizard-chosen',130,182000,5300],[15,'Level 100 a 200','Hero, Renegade Knight, Cult Believer e Vicious Squire','hero,renegade-knight,cult-believer,vicious-squire',165,209000,6000]].map(function(h){return{id:h[0],faixa:h[1],nome:h[2],sprites:h[3],level_min:h[4],exp_bloco:h[5],cash_bloco:h[6]}});
+  var hunts=HUNTS_PADRAO,huntsProntas=false,minhaExp=0,minhaHunt=1,escolhendo=false;
+  function expDoLevel(l){var k=l-1;return l<=1?0:Math.round((50*k*k*k-150*k*k+400*k)/3)}
+  function levelDaExp(e){e=Number(e)||0;if(e<=0)return 0;var l=1;while(expDoLevel(l+1)<=e)l++;return l}
+  function huntAtual(){var lv=levelDaExp(minhaExp),h=null;hunts.forEach(function(x){if(x.id===minhaHunt&&x.level_min<=lv)h=x});if(!h)hunts.forEach(function(x){if(x.level_min<=lv&&(!h||x.level_min>=h.level_min))h=x});return h||hunts[0]}
+  function desenharLevel(){
+    var lv=levelDaExp(minhaExp);$('mc-lv').textContent=lv;
+    var de=lv<1?0:expDoLevel(lv),ate=expDoLevel(Math.max(lv,1)+1),pct=lv<1?0:Math.max(0,Math.min(100,(minhaExp-de)/(ate-de)*100));
+    $('mc-lv-barra').style.width=pct+'%';
+    $('mc-lv-txt').textContent=lv<1?'Assista 10 minutos de live pra começar a upar':fmt(minhaExp)+' EXP · faltam '+fmt(ate-minhaExp)+' pro level '+(lv+1);
+  }
+  function sprite(n){return 'mapa/sprites/'+n+'.gif'}
+  function desenharHunts(){
+    var lv=levelDaExp(minhaExp),at=huntAtual();
+    $('mc-hunt-img').src=sprite(at.sprites.split(',')[0]);$('mc-hunt-nome').textContent=at.nome;
+    var box=$('mc-hunts-lista');box.textContent='';var faixas={},ordem=[];
+    hunts.forEach(function(h){if(!faixas[h.faixa]){faixas[h.faixa]=[];ordem.push(h.faixa)}faixas[h.faixa].push(h)});
+    ordem.forEach(function(f){
+      var sec=document.createElement('div');sec.className='hf';var t=document.createElement('h4');t.textContent=f;sec.appendChild(t);
+      var l=document.createElement('div');l.className='hf-lista';
+      faixas[f].forEach(function(h){
+        var ok=lv>=h.level_min,b=document.createElement('button');b.type='button';b.className='hc'+(ok?'':' trancada')+(h.id===at.id?' atual':'');
+        b.disabled=!ok||h.id===at.id||escolhendo;
+        var sp='';h.sprites.split(',').forEach(function(n){sp+='<img src="'+sprite(n)+'" alt="" width="64" height="64" loading="lazy">'});
+        b.innerHTML='<span class="hc-sprites">'+sp+'</span><b></b><span class="hc-lv">'+(ok?'Level '+h.level_min+'+':'Libera no level '+h.level_min)+'</span><span class="hc-ganho"><span><em>+'+fmt(h.exp_bloco)+'</em> EXP</span><span><span class="rc gc" aria-hidden="true"></span><em>+'+fmt(h.cash_bloco)+'</em> Cash</span><span>a cada 10 min</span></span>'+(h.id===at.id?'<span class="hc-tag">Caçando</span>':'');
+        b.querySelector('b').textContent=h.nome;
+        b.setAttribute('aria-label',h.nome+', '+(ok?(h.id===at.id?'caçando agora':'escolher esta hunt'):'libera no level '+h.level_min));
+        b.addEventListener('click',function(){escolherHunt(h)});
+        l.appendChild(b);
+      });
+      sec.appendChild(l);box.appendChild(sec);
+    });
+  }
+  function escolherHunt(h){
+    if(!usuario||escolhendo)return;var msg=$('mc-hunts-msg');
+    if(!huntsProntas){msg.textContent='As hunts ainda estão sendo ligadas. Volte daqui a pouco.';return}
+    escolhendo=true;msg.textContent='';var antes=minhaHunt;minhaHunt=h.id;desenharHunts();
+    sb.rpc('escolher_hunt',{p_hunt:h.id}).then(function(r){
+      escolhendo=false;if(r.error){minhaHunt=antes;msg.textContent=/Level baixo/.test(r.error.message||'')?'Você ainda não tem level pra essa hunt.':'Não deu pra trocar agora. Tente de novo.'}
+      desenharHunts();
+    },function(){escolhendo=false;minhaHunt=antes;msg.textContent='Não deu pra trocar agora. Tente de novo.';desenharHunts()});
+  }
+  function mostrarLevel(p){if(!p)return;if(p.exp!=null)minhaExp=Number(p.exp)||0;if(p.hunt_id!=null)minhaHunt=Number(p.hunt_id)||1;desenharLevel();desenharHunts()}
+  function carregarHunts(){
+    sb.from('hunts').select('*').order('id').then(function(r){if(r.data&&r.data.length){hunts=r.data;huntsProntas=true}desenharHunts()});
+  }
+  $('mc-hunts-abrir').addEventListener('click',function(){var j=$('mc-hunts-janela'),ab=j.hidden;j.hidden=!ab;this.setAttribute('aria-expanded',ab?'true':'false')});
+  desenharLevel();desenharHunts();
   function mostrarLogado(sessao){
     var u=sessao.user,md=u.user_metadata||{};usuario=u;$('mc-foto-msg').textContent='';
     preencher(md.nickname||md.slug||md.name||'viewer',md.name||'',md.avatar_url||md.picture||'',0,0);
     fora.hidden=true;dentro.hidden=false;barra.querySelector('.br-fora').hidden=true;barra.querySelector('.br-dentro').hidden=false;mcFora.hidden=true;mcDentro.hidden=false;
     sb.from('perfis').select('*').eq('id',u.id).maybeSingle().then(function(r){
-      if(r.data){var p=r.data;preencher(p.nome||$('mc-nome').textContent,p.twitch_login||md.name||'',p.foto_url||md.avatar_url||'',p.points,p.rubini_coins);mostrarGold(p.gold_coins)}
+      if(r.data){var p=r.data;preencher(p.nome||$('mc-nome').textContent,p.twitch_login||md.name||'',p.foto_url||md.avatar_url||'',p.points,p.rubini_coins);mostrarGold(p.gold_coins);mostrarLevel(p)}
     });
     sb.rpc('sou_admin').then(function(r){
       admin=r.data===true;$('lat-admin').hidden=!admin;
@@ -1305,7 +1406,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     });
     sb.from('extrato').select('moeda,quantidade,motivo,criado_em').order('criado_em',{ascending:false}).limit(20).then(function(r){if(r.data)extrato(r.data)});
     sb.rpc('meu_tempo_assistido').then(function(r){var t=r.data,el=$('mc-tempo');if(!t||!t.minutos_total){el.hidden=true;return}var h=Math.floor(t.minutos_total/60),m=t.minutos_total%60;el.innerHTML='Tempo assistido: <b>'+(h?h+'h ':'')+m+'min</b> em '+t.lives+(t.lives===1?' live':' lives');el.hidden=false});
-    carregarUltimaContagem();desenharExt();if(window.bnhDiaria)window.bnhDiaria();
+    carregarUltimaContagem();desenharExt();carregarHunts();if(window.bnhDiaria)window.bnhDiaria();
   }
 
   // ===== Extensão do Assista e ganhe =====
