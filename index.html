@@ -675,8 +675,12 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 .lj-troca b{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-titulo);font-weight:400;font-size:26px;line-height:1.1}
 .lj-troca em{font-style:normal;font-size:12.5px;color:var(--texto-suave);display:block}
 .lj-troca .seta{width:14px;height:14px;border-top:3px solid var(--magenta);border-right:3px solid var(--magenta);transform:rotate(45deg)}
-.lj-premio .lj-foto{position:relative;height:170px;margin:-26px -20px 16px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:1px solid var(--roxo-sombra)}
-.lj-premio .lj-foto img{max-width:88%;max-height:150px;object-fit:contain}
+.lj-premio .lj-foto{position:relative;height:200px;margin:-26px -20px 16px;background:radial-gradient(ellipse 60% 55% at 50% 52%,rgba(135,0,255,.55),rgba(193,60,255,.12) 55%,transparent 75%),linear-gradient(180deg,#1d0f26,#140c18);display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:1px solid var(--roxo-sombra)}
+.lj-premio .lj-foto::before{content:"";position:absolute;left:50%;top:50%;width:70%;height:60%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(193,60,255,.55),transparent);filter:blur(18px);animation:lj-pulso 3.2s ease-in-out infinite;pointer-events:none}
+.lj-premio .lj-foto img{position:relative;max-width:86%;max-height:160px;object-fit:contain;filter:drop-shadow(0 0 2px rgba(225,170,255,.9)) drop-shadow(0 0 14px rgba(160,40,255,.85)) drop-shadow(0 8px 18px rgba(0,0,0,.6));transition:transform .3s}
+.lj-premio:hover .lj-foto img{transform:scale(1.05)}
+@keyframes lj-pulso{0%,100%{opacity:.65;transform:translate(-50%,-50%) scale(.92)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.lj-premio .lj-foto::before{animation:none}}
 .lj-premio .lj-foto.sem-foto{background:var(--fundo)}
 .lj-premio .lj-foto.sem-foto::after{content:"Foto do prêmio";font:800 11px var(--f-texto);letter-spacing:.14em;text-transform:uppercase;color:var(--texto-suave)}
 .lj-premio::before{display:none}
@@ -690,7 +694,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 .janela.pj{width:min(460px,calc(100vw - 32px))}
 .pj-premio{display:flex;align-items:center;gap:14px;background:var(--fundo);border:1px solid var(--roxo-sombra);padding:10px;margin-bottom:6px}
 .pj-premio img[hidden]{display:none}
-.pj-premio img{width:72px;height:56px;object-fit:contain;background:#fff;flex:none}
+.pj-premio img{width:72px;height:56px;object-fit:contain;background:radial-gradient(closest-side,rgba(135,0,255,.5),transparent);filter:drop-shadow(0 0 6px rgba(160,40,255,.8));flex:none}
 .pj-premio b{display:block;font-family:var(--f-titulo);font-weight:400;text-transform:uppercase;font-size:20px;line-height:1.1}
 .pj-premio span{display:inline-flex;align-items:center;gap:6px;font:800 14px var(--f-texto);font-variant-numeric:tabular-nums}
 .ad-h3{font-family:var(--f-titulo);font-weight:400;text-transform:uppercase;font-size:30px;margin:44px 0 14px}
@@ -1345,9 +1349,12 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   // ===== Loja > Prêmios: trocar Points por prêmios físicos =====
   // Preço e estoque de verdade ficam no banco (tabela loja_premios). Esta lista só aparece se o banco não responder.
   var PREMIOS_PADRAO=[
-    {id:'teclado-hyperx-mkw100',nome:'Teclado HyperX Alloy MKW100',descricao:'Teclado Mecânico Gamer HyperX Alloy MKW100, RGB, Switch Red, Full Size, US, Preto',imagem:'https://images.kabum.com.br/produtos/fotos/371586/teclado-mecanico-gamer-hyperx-alloy-mkw100-rgb-switch-red-full-size-us-preto-4p5e1aa-aba_1722882381_gg.jpg',preco:232000,estoque:1},
-    {id:'mouse-attack-shark-x11',nome:'Mouse Attack Shark X11',descricao:'Mouse Gamer sem Fio Attack Shark X11 com Base de Carregamento Magnético RGB, Tri-Mode, 22.000 DPI, 5 Botões, Preto',imagem:'https://images.kabum.com.br/produtos/fotos/904345/mouse-gamer-sem-fio-attack-shark-x11-com-dock-black_1767892101_gg.jpg',preco:137000,estoque:1}
+    {id:'teclado-hyperx-mkw100',nome:'Teclado HyperX Alloy MKW100',descricao:'Teclado Mecânico Gamer HyperX Alloy MKW100, RGB, Switch Red, Full Size, US, Preto',imagem:'/premios/teclado-hyperx-mkw100.webp',preco:232000,estoque:1},
+    {id:'mouse-attack-shark-x11',nome:'Mouse Attack Shark X11',descricao:'Mouse Gamer sem Fio Attack Shark X11 com Base de Carregamento Magnético RGB, Tri-Mode, 22.000 DPI, 5 Botões, Preto',imagem:'/premios/mouse-attack-shark-x11.webp',preco:137000,estoque:1}
   ];
+  // Fotos guardadas no próprio site (sem fundo). Valem no lugar do link do banco.
+  var FOTOS_PREMIOS={'teclado-hyperx-mkw100':'/premios/teclado-hyperx-mkw100.webp','mouse-attack-shark-x11':'/premios/mouse-attack-shark-x11.webp'};
+  function fotoDe(p){return FOTOS_PREMIOS[p.id]||p.imagem}
   var premios=null,premioEscolhido=null,pjJanela=$('premio-janela');
   function carregarPremios(){
     sb.from('loja_premios').select('id,nome,descricao,imagem,preco,estoque,ordem').eq('ativo',true).order('ordem').then(function(r){
@@ -1366,7 +1373,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     premios.forEach(function(p){
       var esgotado=p.estoque!=null&&p.estoque<1;
       var c=document.createElement('article');c.className='lj-card lj-premio'+(esgotado?' esgotado':'');
-      c.appendChild(fotoPremio(p.imagem,p.nome));
+      c.appendChild(fotoPremio(fotoDe(p),p.nome));
       var n=document.createElement('div');n.className='lj-nome';n.textContent=p.nome;c.appendChild(n);
       if(p.descricao){var d=document.createElement('p');d.className='lj-full';d.textContent=p.descricao;c.appendChild(d)}
       var pr=document.createElement('div');pr.className='lj-preco';pr.innerHTML='<span class="rc pc" aria-hidden="true"></span>'+fmt(p.preco)+' <small>Points</small>';c.appendChild(pr);
@@ -1387,7 +1394,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   }
   function abrirPremio(p){
     premioEscolhido=p;$('pj-passo1').hidden=false;$('pj-feito').hidden=true;$('pj-erro').textContent='';
-    var img=$('pj-img');img.onerror=function(){img.hidden=true};if(p.imagem){img.hidden=false;img.src=p.imagem}else img.hidden=true;
+    var img=$('pj-img');img.onerror=function(){img.hidden=true};if(fotoDe(p)){img.hidden=false;img.src=fotoDe(p)}else img.hidden=true;
     $('pj-nome').textContent=p.nome;$('pj-preco').textContent=fmt(p.preco);$('pj-sobra').textContent=fmt(saldoPoints-p.preco);
     $('pj-ok').disabled=false;$('pj-ok').textContent='Confirmar troca';
     if(pjJanela.showModal)pjJanela.showModal();else pjJanela.setAttribute('open','');

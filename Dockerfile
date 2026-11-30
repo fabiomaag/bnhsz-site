@@ -16,5 +16,6 @@ COPY mapa /usr/share/nginx/html/mapa
 COPY parceiros /usr/share/nginx/html/parceiros
 COPY personagem /usr/share/nginx/html/personagem
 COPY guias-fundos /usr/share/nginx/html/guias-fundos
+COPY premios /usr/share/nginx/html/premios
 EXPOSE 8080
 CMD ["/iniciar.sh"]

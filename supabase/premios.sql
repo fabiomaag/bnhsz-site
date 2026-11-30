@@ -20,11 +20,11 @@ create table if not exists public.loja_premios (
 insert into public.loja_premios (id, nome, descricao, imagem, preco, estoque, ordem, ativo) values
   ('teclado-hyperx-mkw100', 'Teclado HyperX Alloy MKW100',
    'Teclado Mecânico Gamer HyperX Alloy MKW100, RGB, Switch Red, Full Size, US, Preto',
-   'https://images.kabum.com.br/produtos/fotos/371586/teclado-mecanico-gamer-hyperx-alloy-mkw100-rgb-switch-red-full-size-us-preto-4p5e1aa-aba_1722882381_gg.jpg',
+   '/premios/teclado-hyperx-mkw100.webp',
    232000, 1, 1, true),
   ('mouse-attack-shark-x11', 'Mouse Attack Shark X11',
    'Mouse Gamer sem Fio Attack Shark X11 com Base de Carregamento Magnético RGB, Tri-Mode, 22.000 DPI, 5 Botões, Preto',
-   'https://images.kabum.com.br/produtos/fotos/904345/mouse-gamer-sem-fio-attack-shark-x11-com-dock-black_1767892101_gg.jpg',
+   '/premios/mouse-attack-shark-x11.webp',
    137000, 1, 2, true)
 on conflict (id) do update
   set nome = excluded.nome, descricao = excluded.descricao, imagem = excluded.imagem,
