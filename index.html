@@ -130,6 +130,9 @@ a.card{display:block;color:inherit;text-decoration:none}.card:hover{transform:tr
 .parc{position:relative;display:flex;flex-direction:column;gap:18px;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);padding:30px 28px;overflow:hidden;transition:border-color .2s,transform .2s}
 .parc:hover{border-color:var(--roxo)}
 .parc::after{content:"";position:absolute;right:-46px;top:-30px;width:140px;height:26px;background:var(--roxo);transform:rotate(45deg);opacity:.85}
+.parc-logo{height:150px;display:grid;place-items:center;margin:-30px -28px 0;padding:18px 28px;background:radial-gradient(ellipse at center,rgba(135,0,255,.28),transparent 70%),linear-gradient(180deg,#2a1636,var(--fundo-elevado));border-bottom:1px solid var(--roxo-sombra)}
+.parc-logo img{height:114px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}
+.parc-logo-dragao{background:radial-gradient(ellipse at center,rgba(225,40,40,.25),transparent 70%),linear-gradient(180deg,#2a1636,var(--fundo-elevado))}
 .parc-topo{display:flex;align-items:center;gap:18px}
 .parc-ico{width:64px;height:64px;flex:none;display:grid;place-items:center;background:var(--roxo-profundo);clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
 .parc-ico svg{width:34px;height:34px;fill:none;stroke:var(--magenta-brilho);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -146,7 +149,7 @@ a.card{display:block;color:inherit;text-decoration:none}.card:hover{transform:tr
 .parc .btn{align-self:flex-start}
 .parc-off{opacity:.55;cursor:default;pointer-events:none}
 .parc-aviso{margin-top:22px}
-@media (max-width:900px){.parc-grid{grid-template-columns:1fr}.parc{padding:24px 20px}.parc h3{font-size:38px}.parc .btn{align-self:stretch;justify-content:center}}
+@media (max-width:900px){.parc-grid{grid-template-columns:1fr}.parc{padding:24px 20px}.parc-logo{margin:-24px -20px 0;height:130px}.parc-logo img{height:96px}.parc h3{font-size:38px}.parc .btn{align-self:stretch;justify-content:center}}
 /* sobre */
 .sobre{display:grid;grid-template-columns:360px 1fr;gap:48px;align-items:center}
 .sobre img{border:1px solid var(--roxo-sombra);box-shadow:0 0 60px rgba(135,0,255,.25)}
@@ -631,24 +634,18 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 <section class="bloco" id="parceiros">
   <div class="wrap">
     <div class="cabeca rev"><span class="script">Nossos</span><h2 class="titulo">Parceiros</h2>
-      <p>Quem apoia o canal e a comunidade do BNH. Usando os links e cupons daqui você ajuda o canal a continuar crescendo.</p></div>
+      <p>Quem apoia o canal e a comunidade do BNH. Usando os links daqui você ajuda o canal a continuar crescendo.</p></div>
     <div class="parc-grid">
       <article class="parc rev" id="parceiro-rubinot">
-        <div class="parc-topo">
-          <div class="parc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V9l2-2V4h2v2h2V4h4v2h2V4h2v3l2 2v12zM10 21v-5a2 2 0 0 1 4 0v5M4 12h16"/></svg></div>
-          <div><small>Servidor de Tibia</small><h3>RubinOT</h3></div>
-        </div>
-        <p>O servidor de Tibia parceiro do canal. Crie sua conta, acompanhe as novidades do servidor e jogue junto com a comunidade do BNH.</p>
-        <div class="parc-cupom"><span>Cupom de desconto</span><b>Em breve</b></div>
+        <div class="parc-logo"><img src="parceiros/rubinot.webp" alt="Logo do RubinOT" width="542" height="240" loading="lazy"></div>
+        <div><small>Servidor de Tibia</small><h3>RubinOT</h3></div>
+        <p>O RubinOT é o maior servidor alternativo da história. Estou jogando lá e você pode acessar o link abaixo para se cadastrar:</p>
         <a class="btn btn-roxo" href="https://rubinot.com.br/r/BNHSZ" target="_blank" rel="noopener">Ir para o RubinOT <span aria-hidden="true">↗</span></a>
       </article>
       <article class="parc rev" id="parceiro-dracoins">
-        <div class="parc-topo">
-          <div class="parc-ico parc-ico-moeda"><i class="rc" aria-hidden="true"></i></div>
-          <div><small>Revendedor de Rubini Coins</small><h3>Dracoins</h3></div>
-        </div>
-        <p>Onde comprar suas <span class="rc-txt"><i class="rc" aria-hidden="true"></i>Rubini Coins</span>, a moeda do RubinOT, com um parceiro do canal.</p>
-        <div class="parc-cupom"><span>Cupom de desconto</span><b>Em breve</b></div>
+        <div class="parc-logo parc-logo-dragao"><img src="parceiros/dracoins.webp" alt="Logo da Dracoins" width="286" height="240" loading="lazy"></div>
+        <div><small>Revendedor de Rubini Coins</small><h3>Dracoins</h3></div>
+        <p>Dracoins é o melhor e maior revendedor de <span class="rc-txt"><i class="rc" aria-hidden="true"></i>Rubini Coins</span>, lá você compra com segurança e velocidade.</p>
         <a class="btn btn-roxo" href="https://dracoins.com.br/rubinicoins?ref=BNH" target="_blank" rel="noopener">Ir para a Dracoins <span aria-hidden="true">↗</span></a>
       </article>
     </div>

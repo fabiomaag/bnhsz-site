@@ -13,5 +13,6 @@ COPY servidor/servidor.mjs /app/servidor.mjs
 COPY index.html /usr/share/nginx/html/index.html
 COPY privacidade.html /usr/share/nginx/html/privacidade.html
 COPY mapa /usr/share/nginx/html/mapa
+COPY parceiros /usr/share/nginx/html/parceiros
 EXPOSE 8080
 CMD ["/iniciar.sh"]
