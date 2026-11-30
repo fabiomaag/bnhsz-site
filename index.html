@@ -551,6 +551,61 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 }
 .nav .logo{flex:none}
 @media (max-width:370px){.nav .br-sair{display:none}.nav .logo img{height:24px}.nav .br-saldo{padding:0 8px;gap:3px}.nav .barra{gap:3px}.wrap.nav{padding:0 10px;gap:6px}.nav .br-ico,.nav .br-foto{width:32px;height:32px}.nav .br-saldo{height:32px}.nav .br-saldo b{font-size:12px}.nav .br-saldo .rc{width:18px;height:18px}.menu-btn{padding:9px 8px!important}}
+/* ===== loja ===== */
+.lj-topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;background:linear-gradient(100deg,rgba(135,0,255,.22),rgba(34,20,43,.9) 60%);border:1px solid var(--roxo-sombra);border-left:4px solid var(--roxo);padding:18px 22px;margin-bottom:28px}
+.lj-topo small{display:block;font:800 11px var(--f-texto);letter-spacing:.14em;text-transform:uppercase;color:var(--magenta-brilho);margin-bottom:4px}
+.lj-saldos{display:flex;flex-wrap:wrap;gap:10px 26px}
+.lj-saldos b{display:inline-flex;align-items:center;gap:8px;font-family:var(--f-titulo);font-weight:400;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.lj-saldos b .rc{width:30px;height:30px;vertical-align:0}
+.lj-topo p{color:var(--texto-suave);font-size:14.5px;max-width:520px}
+.lj-topo .btn{padding:12px 18px;font-size:13px}
+.lj-abas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.lj-abas span{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;font:800 12.5px var(--f-texto);text-transform:uppercase;letter-spacing:.08em;border:1px solid var(--roxo-sombra);color:var(--texto-suave)}
+.lj-abas span.on{background:var(--roxo);border-color:var(--roxo);color:#fff;box-shadow:0 0 18px rgba(135,0,255,.45)}
+.lj-abas span .rc{width:20px;height:20px;vertical-align:0}
+.lj-abas small{font-size:10px;padding:2px 6px;background:rgba(193,60,255,.18);color:var(--magenta-brilho)}
+.lj-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;margin-bottom:18px}
+.lj-card{position:relative;display:flex;flex-direction:column;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);padding:26px 20px 20px;overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s}
+.lj-card::before{content:"";position:absolute;inset:0 0 auto;height:150px;background:radial-gradient(ellipse at 50% 30%,rgba(40,150,255,.22),transparent 70%);pointer-events:none}
+.lj-card:hover{transform:translateY(-4px);border-color:var(--roxo-claro);box-shadow:0 10px 30px rgba(135,0,255,.25)}
+.lj-card.destaque{border-color:var(--roxo);box-shadow:0 0 0 1px var(--roxo),0 0 26px rgba(135,0,255,.35)}
+.lj-selo{position:absolute;top:0;left:0;padding:5px 12px;background:var(--magenta);color:#fff;font:800 10.5px var(--f-texto);letter-spacing:.1em;text-transform:uppercase;box-shadow:0 2px 10px rgba(0,0,0,.35);z-index:1}
+.lj-pilha{position:relative;height:96px;display:flex;justify-content:center;align-items:flex-end;margin-bottom:14px}
+.lj-pilha .rc{width:64px;height:64px;margin:0 -14px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 10px rgba(40,150,255,.45))}
+.lj-pilha .rc:nth-child(2){transform:translateY(-14px)}
+.lj-pilha .rc:nth-child(3){transform:translateY(-4px)}
+.lj-pilha .rc:nth-child(4){transform:translateY(-26px)}
+.lj-qtd{text-align:center;font-family:var(--f-titulo);font-weight:400;text-transform:uppercase;line-height:1}
+.lj-qtd b{display:block;font-weight:400;font-size:54px;letter-spacing:.01em}
+.lj-qtd span{display:block;font-size:17px;color:#7cc4ff;letter-spacing:.06em;margin-top:4px}
+.lj-preco{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px 0 4px;padding-top:16px;border-top:1px dashed var(--roxo-sombra);font:800 18px var(--f-texto);font-variant-numeric:tabular-nums}
+.lj-preco small{font-weight:600;font-size:13px;color:var(--texto-suave)}
+.lj-desc{text-align:center;font-size:12.5px;color:#3ee6a0;min-height:19px}
+.lj-card>.btn{margin-top:auto;justify-content:center;width:100%}
+.lj-desc{margin-bottom:12px}
+.lj-falta .btn{justify-content:center;width:100%;margin-top:10px}
+.lj-falta{margin-top:auto}
+.lj-barra{height:6px;background:var(--fundo);border:1px solid var(--roxo-sombra);overflow:hidden}
+.lj-barra i{display:block;height:100%;background:linear-gradient(90deg,var(--roxo),var(--magenta))}
+.lj-falta p{font-size:12.5px;color:var(--texto-suave);margin-top:6px;text-align:center}
+.lj-falta .btn{opacity:.5;cursor:not-allowed}
+.lj-falta .btn:hover{transform:none;filter:none}
+.lj-aviso{color:var(--texto-suave);font-size:13.5px;margin-bottom:44px}
+.lj-aviso b{color:#fff}
+.lj-msg{background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);padding:20px;color:var(--texto-suave);grid-column:1/-1}
+.lj-passos{margin-top:8px}
+.lj-passos .passo h3{display:flex;align-items:center;gap:8px}
+.lj-passos .passo h3 .rc{width:26px;height:26px;vertical-align:0}
+.lj-troca{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:6px 0 16px}
+.lj-troca div{background:var(--fundo);border:1px solid var(--roxo-sombra);padding:14px 10px;text-align:center}
+.lj-troca small{display:block;font:800 10.5px var(--f-texto);letter-spacing:.14em;text-transform:uppercase;color:var(--magenta-brilho);margin-bottom:6px}
+.lj-troca b{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-titulo);font-weight:400;font-size:26px;line-height:1.1}
+.lj-troca em{font-style:normal;font-size:12.5px;color:var(--texto-suave);display:block}
+.lj-troca .seta{width:14px;height:14px;border-top:3px solid var(--magenta);border-right:3px solid var(--magenta);transform:rotate(45deg)}
+.lj-topo .btn[hidden],.lj-topo>div[hidden]{display:none}
+.mc-saldo .mc-loja{flex:none;padding:12px 18px;font-size:13px}
+@media (max-width:420px){.mc-saldo:not(.rubini){flex-wrap:wrap}.mc-saldo .mc-loja{width:100%;justify-content:center}}
+@media (max-width:560px){.lj-grade{grid-template-columns:1fr 1fr;gap:12px}.lj-card{padding:20px 12px 14px}.lj-pilha{height:72px}.lj-pilha .rc{width:46px;height:46px;margin:0 -10px}.lj-qtd b{font-size:42px}.lj-qtd span{font-size:14px}.lj-preco{font-size:15px;flex-wrap:wrap;gap:4px 6px}.lj-card .btn{padding:12px 10px;font-size:12px}.lj-selo{font-size:9px;padding:4px 8px}.lj-saldos b{font-size:26px}}
 </style>
 </head>
 <body>
@@ -572,7 +627,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   <a class="lat-live" href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener"><span class="dot">Canal bnhsz</span><b>Assistir na Twitch</b></a>
   <p class="lat-rotulo">Navegue pelo site</p>
   <nav class="lat-nav" aria-label="Principal">
-    <a class="lat-item ativo" href="#inicio" data-sec="inicio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></svg>Início</a><div class="grupo"><button class="lat-item" type="button" aria-expanded="false" aria-controls="sub-recompensas" data-sec="recompensas"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5h5"/></svg>Assista e ganhe<span class="seta" aria-hidden="true"></span></button><div class="sub" id="sub-recompensas"><ul><li><a href="#recompensas">Como funciona</a></li><li><a href="#extensao">Extensão</a></li><li><a href="#recompensas">Loja<span class="eb">Em breve</span></a></li><li><a href="#recompensas">Baús<span class="eb">Em breve</span></a></li><li><a href="#recompensas">Ranking<span class="eb">Em breve</span></a></li></ul></div></div><div class="grupo"><button class="lat-item" type="button" aria-expanded="false" aria-controls="sub-guias" data-sec="guias"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z"/></svg>Guias<span class="seta" aria-hidden="true"></span></button><div class="sub" id="sub-guias"><ul><li><a href="#pvp">PvP</a></li><li><a href="#pve">PvE</a></li></ul></div></div><div class="grupo"><button class="lat-item" type="button" aria-expanded="false" aria-controls="sub-parceiros" data-sec="parceiros"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12 12 20 4 12V4h8z"/><circle cx="8.5" cy="8.5" r="1.5"/></svg>Parceiros<span class="seta" aria-hidden="true"></span></button><div class="sub" id="sub-parceiros"><ul><li><a href="#parceiro-rubinot">RubinOT</a></li><li><a href="#parceiro-dracoins">Dracoins</a></li><li><a href="#seja-parceiro">Seja parceiro</a></li></ul></div></div><div class="grupo"><button class="lat-item" type="button" aria-expanded="false" aria-controls="sub-sobre" data-sec="sobre"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Quem é o BNH<span class="seta" aria-hidden="true"></span></button><div class="sub" id="sub-sobre"><ul><li><a href="#sobre">A história</a></li><li><a href="https://instagram.com/fabio.bnh" target="_blank" rel="noopener">Instagram<span class="ext" aria-hidden="true">↗</span></a></li><li><a href="https://www.youtube.com/@bnhsz" target="_blank" rel="noopener">YouTube<span class="ext" aria-hidden="true">↗</span></a></li><li><a href="https://www.tiktok.com/@fabio.bnh" target="_blank" rel="noopener">TikTok<span class="ext" aria-hidden="true">↗</span></a></li></ul></div></div>
+    <a class="lat-item ativo" href="#inicio" data-sec="inicio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></svg>Início</a><div class="grupo"><button class="lat-item" type="button" aria-expanded="false" aria-controls="sub-recompensas" data-sec="recompensas"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5h5"/></svg>Assista e ganhe<span class="seta" aria-hidden="true"></span></button><div class="sub" id="sub-recompensas"><ul><li><a href="#recompensas">Como funciona</a></li><li><a href="#extensao">Extensão</a></li><li><a href="#loja">Loja</a></li><li><a href="#recompensas">Baús<span class="eb">Em breve</span></a></li><li><a href="#recompensas">Ranking<span class="eb">Em breve</span></a></li></ul></div></div><div class="grupo"><button class="lat-item" type="button" aria-expanded="false" aria-controls="sub-guias" data-sec="guias"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z"/></svg>Guias<span class="seta" aria-hidden="true"></span></button><div class="sub" id="sub-guias"><ul><li><a href="#pvp">PvP</a></li><li><a href="#pve">PvE</a></li></ul></div></div><div class="grupo"><button class="lat-item" type="button" aria-expanded="false" aria-controls="sub-parceiros" data-sec="parceiros"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12 12 20 4 12V4h8z"/><circle cx="8.5" cy="8.5" r="1.5"/></svg>Parceiros<span class="seta" aria-hidden="true"></span></button><div class="sub" id="sub-parceiros"><ul><li><a href="#parceiro-rubinot">RubinOT</a></li><li><a href="#parceiro-dracoins">Dracoins</a></li><li><a href="#seja-parceiro">Seja parceiro</a></li></ul></div></div><div class="grupo"><button class="lat-item" type="button" aria-expanded="false" aria-controls="sub-sobre" data-sec="sobre"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Quem é o BNH<span class="seta" aria-hidden="true"></span></button><div class="sub" id="sub-sobre"><ul><li><a href="#sobre">A história</a></li><li><a href="https://instagram.com/fabio.bnh" target="_blank" rel="noopener">Instagram<span class="ext" aria-hidden="true">↗</span></a></li><li><a href="https://www.youtube.com/@bnhsz" target="_blank" rel="noopener">YouTube<span class="ext" aria-hidden="true">↗</span></a></li><li><a href="https://www.tiktok.com/@fabio.bnh" target="_blank" rel="noopener">TikTok<span class="ext" aria-hidden="true">↗</span></a></li></ul></div></div>
   </nav>
   <div class="lat-pe">
     <span class="script">Segue lá</span>
@@ -621,13 +676,13 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     <div id="mc-dentro" hidden>
       <div class="mc-perfil"><div class="mc-foto-box"><img id="mc-foto" alt="Sua foto de perfil" width="76" height="76" hidden><span class="mc-foto-vazia" id="mc-foto-vazia" aria-hidden="true">?</span></div><div><b id="mc-nome">viewer</b><small id="mc-login"></small><div class="mc-foto-acoes"><button class="mc-link" type="button" id="mc-trocar-foto">Trocar foto</button><button class="mc-link" type="button" id="mc-foto-twitch" hidden>Usar a foto da Twitch</button></div><input type="file" id="mc-arquivo" accept="image/jpeg,image/png,image/webp" hidden><p class="mc-msg" id="mc-foto-msg" role="status"></p></div></div>
       <div class="mc-saldos">
-        <article class="mc-saldo"><span class="rc rc-48 pc" aria-hidden="true"></span><div><small>Points</small><b id="mc-points">0</b><p>Ganhos assistindo as lives</p></div></article>
+        <article class="mc-saldo"><span class="rc rc-48 pc" aria-hidden="true"></span><div><small>Points</small><b id="mc-points">0</b><p>Ganhos assistindo as lives</p></div><a class="btn btn-roxo mc-loja" href="#loja">Loja</a></article>
         <article class="mc-saldo rubini"><span class="rc rc-48" aria-hidden="true"></span><div><small>Rubini Coins</small><b id="mc-rubini">0</b><p>Resgate quando quiser</p></div><button class="btn btn-verde mc-resgatar" type="button" id="mc-resgatar">Resgatar</button></article>
       </div>
       <p class="mc-tempo" id="mc-tempo" hidden></p>
       <h3 class="mc-sub">Extrato</h3>
       <ul class="mc-extrato" id="mc-extrato"><li class="vazio">Nada por aqui ainda. Quando as recompensas começarem, tudo que você ganhar e gastar aparece nesta lista.</li></ul>
-      <p class="mc-futuro"><span class="tag">Em breve</span>Loja, baús e outras coisas da sua conta vão aparecer aqui.</p>
+      <p class="mc-futuro"><span class="tag">Em breve</span>Baús e outras coisas da sua conta vão aparecer aqui.</p>
     </div>
   </div>
 </section>
@@ -653,12 +708,12 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     <div class="passos rev">
       <div class="passo"><h3>Instale a extensão</h3><p>A extensão do BNH no Chrome conta o seu tempo e abre a live sozinha quando o BNH fica online.</p><a class="btn btn-roxo passo-btn" href="#extensao">Extensão</a></div>
       <div class="passo"><h3>Assista à live</h3><p>Deixe a live aberta e tocando. A cada 10 minutos os Points caem na sua conta.</p><a class="btn btn-roxo passo-btn" href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener">Assistir na Twitch</a></div>
-      <div class="passo"><h3>Troque e ganhe</h3><p>Use as moedas na loja, abra os baús e acompanhe as metas.</p><span class="btn btn-linha passo-btn passo-btn-off" aria-disabled="true">Loja <small>Em breve</small></span></div>
+      <div class="passo"><h3>Troque e ganhe</h3><p>Use as moedas na loja, abra os baús e acompanhe as metas.</p><a class="btn btn-roxo passo-btn" href="#loja">Loja</a></div>
     </div>
     <div class="cards rev">
       <a class="card" href="#extensao"><div class="ico"><span class="rc pc" aria-hidden="true"></span></div><h3>Points</h3><p>A moeda do canal, ganha assistindo e participando.</p><span class="tag">Como ganhar</span></a>
       <article class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 9h18v11H3zM3 9l3-5h12l3 5M12 9v11"/></svg></div><h3>Baús</h3><p>Diários, semanais e especiais, sorteados automaticamente.</p><span class="tag">Em breve</span></article>
-      <article class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1 13H6zM9 7a3 3 0 0 1 6 0"/></svg></div><h3>Loja</h3><p>Troque suas moedas por prêmios e itens.</p><span class="tag">Em breve</span></article>
+      <a class="card" href="#loja"><div class="ico"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1 13H6zM9 7a3 3 0 0 1 6 0"/></svg></div><h3>Loja</h3><p>Troque seus Points por Rubini Coins, a moeda do RubinOT.</p><span class="tag">Abrir a loja</span></a>
     </div>
   </div>
 </section>
@@ -730,6 +785,27 @@ body.pagina-extra main>section.pagina.ativa{display:block}
         <a class="btn btn-linha" href="https://www.youtube.com/@bnhsz" target="_blank" rel="noopener">YouTube</a>
         <a class="btn btn-linha" href="https://www.tiktok.com/@fabio.bnh" target="_blank" rel="noopener">TikTok</a>
       </div>
+    </div>
+  </div>
+</section>
+<section class="bloco pagina" id="loja" aria-labelledby="lj-tit">
+  <div class="wrap">
+    <a class="voltar" href="#recompensas">Voltar para Assista e ganhe</a>
+    <div class="cabeca"><span class="script">Loja do</span><h2 class="titulo" id="lj-tit">BNH</h2><p>Troque os Points que você ganhou assistindo às lives por Rubini Coins, a moeda do RubinOT. As moedas caem na sua conta na hora e você resgata direto pro seu personagem.</p></div>
+    <div class="lj-topo" id="lj-topo">
+      <div id="lj-topo-fora"><small>Sua conta</small><p>Entre com a Twitch pra ver seus Points e trocar na loja.</p></div>
+      <div id="lj-topo-dentro" hidden><small>Seus saldos</small><div class="lj-saldos"><b><span class="rc pc" aria-hidden="true"></span><span id="lj-points">0</span><span class="sr">Points</span></b><b><span class="rc" aria-hidden="true"></span><span id="lj-rubini">0</span><span class="sr">Rubini Coins</span></b></div></div>
+      <button class="btn btn-roxo" type="button" data-entrar id="lj-entrar">Entrar com a Twitch</button>
+      <button class="btn btn-verde" type="button" id="lj-resgatar" hidden>Resgatar no jogo</button>
+    </div>
+    <div class="lj-abas" aria-label="Categorias"><span class="on"><span class="rc" aria-hidden="true"></span>Rubini Coins</span><span>Itens do jogo <small>Em breve</small></span><span>Prêmios <small>Em breve</small></span></div>
+    <div class="lj-grade" id="lj-grade"><p class="lj-msg">Carregando a loja…</p></div>
+    <p class="lj-aviso">Os pacotes maiores saem mais baratos. As Rubini Coins compradas ficam no seu saldo até você pedir o resgate na <a href="#minha-conta" class="mc-link">Minha conta</a>.</p>
+    <h3 class="ext-h3">Como funciona</h3>
+    <div class="passos lj-passos">
+      <div class="passo"><h3><span class="rc pc" aria-hidden="true"></span>Junte Points</h3><p>Assista às lives com a <a class="mc-link" href="#extensao">extensão</a> ligada. São 10 Points a cada 10 minutos, 20 pra quem é sub.</p></div>
+      <div class="passo"><h3><span class="rc" aria-hidden="true"></span>Troque aqui</h3><p>Escolha um pacote e confirme. Os Points saem e as Rubini Coins entram na sua conta na mesma hora.</p></div>
+      <div class="passo"><h3>Receba no jogo</h3><p>Clique em Resgatar, escreva o nome do seu personagem e o BNH manda as Rubini Coins pra você no RubinOT.</p></div>
     </div>
   </div>
 </section>
@@ -898,6 +974,23 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     </div>
   </form>
 </dialog>
+<dialog class="janela" id="loja-janela" aria-labelledby="lj-j-tit">
+  <form method="dialog" novalidate>
+    <div id="lj-confirmar">
+      <h3 id="lj-j-tit">Confirmar troca</h3>
+      <p class="rj-sub">Confira antes de trocar. Essa troca não pode ser desfeita.</p>
+      <div class="lj-troca"><div><small>Você paga</small><b><span class="rc pc" aria-hidden="true"></span><span id="lj-j-preco">0</span></b><em>Points</em></div><i class="seta" aria-hidden="true"></i><div><small>Você recebe</small><b><span class="rc" aria-hidden="true"></span><span id="lj-j-qtd">0</span></b><em>Rubini Coins</em></div></div>
+      <p class="dica">Depois da troca você fica com <b id="lj-j-sobra">0</b> Points.</p>
+      <p class="mc-msg erro" id="lj-j-erro" role="alert"></p>
+      <div class="botoes"><button class="btn btn-linha" type="button" id="lj-j-cancelar">Cancelar</button><button class="btn btn-verde" type="button" id="lj-j-ok">Confirmar troca</button></div>
+    </div>
+    <div class="ok-box" id="lj-feito" hidden>
+      <b>Troca feita!</b>
+      <p id="lj-feito-txt"></p>
+      <div class="botoes"><button class="btn btn-linha" type="button" id="lj-j-fechar">Continuar na loja</button><button class="btn btn-verde" type="button" id="lj-j-resgatar">Resgatar no jogo</button></div>
+    </div>
+  </form>
+</dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 (function(){
@@ -959,7 +1052,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   $('sair').addEventListener('click',sair);$('br-sair').addEventListener('click',sair);
 
   function mostrarDeslogado(){
-    dentro.hidden=true;fora.hidden=false;barra.querySelector('.br-dentro').hidden=true;barra.querySelector('.br-fora').hidden=false;mcDentro.hidden=true;mcFora.hidden=false;usuario=null;$('mc-tempo').hidden=true;setTimeout(desenharExt);$('mc-foto-msg').textContent='';admin=false;$('lat-admin').hidden=true;$('ad-aviso').textContent='Entre com a conta da Twitch do BNH pra ver os pedidos.';$('ad-aviso').hidden=false;$('ad-painel').hidden=true;
+    dentro.hidden=true;fora.hidden=false;setTimeout(desenharLoja);barra.querySelector('.br-dentro').hidden=true;barra.querySelector('.br-fora').hidden=false;mcDentro.hidden=true;mcFora.hidden=false;usuario=null;$('mc-tempo').hidden=true;setTimeout(desenharExt);$('mc-foto-msg').textContent='';admin=false;$('lat-admin').hidden=true;$('ad-aviso').textContent='Entre com a conta da Twitch do BNH pra ver os pedidos.';$('ad-aviso').hidden=false;$('ad-painel').hidden=true;
     botoesEntrar.forEach(function(b){b.disabled=false});
   }
 
@@ -969,6 +1062,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     mostrarFoto(foto);
     $('mc-points').textContent=fmt(points);saldoRubini=Number(rubini)||0;$('mc-rubini').textContent=fmt(saldoRubini);
     $('br-points').textContent=fmt(points);$('br-rubini').textContent=fmt(saldoRubini);
+    saldoPoints=Number(points)||0;desenharLoja();
   }
   function mostrarFoto(foto){
     if(foto){$('conta-foto').src=foto;$('mc-foto').src=foto}
@@ -997,7 +1091,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     });
   }
 
-  var usuario=null,admin=false,saldoRubini=0;
+  var usuario=null,admin=false,saldoRubini=0,saldoPoints=0;
   function mostrarLogado(sessao){
     var u=sessao.user,md=u.user_metadata||{};usuario=u;$('mc-foto-msg').textContent='';
     preencher(md.nickname||md.slug||md.name||'viewer',md.name||'',md.avatar_url||md.picture||'',0,0);
@@ -1039,6 +1133,71 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     }).catch(function(){extConectando=false;desenharExt('Não deu pra conectar agora. Tente de novo em alguns minutos.')});
   }
 
+
+  // ===== Loja: trocar Points por Rubini Coins =====
+  // Os preços de verdade ficam no banco (tabela loja_pacotes). Esta lista só aparece se o banco não responder.
+  var PACOTES_PADRAO=[{id:'rc-25',quantidade:25,preco:2500},{id:'rc-50',quantidade:50,preco:4750},{id:'rc-100',quantidade:100,preco:9000,destaque:'Mais pedido'},{id:'rc-250',quantidade:250,preco:21250,destaque:'Melhor preço'}];
+  var pacotes=null,pacoteEscolhido=null,ljJanela=$('loja-janela');
+  function carregarPacotes(){
+    sb.from('loja_pacotes').select('id,quantidade,preco,destaque,ordem').eq('ativo',true).order('ordem').then(function(r){
+      pacotes=(r.data&&r.data.length)?r.data:PACOTES_PADRAO;desenharLoja();
+    },function(){pacotes=PACOTES_PADRAO;desenharLoja()});
+  }
+  function desenharLoja(){
+    var grade=$('lj-grade');if(!grade)return;
+    $('lj-topo-fora').hidden=!!usuario;$('lj-topo-dentro').hidden=!usuario;$('lj-entrar').hidden=!!usuario;$('lj-resgatar').hidden=!usuario;
+    $('lj-points').textContent=fmt(saldoPoints);$('lj-rubini').textContent=fmt(saldoRubini);
+    if(!pacotes)return;
+    grade.textContent='';
+    var base=pacotes.reduce(function(m,p){var v=p.preco/p.quantidade;return m===null||v>m?v:m},null);
+    pacotes.forEach(function(p){
+      var c=document.createElement('article');c.className='lj-card'+(p.destaque?' destaque':'');
+      var n=p.quantidade>=250?4:p.quantidade>=100?3:p.quantidade>=50?2:1,pilha='';
+      for(var i=0;i<n;i++)pilha+='<span class="rc" aria-hidden="true"></span>';
+      var desc=Math.round((1-(p.preco/p.quantidade)/base)*100);
+      c.innerHTML=(p.destaque?'<span class="lj-selo"></span>':'')+'<div class="lj-pilha">'+pilha+'</div><div class="lj-qtd"><b>'+fmt(p.quantidade)+'</b><span>Rubini Coins</span></div><div class="lj-preco"><span class="rc pc" aria-hidden="true"></span>'+fmt(p.preco)+' <small>Points</small></div><p class="lj-desc">'+(desc>0?'Economize '+desc+'%':'')+'</p>';
+      if(p.destaque)c.querySelector('.lj-selo').textContent=p.destaque;
+      var b=document.createElement('button');b.type='button';b.className='btn btn-roxo';
+      if(!usuario){b.textContent='Entrar pra trocar';b.onclick=login;c.appendChild(b)}
+      else if(saldoPoints>=p.preco){b.textContent='Trocar';b.onclick=function(){abrirCompra(p)};c.appendChild(b)}
+      else{
+        var f=document.createElement('div'),falta=p.preco-saldoPoints,horas=Math.ceil(falta/60);
+        f.className='lj-falta';
+        f.innerHTML='<div class="lj-barra"><i style="width:'+Math.max(2,Math.floor(saldoPoints/p.preco*100))+'%"></i></div><p>Faltam <b>'+fmt(falta)+'</b> Points (uns '+horas+(horas===1?' hora':' horas')+' de live)</p>';
+        b.textContent='Points insuficientes';b.disabled=true;b.setAttribute('aria-disabled','true');f.appendChild(b);c.appendChild(f);
+      }
+      grade.appendChild(c);
+    });
+  }
+  function abrirCompra(p){
+    pacoteEscolhido=p;$('lj-confirmar').hidden=false;$('lj-feito').hidden=true;$('lj-j-erro').textContent='';
+    $('lj-j-preco').textContent=fmt(p.preco);$('lj-j-qtd').textContent=fmt(p.quantidade);$('lj-j-sobra').textContent=fmt(saldoPoints-p.preco);
+    $('lj-j-ok').disabled=false;$('lj-j-ok').textContent='Confirmar troca';
+    if(ljJanela.showModal)ljJanela.showModal();else ljJanela.setAttribute('open','');
+  }
+  function fecharCompra(){if(ljJanela.close)ljJanela.close();else ljJanela.removeAttribute('open')}
+  $('lj-j-cancelar').addEventListener('click',fecharCompra);
+  $('lj-j-fechar').addEventListener('click',fecharCompra);
+  ljJanela.addEventListener('click',function(e){if(e.target===ljJanela)fecharCompra()});
+  $('lj-j-resgatar').addEventListener('click',function(){fecharCompra();abrirResgate()});
+  $('lj-resgatar').addEventListener('click',function(){abrirResgate()});
+  $('lj-j-ok').addEventListener('click',function(){
+    var p=pacoteEscolhido,bt=$('lj-j-ok');if(!p)return;
+    bt.disabled=true;bt.textContent='Trocando…';$('lj-j-erro').textContent='';
+    sb.rpc('comprar_pacote',{p_pacote:p.id}).then(function(r){
+      if(r.error){
+        var m=r.error.message||'';
+        $('lj-j-erro').textContent=/insuficientes/.test(m)?'Você não tem Points suficientes pra esse pacote.':/não está à venda/.test(m)?'Esse pacote saiu da loja. Atualize a página.':/Entre com/.test(m)?'Sua sessão acabou. Entre com a Twitch de novo.':'Não deu pra trocar agora. Tente de novo em alguns minutos.';
+        bt.disabled=false;bt.textContent='Confirmar troca';return;
+      }
+      var d=r.data||{};saldoPoints=Number(d.points)||0;saldoRubini=Number(d.rubini_coins)||0;
+      $('mc-points').textContent=fmt(saldoPoints);$('br-points').textContent=fmt(saldoPoints);$('mc-rubini').textContent=fmt(saldoRubini);$('br-rubini').textContent=fmt(saldoRubini);
+      $('lj-feito-txt').textContent=fmt(p.quantidade)+' Rubini Coins já estão na sua conta. Agora você tem '+fmt(saldoRubini)+' Rubini Coins pra resgatar no jogo.';
+      $('lj-confirmar').hidden=true;$('lj-feito').hidden=false;desenharLoja();
+      sb.from('extrato').select('moeda,quantidade,motivo,criado_em').order('criado_em',{ascending:false}).limit(20).then(function(x){if(x.data)extrato(x.data)});
+    });
+  });
+  carregarPacotes();
 
   // ===== trocar a foto de perfil =====
   var arquivo=$('mc-arquivo'),fotoMsg=$('mc-foto-msg');
@@ -1112,7 +1271,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     sb.rpc('pedir_resgate',{p_personagem:nome,p_quantidade:q}).then(function(r){
       if(r.error){var m=r.error.message||'';rjErro.textContent=ERROS[m]||'Não deu pra enviar agora. Tente de novo.';return}
       try{localStorage.setItem('bnh-personagem',nome)}catch(e){}
-      saldoRubini=Number(r.data)||0;$('mc-rubini').textContent=fmt(saldoRubini);$('br-rubini').textContent=fmt(saldoRubini);
+      saldoRubini=Number(r.data)||0;$('mc-rubini').textContent=fmt(saldoRubini);$('br-rubini').textContent=fmt(saldoRubini);desenharLoja();
       comMoeda($('rj-ok-txt'),fmt(q)+' Rubini Coins para '+nome+'. O BNH vai mandar no jogo, é só aguardar.');
       $('rj-pedido').hidden=true;$('rj-ok').hidden=false;
       sb.from('extrato').select('moeda,quantidade,motivo,criado_em').order('criado_em',{ascending:false}).limit(20).then(function(x){if(x.data)extrato(x.data)});
