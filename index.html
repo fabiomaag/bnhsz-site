@@ -656,6 +656,9 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 .lj-desc{text-align:center;font-size:12.5px;color:#3ee6a0;min-height:19px}
 .lj-card>.btn{margin-top:auto;justify-content:center;width:100%}
 .lj-desc{margin-bottom:12px}
+.lj-horas{text-align:center;font-size:12.5px;line-height:1.45;color:var(--texto-suave);margin:2px 0 8px}
+.lj-horas b{color:#fff}
+.lj-horas span{color:var(--magenta-brilho);font-weight:700}
 .lj-falta .btn{justify-content:center;width:100%;margin-top:10px}
 .lj-falta{margin-top:auto}
 .lj-barra{height:6px;background:var(--fundo);border:1px solid var(--roxo-sombra);overflow:hidden}
@@ -1153,6 +1156,8 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   var mcFora=$('mc-fora'),mcDentro=$('mc-dentro'),mcForaTxt=$('mc-fora-txt');
   var botoesEntrar=[entrar].concat([].slice.call(document.querySelectorAll('[data-entrar]')));
   function fmt(n){return (Number(n)||0).toLocaleString('pt-BR')}
+  // Quantas horas de live pra juntar um preço: 60 Points por hora, sub ganha em dobro (120)
+  function horasLive(preco){var h=Math.ceil(preco/60),hs=Math.ceil(preco/120);var e=document.createElement('p');e.className='lj-horas';e.innerHTML='Uns <b>'+fmt(h)+(h===1?' hora':' horas')+'</b> de live<br><span>Sub farma em dobro: '+fmt(hs)+(hs===1?' hora':' horas')+'</span>';return e}
   function mostrarErro(t){erro.textContent=t;erro.hidden=!t}
 
   // "Minha conta" funciona como uma página separada
@@ -1304,6 +1309,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       var desc=Math.round((1-(p.preco/p.quantidade)/base)*100);
       c.innerHTML=(p.destaque?'<span class="lj-selo"></span>':'')+'<div class="lj-pilha">'+pilha+'</div><div class="lj-qtd"><b>'+fmt(p.quantidade)+'</b><span>Rubini Coins</span></div><div class="lj-preco"><span class="rc pc" aria-hidden="true"></span>'+fmt(p.preco)+' <small>Points</small></div><p class="lj-desc">'+(desc>0?'Economize '+desc+'%':'')+'</p>';
       if(p.destaque)c.querySelector('.lj-selo').textContent=p.destaque;
+      c.insertBefore(horasLive(p.preco),c.querySelector('.lj-desc'));
       var b=document.createElement('button');b.type='button';b.className='btn btn-roxo';
       if(!usuario){b.textContent='Entrar pra trocar';b.onclick=login;c.appendChild(b)}
       else if(saldoPoints>=p.preco){b.textContent='Trocar';b.onclick=function(){abrirCompra(p)};c.appendChild(b)}
@@ -1349,8 +1355,8 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   // ===== Loja > Prêmios: trocar Points por prêmios físicos =====
   // Preço e estoque de verdade ficam no banco (tabela loja_premios). Esta lista só aparece se o banco não responder.
   var PREMIOS_PADRAO=[
-    {id:'teclado-hyperx-mkw100',nome:'Teclado HyperX Alloy MKW100',descricao:'Teclado Mecânico Gamer HyperX Alloy MKW100, RGB, Switch Red, Full Size, US, Preto',imagem:'/premios/teclado-hyperx-mkw100.webp',preco:232000,estoque:1},
-    {id:'mouse-attack-shark-x11',nome:'Mouse Attack Shark X11',descricao:'Mouse Gamer sem Fio Attack Shark X11 com Base de Carregamento Magnético RGB, Tri-Mode, 22.000 DPI, 5 Botões, Preto',imagem:'/premios/mouse-attack-shark-x11.webp',preco:137000,estoque:1}
+    {id:'teclado-hyperx-mkw100',nome:'Teclado HyperX Alloy MKW100',descricao:'Teclado Mecânico Gamer HyperX Alloy MKW100, RGB, Switch Red, Full Size, US, Preto',imagem:'/premios/teclado-hyperx-mkw100.webp',preco:158000,estoque:1},
+    {id:'mouse-attack-shark-x11',nome:'Mouse Attack Shark X11',descricao:'Mouse Gamer sem Fio Attack Shark X11 com Base de Carregamento Magnético RGB, Tri-Mode, 22.000 DPI, 5 Botões, Preto',imagem:'/premios/mouse-attack-shark-x11.webp',preco:95000,estoque:1}
   ];
   // Fotos guardadas no próprio site (sem fundo). Valem no lugar do link do banco.
   var FOTOS_PREMIOS={'teclado-hyperx-mkw100':'/premios/teclado-hyperx-mkw100.webp','mouse-attack-shark-x11':'/premios/mouse-attack-shark-x11.webp'};
@@ -1377,6 +1383,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       var n=document.createElement('div');n.className='lj-nome';n.textContent=p.nome;c.appendChild(n);
       if(p.descricao){var d=document.createElement('p');d.className='lj-full';d.textContent=p.descricao;c.appendChild(d)}
       var pr=document.createElement('div');pr.className='lj-preco';pr.innerHTML='<span class="rc pc" aria-hidden="true"></span>'+fmt(p.preco)+' <small>Points</small>';c.appendChild(pr);
+      c.appendChild(horasLive(p.preco));
       var e=document.createElement('p');e.className='lj-estoque';
       e.textContent=esgotado?'Esgotado':p.estoque==null?'':p.estoque===1?'Só 1 unidade':'Restam '+fmt(p.estoque)+' unidades';c.appendChild(e);
       var b=document.createElement('button');b.type='button';b.className='btn btn-roxo';
