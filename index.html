@@ -111,6 +111,8 @@ a.card{display:block;color:inherit;text-decoration:none}.card:hover{transform:tr
 
 /* recompensas destaque */
 .recomp{background:linear-gradient(180deg,transparent,rgba(73,10,93,.35) 40%,transparent)}
+.recomp{position:relative;overflow:hidden;isolation:isolate}
+.recomp>.wrap{position:relative}
 .passos{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:44px;counter-reset:p}
 .passo{border-top:3px solid var(--roxo);padding-top:18px}
 .passo::before{counter-increment:p;content:"0" counter(p);font-family:var(--f-titulo);font-size:46px;color:var(--magenta);line-height:1;display:block;margin-bottom:6px}
@@ -568,6 +570,9 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 </section>
 <div id="inicio"></div>
 <section class="bloco recomp" id="recompensas">
+  <div class="hero-bg" role="img" aria-label="Arte do BNH: ninja de capuz roxo com raios"></div>
+  <div class="grid-lines"></div>
+  <div class="faixas" aria-hidden="true"><span></span><span></span></div>
   <div class="wrap">
     <div class="cabeca rev"><span class="script">Assista e</span><h2 class="titulo">Ganhe</h2>
       <p>Quem assiste à live acumula Points: 10 a cada 10 minutos, em dobro pra quem é sub e com bônus pra quem conversa no chat.</p></div>
@@ -580,26 +585,6 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       <a class="card" href="#extensao"><div class="ico"><span class="rc pc" aria-hidden="true"></span></div><h3>Points</h3><p>A moeda do canal, ganha assistindo e participando.</p><span class="tag">Como ganhar</span></a>
       <article class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 9h18v11H3zM3 9l3-5h12l3 5M12 9v11"/></svg></div><h3>Sorteios</h3><p>Diários, semanais e especiais, sorteados automaticamente.</p><span class="tag">Em breve</span></article>
       <article class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1 13H6zM9 7a3 3 0 0 1 6 0"/></svg></div><h3>Loja</h3><p>Troque suas moedas por prêmios e itens.</p><span class="tag">Em breve</span></article>
-    </div>
-  </div>
-</section>
-
-<section class="hero" id="ao-vivo">
-  <div class="hero-bg" role="img" aria-label="Arte do BNH: ninja de capuz roxo com raios"></div>
-  <div class="grid-lines"></div>
-  <div class="faixas" aria-hidden="true"><span></span><span></span></div>
-  <div class="wrap">
-    <div class="hero-txt">
-      <span class="script">Tibia todo dia</span>
-      <h1 class="titulo">Ao vivo
-        <svg class="x" viewBox="0 0 90 90" aria-hidden="true"><path d="M20 8 L66 86 M4 52 L88 34" stroke="#c13cff" stroke-width="4" stroke-linecap="round"/></svg>
-      </h1>
-      <a class="selo" href="https://instagram.com/fabio.bnh" target="_blank" rel="noopener"><i>@</i>FABIO.BNH</a>
-      <p class="lead">Lives de Tibia, vídeos, guias e, em breve, recompensas para quem assiste. Chega mais e cola no chat.</p>
-      <div class="acoes">
-        <a class="btn btn-roxo" href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener">Assistir agora</a>
-        <a class="btn btn-linha" href="https://www.youtube.com/@bnhsz" target="_blank" rel="noopener">Ver vídeos</a>
-      </div>
     </div>
   </div>
 </section>
