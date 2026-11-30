@@ -14,5 +14,6 @@ COPY index.html /usr/share/nginx/html/index.html
 COPY privacidade.html /usr/share/nginx/html/privacidade.html
 COPY mapa /usr/share/nginx/html/mapa
 COPY parceiros /usr/share/nginx/html/parceiros
+COPY personagem /usr/share/nginx/html/personagem
 EXPOSE 8080
 CMD ["/iniciar.sh"]
