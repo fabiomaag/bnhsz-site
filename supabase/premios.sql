@@ -19,11 +19,11 @@ create table if not exists public.loja_premios (
 
 insert into public.loja_premios (id, nome, descricao, imagem, preco, estoque, ordem, ativo) values
   ('teclado-hyperx-mkw100', 'Teclado HyperX Alloy MKW100',
-   'Teclado Mecânico Gamer HyperX Alloy MKW100, RGB, Switch Red, Full Size, US, Preto',
+   'Esse é o teclado mecânico que o BNH usa desde 2023. Diversos creators de Tibia usam ele, e é sem dúvida um dos melhores pra jogar MMORPG.',
    '/premios/teclado-hyperx-mkw100.webp',
    232000, 1, 1, true),
   ('mouse-attack-shark-x11', 'Mouse Attack Shark X11',
-   'Mouse Gamer sem Fio Attack Shark X11 com Base de Carregamento Magnético RGB, Tri-Mode, 22.000 DPI, 5 Botões, Preto',
+   'Mouse de pro player chinês que o BNH usa desde 2025. Ótimo pra jogar Tibia, porém só tem dois botões laterais, do jeito que o BNH prefere.',
    '/premios/mouse-attack-shark-x11.webp',
    137000, 1, 2, true)
 on conflict (id) do update

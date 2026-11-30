@@ -1349,12 +1349,14 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   // ===== Loja > Prêmios: trocar Points por prêmios físicos =====
   // Preço e estoque de verdade ficam no banco (tabela loja_premios). Esta lista só aparece se o banco não responder.
   var PREMIOS_PADRAO=[
-    {id:'teclado-hyperx-mkw100',nome:'Teclado HyperX Alloy MKW100',descricao:'Teclado Mecânico Gamer HyperX Alloy MKW100, RGB, Switch Red, Full Size, US, Preto',imagem:'/premios/teclado-hyperx-mkw100.webp',preco:232000,estoque:1},
-    {id:'mouse-attack-shark-x11',nome:'Mouse Attack Shark X11',descricao:'Mouse Gamer sem Fio Attack Shark X11 com Base de Carregamento Magnético RGB, Tri-Mode, 22.000 DPI, 5 Botões, Preto',imagem:'/premios/mouse-attack-shark-x11.webp',preco:137000,estoque:1}
+    {id:'teclado-hyperx-mkw100',nome:'Teclado HyperX Alloy MKW100',descricao:'',imagem:'/premios/teclado-hyperx-mkw100.webp',preco:232000,estoque:1},
+    {id:'mouse-attack-shark-x11',nome:'Mouse Attack Shark X11',descricao:'',imagem:'/premios/mouse-attack-shark-x11.webp',preco:137000,estoque:1}
   ];
   // Fotos guardadas no próprio site (sem fundo). Valem no lugar do link do banco.
   var FOTOS_PREMIOS={'teclado-hyperx-mkw100':'/premios/teclado-hyperx-mkw100.webp','mouse-attack-shark-x11':'/premios/mouse-attack-shark-x11.webp'};
   function fotoDe(p){return FOTOS_PREMIOS[p.id]||p.imagem}
+  // Descrições escritas pelo BNH. Valem no lugar da descrição do banco.
+  var TEXTOS_PREMIOS={'teclado-hyperx-mkw100':'Esse é o teclado mecânico que o BNH usa desde 2023. Diversos creators de Tibia usam ele, e é sem dúvida um dos melhores pra jogar MMORPG.','mouse-attack-shark-x11':'Mouse de pro player chinês que o BNH usa desde 2025. Ótimo pra jogar Tibia, porém só tem dois botões laterais, do jeito que o BNH prefere.'};
   var premios=null,premioEscolhido=null,pjJanela=$('premio-janela');
   function carregarPremios(){
     sb.from('loja_premios').select('id,nome,descricao,imagem,preco,estoque,ordem').eq('ativo',true).order('ordem').then(function(r){
@@ -1375,7 +1377,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       var c=document.createElement('article');c.className='lj-card lj-premio'+(esgotado?' esgotado':'');
       c.appendChild(fotoPremio(fotoDe(p),p.nome));
       var n=document.createElement('div');n.className='lj-nome';n.textContent=p.nome;c.appendChild(n);
-      if(p.descricao){var d=document.createElement('p');d.className='lj-full';d.textContent=p.descricao;c.appendChild(d)}
+      var txt=TEXTOS_PREMIOS[p.id]||p.descricao;if(txt){var d=document.createElement('p');d.className='lj-full';d.textContent=txt;c.appendChild(d)}
       var pr=document.createElement('div');pr.className='lj-preco';pr.innerHTML='<span class="rc pc" aria-hidden="true"></span>'+fmt(p.preco)+' <small>Points</small>';c.appendChild(pr);
       var e=document.createElement('p');e.className='lj-estoque';
       e.textContent=esgotado?'Esgotado':p.estoque==null?'':p.estoque===1?'Só 1 unidade':'Restam '+fmt(p.estoque)+' unidades';c.appendChild(e);
