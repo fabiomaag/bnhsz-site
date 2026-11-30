@@ -1681,7 +1681,7 @@ document.querySelectorAll('a[href="#parceiro-rubinot"],a[href="#parceiro-dracoin
 </script>
 <script>
 /* Personagem do BNH andando em volta dos Guias.
-   Trajeto: 1 → 2 → 3 → (canto) → 4 → (canto) → 5 → 6 → 7 → 8 e volta até o 1 sem se virar. */
+   Trajeto: 1 → 2 → 3 → (canto) → 4 → (canto) → 5 → 6 → 7 → 8 e volta até o 1; no 1 dá uma volta no lugar. */
 (function(){
   var sec=document.getElementById('guias'); if(!sec) return;
   var el=sec.querySelector('.anda-bnh'); if(!el) return;
@@ -1697,7 +1697,10 @@ document.querySelectorAll('a[href="#parceiro-rubinot"],a[href="#parceiro-dracoin
     var r=sec.getBoundingClientRect();
     var cab=sec.querySelector('.cabeca'), scr=cab&&cab.querySelector('.script'), tit=cab&&cab.querySelector('h2');
     var cards=sec.querySelector('.cards'); if(!scr||!tit||!cards) return false;
-    var rs=scr.getBoundingClientRect(), rt=tit.getBoundingClientRect(), rc=cards.getBoundingClientRect();
+    // mede sem contar o deslize de entrada dos blocos (.rev), pra altura não mudar enquanto anda
+    function ret(e,bloco){var b=e.getBoundingClientRect(),m=new DOMMatrix(getComputedStyle(bloco).transform),dy=m.f||0;
+      return{left:b.left,right:b.right,top:b.top-dy,bottom:b.bottom-dy,height:b.height};}
+    var rs=ret(scr,cab), rt=ret(tit,cab), rc=ret(cards,cards);
     var L=rc.left-r.left, R=rc.right-r.left, W=r.width;
     var folga=W-R; if(folga<90) return false;          // sem espaço do lado direito: não mostra
     var yTopo=rt.top-r.top+rt.height*.6;
@@ -1723,8 +1726,8 @@ document.querySelectorAll('a[href="#parceiro-rubinot"],a[href="#parceiro-dracoin
     A(6),V('S',700),V('O',250),
     A(7),V('S',700),V('O',250),
     A(8),V('N',500),V('L',600),
-    A(7,'L'),A(6,'L'),A(5,'L'),A('c2','L'),A(4,'L'),A('c1','L'),A(3,'L'),A(2,'L'),A(1,'L'),
-    V('L',900)
+    A(7),A(6),A(5),A('c2'),A(4),A('c1'),A(3),A(2),A(1),   // volta: vira conforme o caminho
+    V('N',420),V('L',420),V('S',420),V('O',420),V('N',420),V('L',600)
   ];
   var passo=0, ini=0, de='1', pos=null, dir='L', andado=0, rodando=false, ultimo=0, medidoHa=0;
 
