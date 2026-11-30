@@ -824,6 +824,12 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   grupos.forEach(function(g){g.addEventListener('click',function(){
     var s=document.getElementById(g.getAttribute('aria-controls')),v=g.getAttribute('aria-expanded')!=='true';
     g.setAttribute('aria-expanded',v);s.classList.toggle('aberto',v);
+    // ao abrir, também leva para a parte do site
+    var destino={'sub-recompensas':'#recompensas','sub-parceiros':'#parceiros','sub-sobre':'#sobre'}[g.getAttribute('aria-controls')];
+    if(v&&destino){
+      if(location.hash!==destino)location.hash=destino;
+      else{var d=document.querySelector(destino);if(d)d.scrollIntoView({behavior:'smooth',block:'start'})}
+    }
   })});
   // marcar no menu a parte do site que está na tela
   var itens=lat.querySelectorAll('[data-sec]');
