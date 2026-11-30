@@ -565,12 +565,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 .lj-abas small{font-size:10px;padding:2px 6px;background:rgba(193,60,255,.18);color:var(--magenta-brilho)}
 .lj-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;margin-bottom:18px}
 .lj-card{position:relative;display:flex;flex-direction:column;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);padding:26px 20px 20px;overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s}
-@property --mx{syntax:"<length-percentage>";inherits:true;initial-value:50%}
-@property --my{syntax:"<length-percentage>";inherits:true;initial-value:45px}
-@property --la{syntax:"<number>";inherits:true;initial-value:.22}
-.lj-card{--mx:50%;--my:45px;--la:.22;transition:transform .2s,border-color .2s,box-shadow .2s,--mx .35s ease-out,--my .35s ease-out,--la .3s}
-.lj-card.luz{--la:.42;transition:transform .2s,border-color .2s,box-shadow .2s,--mx .08s linear,--my .08s linear,--la .3s}
-.lj-card::before{content:"";position:absolute;inset:0;background:radial-gradient(200px 120px at var(--mx) var(--my),rgba(40,150,255,var(--la)),transparent 70%);pointer-events:none}
+.lj-card::before{content:"";position:absolute;inset:0 0 auto;height:150px;background:radial-gradient(ellipse at 50% 30%,rgba(40,150,255,.22),transparent 70%);pointer-events:none}
 .lj-card:hover{transform:translateY(-4px);border-color:var(--roxo-claro);box-shadow:0 10px 30px rgba(135,0,255,.25)}
 .lj-card.destaque{border-color:var(--roxo);box-shadow:0 0 0 1px var(--roxo),0 0 26px rgba(135,0,255,.35)}
 .lj-selo{position:absolute;top:0;left:0;padding:5px 12px;background:var(--magenta);color:#fff;font:800 10.5px var(--f-texto);letter-spacing:.1em;text-transform:uppercase;box-shadow:0 2px 10px rgba(0,0,0,.35);z-index:1}
@@ -1201,10 +1196,6 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       sb.from('extrato').select('moeda,quantidade,motivo,criado_em').order('criado_em',{ascending:false}).limit(20).then(function(x){if(x.data)extrato(x.data)});
     });
   });
-  // luz azul do cartão segue o mouse
-  var ljGrade=$('lj-grade');
-  ljGrade.addEventListener('pointermove',function(e){if(e.pointerType!=='mouse')return;var c=e.target.closest('.lj-card');if(!c)return;var r=c.getBoundingClientRect();c.classList.add('luz');c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});
-  ljGrade.addEventListener('pointerout',function(e){var c=e.target.closest('.lj-card');if(!c||c.contains(e.relatedTarget))return;c.classList.remove('luz');c.style.setProperty('--mx','50%');c.style.setProperty('--my','45px')});
   carregarPacotes();
 
   // ===== trocar a foto de perfil =====
