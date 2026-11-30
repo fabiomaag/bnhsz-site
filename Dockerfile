@@ -18,5 +18,6 @@ COPY personagem /usr/share/nginx/html/personagem
 COPY guias-fundos /usr/share/nginx/html/guias-fundos
 COPY premios /usr/share/nginx/html/premios
 COPY logo /usr/share/nginx/html/logo
+COPY ninja /usr/share/nginx/html/ninja
 EXPOSE 8080
 CMD ["/iniciar.sh"]
