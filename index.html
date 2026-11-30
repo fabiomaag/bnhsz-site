@@ -633,6 +633,15 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 .br-saldo:hover{filter:brightness(1.2)}
 .br-saldo b{font:800 15px var(--f-texto);letter-spacing:.01em}
 .br-saldo .rc{width:24px;height:24px}
+.br-lv{display:flex;flex-direction:column;justify-content:center;gap:4px;height:40px;min-width:74px;padding:0 14px;background:linear-gradient(180deg,#2c1639,#1a0e22);border:1px solid #4a2266;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);color:#fff;text-decoration:none;transition:filter .15s}
+.br-lv[hidden]{display:none!important}
+.br-lv:hover{filter:brightness(1.2)}
+.br-lv-n{display:flex;align-items:baseline;gap:5px;line-height:1}
+.br-lv-n small{font:800 9.5px var(--f-texto);letter-spacing:.14em;text-transform:uppercase;color:var(--magenta-brilho)}
+.br-lv-n b{font:400 18px var(--f-titulo);letter-spacing:.02em;text-shadow:0 0 10px rgba(193,60,255,.6)}
+.br-lv-barra{display:block;width:100%;height:4px;background:#3a1a50;overflow:hidden}
+.br-lv-barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--roxo),var(--magenta));box-shadow:0 0 6px rgba(193,60,255,.8);transition:width .6s ease}
+@media (max-width:560px){.br-faixa .br-lv{flex:none;height:34px;min-width:66px;padding:0 12px}.br-faixa .br-lv-n b{font-size:16px}}
 .br-sep{width:1px;height:18px;background:#4a2266;margin:0 5px}
 .br-foto{width:40px;height:40px;flex:none;display:grid;place-items:center;overflow:hidden;border:2px solid var(--magenta);background:var(--roxo-profundo);font:400 20px var(--f-titulo);color:#fff;box-shadow:0 0 12px rgba(193,60,255,.45);transition:transform .15s}
 .br-foto:hover{transform:scale(1.06)}
@@ -843,6 +852,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   </div>
   <div class="br-dentro" hidden>
     <a class="br-saldo" href="#minha-conta" title="Seus saldos (abrir Minha conta)"><span class="rc pc" aria-hidden="true"></span><b id="br-points">0</b><span class="sr">Points</span><i class="br-sep" aria-hidden="true"></i><span class="rc" aria-hidden="true"></span><b id="br-rubini">0</b><span class="sr">Rubini Coins</span><i class="br-sep" aria-hidden="true"></i><span class="rc gc" aria-hidden="true"></span><b id="br-gold">0</b><span class="sr">Cash</span></a>
+    <a class="br-lv" id="br-lv" href="#leveling" title="Level da conta (abrir Leveling)" hidden><span class="br-lv-n"><small>Lv</small><b id="br-lv-num">0</b></span><span class="br-lv-barra" aria-hidden="true"><i id="br-lv-barra"></i></span><span class="sr">Level da conta</span></a>
     <a class="br-foto" href="#minha-conta" aria-label="Minha conta" title="Minha conta"><img id="br-foto" alt="" hidden><span id="br-inicial">?</span></a>
     <button class="br-ico br-sair" type="button" id="br-sair" aria-label="Sair da conta" title="Sair da conta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></button>
   </div>
@@ -1259,7 +1269,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   // ===== barra fixa do canto superior direito =====
   var barra=$('barra'),brNav=document.querySelector('header .nav'),brMenu=document.querySelector('.menu-btn'),brMq=window.matchMedia('(max-width:1023px)');
   var brAtalhos=$('br-atalhos'),brFaixa=document.createElement('div'),brMqP=window.matchMedia('(max-width:560px)');brFaixa.className='br-faixa';brNav.insertAdjacentElement('afterend',brFaixa);
-  function posAtalhos(){if(brMqP.matches){if(brAtalhos.parentNode!==brFaixa)brFaixa.appendChild(brAtalhos)}else if(brAtalhos.parentNode!==barra)barra.insertBefore(brAtalhos,barra.firstChild)}
+  var brLv=$('br-lv');function posAtalhos(){if(brMqP.matches){if(brAtalhos.parentNode!==brFaixa)brFaixa.appendChild(brAtalhos);if(brLv.parentNode!==brAtalhos)brAtalhos.appendChild(brLv)}else{if(brAtalhos.parentNode!==barra)barra.insertBefore(brAtalhos,barra.firstChild);if(brLv.parentNode!==barra.querySelector('.br-dentro'))barra.querySelector('.br-dentro').insertBefore(brLv,barra.querySelector('.br-foto'))}}
   posAtalhos();brMqP.addEventListener?brMqP.addEventListener('change',posAtalhos):brMqP.addListener(posAtalhos);
   function posBarra(){if(brMq.matches){if(barra.parentNode!==brNav)brNav.insertBefore(barra,brMenu)}else if(barra.parentNode!==document.body)document.body.insertBefore(barra,document.querySelector('header'))}
   if(brMq.addEventListener)brMq.addEventListener('change',posBarra);else brMq.addListener(posBarra);posBarra();
@@ -1325,7 +1335,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   $('sair').addEventListener('click',sair);$('br-sair').addEventListener('click',sair);
 
   function mostrarDeslogado(){
-    dentro.hidden=true;fora.hidden=false;setTimeout(desenharLoja);barra.querySelector('.br-dentro').hidden=true;barra.querySelector('.br-fora').hidden=false;mcDentro.hidden=true;mcFora.hidden=false;$('lv-fora').hidden=false;$('lv-dentro').hidden=true;usuario=null;ultimaContagem=null;setTimeout(desenharStatus);$('mc-tempo').hidden=true;setTimeout(desenharExt);$('mc-foto-msg').textContent='';admin=false;$('lat-admin').hidden=true;minhaExp=0;minhaHunt=1;desenharLevel();desenharHunts();$('ad-aviso').textContent='Entre com a conta da Twitch do BNH pra ver os pedidos.';$('ad-aviso').hidden=false;$('ad-painel').hidden=true;
+    dentro.hidden=true;fora.hidden=false;setTimeout(desenharLoja);barra.querySelector('.br-dentro').hidden=true;barra.querySelector('.br-fora').hidden=false;mcDentro.hidden=true;mcFora.hidden=false;$('lv-fora').hidden=false;$('lv-dentro').hidden=true;$('br-lv').hidden=true;usuario=null;ultimaContagem=null;setTimeout(desenharStatus);$('mc-tempo').hidden=true;setTimeout(desenharExt);$('mc-foto-msg').textContent='';admin=false;$('lat-admin').hidden=true;minhaExp=0;minhaHunt=1;desenharLevel();desenharHunts();$('ad-aviso').textContent='Entre com a conta da Twitch do BNH pra ver os pedidos.';$('ad-aviso').hidden=false;$('ad-painel').hidden=true;
     botoesEntrar.forEach(function(b){b.disabled=false});
     if(window.bnhDiaria)window.bnhDiaria();
   }
@@ -1405,7 +1415,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   function desenharLevel(){
     var lv=levelDaExp(minhaExp);$('mc-lv').textContent=lv;
     var de=lv<1?0:expDoLevel(lv),ate=expDoLevel(Math.max(lv,1)+1),pct=lv<1?0:Math.max(0,Math.min(100,(minhaExp-de)/(ate-de)*100));
-    $('mc-lv-barra').style.width=pct+'%';$('lv-lv').textContent=lv;$('lv-lv-barra').style.width=pct+'%';
+    $('mc-lv-barra').style.width=pct+'%';$('lv-lv').textContent=lv;$('lv-lv-barra').style.width=pct+'%';$('br-lv-num').textContent=lv;$('br-lv-barra').style.width=pct+'%';$('br-lv').title='Level '+lv+(lv<1?'':' · '+Math.floor(pct)+'% pro level '+(lv+1))+' (abrir Leveling)';
     $('mc-lv-txt').textContent=$('lv-lv-txt').textContent=lv<1?'Assista 10 minutos de live pra começar a upar':fmt(minhaExp)+' EXP · faltam '+fmt(ate-minhaExp)+' pro level '+(lv+1);
   }
   function sprite(n){return 'mapa/sprites/'+n+'.gif'}
@@ -1447,7 +1457,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   function mostrarLogado(sessao){
     var u=sessao.user,md=u.user_metadata||{};usuario=u;$('mc-foto-msg').textContent='';
     preencher(md.nickname||md.slug||md.name||'viewer',md.name||'',md.avatar_url||md.picture||'',0,0);
-    fora.hidden=true;dentro.hidden=false;barra.querySelector('.br-fora').hidden=true;barra.querySelector('.br-dentro').hidden=false;mcFora.hidden=true;mcDentro.hidden=false;$('lv-fora').hidden=true;$('lv-dentro').hidden=false;
+    fora.hidden=true;dentro.hidden=false;barra.querySelector('.br-fora').hidden=true;barra.querySelector('.br-dentro').hidden=false;mcFora.hidden=true;mcDentro.hidden=false;$('lv-fora').hidden=true;$('lv-dentro').hidden=false;$('br-lv').hidden=false;
     sb.from('perfis').select('*').eq('id',u.id).maybeSingle().then(function(r){
       if(r.data){var p=r.data;preencher(p.nome||$('mc-nome').textContent,p.twitch_login||md.name||'',p.foto_url||md.avatar_url||'',p.points,p.rubini_coins);mostrarGold(p.gold_coins);mostrarLevel(p)}
     });
