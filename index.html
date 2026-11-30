@@ -187,6 +187,17 @@ footer{border-top:1px solid var(--roxo-sombra);padding:48px 0 40px;margin-top:40
 .rev.on{opacity:1;transform:none}
 body.leve *,body.leve *::before,body.leve *::after{animation:none!important;transition:none!important}
 body.leve .rev{opacity:1;transform:none}
+/* Guias: cartões PvP e PvE com cena do jogo de fundo */
+#guias .card.guia-cena{min-height:380px;display:flex;flex-direction:column;justify-content:flex-end;background:#140c18;isolation:isolate}
+#guias .card.guia-cena::before{content:"";position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center;transition:transform .5s ease}
+#guias .card.guia-cena:hover::before{transform:scale(1.04)}
+#guias .card.guia-pvp::before{background-image:linear-gradient(0deg,rgba(20,12,24,.97) 18%,rgba(20,12,24,.62) 55%,rgba(20,12,24,.35)),url("guias-fundos/pvp.webp")}
+#guias .card.guia-pve::before{background-image:linear-gradient(0deg,rgba(20,12,24,.97) 18%,rgba(20,12,24,.62) 55%,rgba(20,12,24,.35)),url("guias-fundos/pve.webp")}
+#guias .card.guia-cena p{color:#d9cbe3}
+#guias .card.guia-cena .ico{margin-bottom:auto}
+#guias .card.guia-cena h3{margin-top:24px}
+#guias .card.guia-cena .tag{align-self:flex-start}
+@media (max-width:640px){#guias .card.guia-cena{min-height:300px}}
 /* personagem do BNH andando na seção Guias (só enfeite) */
 .anda-bnh{display:none;position:absolute;left:0;top:0;width:128px;height:128px;z-index:5;pointer-events:none;
   background:url("personagem/bnh-andando.png") 0 0/1152px 512px no-repeat;image-rendering:pixelated;will-change:transform;
@@ -771,8 +782,8 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     <div class="cabeca rev"><span class="script">Aprenda com os</span><h2 class="titulo">Guias</h2>
       <p>Guias de Tibia feitos pelo BNH, com dados conferidos na TibiaWiki.</p></div>
     <div class="cards rev">
-      <a class="card" href="#pvp"><div class="ico"><svg viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 17.5 21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2"/></svg></div><h3>PvP</h3><p>Presets para correr hunt, traps e tudo para não morrer (e matar) no PvP.</p><span class="tag">Abrir</span></a>
-      <a class="card" href="#pve"><div class="ico"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg></div><h3>PvE</h3><p>Mapa dos Monstros: descubra onde achar cada criatura do Tibia.</p><span class="tag">Abrir</span></a>
+      <a class="card guia-cena guia-pvp" href="#pvp"><div class="ico"><svg viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 17.5 21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2"/></svg></div><h3>PvP</h3><p>Presets para correr hunt, traps e tudo para não morrer (e matar) no PvP.</p><span class="tag">Abrir</span></a>
+      <a class="card guia-cena guia-pve" href="#pve"><div class="ico"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg></div><h3>PvE</h3><p>Mapa dos Monstros: descubra onde achar cada criatura do Tibia.</p><span class="tag">Abrir</span></a>
     </div>
   </div>
 </section>
