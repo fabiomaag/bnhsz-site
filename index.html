@@ -339,6 +339,32 @@ body.pagina-conta main>section:not(#minha-conta){display:none}
 .mc-extrato li.vazio{color:var(--texto-suave);display:block}
 .mc-futuro{color:var(--texto-suave);font-size:14.5px;margin-bottom:28px}
 .mc-futuro .tag{margin:0 8px 0 0}
+/* ===== Status do farm (Minha conta) ===== */
+.mc-topo{display:grid;grid-template-columns:auto minmax(0,620px);gap:28px 56px;align-items:center;margin-bottom:28px}
+.mc-topo .cabeca{margin-bottom:28px}
+.mc-topo .mc-perfil{margin-bottom:0}
+.mc-status{position:relative;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);border-left:3px solid var(--roxo);padding:18px 20px 8px;min-width:0}
+.mc-status[hidden],.mc-perfil[hidden]{display:none!important}
+.ms-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.ms-tit{font-family:var(--f-titulo);font-weight:400;text-transform:uppercase;font-size:24px;line-height:1;letter-spacing:.01em}
+.ms-geral{font:800 11px var(--f-texto);letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;background:rgba(193,60,255,.14);color:var(--magenta-brilho)}
+.ms-geral.ok{background:rgba(62,230,160,.14);color:#3ee6a0}
+.ms-geral.falta{background:rgba(255,77,94,.14);color:#ff7a88}
+.ms-lista{list-style:none;margin:0;padding:0}
+.ms-lista li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--roxo-sombra)}
+.ms-lista li:first-child{border-top:none}
+.ms-bola{flex:none;width:12px;height:12px;border-radius:50%;background:#6b5878}
+.ms-lista li.ok .ms-bola{background:#3ee6a0;box-shadow:0 0 10px rgba(62,230,160,.8)}
+.ms-lista li.erro .ms-bola{background:#ff4d5e;box-shadow:0 0 10px rgba(255,77,94,.8)}
+.ms-lista li.aviso .ms-bola{background:#ffc83d;box-shadow:0 0 10px rgba(255,200,61,.7)}
+.ms-lista li.ok.vivo .ms-bola{animation:ms-pulso 1.6s ease-in-out infinite}
+@keyframes ms-pulso{50%{box-shadow:0 0 2px rgba(62,230,160,.4)}}
+.ms-txt{flex:1;min-width:0;font-size:14.5px;font-weight:700;line-height:1.3}
+.ms-txt small{display:block;font-weight:500;font-size:12.5px;color:var(--texto-suave);margin-top:2px}
+.ms-lista .btn{flex:none;padding:8px 14px;font-size:11.5px}
+@media (prefers-reduced-motion:reduce){.ms-lista li.ok.vivo .ms-bola{animation:none}}
+@media (max-width:899px){.mc-topo{grid-template-columns:minmax(0,1fr);gap:24px}}
+@media (max-width:480px){.mc-status{padding:16px 14px 6px}.ms-lista li{flex-wrap:wrap}.ms-lista .btn{margin-left:24px}}
 /* ===== foto de perfil, resgate e admin ===== */
 .mc-foto-box{position:relative;width:76px;height:76px;flex:none}
 .mc-foto-vazia{width:76px;height:76px;display:grid;place-items:center;border:3px solid var(--magenta);background:var(--roxo-profundo);font:400 34px var(--f-titulo);box-shadow:0 0 22px rgba(193,60,255,.45)}
@@ -787,13 +813,21 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 <main id="conteudo">
 <section class="bloco" id="minha-conta" aria-labelledby="mc-tit">
   <div class="wrap">
-    <div class="cabeca"><span class="script">Minha</span><h2 class="titulo" id="mc-tit">Conta</h2></div>
+    <div class="mc-topo">
+      <div class="mc-esq">
+        <div class="cabeca"><span class="script">Minha</span><h2 class="titulo" id="mc-tit">Conta</h2></div>
+        <div class="mc-perfil" id="mc-perfil" hidden><div class="mc-foto-box"><img id="mc-foto" alt="Sua foto de perfil" width="76" height="76" hidden><span class="mc-foto-vazia" id="mc-foto-vazia" aria-hidden="true">?</span></div><div><b id="mc-nome">viewer</b><small id="mc-login"></small><div class="mc-foto-acoes"><button class="mc-link" type="button" id="mc-trocar-foto">Trocar foto</button><button class="mc-link" type="button" id="mc-foto-twitch" hidden>Usar a foto da Twitch</button></div><input type="file" id="mc-arquivo" accept="image/jpeg,image/png,image/webp" hidden><p class="mc-msg" id="mc-foto-msg" role="status"></p></div></div>
+      </div>
+      <aside class="mc-status" id="mc-status" aria-labelledby="ms-tit" hidden>
+        <div class="ms-topo"><h3 class="ms-tit" id="ms-tit">Status do farm</h3><span class="ms-geral" id="ms-geral">Conferindo…</span></div>
+        <ul class="ms-lista" id="ms-lista"></ul>
+      </aside>
+    </div>
     <div class="mc-fora" id="mc-fora">
       <p id="mc-fora-txt">Entre com a sua conta da Twitch pra ver seus Points e Rubini Coins. Não precisa criar cadastro.</p>
       <button class="btn btn-roxo" type="button" data-entrar>Entrar com a Twitch</button>
     </div>
     <div id="mc-dentro" hidden>
-      <div class="mc-perfil"><div class="mc-foto-box"><img id="mc-foto" alt="Sua foto de perfil" width="76" height="76" hidden><span class="mc-foto-vazia" id="mc-foto-vazia" aria-hidden="true">?</span></div><div><b id="mc-nome">viewer</b><small id="mc-login"></small><div class="mc-foto-acoes"><button class="mc-link" type="button" id="mc-trocar-foto">Trocar foto</button><button class="mc-link" type="button" id="mc-foto-twitch" hidden>Usar a foto da Twitch</button></div><input type="file" id="mc-arquivo" accept="image/jpeg,image/png,image/webp" hidden><p class="mc-msg" id="mc-foto-msg" role="status"></p></div></div>
       <div class="mc-saldos">
         <article class="mc-saldo"><span class="rc rc-48 pc" aria-hidden="true"></span><div><small>Points</small><b id="mc-points">0</b><p>Ganhos assistindo as lives</p></div><a class="btn btn-roxo mc-loja" href="#loja">Loja</a></article>
         <article class="mc-saldo rubini"><span class="rc rc-48" aria-hidden="true"></span><div><small>Rubini Coins</small><b id="mc-rubini">0</b><p>Resgate quando quiser</p></div><button class="btn btn-verde mc-resgatar" type="button" id="mc-resgatar">Resgatar</button></article>
@@ -1151,8 +1185,8 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   var brCal=$('br-cal'),brPop=$('br-pop');
   (function(){
     var el=$('br-live'),txt=$('br-live-txt');
-    function poe(on){el.classList.toggle('on',on);txt.textContent=on?'on':'off';el.title=on?'Live on: assistir agora na Twitch':'Live off: abrir o canal na Twitch'}
-    function confere(){fetch('/api/status',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){poe(!!j.aoVivo)}).catch(function(){})}
+    function poe(on){window.bnhLiveOn=on;if(window.bnhStatus)window.bnhStatus();el.classList.toggle('on',on);txt.textContent=on?'on':'off';el.title=on?'Live on: assistir agora na Twitch':'Live off: abrir o canal na Twitch'}
+    function confere(){fetch('/api/status',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){poe(!!j.aoVivo)}).catch(function(){if(window.bnhLiveOn===undefined){window.bnhLiveOn=null;if(window.bnhStatus)window.bnhStatus()}})}
     confere();setInterval(confere,60000);
   })();
   function popCal(abrir){brPop.hidden=!abrir;brCal.setAttribute('aria-expanded',abrir?'true':'false');if(abrir&&window.bnhDiaria)window.bnhDiaria()}
@@ -1204,7 +1238,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   $('sair').addEventListener('click',sair);$('br-sair').addEventListener('click',sair);
 
   function mostrarDeslogado(){
-    dentro.hidden=true;fora.hidden=false;setTimeout(desenharLoja);barra.querySelector('.br-dentro').hidden=true;barra.querySelector('.br-fora').hidden=false;mcDentro.hidden=true;mcFora.hidden=false;usuario=null;$('mc-tempo').hidden=true;setTimeout(desenharExt);$('mc-foto-msg').textContent='';admin=false;$('lat-admin').hidden=true;$('ad-aviso').textContent='Entre com a conta da Twitch do BNH pra ver os pedidos.';$('ad-aviso').hidden=false;$('ad-painel').hidden=true;
+    dentro.hidden=true;fora.hidden=false;setTimeout(desenharLoja);barra.querySelector('.br-dentro').hidden=true;barra.querySelector('.br-fora').hidden=false;mcDentro.hidden=true;mcFora.hidden=false;$('mc-perfil').hidden=true;$('mc-status').hidden=true;usuario=null;ultimaContagem=null;$('mc-tempo').hidden=true;setTimeout(desenharExt);$('mc-foto-msg').textContent='';admin=false;$('lat-admin').hidden=true;$('ad-aviso').textContent='Entre com a conta da Twitch do BNH pra ver os pedidos.';$('ad-aviso').hidden=false;$('ad-painel').hidden=true;
     botoesEntrar.forEach(function(b){b.disabled=false});
     if(window.bnhDiaria)window.bnhDiaria();
   }
@@ -1255,7 +1289,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   function mostrarLogado(sessao){
     var u=sessao.user,md=u.user_metadata||{};usuario=u;$('mc-foto-msg').textContent='';
     preencher(md.nickname||md.slug||md.name||'viewer',md.name||'',md.avatar_url||md.picture||'',0,0);
-    fora.hidden=true;dentro.hidden=false;barra.querySelector('.br-fora').hidden=true;barra.querySelector('.br-dentro').hidden=false;mcFora.hidden=true;mcDentro.hidden=false;
+    fora.hidden=true;dentro.hidden=false;barra.querySelector('.br-fora').hidden=true;barra.querySelector('.br-dentro').hidden=false;mcFora.hidden=true;mcDentro.hidden=false;$('mc-perfil').hidden=false;$('mc-status').hidden=false;
     sb.from('perfis').select('*').eq('id',u.id).maybeSingle().then(function(r){
       if(r.data){var p=r.data;preencher(p.nome||$('mc-nome').textContent,p.twitch_login||md.name||'',p.foto_url||md.avatar_url||'',p.points,p.rubini_coins);mostrarGold(p.gold_coins)}
     });
@@ -1265,7 +1299,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     });
     sb.from('extrato').select('moeda,quantidade,motivo,criado_em').order('criado_em',{ascending:false}).limit(20).then(function(r){if(r.data)extrato(r.data)});
     sb.rpc('meu_tempo_assistido').then(function(r){var t=r.data,el=$('mc-tempo');if(!t||!t.minutos_total){el.hidden=true;return}var h=Math.floor(t.minutos_total/60),m=t.minutos_total%60;el.innerHTML='Tempo assistido: <b>'+(h?h+'h ':'')+m+'min</b> em '+t.lives+(t.lives===1?' live':' lives');el.hidden=false});
-    desenharExt();if(window.bnhDiaria)window.bnhDiaria();
+    carregarUltimaContagem();desenharExt();if(window.bnhDiaria)window.bnhDiaria();
   }
 
   // ===== Extensão do Assista e ganhe =====
@@ -1274,7 +1308,8 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   var ext={instalada:false,conectada:false,nome:''},extConectando=false;
   window.addEventListener('message',function(e){if(e.source!==window||!e.data||e.data.tipo!=='bnh-extensao')return;ext.instalada=true;ext.conectada=!!e.data.conectado;ext.nome=e.data.nome||'';extConectando=false;desenharExt()});
   window.postMessage({tipo:'bnh-pergunta'},location.origin);
-  function desenharExt(msg){
+  function desenharExt(msg){desenharStatus();desenharExtPagina(msg)}
+  function desenharExtPagina(msg){
     var box=$('ext-status');if(!box)return;box.className='ext-caixa';
     if(!usuario){box.innerHTML='<p>Primeiro entre no site com a sua conta da Twitch.</p><p style="color:#ff4d5e;font-weight:700">Depois volte aqui para conectar a extensão à conta do site.</p><button class="btn btn-roxo" type="button" id="ext-entrar">Entrar com a Twitch</button>';$('ext-entrar').onclick=login;return}
     if(!ext.instalada){box.innerHTML='<p>Instale a extensão (passo 1) e depois recarregue esta página.</p>';return}
@@ -1293,6 +1328,62 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     }).catch(function(){extConectando=false;desenharExt('Não deu pra conectar agora. Tente de novo em alguns minutos.')});
   }
 
+
+
+  // ===== Status do farm (Minha conta): mostra se está tudo certo pra ganhar Points =====
+  var ultimaContagem=null,extRespondeu=false;
+  setTimeout(function(){extRespondeu=true;desenharStatus()},1500);// dá um tempinho pra extensão responder antes de dizer que não está instalada
+  function carregarUltimaContagem(){
+    if(!usuario)return;
+    sb.from('assistido').select('ultimo_aviso').not('ultimo_aviso','is',null).order('ultimo_aviso',{ascending:false}).limit(1).then(function(r){
+      ultimaContagem=(r.data&&r.data[0]&&r.data[0].ultimo_aviso)?new Date(r.data[0].ultimo_aviso):false;desenharStatus();
+    });
+  }
+  setInterval(function(){if(usuario&&location.hash==='#minha-conta')carregarUltimaContagem()},60000);
+  function haQuanto(d){var m=Math.max(0,Math.round((Date.now()-d.getTime())/60000));if(m<1)return 'agora há pouco';if(m<60)return 'há '+m+(m===1?' minuto':' minutos');var h=Math.round(m/60);if(h<24)return 'há '+h+(h===1?' hora':' horas');var dd=Math.round(h/24);return 'há '+dd+(dd===1?' dia':' dias')}
+  function mesmoDono(){if(!ext.nome)return true;var n=ext.nome.toLowerCase(),a=($('mc-nome').textContent||'').toLowerCase(),b=($('mc-login').textContent||'').replace('twitch.tv/','').toLowerCase();return n===a||n===b}
+  function desenharStatus(){
+    var ul=$('ms-lista');if(!ul||!usuario)return;
+    var celular=window.matchMedia('(pointer:coarse)').matches&&!window.matchMedia('(pointer:fine)').matches;
+    var live=window.bnhLiveOn,itens=[],falta=0;
+    // 1) conta
+    itens.push({c:'ok',t:'Conta logada com a Twitch',s:'Entrou como '+($('mc-nome').textContent||'viewer')});
+    // 2) extensão instalada
+    if(ext.instalada)itens.push({c:'ok',t:'Extensão instalada',s:'Está funcionando neste navegador'});
+    else if(!extRespondeu)itens.push({c:'',t:'Extensão instalada',s:'Conferindo…'});
+    else if(celular){falta++;itens.push({c:'erro',t:'Extensão instalada',s:'A extensão só funciona no Chrome do computador. Abra esta página lá.'})}
+    else{falta++;itens.push({c:'erro',t:'Extensão não encontrada',s:'Instale no Chrome e depois recarregue esta página.',b:{txt:'Instalar',href:EXT_LOJA||'#extensao'}})}
+    // 3) extensão conectada
+    if(!ext.instalada){falta++;itens.push({c:extRespondeu?'erro':'',t:'Extensão conectada à sua conta',s:extRespondeu?'Primeiro instale a extensão.':'Conferindo…'})}
+    else if(!ext.conectada){falta++;itens.push({c:'erro',t:'Extensão não conectada',s:'Falta ligar a extensão à sua conta do site.',b:{txt:extConectando?'Conectando…':'Conectar',fn:conectarExt,off:extConectando}})}
+    else if(!mesmoDono()){falta++;itens.push({c:'aviso',t:'Extensão em outra conta',s:'Ela está conectada na conta de '+ext.nome+'.',b:{txt:'Usar esta conta',fn:conectarExt,off:extConectando}})}
+    else itens.push({c:'ok',t:'Extensão conectada à sua conta',s:'Os Points caem nesta conta'});
+    // 4) live
+    if(live===true)itens.push({c:'ok vivo',t:'Live do BNH ao vivo agora',s:'Deixe a live aberta e tocando na Twitch',b:{txt:'Assistir',href:'https://www.twitch.tv/bnhsz',verde:true}});
+    else if(live===false)itens.push({c:'',t:'Live do BNH offline',s:'Os Points voltam a contar quando o BNH entrar ao vivo'+(ext.conectada?'. A extensão abre a live sozinha.':'.')});
+    else itens.push({c:'',t:'Live do BNH',s:'Conferindo…'});
+    // 5) último tempo contado
+    var recente=ultimaContagem&&(Date.now()-ultimaContagem.getTime()<12*60000);
+    if(ultimaContagem===null)itens.push({c:'',t:'Último tempo contado',s:'Conferindo…'});
+    else if(!ultimaContagem)itens.push({c:live===true&&falta===0?'aviso':'',t:'Último tempo contado',s:live===true&&falta===0?'Ainda nada. Abra a live e dê play; conta a cada 5 minutos.':'Nenhuma live assistida ainda'});
+    else if(live===true&&!recente&&falta===0)itens.push({c:'aviso',t:'Último tempo contado '+haQuanto(ultimaContagem),s:'Confira se a live está aberta e tocando (não pausada).'});
+    else itens.push({c:recente?'ok':'',t:'Último tempo contado '+haQuanto(ultimaContagem),s:recente?'Seu tempo está sendo contado agora':'Na última live que você assistiu'});
+    ul.textContent='';
+    itens.forEach(function(i){
+      var li=document.createElement('li');li.className=i.c;
+      var bola=document.createElement('span');bola.className='ms-bola';bola.setAttribute('aria-hidden','true');
+      var tx=document.createElement('div');tx.className='ms-txt';tx.textContent=i.t;var sm=document.createElement('small');sm.textContent=i.s;tx.appendChild(sm);
+      li.appendChild(bola);li.appendChild(tx);
+      if(i.b){var b;if(i.b.href){b=document.createElement('a');b.href=i.b.href;if(/^https?:/.test(i.b.href)){b.target='_blank';b.rel='noopener'}}else{b=document.createElement('button');b.type='button';b.onclick=i.b.fn;b.disabled=!!i.b.off}b.className='btn '+(i.b.verde?'btn-verde':'btn-roxo');b.textContent=i.b.txt;li.appendChild(b)}
+      ul.appendChild(li);
+    });
+    var g=$('ms-geral');
+    if(falta){g.className='ms-geral falta';g.textContent=falta===1?'Falta 1 passo':'Faltam '+falta+' passos'}
+    else if(live===true&&recente){g.className='ms-geral ok';g.textContent='Tudo certo: farmando!'}
+    else if(live===true){g.className='ms-geral';g.textContent='Pronto, abra a live'}
+    else{g.className='ms-geral ok';g.textContent='Tudo certo'}
+  }
+  window.bnhStatus=desenharStatus;
 
   // ===== Loja: trocar Points por Rubini Coins =====
   // Os preços de verdade ficam no banco (tabela loja_pacotes). Esta lista só aparece se o banco não responder.
