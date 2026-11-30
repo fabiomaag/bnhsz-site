@@ -16,7 +16,7 @@ drop function if exists public.abrir_diaria();
 drop table if exists public.diaria_resgates;
 drop table if exists public.diaria_valores;
 
--- 1) Nova moeda: Gold Coins (saldo na conta)
+-- 1) Nova moeda: Cash (no banco se chama gold_coins; o site mostra "Cash")
 alter table public.perfis add column if not exists gold_coins bigint not null default 0;
 
 -- 2) Seasons
@@ -167,7 +167,7 @@ declare
   p public.season_premios;
   v_ok uuid;
   v_dia integer;
-  v_nomes jsonb := '{"points":"Points","rubini_coins":"Rubini Coins","gold_coins":"Gold Coins"}';
+  v_nomes jsonb := '{"points":"Points","rubini_coins":"Rubini Coins","gold_coins":"Cash"}';
 begin
   if v_id is null then raise exception 'Entre com a Twitch primeiro'; end if;
   select * into s from public.seasons where v_hoje between inicio and fim order by inicio limit 1;
