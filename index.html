@@ -440,6 +440,25 @@ body.pagina-conta main>section:not(#minha-conta){display:none}
 .lv-hunt img{width:96px;height:96px;flex:none;image-rendering:pixelated;margin:-12px -8px -8px -14px}
 .lv-hunt b{display:block;font-family:var(--f-titulo);font-weight:400;font-size:clamp(22px,3vw,30px);text-transform:uppercase;line-height:1.05;margin:4px 0 6px}
 .lv-regra{color:var(--texto-suave);font-size:14px;margin:0 0 14px}
+.lv-hb{position:relative;margin:-8px 0 28px}
+.lv-hb-btn{width:100%;display:flex;align-items:center;gap:14px;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);border-left:4px solid var(--roxo);padding:14px 20px;color:#fff;font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.lv-hb-btn:hover,.lv-hb-btn[aria-expanded="true"]{border-color:var(--roxo);background:#2a1836;box-shadow:0 0 22px rgba(135,0,255,.25)}
+.lv-hb-ico{width:44px;height:44px;flex:none;display:grid;place-items:center;border:1px solid var(--roxo-sombra);background:var(--fundo);color:var(--magenta-brilho)}
+.lv-hb-btn:hover .lv-hb-ico,.lv-hb-btn[aria-expanded="true"] .lv-hb-ico{border-color:var(--roxo);color:#fff}
+.lv-hb-ico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lv-hb-txt{flex:1;min-width:0}
+.lv-hb-txt b{display:block;font-family:var(--f-titulo);font-weight:400;font-size:26px;text-transform:uppercase;line-height:1.05}
+.lv-hb-txt small{display:block;font-size:13px;color:var(--texto-suave);margin-top:2px}
+.lv-hb-txt em{font-style:normal;color:#fff;font-weight:700}
+.lv-hb-seta{width:10px;height:10px;flex:none;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-6px 6px 0 0;transition:transform .2s}
+.lv-hb-btn[aria-expanded="true"] .lv-hb-seta{transform:rotate(-135deg);margin-top:6px}
+.lv-hb-pop{position:absolute;top:calc(100% + 10px);left:0;right:0;z-index:40;max-height:calc(100vh - 140px);overflow:auto;overscroll-behavior:contain;padding:18px;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);box-shadow:0 18px 40px rgba(0,0,0,.55)}
+.lv-hb-pop[hidden]{display:none}
+.lv-hb-pop .br-script{font:400 20px var(--f-script);color:var(--magenta);display:block;line-height:1}
+.lv-hb-pop h3{font:400 28px var(--f-titulo);text-transform:uppercase;line-height:1.05;margin-top:2px}
+.lv-hb-pop>p{font-size:13px;color:var(--texto-suave);margin:8px 0 14px}
+.lv-hb-pop .hf:last-child{margin-bottom:0}
+@media (max-width:560px){.lv-hb-btn{padding:12px 14px;gap:10px}.lv-hb-ico{width:38px;height:38px}.lv-hb-txt b{font-size:22px}.lv-hb-pop{padding:14px;max-height:calc(100vh - 150px)}}
 .cc{position:relative;margin:0 0 10px;border:1px solid var(--roxo-sombra);border-left:4px solid var(--roxo);background:#000;line-height:0}
 .cc canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
 .cc-voc{position:absolute;top:8px;right:8px;line-height:1.2;z-index:2}
@@ -1243,8 +1262,21 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     </div>
     <div class="lv-topo" id="lv-dentro" hidden>
       <div class="lv-card"><small>Level da conta</small><b id="lv-lv">0</b><div class="mc-level-barra lv-barra" aria-hidden="true"><i id="lv-lv-barra"></i></div><p id="lv-lv-txt">0 EXP</p></div>
-      <div class="lv-card lv-hunt"><img id="mc-hunt-img" src="mapa/sprites/rat.gif" alt="" width="64" height="64"><div><small>Caçando agora</small><b id="mc-hunt-nome">Rat e Cave Rat</b><p>Pra trocar, é só clicar em outra hunt aqui embaixo.</p></div></div>
+      <div class="lv-card lv-hunt"><img id="mc-hunt-img" src="mapa/sprites/rat.gif" alt="" width="64" height="64"><div><small>Caçando agora</small><b id="mc-hunt-nome">Rat e Cave Rat</b><p>Pra trocar, é só abrir o botão Hunts aqui embaixo.</p></div></div>
       <div class="lv-card lv-boosts" id="lv-boosts"><small>Boosts ativas</small><div id="lv-boosts-lista"><p>Nenhuma boost ligada. <a class="mc-link" href="#loja" data-loja-aba="leveling">Ver boosts na Loja</a></p></div></div>
+    </div>
+    <div class="lv-hb" id="lv-hb">
+      <button class="lv-hb-btn" type="button" id="lv-hb-btn" aria-expanded="false" aria-controls="lv-hb-pop">
+        <span class="lv-hb-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5L3.5 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span>
+        <span class="lv-hb-txt"><b>Hunts</b><small>Escolha onde caçar · agora: <em id="lv-hb-atual">Rat e Cave Rat</em></small></span>
+        <span class="lv-hb-seta" aria-hidden="true"></span>
+      </button>
+      <div class="lv-hb-pop" id="lv-hb-pop" hidden>
+        <span class="br-script">Escolha sua</span><h3>Hunt</h3>
+        <p>As hunts apagadas liberam quando você chegar no level delas. A troca de hunt é sempre sua: o site nunca troca sozinho.</p>
+        <p class="mc-hunts-msg" id="mc-hunts-msg" role="status"></p>
+        <div id="mc-hunts-lista"></div>
+      </div>
     </div>
     <h3 class="ext-h3">Tela de caça</h3>
     <p class="lv-regra">Seu personagem, com o outfit do Set outfit, caçando os monstros da sua hunt. Troque a vocação no canto da tela. É só pra enfeitar: não muda o que você ganha.</p>
@@ -1261,10 +1293,6 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       </div>
       <div class="cc-lugar" id="cc-lugar"><b>Rat e Cave Rat</b></div>
     </div>
-    <h3 class="ext-h3">Hunts</h3>
-    <p class="lv-regra">As hunts apagadas liberam quando você chegar no level delas. A troca de hunt é sempre sua: o site nunca troca sozinho.</p>
-    <p class="mc-hunts-msg" id="mc-hunts-msg" role="status"></p>
-    <div id="mc-hunts-lista"></div>
     <h3 class="ext-h3">Como upar mais rápido</h3>
     <div class="ext-ganhos">
       <div class="ext-ganho"><b>10 min</b><p>A cada 10 minutos de live assistida, cai a EXP e o Cash da sua hunt.</p></div>
@@ -1771,7 +1799,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   function sprite(n){return 'mapa/sprites/'+n+'.gif'}
   function desenharHunts(){
     var lv=levelDaExp(minhaExp),at=huntAtual();
-    $('mc-hunt-img').src=sprite(at.sprites.split(',')[0]);$('mc-hunt-nome').textContent=at.nome;ccNovaHunt(at);
+    $('mc-hunt-img').src=sprite(at.sprites.split(',')[0]);$('mc-hunt-nome').textContent=at.nome;$('lv-hb-atual').textContent=at.nome;ccNovaHunt(at);
     var box=$('mc-hunts-lista');box.textContent='';var faixas={},ordem=[];
     hunts.forEach(function(h){if(!faixas[h.faixa]){faixas[h.faixa]=[];ordem.push(h.faixa)}faixas[h.faixa].push(h)});
     ordem.forEach(function(f){
@@ -1795,7 +1823,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     if(!huntsProntas){msg.textContent='As hunts ainda estão sendo ligadas. Volte daqui a pouco.';return}
     escolhendo=true;msg.textContent='';var antes=minhaHunt;minhaHunt=h.id;desenharHunts();
     sb.rpc('escolher_hunt',{p_hunt:h.id}).then(function(r){
-      escolhendo=false;if(r.error){minhaHunt=antes;msg.textContent=/Level baixo/.test(r.error.message||'')?'Você ainda não tem level pra essa hunt.':'Não deu pra trocar agora. Tente de novo.'}
+      escolhendo=false;if(!r.error)lvHunts(false);if(r.error){minhaHunt=antes;msg.textContent=/Level baixo/.test(r.error.message||'')?'Você ainda não tem level pra essa hunt.':'Não deu pra trocar agora. Tente de novo.'}
       desenharHunts();
     },function(){escolhendo=false;minhaHunt=antes;msg.textContent='Não deu pra trocar agora. Tente de novo.';desenharHunts()});
   }
@@ -1803,6 +1831,13 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   function carregarHunts(){
     sb.from('hunts').select('*').order('id').then(function(r){if(r.data&&r.data.length){hunts=r.data;huntsProntas=true}desenharHunts()});
   }
+  // botão "Hunts" do Leveling: abre o painel com as hunts (igual ao calendário das recompensas diárias)
+  var lvHbBtn=$('lv-hb-btn'),lvHbPop=$('lv-hb-pop');
+  function lvHunts(abrir){lvHbPop.hidden=!abrir;lvHbBtn.setAttribute('aria-expanded',abrir?'true':'false')}
+  lvHbBtn.addEventListener('click',function(e){e.stopPropagation();lvHunts(lvHbPop.hidden)});
+  lvHbPop.addEventListener('click',function(e){e.stopPropagation()});
+  document.addEventListener('click',function(e){if(!lvHbPop.hidden&&!lvHbPop.contains(e.target))lvHunts(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!lvHbPop.hidden){lvHunts(false);lvHbBtn.focus()}});
   desenharLevel();desenharHunts();
   function mostrarLogado(sessao){
     var u=sessao.user,md=u.user_metadata||{};usuario=u;$('mc-foto-msg').textContent='';
