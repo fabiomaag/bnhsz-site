@@ -1,0 +1,160 @@
+-- =====================================================================
+-- bnhsz.com.br: BAÚ DA TWITCH (abre com o Baú da Twitch + a Chave da Twitch) — pode rodar mais de uma vez sem problema.
+-- Precisa ter rodado antes: baus.sql (inventario), outfit.sql (outfits) e baus-loja.sql (bau_aberturas).
+-- Regras (pedido do BNH em 01/12/2026):
+--   * abrir gasta 1 Baú da Twitch e 1 Chave da Twitch (os dois vêm nas recompensas diárias de dezembro, dia 28 e dia 31)
+--   * Addon 2 Mage (male) e Addon 2 Summoner (female): liberam o addon E o outfit
+--   * Golden Outfit (male e female): fica trancado no Set outfit até sair aqui
+--   * Baú/Chave Lendária e Mítica vão pro inventário da página Baús
+--   * addon ou outfit repetido devolve Cash (coluna devolve_repetido)
+-- Pra mudar uma chance ou valor depois, é só mudar a tabela bau_twitch_premios.
+-- =====================================================================
+
+-- 1) Golden Outfit no Set outfit (fica trancado até sair no Baú da Twitch)
+insert into public.outfits (id, nome, grupo, ordem) values
+  ('golden', 'Golden Outfit', 'conquista', 60)
+on conflict (id) do update set nome = excluded.nome, grupo = excluded.grupo, ordem = excluded.ordem;
+
+-- 2) Prêmios do Baú da Twitch. chance em CENTÉSIMOS de por cento (100 = 1%, 20 = 0,2%). Tem que somar 10000.
+create table if not exists public.bau_twitch_premios (
+  ordem integer primary key,
+  tipo text not null check (tipo in ('gold_coins', 'rubini_coins', 'addon', 'outfit', 'item')),
+  quantidade bigint not null default 0,
+  outfit text,             -- só pra addon e outfit
+  addon integer,           -- 1 ou 2, só pra addon
+  sexo text,               -- male / female: só pra mostrar no site
+  item text,               -- só pra item (ex.: bau-lendario)
+  item_nome text,
+  devolve_repetido bigint, -- Cash que volta se o addon/outfit for repetido
+  chance integer not null check (chance > 0)
+);
+alter table public.bau_twitch_premios enable row level security;
+revoke insert, update, delete on public.bau_twitch_premios from anon, authenticated;
+grant select on public.bau_twitch_premios to anon, authenticated;
+drop policy if exists "Ver os premios do bau da twitch" on public.bau_twitch_premios;
+create policy "Ver os premios do bau da twitch" on public.bau_twitch_premios for select to anon, authenticated using (true);
+
+delete from public.bau_twitch_premios;
+insert into public.bau_twitch_premios (ordem, tipo, quantidade, outfit, addon, sexo, item, item_nome, devolve_repetido, chance) values
+  -- Rubini Coins (48,5%)
+  ( 1, 'rubini_coins',     200, null,     null, null,     null,            null,             null,      50),
+  ( 2, 'rubini_coins',     100, null,     null, null,     null,            null,             null,     100),
+  ( 3, 'rubini_coins',      50, null,     null, null,     null,            null,             null,     200),
+  ( 4, 'rubini_coins',      25, null,     null, null,     null,            null,             null,    3000),
+  ( 5, 'rubini_coins',      20, null,     null, null,     null,            null,             null,    1500),
+  -- Cash (34,1%)
+  ( 6, 'gold_coins',   5000000, null,     null, null,     null,            null,             null,     250),
+  ( 7, 'gold_coins',   2500000, null,     null, null,     null,            null,             null,     500),
+  ( 8, 'gold_coins',   1000000, null,     null, null,     null,            null,             null,    1000),
+  ( 9, 'gold_coins',    777777, null,     null, null,     null,            null,             null,    1660),
+  -- Addons com Ferumbras' Hat (0,2% cada) e Golden Outfit (1%)
+  (10, 'addon',              0, 'mage',      2, 'male',   null,            null,          5000000,      20),
+  (11, 'addon',              0, 'summoner',  2, 'female', null,            null,          5000000,      20),
+  (12, 'outfit',             0, 'golden', null, null,     null,            null,          2500000,     100),
+  -- Baús e chaves especiais (16%)
+  (13, 'item',               1, null,     null, null,     'bau-lendario',  'Baú Lendário',   null,     500),
+  (14, 'item',               1, null,     null, null,     'bau-mitico',    'Baú Mítico',     null,     300),
+  (15, 'item',               1, null,     null, null,     'chave-lendario','Chave Lendária', null,     500),
+  (16, 'item',               1, null,     null, null,     'chave-mitico',  'Chave Mítica',   null,     300);
+
+-- 3) Abrir o Baú da Twitch: gasta 1 baú + 1 chave e sorteia o prêmio (nome único pra não bater com abrir_bau / abrir_bau_diario)
+create or replace function public.abrir_bau_twitch()
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  eu uuid := (select auth.uid());
+  pr public.bau_twitch_premios;
+  q_bau integer;
+  q_chave integer;
+  sorteio integer;
+  acumulado integer := 0;
+  repetido boolean := false;
+  tipo_final text;
+  qtd_final bigint;
+  tem_item integer;
+  ja integer;
+  pf record;
+  nome_outfit text;
+  motivo text := 'Abriu o Baú da Twitch';
+begin
+  if eu is null then raise exception 'Entre com a Twitch primeiro'; end if;
+
+  select quantidade into q_bau from public.inventario where perfil_id = eu and item = 'bau-twitch' for update;
+  if coalesce(q_bau, 0) < 1 then raise exception 'Você não tem esse baú'; end if;
+  select quantidade into q_chave from public.inventario where perfil_id = eu and item = 'chave-twitch' for update;
+  if coalesce(q_chave, 0) < 1 then raise exception 'Você não tem a chave desse baú'; end if;
+  update public.inventario set quantidade = quantidade - 1, atualizado_em = now()
+    where perfil_id = eu and item in ('bau-twitch', 'chave-twitch');
+
+  -- sorteio de 1 a 10000 feito aqui no servidor
+  sorteio := 1 + floor(random() * 10000)::integer;
+  for pr in select * from public.bau_twitch_premios order by ordem loop
+    acumulado := acumulado + pr.chance;
+    exit when sorteio <= acumulado;
+  end loop;
+
+  tipo_final := pr.tipo;
+  qtd_final := pr.quantidade;
+
+  if pr.tipo = 'addon' then
+    select o.nome into nome_outfit from public.outfits o where o.id = pr.outfit;
+    select addons into ja from public.perfil_outfits where perfil_id = eu and outfit = pr.outfit;
+    if coalesce(ja, 0) & pr.addon <> 0 then
+      repetido := true;
+      tipo_final := 'gold_coins';
+      qtd_final := coalesce(pr.devolve_repetido, 5000000);
+      motivo := motivo || ' (addon ' || pr.addon || ' ' || coalesce(nome_outfit, pr.outfit) || ' repetido)';
+    else
+      insert into public.perfil_outfits (perfil_id, outfit, tem_outfit, addons, motivo)
+        values (eu, pr.outfit, true, pr.addon, motivo)
+        on conflict (perfil_id, outfit) do update
+          set tem_outfit = true, addons = public.perfil_outfits.addons | excluded.addons, ganho_em = now();
+    end if;
+  elsif pr.tipo = 'outfit' then
+    select o.nome into nome_outfit from public.outfits o where o.id = pr.outfit;
+    if exists (select 1 from public.perfil_outfits where perfil_id = eu and outfit = pr.outfit and tem_outfit) then
+      repetido := true;
+      tipo_final := 'gold_coins';
+      qtd_final := coalesce(pr.devolve_repetido, 2500000);
+      motivo := motivo || ' (' || coalesce(nome_outfit, pr.outfit) || ' repetido)';
+    else
+      insert into public.perfil_outfits (perfil_id, outfit, tem_outfit, addons, motivo)
+        values (eu, pr.outfit, true, 0, motivo)
+        on conflict (perfil_id, outfit) do update set tem_outfit = true, ganho_em = now();
+    end if;
+  elsif pr.tipo = 'item' then
+    insert into public.inventario (perfil_id, item, quantidade)
+      values (eu, pr.item, pr.quantidade)
+      on conflict (perfil_id, item) do update
+        set quantidade = public.inventario.quantidade + excluded.quantidade, atualizado_em = now()
+      returning quantidade into tem_item;
+  end if;
+
+  if tipo_final in ('gold_coins', 'rubini_coins') then
+    if tipo_final = 'gold_coins' then update public.perfis set gold_coins = gold_coins + qtd_final where id = eu;
+    else update public.perfis set rubini_coins = rubini_coins + qtd_final where id = eu; end if;
+    insert into public.extrato (perfil_id, moeda, quantidade, motivo) values (eu, tipo_final, qtd_final, motivo);
+  end if;
+
+  insert into public.bau_aberturas (perfil_id, bau_id, tipo, quantidade, outfit, addon, repetido)
+    values (eu, 'twitch', case when pr.tipo = 'item' then pr.item else pr.tipo end, qtd_final, pr.outfit, pr.addon, repetido);
+
+  select gold_coins, points, rubini_coins into pf from public.perfis where id = eu;
+  return jsonb_build_object(
+    'bau', 'twitch', 'tipo', pr.tipo, 'quantidade', qtd_final, 'moeda', tipo_final,
+    'outfit', pr.outfit, 'outfit_nome', nome_outfit, 'addon', pr.addon, 'sexo', pr.sexo, 'repetido', repetido,
+    'item', pr.item, 'item_nome', pr.item_nome, 'item_tem', tem_item,
+    'baus', q_bau - 1, 'chaves', q_chave - 1,
+    'gold_coins', pf.gold_coins, 'points', pf.points, 'rubini_coins', pf.rubini_coins);
+end;
+$$;
+revoke execute on function public.abrir_bau_twitch() from public, anon;
+grant execute on function public.abrir_bau_twitch() to authenticated;
+
+notify pgrst, 'reload schema';
+
+-- Conferência: tem que dar 100 (%) e 16 prêmios
+select sum(chance) / 100.0 as chance_total_pct, count(*) as premios from public.bau_twitch_premios;
