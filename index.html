@@ -543,9 +543,11 @@ body.pagina-conta main>section:not(#minha-conta){display:none}
 .bs-acoes{width:100%;margin-top:12px;display:flex;flex-direction:column;gap:6px;align-items:stretch}
 .bs-acoes .btn{justify-content:center;width:100%}
 .bs-acoes p{font-size:12.5px;color:var(--texto-suave);margin:0}
-.bs-clica{cursor:pointer;transition:transform .15s}
-.bs-clica:hover,.bs-clica:focus-visible{transform:scale(1.08) translateY(-3px)}
-.bs-clica:focus-visible{outline:2px solid var(--magenta);outline-offset:4px}
+.bs-clica{cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.bs-clica:hover,.bs-clica:focus-visible{border-color:var(--roxo);box-shadow:0 0 0 1px var(--roxo),0 0 22px rgba(135,0,255,.3)}
+.bs-clica:focus-visible{outline:none}
+.bs-clica:hover>.rc.bau{transform:translateY(-3px)}
+.bs-clica>.rc.bau{transition:transform .15s}
 .pr-topo{display:flex;align-items:center;gap:14px;margin-bottom:6px}
 .pr-topo .rc.bau{width:64px;height:64px}
 .pr-topo .rj-sub{margin:0}
@@ -2253,7 +2255,8 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   function cartaoLojaBau(b,item){
     var it=itemInfo(b,item),q=meuInventario[item+'-'+b.id]||0,saldo=moedaSaldo(it.moeda),c=document.createElement('article');
     c.className='lj-card lj-bau'+(item==='chave'?' lj-chave':'');c.setAttribute('aria-label',it.nome);
-    c.innerHTML=(item==='bau'?'<span class="'+it.ico+' bs-clica" data-premios="'+b.id+'" role="button" tabindex="0" aria-label="Ver os prêmios do '+b.nome+'" title="Clique pra ver os prêmios"></span>':'<span class="'+it.ico+'" aria-hidden="true"></span>')+'<div class="lj-nome">'+it.nome+'</div>'+(item==='chave'?'<p class="chv-abre">Abre o '+b.nome+'</p>':'')+
+    if(item==='bau'){c.setAttribute('data-premios',b.id);c.classList.add('bs-clica');c.tabIndex=0;c.title='Clique pra ver os prêmios do '+b.nome}
+    c.innerHTML='<span class="'+it.ico+'" aria-hidden="true"></span><div class="lj-nome">'+it.nome+'</div>'+(item==='chave'?'<p class="chv-abre">Abre o '+b.nome+'</p>':'')+
       '<div class="lj-preco"><span class="'+moedaIco(it.moeda)+'" aria-hidden="true"></span>'+fmt(it.preco)+' <small>'+moedaNome(it.moeda)+'</small></div><p class="lj-tem">'+(usuario?(q?'Você tem <b>'+fmt(q)+'</b>':'Você não tem'):'')+'</p>';
     var bt=document.createElement('button');bt.type='button';bt.className='btn btn-roxo';
     if(!usuario){bt.textContent='Entrar pra comprar';bt.onclick=login;c.appendChild(bt)}
@@ -2272,7 +2275,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       var qb=meuInventario['bau-'+b.id]||0,qc=meuInventario['chave-'+b.id]||0;box.textContent='';
       if(usuario&&qb&&qc){var bt=document.createElement('button');bt.type='button';bt.className='btn btn-roxo';bt.textContent='Abrir baú';bt.onclick=function(){abrirBau(b)};box.appendChild(bt)}
       else if(usuario&&(qb||qc)){var p=document.createElement('p');p.textContent=qb?'Falta a '+nomeChave(b)+' pra abrir.':'Falta o '+b.nome+' pra usar a chave.';box.appendChild(p)}
-      var ico=card.querySelector('.rc.bau');if(ico&&!ico.dataset.premios){ico.dataset.premios=b.id;ico.classList.add('bs-clica');ico.setAttribute('role','button');ico.setAttribute('tabindex','0');ico.setAttribute('aria-label','Ver os prêmios do '+b.nome);ico.removeAttribute('aria-hidden');ico.title='Clique pra ver os prêmios'}
+      if(!card.dataset.premios){card.dataset.premios=b.id;card.classList.add('bs-clica');card.setAttribute('tabindex','0');card.title='Clique pra ver os prêmios do '+b.nome}
     });
   }
   // comprar
@@ -2352,7 +2355,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   }
   function fecharPremios(){if(prJanela.close)prJanela.close();else prJanela.removeAttribute('open')}
   $('pr-fechar').addEventListener('click',fecharPremios);prJanela.addEventListener('click',function(e){if(e.target===prJanela)fecharPremios()});
-  document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-premios]');if(t)verPremios(t.getAttribute('data-premios'))});
+  document.addEventListener('click',function(e){if(!e.target.closest)return;if(e.target.closest('button,a,input,select,label,summary'))return;var t=e.target.closest('[data-premios]');if(t)verPremios(t.getAttribute('data-premios'))});
   document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.getAttribute&&e.target.getAttribute('data-premios')){e.preventDefault();verPremios(e.target.getAttribute('data-premios'))}});
   carregarBausLoja();
   desenharInventario();
