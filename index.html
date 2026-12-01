@@ -569,12 +569,19 @@ body.pagina-conta main>section:not(#minha-conta){display:none}
 .pr-lista li.rubi b{color:#7cc4ff}
 .ab-palco{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 0 4px}
 .ab-palco .rc.bau{width:128px;height:128px;margin-bottom:10px}
-.ab-palco .rc.bau.treme{animation:ab-treme .25s linear infinite}
+.ab-palco .rc.bau.treme,.ab-palco .bs-ico.treme{animation:ab-treme .25s linear infinite}
+.ab-palco .ab-diario{width:128px;height:128px;margin-bottom:10px;filter:drop-shadow(0 0 14px rgba(135,0,255,.6))}
+.ab-premio .ab-of{width:128px;height:128px;image-rendering:pixelated;filter:drop-shadow(0 0 14px rgba(193,60,255,.6))}
+.ab-premio .chv{margin:0}
+.pr-topo .bs-ico{width:64px;height:64px;flex:none}
+.bs-ver{margin:8px 0 0;font-size:12px;color:var(--texto-suave)}
 @keyframes ab-treme{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg) translateY(-2px)}75%{transform:rotate(6deg) translateY(-2px)}}
-@media (prefers-reduced-motion:reduce){.ab-palco .rc.bau.treme{animation:none}}
+@media (prefers-reduced-motion:reduce){.ab-palco .rc.bau.treme,.ab-palco .bs-ico.treme{animation:none}}
 .ab-premio{display:flex;flex-direction:column;align-items:center;gap:10px;animation:ab-surge .45s ease-out}
 @keyframes ab-surge{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
-.ab-premio .rc{width:72px;height:72px;filter:drop-shadow(0 0 14px rgba(193,60,255,.6))}
+.ab-premio .rc{width:72px;height:72px}
+.ab-premio .rc:not(.bau){filter:drop-shadow(0 0 14px rgba(193,60,255,.6))}
+.ab-premio .rc.bau{width:96px;height:96px}
 .ab-premio .ab-addon{font-family:var(--f-titulo);font-size:52px;line-height:1;color:var(--magenta-brilho);text-shadow:0 0 18px rgba(193,60,255,.7)}
 .ab-premio b{font-family:var(--f-titulo);font-weight:400;font-size:34px;line-height:1.05;text-transform:uppercase;color:#fff}
 .ab-premio.raro b{color:var(--magenta-brilho)}
@@ -1398,14 +1405,14 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 <section class="bloco pagina" id="baus" aria-labelledby="bs-tit">
   <div class="wrap">
     <div class="cabeca"><span class="script">Sala dos</span><h2 class="titulo" id="bs-tit">Baús</h2><p>Aqui ficam todos os seus baús e chaves. Cada baú abre com a chave da mesma cor.</p></div>
-    <div class="bs-diario-card">
-      <span class="bs-sel">Em breve</span>
+    <div class="bs-diario-card bs-clica" data-premios="diario" tabindex="0" title="Clique pra ver os prêmios do Baú Diário">
       <span class="bs-ico bs-grande" style="background-image:var(--bau-diario)" aria-hidden="true"></span>
       <div class="bs-nome">Baú Diário</div>
       <p class="bs-desc">Todo dia que você resgatar a recompensa diária, ganha 1 chave pra abrir este baú.</p>
       <div class="bs-tem"><span class="bs-pilula zero" data-inv="chave-diario"><span class="bs-ico" style="background-image:var(--chave-diario)" aria-hidden="true"></span><span><b>0</b> chaves</span></span></div>
       <p class="bs-como"><b>Como conseguir a chave</b>Abra o presente do dia no calendário de recompensas diárias, lá no alto da página.</p>
-      <button class="btn btn-roxo bs-abrir" type="button" disabled>Abrir baú (em breve)</button>
+      <button class="btn btn-roxo bs-abrir" type="button" id="bs-diario-abrir">Abrir baú</button>
+      <p class="bs-ver">Clique no baú pra ver os prêmios</p>
     </div>
     <p class="bs-fora-aviso" id="bs-fora"><button type="button" data-entrar>Entre com a Twitch</button> pra ver quantos baús e chaves você tem.</p>
     <h3 class="ext-h3">Baús especiais</h3>
@@ -1707,7 +1714,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   <form method="dialog" novalidate>
     <div class="pr-topo"><span class="rc bau" id="pr-ico" aria-hidden="true"></span><div><h3 id="pr-tit">Prêmios</h3><p class="rj-sub">Ao abrir, sai 1 destes prêmios.</p></div></div>
     <ul class="pr-lista" id="pr-lista"></ul>
-    <p class="dica">Addon libera o outfit junto. Se sair um addon que você já tem, o preço do baú e da chave volta em Cash.</p>
+    <p class="dica" id="pr-dica">Addon libera o outfit junto. Se sair um addon que você já tem, o preço do baú e da chave volta em Cash.</p>
     <div class="botoes"><button class="btn btn-linha" type="button" id="pr-fechar">Fechar</button></div>
   </form>
 </dialog>
@@ -2289,7 +2296,10 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   function desenharInventario(){
     document.querySelectorAll('[data-inv]').forEach(function(el){var q=meuInventario[el.getAttribute('data-inv')]||0,chave=/^chave/.test(el.getAttribute('data-inv'));
       el.classList.toggle('zero',!q);el.lastChild.innerHTML=usuario?(q?'Você tem <b>'+fmt(q)+'</b> '+(chave?(q===1?'chave':'chaves'):(q===1?'baú':'baús')):(chave?'Você não tem chave':'Você não tem baú')):'<b>?</b> '+(chave?'chaves':'baús')});
-    var f=$('bs-fora');if(f)f.hidden=!!usuario;desenharBausLoja()}
+    var f=$('bs-fora');if(f)f.hidden=!!usuario;desenharDiario();desenharBausLoja()}
+  // Baú Diário: abre só com a chave (1 por dia nas recompensas diárias)
+  function desenharDiario(){var bt=$('bs-diario-abrir');if(!bt)return;var q=meuInventario['chave-diario']||0;
+    if(!usuario){bt.disabled=false;bt.textContent='Entrar pra abrir'}else if(q){bt.disabled=false;bt.textContent=q>1?'Abrir baú ('+fmt(q)+')':'Abrir baú'}else{bt.disabled=true;bt.textContent='Sem chave: volte amanhã'}}
   function carregarInventario(){if(!usuario){meuInventario={};desenharInventario();return}
     sb.from('inventario').select('item,quantidade').then(function(r){if(r.error){desenharInventario();return}meuInventario={};(r.data||[]).forEach(function(x){meuInventario[x.item]=Number(x.quantidade)||0});desenharInventario()})}
   window.bnhInventario=carregarInventario;
@@ -2297,7 +2307,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   /* ===== Baús da Loja: comprar baú/chave e abrir (preços e prêmios de verdade ficam no banco: loja_baus e bau_premios) ===== */
   var BAUS_PADRAO=[['madeira','Baú de Madeira',15000,5000,'gold_coins'],['pedra','Baú de Pedra',30000,10000,'gold_coins'],['bronze','Baú de Bronze',60000,20000,'gold_coins'],['ferro','Baú de Ferro',120000,40000,'gold_coins'],['prata','Baú de Prata',240000,80000,'gold_coins'],['ouro','Baú de Ouro',480000,160000,'gold_coins'],['platina','Baú de Platina',700000,250,'points'],['diamante','Baú de Diamante',1200000,500,'points']].map(function(x,i){return {id:x[0],nome:x[1],preco_bau:x[2],preco_chave:x[3],moeda_chave:x[4],ordem:i+1}});
   var bausLoja=null,bauPremios={},bcEscolha=null,bcJanela=$('bc-janela'),abJanela=$('ab-janela'),abBau=null,abOcupado=false;
-  var OUTFIT_NOMES={citizen:'Citizen',nobleman:'Nobleman',knight:'Knight',norseman:'Norseman',hunter:'Hunter',oriental:'Oriental',barbarian:'Barbarian',druid:'Druid',summoner:'Summoner',mage:'Mage',warrior:'Warrior',wizard:'Wizard',beggar:'Beggar',pirate:'Pirate',assassin:'Assassin',shaman:'Shaman',jester:'Jester'};
+  var OUTFIT_NOMES={citizen:'Citizen',nobleman:'Nobleman',knight:'Knight',norseman:'Norseman',hunter:'Hunter',oriental:'Oriental',barbarian:'Barbarian',druid:'Druid',summoner:'Summoner',mage:'Mage',warrior:'Warrior',wizard:'Wizard',beggar:'Beggar',pirate:'Pirate',assassin:'Assassin',shaman:'Shaman',jester:'Jester','retro-knight':'Retro Knight','retro-citizen':'Retro Citizen','retro-warrior':'Retro Warrior','retro-summoner':'Retro Summoner','retro-hunter':'Retro Hunter','retro-mage':'Retro Mage','retro-nobleman':'Retro Nobleman'};
   function moedaIco(m){return m==='gold_coins'?'rc gc':m==='points'?'rc pc':'rc'}
   function moedaNome(m){return m==='gold_coins'?'Cash':m==='points'?'Points':'Rubini Coins'}
   function moedaSaldo(m){return m==='gold_coins'?saldoGold:m==='points'?saldoPoints:saldoRubini}
@@ -2305,7 +2315,16 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   function itemInfo(b,item){return item==='bau'?{nome:b.nome,preco:Number(b.preco_bau),moeda:'gold_coins',ico:'rc bau bau-'+b.id}:{nome:nomeChave(b),preco:Number(b.preco_chave),moeda:b.moeda_chave,ico:'chv bau-'+b.id}}
   function outfitNome(o){return OUTFIT_NOMES[o]||(o||'').charAt(0).toUpperCase()+(o||'').slice(1)}
   function addonTxt(p){return 'Addon '+p.addon+' '+outfitNome(p.outfit)+(p.outfit==='summoner'?' (male)':p.outfit==='mage'?' (female)':'')}
-  function premioTxt(p){return p.tipo==='addon'?addonTxt(p):fmt(Number(p.quantidade))+' '+moedaNome(p.tipo)}
+  function premioTxt(p){return p.tipo==='addon'?addonTxt(p):p.tipo==='outfit'?'Outfit '+outfitNome(p.outfit)+' (male e female)':p.tipo==='item'?(p.item_nome||p.item):fmt(Number(p.quantidade))+' '+moedaNome(p.tipo)}
+  var BAU_DIARIO={id:'diario',nome:'Baú Diário',diario:true},diarioPremios=null,diarioDevolve=150000;
+  function bauIco(b,treme){return b.diario?'<span class="bs-ico ab-diario'+(treme?' treme':'')+'" style="background-image:var(--bau-diario)" aria-hidden="true"></span>':'<span class="rc bau bau-'+b.id+(treme?' treme':'')+'" aria-hidden="true"></span>'}
+  function itemIco(item){var m=/^(bau|chave)-(.+)$/.exec(item||'');return m?(m[1]==='bau'?'rc bau bau-'+m[2]:'chv bau-'+m[2]):'rc bau'}
+  function carregarDiarioPremios(cb){
+    if(diarioPremios){if(cb)cb();return}
+    sb.from('bau_diario_premios').select('ordem,tipo,quantidade,outfit,item,item_nome,chance').order('ordem').then(function(r){diarioPremios=r.data||[];if(cb)cb()},function(){diarioPremios=[];if(cb)cb()});
+    sb.from('bau_diario_config').select('devolve_repetido').then(function(r){if(r.data&&r.data[0])diarioDevolve=Number(r.data[0].devolve_repetido)||diarioDevolve});
+  }
+  $('bs-diario-abrir').addEventListener('click',function(){if(!usuario)return login();abrirBau(BAU_DIARIO)});
   function chanceTxt(c){return String(c/10).replace('.',',')+'%'}
   function carregarBausLoja(){
     sb.from('loja_baus').select('id,nome,ordem,preco_bau,preco_chave,moeda_chave').eq('ativo',true).order('ordem').then(function(r){bausLoja=(r.data&&r.data.length)?r.data:BAUS_PADRAO;desenharBausLoja()},function(){bausLoja=BAUS_PADRAO;desenharBausLoja()});
@@ -2381,21 +2400,26 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   }
   function abrirBauAgora(){
     if(abOcupado||!abBau)return;abOcupado=true;var b=abBau,inicio=Date.now();
-    $('ab-palco').innerHTML='<span class="rc bau bau-'+b.id+' treme" aria-hidden="true"></span><p>Abrindo…</p>';$('ab-outro').hidden=true;$('ab-outfit').hidden=true;$('ab-erro').textContent='';$('ab-fechar').disabled=true;
-    sb.rpc('abrir_bau',{p_bau:b.id}).then(function(r){
+    $('ab-palco').innerHTML=bauIco(b,true)+'<p>Abrindo…</p>';$('ab-outro').hidden=true;$('ab-outfit').hidden=true;$('ab-erro').textContent='';$('ab-fechar').disabled=true;
+    (b.diario?sb.rpc('abrir_bau_diario'):sb.rpc('abrir_bau',{p_bau:b.id})).then(function(r){
       setTimeout(function(){
         abOcupado=false;$('ab-fechar').disabled=false;
-        if(r.error){var m=r.error.message||'';$('ab-palco').innerHTML='<span class="rc bau bau-'+b.id+'" aria-hidden="true"></span>';
+        if(r.error){var m=r.error.message||'';$('ab-palco').innerHTML=bauIco(b,false);
           $('ab-erro').textContent=/não tem esse baú/.test(m)?'Você não tem mais esse baú.':/não tem a chave/.test(m)?'Você não tem mais a chave desse baú.':/Entre com/.test(m)?'Sua sessão acabou. Entre com a Twitch de novo.':/abrir_bau|function|schema/i.test(m)?'Os baús ainda estão sendo preparados. Tente mais tarde.':'Não deu pra abrir agora. Tente de novo em alguns minutos.';
           carregarInventario();return}
         var d=r.data||{},raro=d.tipo==='addon'&&!d.repetido,html;
-        meuInventario['bau-'+b.id]=Math.max(0,(meuInventario['bau-'+b.id]||0)-1);meuInventario['chave-'+b.id]=Math.max(0,(meuInventario['chave-'+b.id]||0)-1);
+        if(!b.diario)meuInventario['bau-'+b.id]=Math.max(0,(meuInventario['bau-'+b.id]||0)-1);meuInventario['chave-'+b.id]=Math.max(0,(meuInventario['chave-'+b.id]||0)-1);
+        if(d.tipo==='item'&&d.item)meuInventario[d.item]=d.item_tem!=null?Number(d.item_tem):(meuInventario[d.item]||0)+Number(d.quantidade||1);
         atualizarSaldos(d.points,d.rubini_coins,d.gold_coins);desenharInventario();carregarExtrato(0);
         if(d.tipo==='addon'&&!d.repetido){html='<div class="ab-premio raro"><span class="ab-addon" aria-hidden="true">✦</span><b>'+addonTxt(d)+'!</b><p>O outfit '+outfitNome(d.outfit)+' também foi liberado pra você, mesmo sem ser sub. Monte no Set outfit da Minha conta.</p></div>';$('ab-outfit').hidden=false;if(typeof carregarMeusOutfits==='function')carregarMeusOutfits()}
         else if(d.tipo==='addon'){html='<div class="ab-premio"><span class="rc gc" aria-hidden="true"></span><b>+'+fmt(Number(d.quantidade))+' Cash</b><p>Saiu o '+addonTxt(d)+', que você já tem. O preço do baú e da chave voltou em Cash.</p></div>'}
+        else if(d.tipo==='outfit'&&!d.repetido){html='<div class="ab-premio raro"><canvas class="ab-of" id="ab-of" width="128" height="128" aria-hidden="true"></canvas><b>'+outfitNome(d.outfit)+'!</b><p>Outfit novo, male e female. Já está liberado no Set outfit da Minha conta.</p></div>';$('ab-outfit').hidden=false;if(typeof carregarMeusOutfits==='function')carregarMeusOutfits()}
+        else if(d.tipo==='outfit'){html='<div class="ab-premio"><span class="rc gc" aria-hidden="true"></span><b>+'+fmt(Number(d.quantidade))+' Cash</b><p>Saiu o '+outfitNome(d.outfit)+', que você já tem. Ganhou Cash no lugar.</p></div>'}
+        else if(d.tipo==='item'){html='<div class="ab-premio raro"><span class="'+itemIco(d.item)+'" aria-hidden="true"></span><b>+1 '+(d.item_nome||'item')+'!</b><p>Prêmio raro! Já está aqui na sua página Baús.</p></div>'}
         else{html='<div class="ab-premio'+(d.tipo==='rubini_coins'?' raro':'')+'"><span class="'+moedaIco(d.tipo)+'" aria-hidden="true"></span><b>+'+fmt(Number(d.quantidade))+' '+moedaNome(d.tipo)+'</b><p>'+(d.tipo==='rubini_coins'?'Prêmio raro! As Rubini Coins já estão no seu saldo.':'Já está no seu saldo.')+'</p></div>'}
         $('ab-palco').innerHTML=html;
-        var qb=meuInventario['bau-'+b.id]||0,qc=meuInventario['chave-'+b.id]||0,da=Math.min(qb,qc);
+        if(d.tipo==='outfit'&&!d.repetido&&$('ab-of'))ofDesenhar($('ab-of'),{outfit:d.outfit,sexo:ofMeu.sexo,cores:ofMeu.cores,addons:0,centrar:true});
+        var qb=b.diario?Infinity:(meuInventario['bau-'+b.id]||0),qc=meuInventario['chave-'+b.id]||0,da=Math.min(qb,qc);
         if(da){$('ab-outro').hidden=false;$('ab-outro').textContent='Abrir outro ('+da+')'}
       },Math.max(0,1100-(Date.now()-inicio)));
     });
@@ -2407,6 +2431,17 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   abJanela.addEventListener('cancel',function(e){if(abOcupado)e.preventDefault()});
   var prJanela=$('pr-janela');
   function verPremios(id){
+    if(id==='diario'){
+      $('pr-tit').textContent='Baú Diário';$('pr-ico').className='bs-ico';$('pr-ico').style.backgroundImage='var(--bau-diario)';
+      $('pr-dica').textContent='Abre com a Chave do Baú Diário, que vem 1 por dia nas recompensas diárias. Outfit Retro libera male e female. Se sair um outfit que você já tem, ganha Cash no lugar.';
+      $('pr-lista').innerHTML='<li><span>Carregando…</span></li>';
+      if(prJanela.showModal)prJanela.showModal();else prJanela.setAttribute('open','');
+      carregarDiarioPremios(function(){var l=diarioPremios;
+        $('pr-lista').innerHTML=l&&l.length?l.map(function(p){return '<li class="'+(p.tipo==='outfit'||p.tipo==='item'?'raro':p.tipo==='rubini_coins'?'rubi':'')+'"><b>'+premioTxt(p)+'</b><span>'+chanceTxt(p.chance)+'</span></li>'}).join(''):'<li><span>Os prêmios ainda estão sendo preparados.</span></li>';
+        $('pr-dica').textContent='Abre com a Chave do Baú Diário, que vem 1 por dia nas recompensas diárias. Outfit Retro libera male e female. Se sair um outfit que você já tem, ganha '+fmt(diarioDevolve)+' Cash no lugar.'});
+      return;
+    }
+    $('pr-ico').style.backgroundImage='';$('pr-dica').textContent='Addon libera o outfit junto. Se sair um addon que você já tem, o preço do baú e da chave volta em Cash.';
     var b=(bausLoja||[]).filter(function(x){return x.id===id})[0],lista=bauPremios[id];if(!b)return;
     $('pr-tit').textContent=b.nome;$('pr-ico').className='rc bau bau-'+id;
     $('pr-lista').innerHTML=lista&&lista.length?lista.map(function(p){return '<li class="'+(p.tipo==='addon'?'raro':p.tipo==='rubini_coins'?'rubi':'')+'"><b>'+premioTxt(p)+'</b><span>'+chanceTxt(p.chance)+'</span></li>'}).join(''):'<li><span>Os prêmios ainda estão sendo preparados.</span></li>';
@@ -2559,7 +2594,8 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   var OUTFITS=[
     {id:'citizen',nome:'Citizen',m:128,f:136,g:'livre'},{id:'hunter',nome:'Hunter',m:129,f:137,g:'livre'},{id:'mage',nome:'Mage',m:130,f:138,g:'livre'},{id:'knight',nome:'Knight',m:131,f:139,g:'livre'},{id:'monk',nome:'Monk',m:1824,f:1825,g:'livre'},
     {id:'barbarian',nome:'Barbarian',m:143,f:147,g:'sub'},{id:'druid',nome:'Druid',m:144,f:148,g:'sub'},{id:'nobleman',nome:'Nobleman',m:132,f:140,g:'sub'},{id:'oriental',nome:'Oriental',m:146,f:150,g:'sub'},{id:'summoner',nome:'Summoner',m:133,f:141,g:'sub'},{id:'warrior',nome:'Warrior',m:134,f:142,g:'sub'},{id:'wizard',nome:'Wizard',m:145,f:149,g:'sub'},{id:'beggar',nome:'Beggar',m:153,f:157,g:'sub'},{id:'assassin',nome:'Assassin',m:152,f:156,g:'sub'},
-    {id:'pirate',nome:'Pirate',m:151,f:155,g:'sub'},{id:'shaman',nome:'Shaman',m:154,f:158,g:'sub'},{id:'norseman',nome:'Norseman',m:251,f:252,g:'sub'},{id:'nightmare',nome:'Nightmare',m:268,f:269,g:'conquista'},{id:'jester',nome:'Jester',m:273,f:270,g:'sub'},{id:'brotherhood',nome:'Brotherhood',m:278,f:279,g:'conquista'},{id:'demonhunter',nome:'Demon Hunter',m:289,f:288,g:'sub'},{id:'yalaharian',nome:'Yalaharian',m:325,f:324,g:'conquista'},{id:'warmaster',nome:'Warmaster',m:335,f:336,g:'conquista'},{id:'wayfarer',nome:'Wayfarer',m:367,f:366,g:'conquista'}
+    {id:'pirate',nome:'Pirate',m:151,f:155,g:'sub'},{id:'shaman',nome:'Shaman',m:154,f:158,g:'sub'},{id:'norseman',nome:'Norseman',m:251,f:252,g:'sub'},{id:'nightmare',nome:'Nightmare',m:268,f:269,g:'conquista'},{id:'jester',nome:'Jester',m:273,f:270,g:'sub'},{id:'brotherhood',nome:'Brotherhood',m:278,f:279,g:'conquista'},{id:'demonhunter',nome:'Demon Hunter',m:289,f:288,g:'sub'},{id:'yalaharian',nome:'Yalaharian',m:325,f:324,g:'conquista'},{id:'warmaster',nome:'Warmaster',m:335,f:336,g:'conquista'},{id:'wayfarer',nome:'Wayfarer',m:367,f:366,g:'conquista'},
+    {id:'retro-knight',nome:'Retro Knight',m:970,f:971,g:'diario'},{id:'retro-citizen',nome:'Retro Citizen',m:974,f:975,g:'diario'},{id:'retro-warrior',nome:'Retro Warrior',m:962,f:963,g:'diario'},{id:'retro-summoner',nome:'Retro Summoner',m:964,f:965,g:'diario'},{id:'retro-hunter',nome:'Retro Hunter',m:972,f:973,g:'diario'},{id:'retro-mage',nome:'Retro Mage',m:968,f:969,g:'diario'},{id:'retro-nobleman',nome:'Retro Nobleman',m:966,f:967,g:'diario'}
   ];
   var OF_CORES=[0xFFFFFF,0xFFD4BF,0xFFE9BF,0xFFFFBF,0xE9FFBF,0xD4FFBF,0xBFFFBF,0xBFFFD4,0xBFFFE9,0xBFFFFF,0xBFE9FF,0xBFD4FF,0xBFBFFF,0xD4BFFF,0xE9BFFF,0xFFBFFF,0xFFBFE9,0xFFBFD4,0xFFBFBF,0xDADADA,0xBF9F8F,0xBFAF8F,0xBFBF8F,0xAFBF8F,0x9FBF8F,0x8FBF8F,0x8FBF9F,0x8FBFAF,0x8FBFBF,0x8FAFBF,0x8F9FBF,0x8F8FBF,0x9F8FBF,0xAF8FBF,0xBF8FBF,0xBF8FAF,0xBF8F9F,0xBF8F8F,0xB6B6B6,0xBF7F5F,0xBFAF8F,0xBFBF5F,0x9FBF5F,0x7FBF5F,0x5FBF5F,0x5FBF7F,0x5FBF9F,0x5FBFBF,0x5F9FBF,0x5F7FBF,0x5F5FBF,0x7F5FBF,0x9F5FBF,0xBF5FBF,0xBF5F9F,0xBF5F7F,0xBF5F5F,0x919191,0xBF6A3F,0xBF943F,0xBFBF3F,0x94BF3F,0x6ABF3F,0x3FBF3F,0x3FBF6A,0x3FBF94,0x3FBFBF,0x3F94BF,0x3F6ABF,0x3F3FBF,0x6A3FBF,0x943FBF,0xBF3FBF,0xBF3F94,0xBF3F6A,0xBF3F3F,0x6D6D6D,0xFF5500,0xFFAA00,0xFFFF00,0xAAFF00,0x54FF00,0x00FF00,0x00FF54,0x00FFAA,0x00FFFF,0x00A9FF,0x0055FF,0x0000FF,0x5500FF,0xA900FF,0xFE00FF,0xFF00AA,0xFF0055,0xFF0000,0x484848,0xBF3F00,0xBF7F00,0xBFBF00,0x7FBF00,0x3FBF00,0x00BF00,0x00BF3F,0x00BF7F,0x00BFBF,0x007FBF,0x003FBF,0x0000BF,0x3F00BF,0x7F00BF,0xBF00BF,0xBF007F,0xBF003F,0xBF0000,0x242424,0x7F2A00,0x7F5500,0x7F7F00,0x557F00,0x2A7F00,0x007F00,0x007F2A,0x007F55,0x007F7F,0x00547F,0x002A7F,0x00007F,0x2A007F,0x54007F,0x7F007F,0x7F0055,0x7F002A,0x7F0000];
   var OF_PADRAO={outfit:'citizen',sexo:'male',cores:[78,69,58,76],addons:0};
@@ -2763,11 +2799,11 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     $('of-addon-dica').hidden=pode===3;
     [].forEach.call(ofJanela.querySelectorAll('[data-parte]'),function(b){var p=+b.dataset.parte;b.classList.toggle('ativo',p===ofParte);b.querySelector('i').style.background=ofHex(e.cores[p])});
     [].forEach.call($('of-cores').children,function(b){b.classList.toggle('ativo',+b.dataset.cor===e.cores[ofParte])});
-    var lista=$('of-lista'),h='',grupos=[['livre','Liberados',''],['sub','Para subs',ofSub?'(liberados pra você)':'(seja sub do canal)'],['conquista','Conquiste no site','(em breve)']];
+    var lista=$('of-lista'),h='',grupos=[['livre','Liberados',''],['sub','Para subs',ofSub?'(liberados pra você)':'(seja sub do canal)'],['diario','Saem no Baú Diário',''],['conquista','Conquiste no site','(em breve)']];
     grupos.forEach(function(g){
       h+='<p class="of-grupo">'+g[1]+' <span>'+g[2]+'</span></p><div class="of-itens">';
       OUTFITS.forEach(function(o){if(o.g!==g[0])return;var ok=ofPodeOutfit(o.id);
-        h+='<button type="button" class="of-item'+(o.id===e.outfit?' ativo':'')+(ok?'':' trava')+'" data-outfit="'+o.id+'"'+(ok?'':' aria-disabled="true" title="'+(o.g==='sub'?'Só para subs do canal':'Em breve: conquiste no site')+'"')+'><canvas width="64" height="64"></canvas><span>'+o.nome+'</span>'+(ok?'':'<b aria-hidden="true">🔒</b>')+'</button>'});
+        h+='<button type="button" class="of-item'+(o.id===e.outfit?' ativo':'')+(ok?'':' trava')+'" data-outfit="'+o.id+'"'+(ok?'':' aria-disabled="true" title="'+(o.g==='sub'?'Só para subs do canal':o.g==='diario'?'Sai no Baú Diário (1% de chance)':'Em breve: conquiste no site')+'"')+'><canvas width="64" height="64"></canvas><span>'+o.nome+'</span>'+(ok?'':'<b aria-hidden="true">🔒</b>')+'</button>'});
       h+='</div>';
     });
     lista.innerHTML=h;
@@ -2789,7 +2825,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     else if(b.dataset.parte!=null){ofParte=+b.dataset.parte;ofDesenharJanela()}
     else if(b.dataset.cor!=null){ofEdit.cores[ofParte]=+b.dataset.cor;ofDesenharJanela()}
     else if(b.dataset.outfit){
-      if(!ofPodeOutfit(b.dataset.outfit)){var o=ofAchar(b.dataset.outfit);$('of-erro').textContent=o.g==='sub'?'O '+o.nome+' é só para subs do canal. Se você é sub, assista uma live com a extensão ligada que ele libera sozinho.':'O '+o.nome+' ainda vai poder ser conquistado no site. Em breve!';return}
+      if(!ofPodeOutfit(b.dataset.outfit)){var o=ofAchar(b.dataset.outfit);$('of-erro').textContent=o.g==='diario'?'O '+o.nome+' sai no Baú Diário (1% de chance a cada baú aberto). Abra o seu na página Baús!':o.g==='sub'?'O '+o.nome+' é só para subs do canal. Se você é sub, assista uma live com a extensão ligada que ele libera sozinho.':'O '+o.nome+' ainda vai poder ser conquistado no site. Em breve!';return}
       $('of-erro').textContent='';ofEdit.outfit=b.dataset.outfit;ofEdit.addons&=ofAddonsDe(ofEdit.outfit);ofDesenharJanela();
     }
   });
