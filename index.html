@@ -2085,13 +2085,8 @@ body.leve .br-cal{box-shadow:0 0 10px rgba(255,200,50,.55)}
     if(live===true)itens.push({c:'ok vivo',t:'Live do BNH ao vivo agora',s:'Deixe a live aberta e tocando na Twitch',b:{txt:'Assistir',href:'https://www.twitch.tv/bnhsz',verde:true}});
     else if(live===false)itens.push({c:'',t:'Live do BNH offline',s:'Os Points voltam a contar quando o BNH entrar ao vivo'+(ext.conectada?'. A extensão abre a live sozinha.':'.')});
     else itens.push({c:'',t:'Live do BNH',s:'Conferindo…'});
-    // 5) último tempo contado
-    var recente=ultimaContagem&&(Date.now()-ultimaContagem.getTime()<12*60000);
-    if(!usuario)itens.push({c:'',t:'Último tempo contado',s:'Entre com a Twitch pra ver.'});
-    else if(ultimaContagem===null)itens.push({c:'',t:'Último tempo contado',s:'Conferindo…'});
-    else if(!ultimaContagem)itens.push({c:live===true&&falta===0?'aviso':'',t:'Último tempo contado',s:live===true&&falta===0?'Ainda nada. Abra a live e dê play; conta a cada 5 minutos.':'Nenhuma live assistida ainda'});
-    else if(live===true&&!recente&&falta===0)itens.push({c:'aviso',t:'Último tempo contado '+haQuanto(ultimaContagem),s:'Confira se a live está aberta e tocando (não pausada).'});
-    else itens.push({c:recente?'ok':'',t:'Último tempo contado '+haQuanto(ultimaContagem),s:recente?'Seu tempo está sendo contado agora':'Na última live que você assistiu'});
+    // farmando = os 4 de cima verdes (conta, extensão instalada, extensão conectada, live ao vivo)
+    var recente=falta===0&&live===true;
     ul.textContent='';
     itens.forEach(function(i){
       var li=document.createElement('li');li.className=i.c;
@@ -2103,11 +2098,10 @@ body.leve .br-cal{box-shadow:0 0 10px rgba(255,200,50,.55)}
     });
     var g=$('ms-geral'),bt=$('br-farm');
     if(falta){g.className='ms-geral falta';g.textContent=falta===1?'Falta 1 passo':'Faltam '+falta+' passos'}
-    else if(live===true&&recente){g.className='ms-geral ok';g.textContent='Tudo certo: farmando!'}
-    else if(live===true){g.className='ms-geral';g.textContent='Pronto, abra a live'}
+    else if(recente){g.className='ms-geral ok';g.textContent='Tudo certo: farmando!'}
     else{g.className='ms-geral ok';g.textContent='Tudo certo'}
     desenharPassos();desenharExtPagina();
-    bt.classList.remove('ok','falta','aviso');bt.classList.add(falta?'falta':(live===true&&!recente)?'aviso':'ok');
+    bt.classList.remove('ok','falta','aviso');bt.classList.add(falta?'falta':'ok');
     desenharNoFarm(itens,falta,live,recente,celular);
   }
   window.bnhStatus=desenharStatus;
@@ -2115,8 +2109,8 @@ body.leve .br-cal{box-shadow:0 0 10px rgba(255,200,50,.55)}
   $('br-nofarm').addEventListener('click',function(e){e.stopPropagation();$('br-farm').click()});
   function desenharNoFarm(itens,falta,live,recente,celular){
     var el=$('br-nofarm');if(!el)return;
-    var conferindo=!extRespondeu||(usuario&&ultimaContagem===null);
-    var mostra=!conferindo&&(falta>0||(live===true&&!recente));
+    var conferindo=!extRespondeu;
+    var mostra=!conferindo&&falta>0;
     if(celular&&extRespondeu)mostra=true;
     el.hidden=!mostra;if(mostra)posNoFarm();
   }
@@ -2133,14 +2127,14 @@ body.leve .br-cal{box-shadow:0 0 10px rgba(255,200,50,.55)}
   function marcarPasso(id,v){var el=$(id);if(!el)return;el.classList.toggle('feito',!!v);el.querySelector('.ag-feito').hidden=!v}
   function desenharPassos(){
     var a1=$('ag-a1'),a3=$('ag-a3');if(!a1)return;
-    var live=window.bnhLiveOn,recente=ultimaContagem&&(Date.now()-ultimaContagem.getTime()<12*60000);
+    var live=window.bnhLiveOn,recente=live===true&&!!usuario&&ext.instalada&&ext.conectada&&mesmoDono();
     marcarPasso('ag-p1',usuario);
     if(usuario){a1.innerHTML='<p class="ok"></p>';a1.firstChild.textContent='Você entrou como '+($('mc-nome').textContent||'viewer')+'.'}
     else{a1.innerHTML='<button class="btn btn-roxo" type="button">Entrar com a Twitch</button>';a1.firstChild.onclick=login}
     marcarPasso('ag-p2',usuario&&ext.instalada&&ext.conectada&&mesmoDono());
     marcarPasso('ag-p3',usuario&&live===true&&recente);
     var t;
-    if(live===true&&recente)t='<p class="ok">Seu tempo está sendo contado agora. Bom farm!</p>';
+    if(recente)t='<p class="ok">Você está farmando agora. Deixe a live aberta e tocando. Bom farm!</p>';
     else if(live===true)t='<p><span class="vivo">O BNH está ao vivo agora!</span> Abra a live e dê play.</p>';
     else if(live===false)t='<p>O BNH está offline agora.'+(ext.conectada?' A extensão abre a live sozinha quando ele entrar.':'')+'</p>';
     else t='';
