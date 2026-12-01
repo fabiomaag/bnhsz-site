@@ -661,6 +661,16 @@ body.pagina-conta main>section:not(#minha-conta){display:none}
 .ms-lista .btn,.nav .ms-lista a.btn{color:#fff;flex:none;padding:8px 12px;font-size:11px;gap:6px}
 @media (prefers-reduced-motion:reduce){.ms-lista li.ok.vivo .ms-bola,.br-farm.falta::after{animation:none}}
 @media (max-width:560px){.nav .br-pop.br-farm-pop{top:124px;max-height:calc(100vh - 136px)}.br-faixa .br-farm{flex:none;width:34px;height:34px}.br-faixa .br-farm::after{top:5px;right:5px}}
+/* ===== Aviso "não está farmando" (à esquerda do Status do farm) ===== */
+.br-nofarm{position:absolute;right:calc(100% + 16px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;gap:2px;width:max-content;padding:2px 0;background:none;border:0;font-family:var(--f-texto);cursor:pointer;line-height:1.2}
+.br-nofarm[hidden]{display:none}
+.br-nofarm b{font-size:13.5px;font-weight:800;color:#ff4d5e;text-shadow:0 0 12px rgba(255,77,94,.35);white-space:nowrap}
+.br-nofarm small{font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.br-nofarm:hover small{text-decoration:underline}
+.br-nofarm small{display:inline-flex;align-items:center;gap:5px}.br-nofarm small svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.br-nofarm.embaixo{right:auto;left:2px;top:calc(100% + 9px);transform:none}
+@media (min-width:561px) and (max-width:1023px){.br-nofarm{display:none!important}}
+@media (max-width:560px){.br-faixa .br-nofarm{position:static;transform:none;margin:-1px auto 0;padding:0 0 8px}}
 /* ===== foto de perfil, resgate e admin ===== */
 .mc-foto-box{position:relative;width:76px;height:76px;flex:none}
 .mc-foto-vazia{width:76px;height:76px;display:grid;place-items:center;border:3px solid var(--magenta);background:var(--roxo-profundo);font:400 34px var(--f-titulo);box-shadow:0 0 22px rgba(193,60,255,.45)}
@@ -1186,6 +1196,7 @@ body.leve .br-cal{box-shadow:0 0 10px rgba(255,200,50,.55)}
 <div class="lat-fundo" aria-hidden="true"></div>
 
 <div class="barra" id="barra">
+  <button class="br-nofarm" type="button" id="br-nofarm" title="Abrir o Status do farm" hidden><b>Você não está farmando.</b><small>Veja o porquê em <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h4l2.5-6 4 12 2.5-6h6"/></svg></small></button>
   <div class="br-atalhos" id="br-atalhos">
   <button class="br-ico br-farm" type="button" id="br-farm" aria-expanded="false" aria-controls="br-farm-pop" aria-label="Status do farm" title="Status do farm: está tudo certo pra ganhar Points?"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h4l2.5-6 4 12 2.5-6h6"/></svg></button>
   <a class="br-live" id="br-live" href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener" title="Live off: abrir o canal na Twitch"><i class="br-bola" aria-hidden="true"></i><span>Live <small id="br-live-txt">off</small></span></a>
@@ -1771,7 +1782,7 @@ body.leve .br-cal{box-shadow:0 0 10px rgba(255,200,50,.55)}
   // ===== barra fixa do canto superior direito =====
   var barra=$('barra'),brNav=document.querySelector('header .nav'),brMenu=document.querySelector('.menu-btn'),brMq=window.matchMedia('(max-width:1023px)');
   var brAtalhos=$('br-atalhos'),brFaixa=document.createElement('div'),brMqP=window.matchMedia('(max-width:560px)');brFaixa.className='br-faixa';brNav.insertAdjacentElement('afterend',brFaixa);
-  var brLv=$('br-lv');function posAtalhos(){if(brMqP.matches){if(brAtalhos.parentNode!==brFaixa)brFaixa.appendChild(brAtalhos);if(brLv.parentNode!==brAtalhos)brAtalhos.appendChild(brLv)}else{if(brAtalhos.parentNode!==barra)barra.insertBefore(brAtalhos,barra.firstChild);if(brLv.parentNode!==barra.querySelector('.br-dentro'))barra.querySelector('.br-dentro').insertBefore(brLv,barra.querySelector('.br-foto'))}}
+  var brLv=$('br-lv');var brNf=$('br-nofarm');function posAtalhos(){if(brMqP.matches){if(brAtalhos.parentNode!==brFaixa)brFaixa.appendChild(brAtalhos);if(brNf.parentNode!==brFaixa)brFaixa.appendChild(brNf);if(brLv.parentNode!==brAtalhos)brAtalhos.appendChild(brLv)}else{if(brNf.parentNode!==barra)barra.insertBefore(brNf,barra.firstChild);if(brAtalhos.parentNode!==barra)barra.insertBefore(brAtalhos,brNf.nextSibling);if(brLv.parentNode!==barra.querySelector('.br-dentro'))barra.querySelector('.br-dentro').insertBefore(brLv,barra.querySelector('.br-foto'))}}
   posAtalhos();brMqP.addEventListener?brMqP.addEventListener('change',posAtalhos):brMqP.addListener(posAtalhos);
   function posBarra(){if(brMq.matches){if(barra.parentNode!==brNav)brNav.insertBefore(barra,brMenu)}else if(barra.parentNode!==document.body)document.body.insertBefore(barra,document.querySelector('header'))}
   if(brMq.addEventListener)brMq.addEventListener('change',posBarra);else brMq.addListener(posBarra);posBarra();
@@ -2069,8 +2080,27 @@ body.leve .br-cal{box-shadow:0 0 10px rgba(255,200,50,.55)}
     else{g.className='ms-geral ok';g.textContent='Tudo certo'}
     desenharPassos();desenharExtPagina();
     bt.classList.remove('ok','falta','aviso');bt.classList.add(falta?'falta':(live===true&&!recente)?'aviso':'ok');
+    desenharNoFarm(itens,falta,live,recente,celular);
   }
   window.bnhStatus=desenharStatus;
+  // ===== Aviso "não está farmando" à esquerda do botão Status do farm =====
+  $('br-nofarm').addEventListener('click',function(e){e.stopPropagation();$('br-farm').click()});
+  function desenharNoFarm(itens,falta,live,recente,celular){
+    var el=$('br-nofarm');if(!el)return;
+    var conferindo=!extRespondeu||(usuario&&ultimaContagem===null);
+    var mostra=!conferindo&&(falta>0||(live===true&&!recente));
+    if(celular&&extRespondeu)mostra=true;
+    el.hidden=!mostra;if(mostra)posNoFarm();
+  }
+
+  // fica à esquerda da barra; se não couber (tela menor), desce para logo abaixo dela
+  function posNoFarm(){
+    var el=$('br-nofarm');if(!el||el.hidden||el.parentNode!==barra||brMq.matches)return;
+    el.classList.remove('embaixo');
+    var lat=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lat'))||0;
+    if(barra.getBoundingClientRect().left-14-el.offsetWidth<lat+12)el.classList.add('embaixo');
+  }
+  window.addEventListener('resize',posNoFarm);
   // ===== Assista e ganhe: marca "Feito" nos 3 passos =====
   function marcarPasso(id,v){var el=$(id);if(!el)return;el.classList.toggle('feito',!!v);el.querySelector('.ag-feito').hidden=!v}
   function desenharPassos(){
