@@ -433,7 +433,27 @@ body.pagina-conta main>section:not(#minha-conta){display:none}
 .rk-top .rk-valor .rc{width:22px;height:22px}
 .rk-lista .rk-tag{flex:none;margin-left:-6px}
 .rk-tag{font:800 9.5px var(--f-texto);letter-spacing:.1em;text-transform:uppercase;padding:2px 6px;background:var(--magenta);color:#fff;margin-left:8px;vertical-align:2px}
+/* pódio com os outfits de pé em cima dos degraus */
+.rk-podio.rk-podio-of{gap:10px}
+.rk-podio-of .rk-top{background:none;border:0;padding:0;gap:0}
+.rk-podio-of .rk-top.p1{background:none;padding:0}
+.rk-podio-of .rk-top.rk-voce{box-shadow:none}
+.rk-boneco{position:relative;display:flex;justify-content:center;width:100%;z-index:1;margin-bottom:-6px}
+.rk-boneco::after{content:"";position:absolute;bottom:2px;left:50%;width:56px;height:12px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);z-index:-1}
+.rk-boneco canvas{display:block;width:128px;height:112px;image-rendering:pixelated}
+.rk-top.p1 .rk-boneco canvas{width:192px;height:168px}
+.rk-top.p1 .rk-boneco::after{width:80px;height:16px}
+.rk-degrau{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 10px 18px;background:linear-gradient(180deg,color-mix(in srgb,var(--rk-cor) 22%,var(--fundo-elevado)),var(--fundo-elevado) 70%);border:1px solid var(--roxo-sombra);border-top:4px solid var(--rk-cor);box-shadow:inset 0 10px 18px -12px var(--rk-cor);min-width:0}
+.rk-top.p1 .rk-degrau{min-height:178px;padding-top:20px}
+.rk-top.p2 .rk-degrau{min-height:148px}
+.rk-top.p3 .rk-degrau{min-height:126px}
+.rk-top.rk-voce .rk-degrau{box-shadow:inset 0 10px 18px -12px var(--rk-cor),0 0 0 2px var(--magenta)}
+.rk-podio-of .rk-top .rk-num{position:static;transform:none;width:auto;height:auto;padding:0;background:none;box-shadow:none;color:var(--rk-cor);font-size:40px;text-shadow:0 0 16px color-mix(in srgb,var(--rk-cor) 60%,transparent)}
+.rk-top.p1 .rk-num{font-size:52px}
+.rk-podio-of .rk-top .rk-nome{max-width:100%}
+.rk-boneco-mini{flex:none;width:40px;height:40px;display:block;image-rendering:pixelated;background:var(--roxo-profundo);border:1px solid var(--roxo-sombra)}
 .rk-nota{margin-top:18px;font-size:12.5px;color:var(--texto-suave)}
+@media (max-width:560px){.rk-podio.rk-podio-of{grid-template-columns:1fr 1.15fr 1fr;gap:6px}.rk-podio-of .rk-top.p1{order:2;grid-column:auto}.rk-podio-of .rk-top.p2{order:1}.rk-podio-of .rk-top.p3{order:3}.rk-boneco canvas{width:96px;height:84px}.rk-top.p1 .rk-boneco canvas{width:128px;height:112px}.rk-boneco::after{width:44px;height:10px}.rk-top.p1 .rk-boneco::after{width:56px;height:12px}.rk-degrau{padding:12px 4px 14px}.rk-top.p1 .rk-degrau{min-height:160px}.rk-top.p2 .rk-degrau{min-height:132px}.rk-top.p3 .rk-degrau{min-height:112px}.rk-podio-of .rk-top .rk-num{font-size:32px}.rk-top.p1 .rk-num{font-size:40px}.rk-podio-of .rk-top .rk-nome{font-size:13px}.rk-podio-of .rk-top .rk-valor{font-size:18px}.rk-podio-of .rk-top.p1 .rk-valor{font-size:22px}.rk-podio-of .rk-top .rk-sub{font-size:11px}.rk-podio-of .rk-valor .rc{width:16px;height:16px;margin-right:3px}}
 @media (max-width:560px){.rk-podio{grid-template-columns:1fr 1fr;gap:20px 10px}.rk-top.p1{order:0;grid-column:1/-1}.rk-top.p2{order:1}.rk-top.p3{order:2}.rk-top .rk-foto{width:60px;height:60px}.rk-top.p1 .rk-foto{width:84px;height:84px}.rk-lista li{gap:10px;padding:9px 12px}.rk-lista .rk-n{width:28px;font-size:17px}.rk-lista .rk-valor{font-size:17px}.rk-eu .rk-pos{font-size:34px}}
 .lat-item .eb{margin-left:auto;font:800 9.5px var(--f-texto);letter-spacing:.1em;text-transform:uppercase;padding:2px 6px;background:rgba(193,60,255,.14);color:var(--magenta-brilho);white-space:nowrap}
 .lat-item .lat-xp{image-rendering:pixelated;filter:drop-shadow(0 0 5px rgba(80,220,80,.45))}
@@ -2716,6 +2736,12 @@ body.leve .br-cal{box-shadow:0 0 10px rgba(255,200,50,.55)}
         ofTmpC.clearRect(0,0,64,64);ofTmpC.putImageData(base,0,0);ctx.imageSmoothingEnabled=false;
         ctx.drawImage(ofTmp,x0,y0,w,hh,Math.round((W-w*esc)/2),Math.round((canvas.height-hh*esc)/2),w*esc,hh*esc);return;
       }
+      if(o.pe){
+        // pódio dos Rankings: tamanho fixo (o.esc), pés encostados embaixo e personagem no meio
+        var a0=64,a1=-1,b1=-1;for(var p2=0;p2<px.length;p2+=4){if(px[p2+3]){var q2=p2>>2,x2=q2&63,y2=q2>>6;if(x2<a0)a0=x2;if(x2>a1)a1=x2;if(y2>b1)b1=y2}}
+        if(a1<0)return;var e=o.pe;ofTmpC.clearRect(0,0,64,64);ofTmpC.putImageData(base,0,0);ctx.imageSmoothingEnabled=false;
+        ctx.drawImage(ofTmp,0,0,64,b1+1,Math.round(canvas.width/2-(a0+a1+1)/2*e),canvas.height-(b1+1)*e,64*e,(b1+1)*e);return;
+      }
       if(o.cru){ctx.putImageData(base,0,0);if(o.pronto)o.pronto();return}
       ctx.putImageData(base,cx.dx,cx.dy);
     });
@@ -3065,6 +3091,8 @@ body.leve .br-cal{box-shadow:0 0 10px rgba(255,200,50,.55)}
   function rkHoras(min){min=Number(min||0);var h=Math.floor(min/60),m=min%60;return h?(h+'h'+(m?' '+(m<10?'0':'')+m+'min':'')):m+'min'}
   function rkEsc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function rkFoto(x){var url=x.foto&&/^https:\/\//.test(x.foto)?x.foto:'';return url?'<img class="rk-foto" src="'+rkEsc(url)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<span class="rk-foto" aria-hidden="true">'+rkEsc((x.nome||'?').charAt(0).toUpperCase())+'</span>'}
+  // outfit escolhido no Set outfit (vem do banco); sem outfit = foto da Twitch, como antes
+  function rkOutfit(x){var o=x.outfit;if(!o||!o.outfit||!o.cores||o.cores.length!==4)return null;return{outfit:o.outfit,sexo:o.sexo==='female'?'female':'male',cores:o.cores.map(Number),addons:Number(o.addons)&3}}
   function rkValor(x,aba){
     if(aba==='nivel')return{v:'Level '+rkFmt(x.level),s:rkFmt(x.valor)+' EXP'};
     if(aba==='horas')return{v:rkHoras(x.valor),s:'assistidas'};
@@ -3076,13 +3104,22 @@ body.leve .br-cal{box-shadow:0 0 10px rgba(255,200,50,.55)}
     if(!d){return}
     var r=d[aba]||{lista:[]},l=r.lista||[];
     msg.textContent=l.length?'':'Ninguém entrou nesse ranking ainda. Assista a próxima live pra ser o primeiro!';
-    var top='',resto='';
+    var top='',resto='',desenhar=[];
     l.forEach(function(x){
       var v=rkValor(x,aba),voce=x.eu?'<span class="rk-tag">Você</span>':'';
-      if(x.posicao<=3){top+='<div class="rk-top p'+x.posicao+(x.eu?' rk-voce':'')+'"><span class="rk-num">'+x.posicao+'</span>'+rkFoto(x)+'<span class="rk-nome">'+rkEsc(x.nome)+'</span><span class="rk-valor">'+v.v+'</span><span class="rk-sub">'+v.s+'</span>'+(x.eu?'<span class="rk-tag">Você</span>':'')+'</div>'}
-      else{resto+='<li'+(x.eu?' class="rk-voce"':'')+'><span class="rk-n">'+x.posicao+'</span>'+rkFoto(x)+'<span class="rk-nome">'+rkEsc(x.nome)+'</span>'+voce+'<span class="rk-valor">'+v.v+'<span class="rk-sub">'+v.s+'</span></span></li>'}
+      var of=rkOutfit(x);
+      if(x.posicao<=3){
+        var fim='<span class="rk-nome">'+rkEsc(x.nome)+'</span><span class="rk-valor">'+v.v+'</span><span class="rk-sub">'+v.s+'</span>'+(x.eu?'<span class="rk-tag">Você</span>':'');
+        if(of){top+='<div class="rk-top p'+x.posicao+(x.eu?' rk-voce':'')+'"><div class="rk-boneco"><canvas width="'+(x.posicao===1?192:128)+'" height="'+(x.posicao===1?168:112)+'" data-rk-of="'+(desenhar.push([x.posicao===1?3:2,of])-1)+'" role="img" aria-label="Outfit de '+rkEsc(x.nome)+'"></canvas></div><div class="rk-degrau"><span class="rk-num">'+x.posicao+'</span>'+fim+'</div></div>'}
+        else top+='<div class="rk-top p'+x.posicao+(x.eu?' rk-voce':'')+'"><span class="rk-num">'+x.posicao+'</span>'+rkFoto(x)+fim+'</div>';
+      }
+      else{resto+='<li'+(x.eu?' class="rk-voce"':'')+'><span class="rk-n">'+x.posicao+'</span>'+(of?'<canvas class="rk-boneco-mini" width="40" height="40" data-rk-of="'+(desenhar.push([0,of])-1)+'" role="img" aria-label="Outfit de '+rkEsc(x.nome)+'"></canvas>':rkFoto(x))+'<span class="rk-nome">'+rkEsc(x.nome)+'</span>'+voce+'<span class="rk-valor">'+v.v+'<span class="rk-sub">'+v.s+'</span></span></li>'}
     });
     podio.innerHTML=top;lista.innerHTML=resto;
+    // pódio com outfits só quando o banco já manda os outfits (depois de rodar o rankings.sql novo)
+    var temOfTop=!!podio.querySelector('canvas');podio.classList.toggle('rk-podio-of',temOfTop);
+    if(temOfTop)[].forEach.call(podio.querySelectorAll('.rk-top'),function(c){if(!c.querySelector('.rk-degrau')){var d=document.createElement('div');d.className='rk-degrau';while(c.firstChild)d.appendChild(c.firstChild);var f=d.querySelector('.rk-foto');var b=document.createElement('div');b.className='rk-boneco';if(f)b.appendChild(f);c.appendChild(b);c.appendChild(d)}});
+    [].forEach.call(document.querySelectorAll('[data-rk-of]'),function(cv){var it=desenhar[+cv.dataset.rkOf],o=it[1];ofDesenhar(cv,Object.assign(it[0]?{pe:it[0]}:{centrar:true},o))});
     if(rk.logado){
       var m=r.eu,nomes={nivel:'no nível da conta',horas:'em horas assistidas',points:'em Points dropados'};
       eu.hidden=false;
