@@ -20,5 +20,6 @@ COPY premios /usr/share/nginx/html/premios
 COPY logo /usr/share/nginx/html/logo
 COPY ninja /usr/share/nginx/html/ninja
 COPY outfit /usr/share/nginx/html/outfit
+COPY caca /usr/share/nginx/html/caca
 EXPOSE 8080
 CMD ["/iniciar.sh"]
