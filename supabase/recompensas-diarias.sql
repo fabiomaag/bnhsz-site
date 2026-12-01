@@ -8,6 +8,9 @@
 --     (Dia 1, Dia 2, ...). Perdeu um dia? Não zera, mas sobra menos dia
 --     no mês pra chegar no último presente.
 --   * Pra mudar os prêmios: troque os números da parte 3 e rode de novo.
+--   * Horas de live por semana (pedido em 01/12/2026): Dias 1-7 livres; Dias 8-14
+--     precisam de 7h assistidas NA SEASON; 15-21 de 14h; 22 em diante de 21h.
+--     Pra mudar, troque os números da função season_horas_minimas (parte 4b).
 -- =====================================================================
 
 -- 0) Limpa a versão semanal antiga (nunca foi usada no site)
@@ -51,36 +54,36 @@ alter table public.season_premios add constraint season_premios_moeda_check chec
   'bau-twitch','chave-twitch','bau-prata','chave-prata','boost-exp-50','boost-exp-100'));
 delete from public.season_premios where season_id = '2026-12';
 insert into public.season_premios (season_id, dia, moeda, quantidade) values
-  ('2026-12',  1, 'points',          150),
+  ('2026-12',  1, 'points', 75),
   ('2026-12',  2, 'gold_coins',    50000),
-  ('2026-12',  3, 'points',          200),
+  ('2026-12',  3, 'points', 100),
   ('2026-12',  4, 'gold_coins',    60000),
   ('2026-12',  5, 'boost-exp-50',      1),
-  ('2026-12',  6, 'points',          200),
+  ('2026-12',  6, 'points', 100),
   ('2026-12',  7, 'bau-prata',         1),
   ('2026-12',  8, 'gold_coins',    70000),
-  ('2026-12',  9, 'points',          250),
+  ('2026-12',  9, 'points', 125),
   ('2026-12', 10, 'gold_coins',    80000),
-  ('2026-12', 11, 'rubini_coins',      5),
-  ('2026-12', 12, 'points',          250),
+  ('2026-12', 11, 'rubini_coins', 3),
+  ('2026-12', 12, 'points', 125),
   ('2026-12', 13, 'gold_coins',    90000),
   ('2026-12', 14, 'chave-prata',       1),
-  ('2026-12', 15, 'points',          250),
+  ('2026-12', 15, 'points', 125),
   ('2026-12', 16, 'gold_coins',    90000),
   ('2026-12', 17, 'boost-exp-100',     1),
-  ('2026-12', 18, 'points',          300),
+  ('2026-12', 18, 'points', 150),
   ('2026-12', 19, 'gold_coins',   100000),
-  ('2026-12', 20, 'points',          300),
-  ('2026-12', 21, 'rubini_coins',      5),
+  ('2026-12', 20, 'points', 150),
+  ('2026-12', 21, 'rubini_coins', 3),
   ('2026-12', 22, 'gold_coins',   100000),
-  ('2026-12', 23, 'points',          300),
+  ('2026-12', 23, 'points', 150),
   ('2026-12', 24, 'gold_coins',   110000),
-  ('2026-12', 25, 'points',          350),
+  ('2026-12', 25, 'points', 175),
   ('2026-12', 26, 'gold_coins',   120000),
-  ('2026-12', 27, 'points',          450),
+  ('2026-12', 27, 'points', 225),
   ('2026-12', 28, 'bau-twitch',        1),
   ('2026-12', 29, 'gold_coins',   130000),
-  ('2026-12', 30, 'rubini_coins',     15),
+  ('2026-12', 30, 'rubini_coins', 7),
   ('2026-12', 31, 'chave-twitch',      1);
 
 alter table public.season_premios enable row level security;
@@ -112,6 +115,31 @@ create policy "Ver os proprios presentes" on public.season_resgates
   for select to authenticated
   using (perfil_id = (select auth.uid()) or (select public.sou_admin()));
 
+-- 4b) Horas de live que cada dia precisa (contadas só dentro da season)
+create or replace function public.season_horas_minimas(p_dia integer)
+returns integer
+language sql
+immutable
+set search_path = ''
+as $$
+  select case when p_dia <= 7 then 0 when p_dia <= 14 then 7 when p_dia <= 21 then 14 else 21 end;
+$$;
+grant execute on function public.season_horas_minimas(integer) to anon, authenticated;
+
+-- minutos de live que a pessoa assistiu dentro das datas da season
+create or replace function public.minutos_na_season(p_perfil uuid, p_inicio date, p_fim date)
+returns integer
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(sum(a.minutos), 0)::integer from public.assistido a
+   where a.perfil_id = p_perfil
+     and (coalesce(a.live_inicio, a.ultimo_aviso, now()) at time zone 'America/Sao_Paulo')::date between p_inicio and p_fim;
+$$;
+revoke execute on function public.minutos_na_season(uuid, date, date) from public, anon, authenticated;
+
 -- 5) Situação de hoje (o site usa pra desenhar o calendário)
 create or replace function public.minha_season()
 returns jsonb
@@ -128,6 +156,7 @@ declare
   v_abertos integer := 0;
   v_hoje_feito boolean := false;
   v_premios jsonb;
+  v_minutos integer := 0;
 begin
   -- a season de agora; se não tiver, a próxima; se não tiver, a última
   select * into s from public.seasons where v_hoje between inicio and fim order by inicio limit 1;
@@ -135,12 +164,14 @@ begin
   if s.id is null then select * into s from public.seasons order by fim desc limit 1; end if;
   if s.id is null then return jsonb_build_object('season', null); end if;
 
-  select coalesce(jsonb_agg(jsonb_build_object('dia', dia, 'moeda', moeda, 'quantidade', quantidade) order by dia), '[]'::jsonb)
+  select coalesce(jsonb_agg(jsonb_build_object('dia', dia, 'moeda', moeda, 'quantidade', quantidade,
+           'horas', public.season_horas_minimas(dia)) order by dia), '[]'::jsonb)
     into v_premios from public.season_premios where season_id = s.id;
 
   if v_id is not null then
     select count(*), coalesce(bool_or(data = v_hoje), false) into v_abertos, v_hoje_feito
       from public.season_resgates where perfil_id = v_id and season_id = s.id;
+    v_minutos := public.minutos_na_season(v_id, s.inicio, s.fim);
   end if;
 
   return jsonb_build_object(
@@ -149,6 +180,7 @@ begin
     'logado', v_id is not null,
     'abertos', v_abertos,
     'abriu_hoje', v_hoje_feito,
+    'minutos_season', v_minutos,
     'dias_restantes', greatest(0, s.fim - greatest(v_hoje, s.inicio) + 1),
     'premios', v_premios,
     'segundos_para_virar', extract(epoch from (v_hoje + 1)::timestamp - v_agora)::integer
@@ -208,6 +240,10 @@ begin
   select count(*) + 1 into v_dia from public.season_resgates where perfil_id = v_id and season_id = s.id;
   select * into p from public.season_premios where season_id = s.id and dia = v_dia;
   if p.dia is null then raise exception 'Você já abriu todos os presentes da season'; end if;
+  v_horas := public.season_horas_minimas(v_dia);
+  if public.minutos_na_season(v_id, s.inicio, s.fim) < v_horas * 60 then
+    raise exception 'Faltam horas de live: o Dia % precisa de % horas assistidas na season', v_dia, v_horas;
+  end if;
 
   insert into public.season_resgates (perfil_id, season_id, dia, data, moeda, quantidade)
     values (v_id, s.id, v_dia, v_hoje, p.moeda, p.quantidade);
