@@ -101,16 +101,16 @@ insert into public.bau_twitch_premios (ordem, tipo, quantidade, outfit, addon, s
   ( 1, 'rubini_coins',     200, null,     null, null,     null,            null,             null,      50),
   ( 2, 'rubini_coins',     100, null,     null, null,     null,            null,             null,     100),
   ( 3, 'rubini_coins',      50, null,     null, null,     null,            null,             null,     200),
-  ( 4, 'rubini_coins',      25, null,     null, null,     null,            null,             null,    3000),
-  ( 5, 'rubini_coins',      20, null,     null, null,     null,            null,             null,    1500),
-  -- Cash (34,1%)
+  ( 4, 'rubini_coins',      25, null,     null, null,     null,            null,             null,    1500),
+  ( 5, 'rubini_coins',      20, null,     null, null,     null,            null,             null,    3000),
+  -- Cash (33,5%)
   ( 6, 'gold_coins',   5000000, null,     null, null,     null,            null,             null,     250),
   ( 7, 'gold_coins',   2500000, null,     null, null,     null,            null,             null,     500),
   ( 8, 'gold_coins',   1000000, null,     null, null,     null,            null,             null,    1000),
-  ( 9, 'gold_coins',    777777, null,     null, null,     null,            null,             null,    1660),
-  -- Addons com Ferumbras' Hat (0,2% cada) e Golden Outfit (1%)
-  (10, 'addon',              0, 'mage',      2, 'male',   null,            null,          5000000,      20),
-  (11, 'addon',              0, 'summoner',  2, 'female', null,            null,          5000000,      20),
+  ( 9, 'gold_coins',    700800, null,     null, null,     null,            null,             null,    1600),
+  -- Addons com Ferumbras' Hat (0,5% cada) e Golden Outfit (1%)
+  (10, 'addon',              0, 'mage',      2, 'male',   null,            null,          5000000,      50),
+  (11, 'addon',              0, 'summoner',  2, 'female', null,            null,          5000000,      50),
   (12, 'outfit',             0, 'golden', null, null,     null,            null,          2500000,     100),
   -- Baús e chaves especiais (16%)
   (13, 'item',               1, null,     null, null,     'bau-lendario',  'Baú Lendário',   null,     500),
