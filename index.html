@@ -667,6 +667,7 @@ body.pagina-conta main>section:not(#minha-conta){display:none}
 .br-nofarm b{font-size:13.5px;font-weight:800;color:#ff4d5e;text-shadow:0 0 12px rgba(255,77,94,.35);white-space:nowrap}
 .br-nofarm small{font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
 .br-nofarm:hover small{text-decoration:underline}
+.br-nofarm small{display:inline-flex;align-items:center;gap:5px}.br-nofarm small svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .br-nofarm.embaixo{right:auto;left:2px;top:calc(100% + 9px);transform:none}
 @media (min-width:561px) and (max-width:1023px){.br-nofarm{display:none!important}}
 @media (max-width:560px){.br-faixa .br-nofarm{position:static;transform:none;margin:-1px auto 0;padding:0 0 8px}}
@@ -1196,7 +1197,7 @@ body.leve .br-cal{box-shadow:0 0 10px rgba(255,200,50,.55)}
 <div class="lat-fundo" aria-hidden="true"></div>
 
 <div class="barra" id="barra">
-  <button class="br-nofarm" type="button" id="br-nofarm" title="Abrir o Status do farm" hidden><b>Você não está farmando.</b><small>Veja o porquê →</small></button>
+  <button class="br-nofarm" type="button" id="br-nofarm" title="Abrir o Status do farm" hidden><b>Você não está farmando.</b><small>Veja o porquê <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h4l2.5-6 4 12 2.5-6h6"/></svg></small></button>
   <div class="br-atalhos" id="br-atalhos">
   <button class="br-ico br-farm" type="button" id="br-farm" aria-expanded="false" aria-controls="br-farm-pop" aria-label="Status do farm" title="Status do farm: está tudo certo pra ganhar Points?"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h4l2.5-6 4 12 2.5-6h6"/></svg></button>
   <a class="br-live" id="br-live" href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener" title="Live off: abrir o canal na Twitch"><i class="br-bola" aria-hidden="true"></i><span>Live <small id="br-live-txt">off</small></span></a>
