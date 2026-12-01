@@ -2429,7 +2429,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
         if(!b.diario)meuInventario['bau-'+b.id]=Math.max(0,(meuInventario['bau-'+b.id]||0)-1);meuInventario['chave-'+b.id]=Math.max(0,(meuInventario['chave-'+b.id]||0)-1);
         if(d.tipo==='item'&&d.item)meuInventario[d.item]=d.item_tem!=null?Number(d.item_tem):(meuInventario[d.item]||0)+Number(d.quantidade||1);
         atualizarSaldos(d.points,d.rubini_coins,d.gold_coins);desenharInventario();carregarExtrato(0);
-        if(d.tipo==='addon'&&!d.repetido){html='<div class="ab-premio raro">'+(/fhat/.test(addonHtml(d))?'<span class="fhat" aria-hidden="true"></span>':'<span class="ab-addon" aria-hidden="true">✦</span>')+'<b>'+addonTxt(d)+'!</b><p>O outfit '+outfitNome(d.outfit)+' também foi liberado pra você, mesmo sem ser sub. Monte no Set outfit da Minha conta.</p></div>';$('ab-outfit').hidden=false;if(typeof carregarMeusOutfits==='function')carregarMeusOutfits()}
+        if(d.tipo==='addon'&&!d.repetido){html='<div class="ab-premio raro">'+(/fhat/.test(addonHtml(d))?'<span class="fhat" aria-hidden="true"></span>':'<span class="ab-addon" aria-hidden="true">✦</span>')+'<b>'+addonTxt(d)+'!</b><p>'+(d.sexo?'Vale só no '+outfitNome(d.outfit)+' '+(d.sexo==='female'?'Female':'Male')+'. ':'')+(ofAchar(d.outfit).g==='livre'?'':'O outfit '+outfitNome(d.outfit)+' também foi liberado pra você, mesmo sem ser sub. ')+'Monte no Set outfit da Minha conta.</p></div>';$('ab-outfit').hidden=false;if(typeof carregarMeusOutfits==='function')carregarMeusOutfits()}
         else if(d.tipo==='addon'){html='<div class="ab-premio"><span class="rc gc" aria-hidden="true"></span><b>+'+fmt(Number(d.quantidade))+' Cash</b><p>Saiu o '+addonTxt(d)+', que você já tem. '+(b.twitch?'Ganhou Cash no lugar.':'O preço do baú e da chave voltou em Cash.')+'</p></div>'}
         else if(d.tipo==='outfit'&&!d.repetido){html='<div class="ab-premio raro"><canvas class="ab-of" id="ab-of" width="128" height="128" aria-hidden="true"></canvas><b>'+outfitNome(d.outfit)+'!</b><p>Outfit novo, male e female. Já está liberado no Set outfit da Minha conta.</p></div>';$('ab-outfit').hidden=false;if(typeof carregarMeusOutfits==='function')carregarMeusOutfits()}
         else if(d.tipo==='outfit'){html='<div class="ab-premio"><span class="rc gc" aria-hidden="true"></span><b>+'+fmt(Number(d.quantidade))+' Cash</b><p>Saiu o '+outfitNome(d.outfit)+', que você já tem. Ganhou Cash no lugar.</p></div>'}
@@ -2667,11 +2667,11 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     });
   }
   function ofPodeOutfit(id){var i=ofAchar(id);return i.g==='livre'||(i.g==='sub'&&ofSub)||!!(ofGanhos[id]&&ofGanhos[id].tem)}
-  function ofAddonsDe(id){return (ofGanhos[id]&&ofGanhos[id].addons)||0}
+  function ofAddonsDe(id,sexo){var a=(ofGanhos[id]&&ofGanhos[id].addons)||0;return (a&3)|((a>>(sexo==='female'?4:2))&3)} // 1/2 valem nos dois sexos; 4/8 só male; 16/32 só female (Ferumbras' Hat)
   function ofTxtAddons(a){return a===3?'addon 1 e 2':a===1?'addon 1':a===2?'addon 2':'sem addon'}
   function ofMostrarMeu(){
     var o=ofMeu;if(!ofPodeOutfit(o.outfit))o=Object.assign({},o,{outfit:'citizen',addons:0});
-    o=Object.assign({},o,{addons:o.addons&ofAddonsDe(o.outfit)});
+    o=Object.assign({},o,{addons:o.addons&ofAddonsDe(o.outfit,o.sexo)});
     ofDesenhar($('of-mini'),Object.assign({centrar:true},o));ccNovoOutfit(o);$('of-mini-nome').textContent=ofAchar(o.outfit).nome;
     $('of-mini-info').textContent=(o.sexo==='female'?'Female':'Male')+' · '+ofTxtAddons(o.addons);
   }
@@ -2820,11 +2820,11 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   (function(){var box=$('of-cores'),h='';for(var i=0;i<OF_CORES.length;i++){h+='<button type="button" data-cor="'+i+'" style="background:#'+('00000'+OF_CORES[i].toString(16)).slice(-6)+'" aria-label="Cor '+i+'"></button>'}box.innerHTML=h})();
   function ofHex(c){return '#'+('00000'+OF_CORES[c].toString(16)).slice(-6)}
   function ofDesenharJanela(){
-    var e=ofEdit,pode=ofAddonsDe(e.outfit);
+    var e=ofEdit,pode=ofAddonsDe(e.outfit,e.sexo),outro=ofAddonsDe(e.outfit,e.sexo==='male'?'female':'male');
     ofDesenhar($('of-tela'),Object.assign({dir:ofDir},e));$('of-nome').textContent=ofAchar(e.outfit).nome;
     [].forEach.call(ofJanela.querySelectorAll('[data-sexo]'),function(b){b.classList.toggle('ativo',b.dataset.sexo===e.sexo)});
-    [1,2].forEach(function(n){var bit=n,tem=!!(pode&bit),cx=$('of-a'+n);cx.disabled=!tem;cx.checked=tem&&!!(e.addons&bit);$('of-a'+n+'-box').classList.toggle('trava',!tem);$('of-a'+n+'-trava').hidden=tem;$('of-a'+n+'-box').title=tem?'':'Você ainda não conquistou esse addon'});
-    $('of-addon-dica').hidden=pode===3;
+    [1,2].forEach(function(n){var bit=n,tem=!!(pode&bit),cx=$('of-a'+n);cx.disabled=!tem;cx.checked=tem&&!!(e.addons&bit);$('of-a'+n+'-box').classList.toggle('trava',!tem);$('of-a'+n+'-trava').hidden=tem;$('of-a'+n+'-box').title=tem?'':(outro&bit)?'Esse addon é só no '+(e.sexo==='male'?'Female':'Male'):'Você ainda não conquistou esse addon'});
+    $('of-addon-dica').hidden=pode===3;$('of-addon-dica').textContent=(outro&~pode)?'O addon '+((outro&~pode)&2?2:1)+' do '+ofAchar(e.outfit).nome+' que você ganhou é só no '+(e.sexo==='male'?'Female':'Male')+'. Troque pra '+(e.sexo==='male'?'Female':'Male')+' pra usar.':'Addons trancados: em breve vai dar pra conquistar no site.';
     [].forEach.call(ofJanela.querySelectorAll('[data-parte]'),function(b){var p=+b.dataset.parte;b.classList.toggle('ativo',p===ofParte);b.querySelector('i').style.background=ofHex(e.cores[p])});
     [].forEach.call($('of-cores').children,function(b){b.classList.toggle('ativo',+b.dataset.cor===e.cores[ofParte])});
     var lista=$('of-lista'),h='',grupos=[['livre','Liberados',''],['sub','Para subs',ofSub?'(liberados pra você)':'(seja sub do canal)'],['diario','Saem no Baú Diário',''],['twitch','Sai no Baú da Twitch',''],['conquista','Conquiste no site','(em breve)']];
@@ -2840,7 +2840,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   function abrirOutfit(){
     if(!usuario)return login();
     var o=ofMeu;ofEdit={outfit:ofPodeOutfit(o.outfit)?o.outfit:'citizen',sexo:o.sexo,cores:o.cores.slice(),addons:o.addons};
-    ofEdit.addons&=ofAddonsDe(ofEdit.outfit);ofDir=2;ofParte=0;$('of-erro').textContent='';$('of-salvar').disabled=false;
+    ofEdit.addons&=ofAddonsDe(ofEdit.outfit,ofEdit.sexo);ofDir=2;ofParte=0;$('of-erro').textContent='';$('of-salvar').disabled=false;
     ofDesenharJanela();ofJanela.showModal();
   }
   $('of-abrir').addEventListener('click',abrirOutfit);
@@ -2849,12 +2849,12 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   $('of-girar-d').addEventListener('click',function(){ofDir=(ofDir+3)%4;ofDesenharJanela()});
   ofJanela.addEventListener('click',function(ev){
     var b=ev.target.closest('button');if(!b||!ofEdit)return;
-    if(b.dataset.sexo){ofEdit.sexo=b.dataset.sexo;ofDesenharJanela()}
+    if(b.dataset.sexo){ofEdit.sexo=b.dataset.sexo;ofEdit.addons&=ofAddonsDe(ofEdit.outfit,ofEdit.sexo);ofDesenharJanela()}
     else if(b.dataset.parte!=null){ofParte=+b.dataset.parte;ofDesenharJanela()}
     else if(b.dataset.cor!=null){ofEdit.cores[ofParte]=+b.dataset.cor;ofDesenharJanela()}
     else if(b.dataset.outfit){
       if(!ofPodeOutfit(b.dataset.outfit)){var o=ofAchar(b.dataset.outfit);$('of-erro').textContent=o.g==='twitch'?'O '+o.nome+' sai no Baú da Twitch (1% de chance). O baú e a chave vêm nas recompensas diárias de dezembro.':o.g==='diario'?'O '+o.nome+' sai no Baú Diário (1% de chance a cada baú aberto). Abra o seu na página Baús!':o.g==='sub'?'O '+o.nome+' é só para subs do canal. Se você é sub, assista uma live com a extensão ligada que ele libera sozinho.':'O '+o.nome+' ainda vai poder ser conquistado no site. Em breve!';return}
-      $('of-erro').textContent='';ofEdit.outfit=b.dataset.outfit;ofEdit.addons&=ofAddonsDe(ofEdit.outfit);ofDesenharJanela();
+      $('of-erro').textContent='';ofEdit.outfit=b.dataset.outfit;ofEdit.addons&=ofAddonsDe(ofEdit.outfit,ofEdit.sexo);ofDesenharJanela();
     }
   });
   [1,2].forEach(function(n){$('of-a'+n).addEventListener('change',function(){if(!ofEdit)return;if(this.checked)ofEdit.addons|=n;else ofEdit.addons&=~n;ofDesenharJanela()})});

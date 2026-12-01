@@ -58,13 +58,14 @@ insert into public.outfits (id, nome, grupo, ordem) values
 on conflict (id) do update set nome = excluded.nome, grupo = excluded.grupo, ordem = excluded.ordem;
 
 -- 3) Outfits e addons que cada pessoa ganhou no site
---    addons: 0 = nenhum, 1 = addon 1, 2 = addon 2, 3 = os dois
+--    addons: 0 = nenhum, 1 = addon 1, 2 = addon 2, 3 = os dois (valem male e female)
+--            4/8 = addon 1/2 só male, 16/32 = addon 1/2 só female (bau-twitch.sql: Ferumbras' Hat)
 --    tem_outfit: true = ganhou o outfit em si (para os de conquista ou de sub)
 create table if not exists public.perfil_outfits (
   perfil_id uuid not null references public.perfis(id) on delete cascade,
   outfit text not null references public.outfits(id) on delete cascade,
   tem_outfit boolean not null default true,
-  addons integer not null default 0 check (addons between 0 and 3),
+  addons integer not null default 0 check (addons between 0 and 63),
   motivo text,
   ganho_em timestamptz not null default now(),
   primary key (perfil_id, outfit)
@@ -144,7 +145,8 @@ begin
           or coalesce(po.tem_outfit, false)) then
     return jsonb_build_object('ok', false, 'erro', case when o.grupo = 'sub' then 'Esse outfit é só para subs do canal.' else 'Você ainda não conquistou esse outfit.' end);
   end if;
-  if (p_addons & ~coalesce(po.addons, 0)) <> 0 then
+  -- addons do sexo escolhido (1/2 valem nos dois; 4/8 só male; 16/32 só female)
+  if (p_addons & ~((coalesce(po.addons, 0) & 3) | ((coalesce(po.addons, 0) >> (case when p_sexo = 'female' then 4 else 2 end)) & 3))) <> 0 then
     return jsonb_build_object('ok', false, 'erro', 'Você ainda não conquistou esse addon.');
   end if;
 
