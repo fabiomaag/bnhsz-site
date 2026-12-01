@@ -694,6 +694,7 @@ body.pagina-conta main>section:not(#minha-conta){display:none}
 .janela .ok-box p{color:var(--texto-suave);margin-bottom:18px}
 .bt-admin{background:linear-gradient(180deg,#22c46e,#139452)!important;border-color:#2fd47e!important;color:#fff!important}
 .bt-admin[hidden]{display:none!important}
+.conta-acoes .bt-admin .rc{width:22px;height:22px;vertical-align:0}
 #admin-resgates{display:none;padding:72px 0 88px}
 body.pagina-admin #admin-resgates{display:block}
 body.pagina-admin main>section:not(#admin-resgates){display:none}
@@ -1162,7 +1163,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
           </div>
     <div class="conta-dentro" hidden>
       <p class="logado"><img class="avatar-mini" id="conta-foto" alt="" hidden>Logado como <b id="conta-nome">viewer</b></p>
-      <div class="conta-acoes"><a class="bt-conta" href="#minha-conta">Minha conta</a><a class="bt-admin" href="#admin-resgates" id="lat-admin" hidden>Resgates (admin)</a><button class="bt-sair" type="button" id="sair"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>Sair</button></div>
+      <div class="conta-acoes"><a class="bt-conta" href="#minha-conta">Minha conta</a><a class="bt-admin" href="#admin-resgates" id="lat-admin" hidden><span class="rc" aria-hidden="true"></span>Resgates</a><button class="bt-sair" type="button" id="sair"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>Sair</button></div>
     </div>
   </div>
   <a class="lat-live" href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener"><span class="dot">Canal bnhsz</span><b>Assistir na Twitch</b></a>
