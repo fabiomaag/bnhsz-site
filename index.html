@@ -350,7 +350,7 @@ body.pagina-conta main>section:not(#minha-conta){display:none}
 .mc-futuro{color:var(--texto-suave);font-size:14.5px;margin-bottom:28px}
 .mc-futuro .tag{margin:0 8px 0 0}
 /* ===== Level da conta e Hunts ===== */
-.mc-perfil>div:nth-child(2){flex:1;min-width:180px}
+.mc-perfil>div:nth-child(2){flex:0 1 auto;min-width:180px}
 .mc-level{flex:none;min-width:220px;max-width:300px;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);border-left:4px solid var(--roxo);padding:12px 16px}
 .mc-level-topo{display:flex;align-items:baseline;gap:10px}
 .mc-level small{font:800 11px var(--f-texto);letter-spacing:.14em;text-transform:uppercase;color:var(--magenta-brilho);margin:0}
@@ -358,7 +358,7 @@ body.pagina-conta main>section:not(#minha-conta){display:none}
 .mc-level-barra{height:8px;background:var(--roxo-sombra);margin:8px 0 6px;overflow:hidden}
 .mc-level-barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--roxo),var(--magenta));box-shadow:0 0 10px rgba(193,60,255,.7);transition:width .6s ease}
 .mc-perfil .mc-level p{margin:0;font-size:12px;color:var(--texto-suave);font-variant-numeric:tabular-nums}
-@media (max-width:560px){.mc-level{flex:1 1 100%;max-width:none}}
+@media (max-width:560px){.mc-level{flex:1 1 100%;max-width:none}.of-card{flex:1 1 100%}}
 .mc-hunts-msg{color:#ffc83d!important}
 .mc-hunts-msg:empty{display:none}
 .hf{margin-bottom:16px}
@@ -923,16 +923,18 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 @media (max-width:560px){.lj-grade.lj-grade-premios{grid-template-columns:1fr}}
 .janela.pj{width:min(460px,calc(100vw - 32px))}
 /* ===== Set outfit ===== */
-.of-card{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);border-left:4px solid var(--roxo);padding:16px 20px;margin-bottom:36px}
-.of-card-txt{flex:1;min-width:180px}
-.of-card-txt small{display:block;font:800 11px var(--f-texto);letter-spacing:.14em;text-transform:uppercase;color:var(--magenta-brilho)}
-.of-card-txt b{display:block;font:400 28px/1.1 var(--f-titulo);text-transform:uppercase}
-.of-card-txt p{color:var(--texto-suave);font-size:14px}
+.of-card{flex:1 1 340px;align-self:stretch;display:flex;align-items:center;gap:14px;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);border-left:4px solid var(--roxo);padding:10px 16px 10px 10px;min-width:0}
+.of-card .btn{padding:11px 16px;font-size:12px;flex:none}
+@media (max-width:560px){.of-card{flex-wrap:wrap}.of-card .btn{flex:1 1 100%;justify-content:center}}
+.of-card-txt{flex:1;min-width:0}
+.mc-perfil .of-card-txt small{margin:0;display:block;font:800 11px var(--f-texto);letter-spacing:.14em;text-transform:uppercase;color:var(--magenta-brilho)}
+.mc-perfil .of-card-txt b{display:block;font:400 28px/1.1 var(--f-titulo);text-transform:uppercase}
+.of-card-txt p{color:var(--texto-suave);font-size:13px}
 .of-card-txt .of-sub-aviso{color:#3ee6a0;font-weight:700;font-size:13px;margin-top:4px}
 .of-palco{position:relative;overflow:hidden;flex:none;display:grid;place-items:center;background:radial-gradient(circle at 50% 60%,rgba(135,0,255,.35),transparent 65%),var(--fundo);border:1px solid var(--roxo-sombra)}
 .of-palco canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
-.of-palco-p{width:120px;height:120px}
-.of-palco-p canvas{width:128px;height:128px}
+.of-palco-p{width:96px;height:96px}
+.of-palco-p canvas{width:128px;height:128px;flex:none}
 .of-janela{width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 24px)}
 .of-grade{display:grid;grid-template-columns:250px 1fr;gap:22px;align-items:start}
 .of-esq{display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -1083,17 +1085,11 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       <button class="btn btn-roxo" type="button" data-entrar>Entrar com a Twitch</button>
     </div>
     <div id="mc-dentro" hidden>
-      <div class="mc-perfil"><div class="mc-foto-box"><img id="mc-foto" alt="Sua foto de perfil" width="76" height="76" hidden><span class="mc-foto-vazia" id="mc-foto-vazia" aria-hidden="true">?</span></div><div><b id="mc-nome">viewer</b><small id="mc-login"></small><div class="mc-foto-acoes"><button class="mc-link" type="button" id="mc-trocar-foto">Trocar foto</button><button class="mc-link" type="button" id="mc-foto-twitch" hidden>Usar a foto da Twitch</button></div><input type="file" id="mc-arquivo" accept="image/jpeg,image/png,image/webp" hidden><p class="mc-msg" id="mc-foto-msg" role="status"></p></div><div class="mc-level" id="mc-level"><div class="mc-level-topo"><small>Level</small><b id="mc-lv">0</b></div><div class="mc-level-barra" aria-hidden="true"><i id="mc-lv-barra"></i></div><p id="mc-lv-txt">0 EXP</p><a class="mc-lv-ir" href="#leveling">Ver hunts no Leveling &rsaquo;</a></div></div>
+      <div class="mc-perfil"><div class="mc-foto-box"><img id="mc-foto" alt="Sua foto de perfil" width="76" height="76" hidden><span class="mc-foto-vazia" id="mc-foto-vazia" aria-hidden="true">?</span></div><div><b id="mc-nome">viewer</b><small id="mc-login"></small><div class="mc-foto-acoes"><button class="mc-link" type="button" id="mc-trocar-foto">Trocar foto</button><button class="mc-link" type="button" id="mc-foto-twitch" hidden>Usar a foto da Twitch</button></div><input type="file" id="mc-arquivo" accept="image/jpeg,image/png,image/webp" hidden><p class="mc-msg" id="mc-foto-msg" role="status"></p></div><div class="of-card" id="of-card"><div class="of-palco of-palco-p"><canvas id="of-mini" width="64" height="64" aria-label="Seu outfit"></canvas></div><div class="of-card-txt"><small>Meu outfit</small><b id="of-mini-nome">Citizen</b><p id="of-mini-info">Male · sem addon</p><p class="of-sub-aviso" id="of-mini-sub" hidden>Sub: outfits de sub liberados.</p></div><button class="btn btn-roxo" type="button" id="of-abrir">Set outfit</button></div><div class="mc-level" id="mc-level"><div class="mc-level-topo"><small>Level</small><b id="mc-lv">0</b></div><div class="mc-level-barra" aria-hidden="true"><i id="mc-lv-barra"></i></div><p id="mc-lv-txt">0 EXP</p><a class="mc-lv-ir" href="#leveling">Ver hunts no Leveling &rsaquo;</a></div></div>
       <div class="mc-saldos">
         <article class="mc-saldo"><span class="rc rc-48 pc" aria-hidden="true"></span><div><small>Points</small><b id="mc-points">0</b><p>Ganhos assistindo as lives</p></div><a class="btn btn-roxo mc-loja" href="#loja">Loja</a></article>
         <article class="mc-saldo rubini"><span class="rc rc-48" aria-hidden="true"></span><div><small>Rubini Coins</small><b id="mc-rubini">0</b><p>Resgate quando quiser</p></div><button class="btn btn-verde mc-resgatar" type="button" id="mc-resgatar">Resgatar</button></article>
         <article class="mc-saldo gold"><span class="rc rc-48 gc" aria-hidden="true"></span><div><small>Cash</small><b id="mc-gold">0</b><p>Ganhos nas recompensas diárias e nas hunts</p></div></article>
-      </div>
-      <h3 class="mc-sub">Meu outfit</h3>
-      <div class="of-card" id="of-card">
-        <div class="of-palco of-palco-p"><canvas id="of-mini" width="64" height="64" aria-label="Seu outfit"></canvas></div>
-        <div class="of-card-txt"><small>Usando agora</small><b id="of-mini-nome">Citizen</b><p id="of-mini-info">Male · sem addon</p><p class="of-sub-aviso" id="of-mini-sub" hidden>Você é sub: os outfits de sub estão liberados.</p></div>
-        <button class="btn btn-roxo" type="button" id="of-abrir">Set outfit</button>
       </div>
       <p class="mc-tempo" id="mc-tempo" hidden></p>
       <h3 class="mc-sub">Extrato</h3>
@@ -2236,7 +2232,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   var OUTFITS=[
     {id:'citizen',nome:'Citizen',m:128,f:136,g:'livre'},{id:'hunter',nome:'Hunter',m:129,f:137,g:'livre'},{id:'mage',nome:'Mage',m:130,f:138,g:'livre'},{id:'knight',nome:'Knight',m:131,f:139,g:'livre'},{id:'monk',nome:'Monk',m:1824,f:1825,g:'livre'},
     {id:'barbarian',nome:'Barbarian',m:143,f:147,g:'sub'},{id:'druid',nome:'Druid',m:144,f:148,g:'sub'},{id:'nobleman',nome:'Nobleman',m:132,f:140,g:'sub'},{id:'oriental',nome:'Oriental',m:146,f:150,g:'sub'},{id:'summoner',nome:'Summoner',m:133,f:141,g:'sub'},{id:'warrior',nome:'Warrior',m:134,f:142,g:'sub'},{id:'wizard',nome:'Wizard',m:145,f:149,g:'sub'},{id:'beggar',nome:'Beggar',m:153,f:157,g:'sub'},{id:'assassin',nome:'Assassin',m:152,f:156,g:'sub'},
-    {id:'pirate',nome:'Pirate',m:151,f:155,g:'conquista'},{id:'shaman',nome:'Shaman',m:154,f:158,g:'conquista'},{id:'norseman',nome:'Norseman',m:251,f:252,g:'conquista'},{id:'nightmare',nome:'Nightmare',m:268,f:269,g:'conquista'},{id:'jester',nome:'Jester',m:273,f:270,g:'conquista'},{id:'brotherhood',nome:'Brotherhood',m:278,f:279,g:'conquista'},{id:'demonhunter',nome:'Demon Hunter',m:289,f:288,g:'conquista'},{id:'yalaharian',nome:'Yalaharian',m:325,f:324,g:'conquista'},{id:'warmaster',nome:'Warmaster',m:335,f:336,g:'conquista'},{id:'wayfarer',nome:'Wayfarer',m:367,f:366,g:'conquista'}
+    {id:'pirate',nome:'Pirate',m:151,f:155,g:'sub'},{id:'shaman',nome:'Shaman',m:154,f:158,g:'sub'},{id:'norseman',nome:'Norseman',m:251,f:252,g:'sub'},{id:'nightmare',nome:'Nightmare',m:268,f:269,g:'conquista'},{id:'jester',nome:'Jester',m:273,f:270,g:'sub'},{id:'brotherhood',nome:'Brotherhood',m:278,f:279,g:'conquista'},{id:'demonhunter',nome:'Demon Hunter',m:289,f:288,g:'sub'},{id:'yalaharian',nome:'Yalaharian',m:325,f:324,g:'conquista'},{id:'warmaster',nome:'Warmaster',m:335,f:336,g:'conquista'},{id:'wayfarer',nome:'Wayfarer',m:367,f:366,g:'conquista'}
   ];
   var OF_CORES=[0xFFFFFF,0xFFD4BF,0xFFE9BF,0xFFFFBF,0xE9FFBF,0xD4FFBF,0xBFFFBF,0xBFFFD4,0xBFFFE9,0xBFFFFF,0xBFE9FF,0xBFD4FF,0xBFBFFF,0xD4BFFF,0xE9BFFF,0xFFBFFF,0xFFBFE9,0xFFBFD4,0xFFBFBF,0xDADADA,0xBF9F8F,0xBFAF8F,0xBFBF8F,0xAFBF8F,0x9FBF8F,0x8FBF8F,0x8FBF9F,0x8FBFAF,0x8FBFBF,0x8FAFBF,0x8F9FBF,0x8F8FBF,0x9F8FBF,0xAF8FBF,0xBF8FBF,0xBF8FAF,0xBF8F9F,0xBF8F8F,0xB6B6B6,0xBF7F5F,0xBFAF8F,0xBFBF5F,0x9FBF5F,0x7FBF5F,0x5FBF5F,0x5FBF7F,0x5FBF9F,0x5FBFBF,0x5F9FBF,0x5F7FBF,0x5F5FBF,0x7F5FBF,0x9F5FBF,0xBF5FBF,0xBF5F9F,0xBF5F7F,0xBF5F5F,0x919191,0xBF6A3F,0xBF943F,0xBFBF3F,0x94BF3F,0x6ABF3F,0x3FBF3F,0x3FBF6A,0x3FBF94,0x3FBFBF,0x3F94BF,0x3F6ABF,0x3F3FBF,0x6A3FBF,0x943FBF,0xBF3FBF,0xBF3F94,0xBF3F6A,0xBF3F3F,0x6D6D6D,0xFF5500,0xFFAA00,0xFFFF00,0xAAFF00,0x54FF00,0x00FF00,0x00FF54,0x00FFAA,0x00FFFF,0x00A9FF,0x0055FF,0x0000FF,0x5500FF,0xA900FF,0xFE00FF,0xFF00AA,0xFF0055,0xFF0000,0x484848,0xBF3F00,0xBF7F00,0xBFBF00,0x7FBF00,0x3FBF00,0x00BF00,0x00BF3F,0x00BF7F,0x00BFBF,0x007FBF,0x003FBF,0x0000BF,0x3F00BF,0x7F00BF,0xBF00BF,0xBF007F,0xBF003F,0xBF0000,0x242424,0x7F2A00,0x7F5500,0x7F7F00,0x557F00,0x2A7F00,0x007F00,0x007F2A,0x007F55,0x007F7F,0x00547F,0x002A7F,0x00007F,0x2A007F,0x54007F,0x7F007F,0x7F0055,0x7F002A,0x7F0000];
   var OF_PADRAO={outfit:'citizen',sexo:'male',cores:[78,69,58,76],addons:0};

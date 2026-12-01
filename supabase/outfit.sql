@@ -6,7 +6,7 @@
 --   * addon 1 e addon 2 só se tiver ganhado no site
 -- Outfits:
 --   livre     = todo mundo tem (Citizen, Hunter, Mage, Knight, Monk)
---   sub       = quem é sub do canal (o site vê nas lives; vale por 35 dias depois da última vez)
+--   sub       = quem é sub do canal (inclui Pirate, Shaman, Norseman, Jester e Demon Hunter) (o site vê nas lives; vale por 35 dias depois da última vez)
 --   conquista = ganha no site (as formas de ganhar vêm depois)
 -- =====================================================================
 
@@ -45,13 +45,13 @@ insert into public.outfits (id, nome, grupo, ordem) values
   ('wizard', 'Wizard', 'sub', 17),
   ('beggar', 'Beggar', 'sub', 18),
   ('assassin', 'Assassin', 'sub', 19),
-  ('pirate', 'Pirate', 'conquista', 21),
-  ('shaman', 'Shaman', 'conquista', 22),
-  ('norseman', 'Norseman', 'conquista', 23),
+  ('pirate', 'Pirate', 'sub', 21),
+  ('shaman', 'Shaman', 'sub', 22),
+  ('norseman', 'Norseman', 'sub', 23),
   ('nightmare', 'Nightmare', 'conquista', 24),
-  ('jester', 'Jester', 'conquista', 25),
+  ('jester', 'Jester', 'sub', 25),
   ('brotherhood', 'Brotherhood', 'conquista', 26),
-  ('demonhunter', 'Demon Hunter', 'conquista', 27),
+  ('demonhunter', 'Demon Hunter', 'sub', 27),
   ('yalaharian', 'Yalaharian', 'conquista', 28),
   ('warmaster', 'Warmaster', 'conquista', 29),
   ('wayfarer', 'Wayfarer', 'conquista', 30)
@@ -289,6 +289,6 @@ grant execute on function public.registrar_assistindo(uuid, text, timestamptz, b
 -- =====================================================================
 -- Para dar um outfit ou addon para alguém (exemplo; troque o login e o outfit):
 --   insert into public.perfil_outfits (perfil_id, outfit, tem_outfit, addons, motivo)
---   select id, 'pirate', true, 3, 'Presente do BNH' from public.perfis where twitch_login = 'login_da_pessoa'
+--   select id, 'nightmare', true, 3, 'Presente do BNH' from public.perfis where twitch_login = 'login_da_pessoa'
 --   on conflict (perfil_id, outfit) do update set tem_outfit = true, addons = public.perfil_outfits.addons | excluded.addons;
 -- =====================================================================
