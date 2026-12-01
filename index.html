@@ -884,6 +884,15 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 .br-dias li .rc{width:22px;height:22px;vertical-align:0}
 .br-dias li b{font:800 11.5px var(--f-texto);color:var(--branco);letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums}
 .br-dias li.rubi{border-color:#2a5f9e;background:linear-gradient(180deg,#14213a,#120c1c)}
+.br-dias li.it-twitch{border-color:#9146ff;background:linear-gradient(180deg,#2e1257,#120c1c);box-shadow:inset 0 0 8px rgba(145,70,255,.45)}
+.br-dias li.it-prata{border-color:#8d92a6;background:linear-gradient(180deg,#26262f,#120c1c)}
+.br-dias li.it-boost{border-color:#3a7a5c;background:linear-gradient(180deg,#13291f,#120c1c)}
+.br-dias li.it-twitch b,.br-dias li.it-prata b,.br-dias li.it-boost b{font-size:10px}
+.rc.br-it{background-size:contain;background-position:center}
+.br-dias li .rc.bau-prata,.br-total .rc.bau-prata,.br-info .rc.bau-prata,.br-val .rc.bau-prata{filter:grayscale(1) brightness(1.45) contrast(1.05)}
+.br-tot-it{display:inline-flex;gap:2px;align-items:center;margin-left:auto}
+.br-tot-it .rc{margin-right:0}
+.br-dias li .rc.br-ch{width:32px;height:32px;margin:-5px 0}.br-info .rc.br-ch,.br-tot-it .rc.br-ch{transform:scale(1.4)}
 .br-dias li.ultimo{border-color:var(--roxo);background:linear-gradient(180deg,#2c1240,#140c18)}
 .br-dias li.feito::after{content:"";position:absolute;left:50%;top:15px;width:12px;height:6px;margin-left:-6px;border-left:3px solid #3ee6a0;border-bottom:3px solid #3ee6a0;transform:rotate(-45deg);filter:drop-shadow(0 0 2px #000)}
 .br-dias li.feito .rc{opacity:.45}
@@ -2371,27 +2380,38 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 
   // ===== Recompensas diárias: season mensal (calendário da barra) =====
   // Os prêmios e as regras de verdade ficam no banco (seasons, season_premios, minha_season, abrir_presente).
-  var SEASON_PADRAO=(function(){var m=[['points',150],['gold_coins',30000],['points',150],['gold_coins',30000],['points',200],['gold_coins',40000],['rubini_coins',5],['points',150],['gold_coins',30000],['points',200],['gold_coins',40000],['points',200],['gold_coins',40000],['rubini_coins',5],['points',200],['gold_coins',40000],['points',200],['gold_coins',40000],['points',250],['gold_coins',50000],['rubini_coins',5],['points',200],['gold_coins',40000],['points',250],['gold_coins',100000],['points',250],['gold_coins',50000],['points',300],['gold_coins',70000],['points',300],['rubini_coins',10]];return m.map(function(x,i){return{dia:i+1,moeda:x[0],quantidade:x[1]}})})();
+  var SEASON_PADRAO=(function(){var m=[['points',150],['gold_coins',50000],['points',200],['gold_coins',60000],['boost-exp-50',1],['points',200],['bau-prata',1],['gold_coins',70000],['points',250],['gold_coins',80000],['rubini_coins',5],['points',250],['gold_coins',90000],['chave-prata',1],['points',250],['gold_coins',90000],['boost-exp-100',1],['points',300],['gold_coins',100000],['points',300],['rubini_coins',5],['gold_coins',100000],['points',300],['gold_coins',110000],['points',350],['gold_coins',120000],['points',450],['bau-twitch',1],['gold_coins',130000],['rubini_coins',15],['chave-twitch',1]];return m.map(function(x,i){return{dia:i+1,moeda:x[0],quantidade:x[1]}})})();
   var CLASSE_MOEDA={points:'rc pc',rubini_coins:'rc',gold_coins:'rc gc'};
   var season={nome:'Season de Dezembro',inicio:'2026-12-01',fim:'2026-12-31',estado:'antes',premios:SEASON_PADRAO,abertos:0,abriu_hoje:false,vira:0,ok:false,carregou:false},presAbrindo=false,presGanhou=null,presErro='';
   function curto(n){n=Number(n)||0;if(n>=1e6)return (Math.round(n/1e5)/10).toLocaleString('pt-BR')+'kk';if(n>=1e3)return (Math.round(n/100)/10).toLocaleString('pt-BR')+'k';return String(n)}
   function tempoTxt(seg){var h=Math.floor(seg/3600),m=Math.max(1,Math.ceil((seg%3600)/60));if(m===60){h++;m=0}return h?h+'h'+(m?' '+m+'min':''):m+'min'}
   function dataBR(d){var x=String(d||'').split('-');return x.length===3?x[2]+'/'+x[1]:''}
-  function moedaHtml(moeda){return '<span class="'+CLASSE_MOEDA[moeda]+'" aria-hidden="true"></span>'}
+  // prêmios que não são moeda (baú, chave, boost): vão pro inventário / boosts da pessoa
+  var ITENS_SEASON={
+    'bau-twitch':{nome:'Baú da Twitch',curto:'Baú',cls:'rc br-it',img:'--bau-twitch',tipo:'twitch'},
+    'chave-twitch':{nome:'Chave do Baú da Twitch',curto:'Chave',cls:'rc br-ch',img:'--chave-twitch',tipo:'twitch'},
+    'bau-prata':{nome:'Baú de Prata',curto:'Baú',cls:'rc bau bau-prata br-it',tipo:'prata'},
+    'chave-prata':{nome:'Chave do Baú de Prata',curto:'Chave',cls:'rc bau-prata br-ch',img:'--chave',tipo:'prata'},
+    'boost-exp-50':{nome:'Boost de 50% de EXP',curto:'+50%',cls:'rc br-it br-bst',img:'--boost-exp-azul',tipo:'boost'},
+    'boost-exp-100':{nome:'Boost de 100% de EXP',curto:'+100%',cls:'rc br-it br-bst',img:'--boost-exp-dourada',tipo:'boost'}
+  };
+  function moedaHtml(moeda){var it=ITENS_SEASON[moeda];if(it)return '<span class="'+it.cls+'"'+(it.img?' style="background-image:var('+it.img+')"':'')+' aria-hidden="true"></span>';return '<span class="'+(CLASSE_MOEDA[moeda]||'rc')+'" aria-hidden="true"></span>'}
+  function premioTxt(moeda,q){var it=ITENS_SEASON[moeda];if(it)return (q>1?q+'x ':'')+it.nome;return fmt(q)+' '+(NOMES[moeda]||moeda)}
+  function premioCurto(moeda,q){var it=ITENS_SEASON[moeda];return it?it.curto:curto(q)}
   function desenharSeason(){
     var ol=$('br-dias'),ac=$('br-acao'),pr=season.premios,logado=!!usuario&&season.ok,prox=season.abertos+1;
     $('br-season').textContent=season.nome+' · '+dataBR(season.inicio)+' a '+dataBR(season.fim);
-    var tot={points:0,rubini_coins:0,gold_coins:0};pr.forEach(function(x){tot[x.moeda]=(tot[x.moeda]||0)+x.quantidade});
-    $('br-total').innerHTML='<span>No mês</span><span>'+moedaHtml('points')+fmt(tot.points)+'</span><span>'+moedaHtml('rubini_coins')+fmt(tot.rubini_coins)+'</span><span>'+moedaHtml('gold_coins')+fmt(tot.gold_coins)+'</span>';
+    var tot={points:0,rubini_coins:0,gold_coins:0},itens='';pr.forEach(function(x){if(ITENS_SEASON[x.moeda])itens+=moedaHtml(x.moeda);else tot[x.moeda]=(tot[x.moeda]||0)+x.quantidade});
+    $('br-total').innerHTML='<span>No mês</span><span>'+moedaHtml('points')+fmt(tot.points)+'</span><span>'+moedaHtml('rubini_coins')+fmt(tot.rubini_coins)+'</span><span>'+moedaHtml('gold_coins')+fmt(tot.gold_coins)+'</span>'+(itens?'<span class="br-tot-it">'+itens+'</span>':'');
     ol.textContent='';
     var hojeDia=logado&&season.estado==='rolando'?(season.abriu_hoje?season.abertos:prox):0;
     pr.forEach(function(x){
       var li=document.createElement('li'),feito=logado&&x.dia<=season.abertos,hoje=x.dia===hojeDia;
-      li.className=(x.moeda==='rubini_coins'?'rubi':'')+(x.dia===pr.length?' ultimo':'')+(feito?' feito':'')+(hoje?' hoje':'');
-      li.innerHTML='Dia '+x.dia+moedaHtml(x.moeda)+'<b>'+curto(x.quantidade)+'</b>';
-      li.title='Dia '+x.dia+': '+fmt(x.quantidade)+' '+NOMES[x.moeda]+(feito?' (já aberto)':'');
+      li.className=(x.moeda==='rubini_coins'?'rubi':ITENS_SEASON[x.moeda]?'it-'+ITENS_SEASON[x.moeda].tipo:'')+(x.dia===pr.length?' ultimo':'')+(feito?' feito':'')+(hoje?' hoje':'');
+      li.innerHTML='Dia '+x.dia+moedaHtml(x.moeda)+'<b>'+premioCurto(x.moeda,x.quantidade)+'</b>';
+      li.title='Dia '+x.dia+': '+premioTxt(x.moeda,x.quantidade)+(feito?' (já aberto)':'');
       li.setAttribute('aria-label',li.title);
-      if(hoje&&presGanhou){li.classList.add('abriu');var f=document.createElement('span');f.className='br-mais';f.textContent='+'+curto(presGanhou.quantidade);li.appendChild(f)}
+      if(hoje&&presGanhou){li.classList.add('abriu');var f=document.createElement('span');f.className='br-mais';f.textContent='+'+(ITENS_SEASON[presGanhou.moeda]?presGanhou.quantidade:curto(presGanhou.quantidade));li.appendChild(f)}
       ol.appendChild(li);
     });
     var tem=!usuario||(season.ok&&season.estado==='rolando'&&!season.abriu_hoje&&prox<=pr.length);brCal.classList.toggle('tem',tem);
@@ -2402,11 +2422,11 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     if(season.estado==='acabou'){info('<b>Essa season acabou.</b>','A próxima chega em breve.','points');return}
     if(season.abriu_hoje){
       var g=presGanhou,amanha=pr[season.abertos];
-      info(g?'Você ganhou <b>'+fmt(g.quantidade)+' '+NOMES[g.moeda]+'</b>!'+(g.chave?' E mais <b>1 Chave do Baú Diário</b> (<a href="#baus">ver baús</a>).':''):'Presente de hoje já aberto.',amanha?'Amanhã: Dia '+amanha.dia+' (+'+fmt(amanha.quantidade)+' '+NOMES[amanha.moeda]+'). Libera em '+tempoTxt(season.vira)+'.':'Você abriu todos os presentes da season!',g?g.moeda:'points',true);return;
+      info(g?'Você ganhou <b>'+premioTxt(g.moeda,g.quantidade)+'</b>!'+(ITENS_SEASON[g.moeda]?(ITENS_SEASON[g.moeda].tipo==='boost'?' Já está ligada nas suas lives (<a href="#loja">ver na Loja</a>).':' Já está na sua página Baús.'):'')+(g.chave?' E mais <b>1 Chave do Baú Diário</b> (<a href="#baus">ver baús</a>).':''):'Presente de hoje já aberto.',amanha?'Amanhã: Dia '+amanha.dia+' ('+(ITENS_SEASON[amanha.moeda]?'':'+')+premioTxt(amanha.moeda,amanha.quantidade)+'). Libera em '+tempoTxt(season.vira)+'.':'Você abriu todos os presentes da season!',g?g.moeda:'points',true);return;
     }
     if(prox>pr.length){info('<b>Você abriu todos os presentes!</b>','Aguarde a próxima season.','points',true);return}
     var px=pr[prox-1];
-    ac.innerHTML='<button class="btn btn-roxo" type="button" id="br-d-abrir" aria-label="Abrir presente do Dia '+px.dia+', ganha '+fmt(px.quantidade)+' '+NOMES[px.moeda]+'">Abrir presente<span class="br-val">'+moedaHtml(px.moeda)+'+'+curto(px.quantidade)+'</span></button>'+(presErro?'<p class="br-erro"></p>':'');
+    ac.innerHTML='<button class="btn btn-roxo" type="button" id="br-d-abrir" aria-label="Abrir presente do Dia '+px.dia+', ganha '+premioTxt(px.moeda,px.quantidade)+'">Abrir presente<span class="br-val">'+moedaHtml(px.moeda)+(ITENS_SEASON[px.moeda]?ITENS_SEASON[px.moeda].curto:'+'+curto(px.quantidade))+'</span></button>'+(presErro?'<p class="br-erro"></p>':'');
     if(presErro)ac.querySelector('.br-erro').textContent=presErro;
     var bt=$('br-d-abrir');bt.disabled=presAbrindo;if(presAbrindo)bt.firstChild.textContent='Abrindo… ';bt.onclick=abrirPresente;
   }
@@ -2430,7 +2450,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
         presErro=/Entre com/.test(m)?'Sua sessão acabou. Entre com a Twitch de novo.':'Não deu pra abrir agora. Tente de novo em alguns minutos.';
         desenharSeason();return;
       }
-      var x=r.data||{};presGanhou={moeda:x.moeda,quantidade:Number(x.quantidade)||0,chave:Number(x.chave_diaria)||0};if(window.bnhInventario)window.bnhInventario();season.abertos=x.dia||season.abertos+1;season.abriu_hoje=true;
+      var x=r.data||{};presGanhou={moeda:x.moeda,quantidade:Number(x.quantidade)||0,chave:Number(x.chave_diaria)||0};if(window.bnhInventario)window.bnhInventario();if(/^boost-/.test(x.moeda||''))carregarMeusBoosts();season.abertos=x.dia||season.abertos+1;season.abriu_hoje=true;
       atualizarSaldos(x.points,x.rubini_coins,x.gold_coins);
       desenharSeason();
       carregarExtrato(0);

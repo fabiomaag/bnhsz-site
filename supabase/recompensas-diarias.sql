@@ -40,43 +40,48 @@ create policy "Todos veem as seasons" on public.seasons for select to anon, auth
 create table if not exists public.season_premios (
   season_id text not null references public.seasons(id) on delete cascade,
   dia integer not null check (dia > 0),
-  moeda text not null check (moeda in ('points','rubini_coins','gold_coins')),
+  moeda text not null,   -- moeda (points, rubini_coins, gold_coins) ou item (bau-..., chave-..., boost-...)
   quantidade integer not null check (quantidade > 0),
   primary key (season_id, dia)
 );
+-- O prêmio pode ser moeda ou item (baú, chave, boost). Pedido em 01/12/2026.
+alter table public.season_premios drop constraint if exists season_premios_moeda_check;
+alter table public.season_premios add constraint season_premios_moeda_check check (moeda in (
+  'points','rubini_coins','gold_coins',
+  'bau-twitch','chave-twitch','bau-prata','chave-prata','boost-exp-50','boost-exp-100'));
 delete from public.season_premios where season_id = '2026-12';
 insert into public.season_premios (season_id, dia, moeda, quantidade) values
-  ('2026-12',  1, 'points',        150),
-  ('2026-12',  2, 'gold_coins',  30000),
-  ('2026-12',  3, 'points',        150),
-  ('2026-12',  4, 'gold_coins',  30000),
-  ('2026-12',  5, 'points',        200),
-  ('2026-12',  6, 'gold_coins',  40000),
-  ('2026-12',  7, 'rubini_coins',    5),
-  ('2026-12',  8, 'points',        150),
-  ('2026-12',  9, 'gold_coins',  30000),
-  ('2026-12', 10, 'points',        200),
-  ('2026-12', 11, 'gold_coins',  40000),
-  ('2026-12', 12, 'points',        200),
-  ('2026-12', 13, 'gold_coins',  40000),
-  ('2026-12', 14, 'rubini_coins',    5),
-  ('2026-12', 15, 'points',        200),
-  ('2026-12', 16, 'gold_coins',  40000),
-  ('2026-12', 17, 'points',        200),
-  ('2026-12', 18, 'gold_coins',  40000),
-  ('2026-12', 19, 'points',        250),
-  ('2026-12', 20, 'gold_coins',  50000),
-  ('2026-12', 21, 'rubini_coins',    5),
-  ('2026-12', 22, 'points',        200),
-  ('2026-12', 23, 'gold_coins',  40000),
-  ('2026-12', 24, 'points',        250),
-  ('2026-12', 25, 'gold_coins', 100000),
-  ('2026-12', 26, 'points',        250),
-  ('2026-12', 27, 'gold_coins',  50000),
-  ('2026-12', 28, 'points',        300),
-  ('2026-12', 29, 'gold_coins',  70000),
-  ('2026-12', 30, 'points',        300),
-  ('2026-12', 31, 'rubini_coins',   10);
+  ('2026-12',  1, 'points',          150),
+  ('2026-12',  2, 'gold_coins',    50000),
+  ('2026-12',  3, 'points',          200),
+  ('2026-12',  4, 'gold_coins',    60000),
+  ('2026-12',  5, 'boost-exp-50',      1),
+  ('2026-12',  6, 'points',          200),
+  ('2026-12',  7, 'bau-prata',         1),
+  ('2026-12',  8, 'gold_coins',    70000),
+  ('2026-12',  9, 'points',          250),
+  ('2026-12', 10, 'gold_coins',    80000),
+  ('2026-12', 11, 'rubini_coins',      5),
+  ('2026-12', 12, 'points',          250),
+  ('2026-12', 13, 'gold_coins',    90000),
+  ('2026-12', 14, 'chave-prata',       1),
+  ('2026-12', 15, 'points',          250),
+  ('2026-12', 16, 'gold_coins',    90000),
+  ('2026-12', 17, 'boost-exp-100',     1),
+  ('2026-12', 18, 'points',          300),
+  ('2026-12', 19, 'gold_coins',   100000),
+  ('2026-12', 20, 'points',          300),
+  ('2026-12', 21, 'rubini_coins',      5),
+  ('2026-12', 22, 'gold_coins',   100000),
+  ('2026-12', 23, 'points',          300),
+  ('2026-12', 24, 'gold_coins',   110000),
+  ('2026-12', 25, 'points',          350),
+  ('2026-12', 26, 'gold_coins',   120000),
+  ('2026-12', 27, 'points',          450),
+  ('2026-12', 28, 'bau-twitch',        1),
+  ('2026-12', 29, 'gold_coins',   130000),
+  ('2026-12', 30, 'rubini_coins',     15),
+  ('2026-12', 31, 'chave-twitch',      1);
 
 alter table public.season_premios enable row level security;
 revoke insert, update, delete on public.season_premios from anon, authenticated;
@@ -184,7 +189,10 @@ declare
   p public.season_premios;
   v_ok uuid;
   v_dia integer;
-  v_nomes jsonb := '{"points":"Points","rubini_coins":"Rubini Coins","gold_coins":"Cash"}';
+  v_horas integer;
+  v_nomes jsonb := '{"points":"Points","rubini_coins":"Rubini Coins","gold_coins":"Cash",
+    "bau-twitch":"Baú da Twitch","chave-twitch":"Chave do Baú da Twitch","bau-prata":"Baú de Prata",
+    "chave-prata":"Chave do Baú de Prata","boost-exp-50":"Boost de 50% de EXP","boost-exp-100":"Boost de 100% de EXP"}';
 begin
   if v_id is null then raise exception 'Entre com a Twitch primeiro'; end if;
   select * into s from public.seasons where v_hoje between inicio and fim order by inicio limit 1;
@@ -203,13 +211,28 @@ begin
 
   insert into public.season_resgates (perfil_id, season_id, dia, data, moeda, quantidade)
     values (v_id, s.id, v_dia, v_hoje, p.moeda, p.quantidade);
-  update public.perfis set
-    points       = points       + case when p.moeda = 'points'       then p.quantidade else 0 end,
-    rubini_coins = rubini_coins + case when p.moeda = 'rubini_coins' then p.quantidade else 0 end,
-    gold_coins   = gold_coins   + case when p.moeda = 'gold_coins'   then p.quantidade else 0 end
-  where id = v_id;
-  insert into public.extrato (perfil_id, moeda, quantidade, motivo)
-    values (v_id, p.moeda, p.quantidade, s.nome || ': presente do Dia ' || v_dia);
+  if p.moeda in ('points','rubini_coins','gold_coins') then
+    update public.perfis set
+      points       = points       + case when p.moeda = 'points'       then p.quantidade else 0 end,
+      rubini_coins = rubini_coins + case when p.moeda = 'rubini_coins' then p.quantidade else 0 end,
+      gold_coins   = gold_coins   + case when p.moeda = 'gold_coins'   then p.quantidade else 0 end
+    where id = v_id;
+    insert into public.extrato (perfil_id, moeda, quantidade, motivo)
+      values (v_id, p.moeda, p.quantidade, s.nome || ': presente do Dia ' || v_dia);
+  elsif p.moeda like 'bau-%' or p.moeda like 'chave-%' then
+    -- baú ou chave: vai pro inventário (página Baús)
+    insert into public.inventario (perfil_id, item, quantidade) values (v_id, p.moeda, p.quantidade)
+      on conflict (perfil_id, item) do update set quantidade = public.inventario.quantidade + excluded.quantidade, atualizado_em = now();
+  elsif p.moeda like 'boost-%' then
+    -- boost: soma as horas da boost da loja (ex.: 10h de live) no tempo que a pessoa já tem
+    select horas into v_horas from public.loja_boosts where id = substring(p.moeda from 7);
+    if v_horas is null then raise exception 'Boost não encontrada'; end if;
+    insert into public.boosts_ativos (perfil_id, boost_id, minutos_restantes, atualizado_em)
+      values (v_id, substring(p.moeda from 7), v_horas * 60 * p.quantidade, now())
+      on conflict (perfil_id, boost_id) do update
+        set minutos_restantes = public.boosts_ativos.minutos_restantes + excluded.minutos_restantes,
+            atualizado_em = now();
+  end if;
 
   -- todo dia que abre o presente também ganha 1 chave do Baú Diário (pedido em 30/11/2026)
   insert into public.inventario (perfil_id, item, quantidade) values (v_id, 'chave-diario', 1)
