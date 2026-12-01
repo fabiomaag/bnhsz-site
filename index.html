@@ -443,9 +443,9 @@ body.pagina-conta main>section:not(#minha-conta){display:none}
 .lv-hb{position:relative;margin:-8px 0 28px}
 .lv-hb-btn{width:100%;display:flex;align-items:center;gap:14px;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);border-left:4px solid var(--roxo);padding:14px 20px;color:#fff;font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
 .lv-hb-btn:hover,.lv-hb-btn[aria-expanded="true"]{border-color:var(--roxo);background:#2a1836;box-shadow:0 0 22px rgba(135,0,255,.25)}
-.lv-hb-ico{width:44px;height:44px;flex:none;display:grid;place-items:center;border:1px solid var(--roxo-sombra);background:var(--fundo);color:var(--magenta-brilho)}
+.lv-hb-ico{width:52px;height:52px;flex:none;display:grid;place-items:center;border:1px solid var(--roxo-sombra);background:var(--fundo);color:var(--magenta-brilho)}
 .lv-hb-btn:hover .lv-hb-ico,.lv-hb-btn[aria-expanded="true"] .lv-hb-ico{border-color:var(--roxo);color:#fff}
-.lv-hb-ico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lv-hb-ico{overflow:hidden}.lv-hb-ico img{width:56px;height:56px;max-width:none;image-rendering:pixelated;margin:-10px -10px 0 0}
 .lv-hb-txt{flex:1;min-width:0}
 .lv-hb-txt b{display:block;font-family:var(--f-titulo);font-weight:400;font-size:26px;text-transform:uppercase;line-height:1.05}
 .lv-hb-txt small{display:block;font-size:13px;color:var(--texto-suave);margin-top:2px}
@@ -1269,7 +1269,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     </div>
     <div class="lv-hb" id="lv-hb">
       <button class="lv-hb-btn" type="button" id="lv-hb-btn" aria-expanded="false" aria-controls="lv-hb-pop">
-        <span class="lv-hb-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5L3.5 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span>
+        <span class="lv-hb-ico" aria-hidden="true"><img id="lv-hb-img" src="mapa/sprites/rat.gif" alt="" width="64" height="64"></span>
         <span class="lv-hb-txt"><b>Hunts</b><small>Escolha onde caçar · agora: <em id="lv-hb-atual">Rat e Cave Rat</em></small></span>
         <span class="lv-hb-seta" aria-hidden="true"></span>
       </button>
@@ -1801,7 +1801,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   function sprite(n){return 'mapa/sprites/'+n+'.gif'}
   function desenharHunts(){
     var lv=levelDaExp(minhaExp),at=huntAtual();
-    $('mc-hunt-img').src=sprite(at.sprites.split(',')[0]);$('mc-hunt-nome').textContent=at.nome;$('lv-hb-atual').textContent=at.nome;ccNovaHunt(at);
+    $('mc-hunt-img').src=sprite(at.sprites.split(',')[0]);$('mc-hunt-nome').textContent=at.nome;$('lv-hb-atual').textContent=at.nome;$('lv-hb-img').src=sprite(at.sprites.split(',')[0]);ccNovaHunt(at);
     var box=$('mc-hunts-lista');box.textContent='';var faixas={},ordem=[];
     hunts.forEach(function(h){if(!faixas[h.faixa]){faixas[h.faixa]=[];ordem.push(h.faixa)}faixas[h.faixa].push(h)});
     ordem.forEach(function(f){
