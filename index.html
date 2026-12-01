@@ -322,6 +322,13 @@ body.leve .rev{opacity:1;transform:none}
 .avatar-mini{display:inline-block;width:26px;height:26px;border-radius:0;vertical-align:middle;margin-right:8px;border:2px solid var(--magenta);object-fit:cover}
 .avatar-mini[hidden],#mc-foto[hidden]{display:none!important}
 .conta-erro{font-size:12px;color:#ff8a9a;margin-top:8px;text-align:center}
+.lembrar{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;font:700 12px var(--f-texto);color:#d9c8ef;cursor:pointer;user-select:none}
+.lembrar input{appearance:none;-webkit-appearance:none;width:16px;height:16px;margin:0;border:1.5px solid #a855ff;background:#140c18;display:grid;place-content:center;cursor:pointer;flex:none}
+.lembrar input:checked{background:#8700ff;border-color:#c13cff}
+.lembrar input:checked::after{content:"";width:8px;height:4px;border:solid #fff;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+.lembrar input:focus-visible{outline:2px solid #c13cff;outline-offset:2px}
+.mc-fora .lembrar{justify-content:flex-start}
+.conta-fora .eb-btn:not([hidden])~.lembrar{display:none}
 #minha-conta{display:none;padding:72px 0 88px}
 body.pagina-conta #minha-conta{display:block}
 body.pagina-conta main>section:not(#minha-conta){display:none}
@@ -1203,6 +1210,7 @@ body.leve .br-cal{box-shadow:0 0 10px rgba(255,200,50,.55)}
     <div class="conta-fora">
       <button class="conta-entrar" type="button" id="entrar" disabled aria-disabled="true" title="O login com a Twitch chega em breve"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.3 3 3 6.4v13.1h4.5V22H10l2.5-2.5h3.7l4.8-4.8V3H4.3zm15.9 10.9-2.8 2.8h-4.5L10.5 19v-2.3H6.8V4.7h13.4v9.2zM17.4 8h-1.7v4.9h1.7V8zm-4.6 0h-1.7v4.9h1.7V8z"/></svg>Entrar com a Twitch</button>
       <p class="eb-btn">Em breve</p>
+      <label class="lembrar"><input type="checkbox" data-lembrar checked><span>Manter conectado</span></label>
       <p class="conta-erro" id="conta-erro" hidden></p>
           </div>
     <div class="conta-dentro" hidden>
@@ -1273,6 +1281,7 @@ body.leve .br-cal{box-shadow:0 0 10px rgba(255,200,50,.55)}
     <div class="mc-fora" id="mc-fora">
       <p id="mc-fora-txt">Entre com a sua conta da Twitch pra ver seus Points e Rubini Coins. Não precisa criar cadastro.</p>
       <button class="btn btn-roxo" type="button" data-entrar>Entrar com a Twitch</button>
+      <label class="lembrar"><input type="checkbox" data-lembrar checked><span>Manter conectado</span></label>
     </div>
     <div id="mc-dentro" hidden>
       <div class="mc-perfil"><div class="mc-id"><div class="mc-foto-box"><img id="mc-foto" alt="Sua foto de perfil" width="76" height="76" hidden><span class="mc-foto-vazia" id="mc-foto-vazia" aria-hidden="true">?</span></div><div><b id="mc-nome">viewer</b><small id="mc-login"></small><div class="mc-foto-acoes"><button class="mc-link" type="button" id="mc-trocar-foto">Trocar foto</button><button class="mc-link" type="button" id="mc-foto-twitch" hidden>Usar a foto da Twitch</button></div><input type="file" id="mc-arquivo" accept="image/jpeg,image/png,image/webp" hidden><p class="mc-msg" id="mc-foto-msg" role="status"></p></div></div><div class="of-card" id="of-card"><div class="of-palco of-palco-p"><canvas id="of-mini" width="96" height="96" aria-label="Seu outfit"></canvas></div><div class="of-card-txt"><small>Meu outfit</small><b id="of-mini-nome">Citizen</b><p id="of-mini-info">Male · sem addon</p></div><button class="btn btn-roxo" type="button" id="of-abrir">Set outfit</button></div><div class="mc-level" id="mc-level"><div class="mc-level-topo"><small>Level</small><b id="mc-lv">0</b></div><div class="mc-level-barra" aria-hidden="true"><i id="mc-lv-barra"></i></div><p id="mc-lv-txt">0 EXP</p><a class="mc-lv-ir" href="#leveling">Ver hunts no Leveling &rsaquo;</a></div></div>
@@ -1845,12 +1854,20 @@ body.leve .br-cal{box-shadow:0 0 10px rgba(255,200,50,.55)}
   function rota(){var on=location.hash==='#minha-conta',ad=location.hash==='#admin-resgates';var antes=document.body.classList.contains('pagina-extra');var pg=document.querySelector('main>section.pagina'+(/^#[a-z-]+$/.test(location.hash)?location.hash:'#__'));document.querySelectorAll('main>section.pagina.ativa').forEach(function(x){x.classList.remove('ativa')});if(pg)pg.classList.add('ativa');document.body.classList.toggle('pagina-extra',!!pg);if(pg)window.scrollTo(0,0);document.body.classList.toggle('pagina-conta',on);document.body.classList.toggle('pagina-admin',ad);if(on||ad)window.scrollTo(0,0);if(ad&&window.bnhAbrirAdmin)window.bnhAbrirAdmin();if(antes&&!pg&&!on&&!ad&&/^#[a-z-]+$/.test(location.hash)){var alvo=document.querySelector(location.hash);if(alvo)alvo.scrollIntoView()}}
   window.addEventListener('hashchange',rota);rota();
 
+  // "Manter conectado": marcado = o login fica guardado mesmo fechando o navegador.
+  // Desmarcado = um cookie de sessão marca que o navegador está aberto; se ele sumiu
+  // (navegador foi fechado), apaga o login guardado ao abrir o site de novo.
+  function lembrarOn(){try{return localStorage.getItem('bnh-lembrar')!=='0'}catch(e){return true}}
+  if(!lembrarOn()&&!/(?:^|; )bnh-aberto=1/.test(document.cookie)){try{Object.keys(localStorage).forEach(function(k){if(/^sb-.*-auth-token/.test(k))localStorage.removeItem(k)})}catch(e){}}
+  document.cookie='bnh-aberto=1; path=/; SameSite=Lax';
   var configurado=/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(SUPABASE_URL)&&SUPABASE_KEY.indexOf('COLE_')!==0;
   if(!configurado||!window.supabase){
     botoesEntrar.forEach(function(b){b.disabled=true});
     mcForaTxt.textContent='O login com a Twitch chega em breve. Aqui você vai ver seus Points e Rubini Coins.';
     return;
   }
+  var caixasLembrar=[].slice.call(document.querySelectorAll('[data-lembrar]'));
+  caixasLembrar.forEach(function(c){c.checked=lembrarOn();c.addEventListener('change',function(){var on=c.checked;try{localStorage.setItem('bnh-lembrar',on?'1':'0')}catch(e){}caixasLembrar.forEach(function(x){x.checked=on})})});
   var sb=window.supabase.createClient(SUPABASE_URL.replace(/\/$/,''),SUPABASE_KEY,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 
   // liberar o botão
