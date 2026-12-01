@@ -51,7 +51,10 @@ create policy "Ver as proprias compras" on public.loja_compras
   for select to authenticated
   using (perfil_id = (select auth.uid()) or (select public.sou_admin()));
 
--- 3) Comprar: confere o saldo, tira os Points e põe as Rubini Coins na hora
+-- 3) Comprar: confere o saldo e o estoque, tira os Points e põe as Rubini Coins na hora
+-- estoque vazio (null) = sem limite. Com número, cada compra tira 1 e no 0 fica "Esgotado".
+alter table public.loja_pacotes add column if not exists estoque integer check (estoque is null or estoque >= 0);
+
 create or replace function public.comprar_pacote(p_pacote text)
 returns jsonb
 language plpgsql
@@ -65,14 +68,18 @@ declare
   v_rubini integer;
 begin
   if v_id is null then raise exception 'Entre com a Twitch primeiro'; end if;
-  select * into pk from public.loja_pacotes where id = p_pacote and ativo;
+  select * into pk from public.loja_pacotes where id = p_pacote and ativo for update;
   if pk.id is null then raise exception 'Esse pacote não está à venda'; end if;
+  if pk.estoque is not null and pk.estoque < 1 then raise exception 'Pacote esgotado'; end if;
 
   select points, rubini_coins into v_points, v_rubini
     from public.perfis where id = v_id for update;
   if v_points is null then raise exception 'Conta não encontrada'; end if;
   if v_points < pk.preco then raise exception 'Points insuficientes'; end if;
 
+  if pk.estoque is not null then
+    update public.loja_pacotes set estoque = estoque - 1 where id = pk.id;
+  end if;
   update public.perfis
      set points = points - pk.preco, rubini_coins = rubini_coins + pk.quantidade
    where id = v_id;
@@ -82,7 +89,8 @@ begin
   insert into public.loja_compras (perfil_id, pacote_id, moeda, quantidade, preco)
     values (v_id, pk.id, pk.moeda, pk.quantidade, pk.preco);
 
-  return jsonb_build_object('points', v_points - pk.preco, 'rubini_coins', v_rubini + pk.quantidade);
+  return jsonb_build_object('points', v_points - pk.preco, 'rubini_coins', v_rubini + pk.quantidade,
+                            'estoque', case when pk.estoque is null then null else pk.estoque - 1 end);
 end;
 $$;
 revoke execute on function public.comprar_pacote(text) from public, anon;
@@ -91,4 +99,4 @@ grant execute on function public.comprar_pacote(text) to authenticated;
 notify pgrst, 'reload schema';
 
 -- 4) Conferência: deve aparecer a lista de pacotes.
-select quantidade as rubini_coins, preco as points, destaque from public.loja_pacotes where ativo order by ordem;
+select quantidade as rubini_coins, preco as points, estoque, destaque from public.loja_pacotes where ativo order by ordem;
