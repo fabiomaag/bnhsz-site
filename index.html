@@ -881,6 +881,14 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 .br-ico:hover,.br-ico[aria-expanded="true"]{color:var(--branco);background:var(--fundo-elevado);border-color:var(--roxo-sombra)}
 .br-ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .br-cal{margin-right:2px}
+/* quadrado dourado chamando atenção pro calendário (cores do baú dourado) */
+.br-cal{border:2px solid #e8aa1e;color:#ffe9a0;background:linear-gradient(180deg,rgba(255,200,50,.16),rgba(200,134,18,.06));overflow:hidden;animation:br-ouro 1.8s ease-in-out infinite}
+.br-cal::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,rgba(255,236,150,.7) 50%,transparent 62%);background-size:300% 100%;background-position:120% 0;pointer-events:none;animation:br-ouro-brilho 2.6s linear infinite}
+.br-cal:hover,.br-cal[aria-expanded="true"]{color:#fff;border-color:#ffc832;background:linear-gradient(180deg,rgba(255,200,50,.28),rgba(200,134,18,.12))}
+@keyframes br-ouro{0%,100%{border-color:#c88612;box-shadow:0 0 6px rgba(255,200,50,.35)}50%{border-color:#ffec96;box-shadow:0 0 14px rgba(255,200,50,.9),0 0 28px rgba(255,170,30,.4)}}
+@keyframes br-ouro-brilho{0%{background-position:120% 0}55%,100%{background-position:-20% 0}}
+@media (prefers-reduced-motion:reduce){.br-cal,.br-cal::before{animation:none}}
+body.leve .br-cal{box-shadow:0 0 10px rgba(255,200,50,.55)}
 .br-live,.br-loja{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;font:800 12.5px var(--f-texto);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);transition:filter .15s,background .3s,border-color .3s,color .3s}
 .br-live:hover,.br-loja:hover{filter:brightness(1.2)}
 .br-live small{font:inherit}
