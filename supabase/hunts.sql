@@ -213,6 +213,8 @@ $$;
 revoke execute on function public.comprar_boost(text) from public, anon;
 grant execute on function public.comprar_boost(text) to authenticated;
 
+alter table public.perfis add column if not exists sub_visto_em timestamptz;
+
 -- 5) O aviso "estou assistindo" (mesmo de antes) agora também dá EXP e Cash da hunt
 create or replace function public.registrar_assistindo(
   p_perfil uuid, p_live_id text, p_live_inicio timestamptz, p_sub boolean, p_falou boolean
@@ -236,6 +238,11 @@ declare
   boost_cash integer := 0;
 begin
   select * into c from public.assista_config where id = 1;
+
+  -- guarda que a pessoa é sub (libera os outfits de sub por 35 dias; ver outfit.sql)
+  if p_sub then
+    update public.perfis set sub_visto_em = now() where id = p_perfil;
+  end if;
 
   insert into public.assistido (perfil_id, live_id, live_inicio)
     values (p_perfil, p_live_id, p_live_inicio)
