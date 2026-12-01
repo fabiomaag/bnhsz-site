@@ -271,7 +271,7 @@ async function rotear(req, res) {
     const c = conferirCracha(bearer(req));
     if (!c) return json(res, 401, { erro: 'Conecte a extensão de novo.' });
     cachePerfil.delete(c.p);
-    const pf = await perfil(c.p).catch(() => null);
+    const pf = await perfil(c.p).catch((e) => { log('erro ao ler perfil:', e.message); return null; });
     if (!pf) return json(res, 404, { erro: 'Conta não encontrada.' });
     return json(res, 200, { nome: pf.nome || pf.login, login: pf.login, points: pf.points || 0, aoVivo: live.aoVivo });
   }
@@ -285,7 +285,7 @@ async function rotear(req, res) {
     if (corpo.tocando !== true) return json(res, 200, { contou: false, motivo: 'parado' });
     const ant = ultimoAviso.get(c.p) || 0;
     if (Date.now() - ant < 4.5 * 60000) return json(res, 200, { contou: false, motivo: 'cedo' });
-    const pf = await perfil(c.p).catch(() => null);
+    const pf = await perfil(c.p).catch((e) => { log('erro ao ler perfil:', e.message); return null; });
     if (!pf || !pf.twitch_id) return json(res, 404, { erro: 'Conta não encontrada.' });
     ultimoAviso.set(c.p, Date.now());
     const falou = (Date.now() - (falouEm.get(pf.twitch_id) || 0)) < 5.5 * 60000;
