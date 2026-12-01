@@ -661,6 +661,26 @@ body.pagina-conta main>section:not(#minha-conta){display:none}
 .ms-lista .btn,.nav .ms-lista a.btn{color:#fff;flex:none;padding:8px 12px;font-size:11px;gap:6px}
 @media (prefers-reduced-motion:reduce){.ms-lista li.ok.vivo .ms-bola,.br-farm.falta::after{animation:none}}
 @media (max-width:560px){.nav .br-pop.br-farm-pop{top:124px;max-height:calc(100vh - 136px)}.br-faixa .br-farm{flex:none;width:34px;height:34px}.br-faixa .br-farm::after{top:5px;right:5px}}
+/* ===== Aviso "não está farmando" (à esquerda do Status do farm) ===== */
+.br-nofarm{display:flex;align-items:center;gap:9px;height:40px;padding:0 18px 0 12px;max-width:340px;font-family:var(--f-texto);text-align:left;cursor:pointer;color:#ffd0d8;background:linear-gradient(180deg,#4a0f1c,#2a0811);border:1px solid #c8304e;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);transition:filter .15s}
+.br-nofarm[hidden]{display:none}
+.br-nofarm:hover{filter:brightness(1.2)}
+.br-nofarm .nf-ico{flex:none;width:18px;height:18px;fill:none;stroke:#ff4d5e;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px rgba(255,77,94,.8));animation:br-pisca 1.5s ease-in-out infinite}
+.br-nofarm .nf-txt{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+.br-nofarm b{font:800 11.5px var(--f-texto);text-transform:uppercase;letter-spacing:.07em;white-space:nowrap}
+.br-nofarm small{font-size:11.5px;font-weight:600;color:#ff9aa8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.br-nofarm.aviso{color:#ffe7a8;background:linear-gradient(180deg,#4a3a0f,#2a2008);border-color:#d4a62f}
+.br-nofarm.aviso .nf-ico{stroke:#ffc83d;filter:drop-shadow(0 0 5px rgba(255,200,61,.7))}
+.br-nofarm.aviso small{color:#ffd77a}
+.br-nofarm.leve{color:var(--branco);background:rgba(135,0,255,.16);border-color:var(--roxo-sombra)}
+.br-nofarm.leve .nf-ico{stroke:var(--magenta-brilho);filter:none;animation:none}
+.br-nofarm.leve small{color:var(--texto-suave)}
+@media (prefers-reduced-motion:reduce){.br-nofarm .nf-ico{animation:none}}
+@media (max-width:1439px){.br-nofarm small,.br-nofarm b .nf-longo{display:none}.br-nofarm{padding:0 14px 0 10px}}
+@media (max-width:1279px){.br-nofarm .nf-txt{display:none}.br-nofarm{width:40px;padding:0;justify-content:center;clip-path:none}.nav .br-nofarm{width:36px;height:36px}}
+@media (min-width:1024px) and (max-width:1279px){body>.barra,body>.barra .br-atalhos{gap:3px}body>.barra .br-live,body>.barra .br-loja{padding:0 9px}}
+@media (min-width:561px) and (max-width:1023px){.nav .br-nofarm{display:none}}
+@media (max-width:560px){.br-faixa .br-atalhos{flex-wrap:wrap}.br-faixa .br-nofarm{order:-1;flex:1 1 100%;width:auto;max-width:none;height:auto;min-height:34px;padding:6px 14px;justify-content:center;clip-path:none}.br-faixa .br-nofarm .nf-txt{display:flex;flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:center;column-gap:8px}.br-faixa .br-nofarm small{display:block;white-space:normal;text-align:center}.br-faixa .br-nofarm b .nf-longo{display:inline}}
 /* ===== foto de perfil, resgate e admin ===== */
 .mc-foto-box{position:relative;width:76px;height:76px;flex:none}
 .mc-foto-vazia{width:76px;height:76px;display:grid;place-items:center;border:3px solid var(--magenta);background:var(--roxo-profundo);font:400 34px var(--f-titulo);box-shadow:0 0 22px rgba(193,60,255,.45)}
@@ -1188,6 +1208,7 @@ body.leve .br-cal{box-shadow:0 0 10px rgba(255,200,50,.55)}
 
 <div class="barra" id="barra">
   <div class="br-atalhos" id="br-atalhos">
+  <button class="br-nofarm" type="button" id="br-nofarm" hidden><svg class="nf-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20.5h20L12 3zM12 10v4.5M12 17.6v.1"/></svg><span class="nf-txt"><b id="nf-tit">Você não está farmando</b><small id="nf-sub"></small></span></button>
   <button class="br-ico br-farm" type="button" id="br-farm" aria-expanded="false" aria-controls="br-farm-pop" aria-label="Status do farm" title="Status do farm: está tudo certo pra ganhar Points?"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h4l2.5-6 4 12 2.5-6h6"/></svg></button>
   <a class="br-live" id="br-live" href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener" title="Live off: abrir o canal na Twitch"><i class="br-bola" aria-hidden="true"></i><span>Live <small id="br-live-txt">off</small></span></a>
   <a class="br-loja" href="#loja" title="Abrir a loja"><span class="rc lc" aria-hidden="true"></span><span>Loja</span></a>
@@ -2070,8 +2091,34 @@ body.leve .br-cal{box-shadow:0 0 10px rgba(255,200,50,.55)}
     else{g.className='ms-geral ok';g.textContent='Tudo certo'}
     desenharPassos();desenharExtPagina();
     bt.classList.remove('ok','falta','aviso');bt.classList.add(falta?'falta':(live===true&&!recente)?'aviso':'ok');
+    desenharNoFarm(itens,falta,live,recente,celular);
   }
   window.bnhStatus=desenharStatus;
+  // ===== Aviso "não está farmando" à esquerda do botão Status do farm =====
+  var nfAcao=null;
+  $('br-nofarm').addEventListener('click',function(e){e.stopPropagation();if(nfAcao)nfAcao();else $('br-farm').click()});
+  function desenharNoFarm(itens,falta,live,recente,celular){
+    var el=$('br-nofarm'),tit=$('nf-tit'),sub=$('nf-sub');if(!el)return;
+    var conferindo=!extRespondeu||(usuario&&ultimaContagem===null);
+    var motivo=null,acao=null;
+    if(celular){motivo='No celular não farma, use o computador'}
+    else if(!usuario){motivo='Clique para entrar com a Twitch';acao=login}
+    else if(!ext.instalada){motivo='Clique para instalar a extensão';acao=function(){window.open(EXT_LOJA||'#extensao','_blank','noopener')}}
+    else if(!ext.conectada){motivo='Clique para conectar a extensão';acao=function(){if(!extConectando)conectarExt()}}
+    else if(!mesmoDono()){motivo='A extensão está em outra conta'}
+    var tipo=null;
+    if(conferindo&&!celular){tipo=null}
+    else if(falta&&live===true)tipo='';
+    else if(!falta&&live===true&&!recente){tipo='aviso';motivo='Abra a live e dê play';acao=function(){window.open('https://www.twitch.tv/bnhsz','_blank','noopener')}}
+    else if(falta)tipo='leve';
+    if(tipo===null){el.hidden=true;return}
+    el.className='br-nofarm'+(tipo?' '+tipo:'');
+    if(tipo==='leve')tit.innerHTML='Não vai farmar<span class="nf-longo"> na próxima live</span>';
+    else if(tipo==='aviso')tit.innerHTML='Seu tempo<span class="nf-longo"> não está</span> contando';
+    else tit.innerHTML='<span class="nf-longo">Você </span>não está farmando';
+    sub.textContent=motivo||'Veja o que falta no Status do farm';
+    nfAcao=acao;el.title=tit.textContent+': '+(motivo||'veja o que falta');el.hidden=false;
+  }
   // ===== Assista e ganhe: marca "Feito" nos 3 passos =====
   function marcarPasso(id,v){var el=$(id);if(!el)return;el.classList.toggle('feito',!!v);el.querySelector('.ag-feito').hidden=!v}
   function desenharPassos(){
