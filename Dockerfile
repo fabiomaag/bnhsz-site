@@ -19,7 +19,6 @@ COPY guias-fundos /usr/share/nginx/html/guias-fundos
 COPY premios /usr/share/nginx/html/premios
 COPY logo /usr/share/nginx/html/logo
 COPY outfit /usr/share/nginx/html/outfit
-COPY caca /usr/share/nginx/html/caca
 COPY fundo /usr/share/nginx/html/fundo
 EXPOSE 8080
 CMD ["/iniciar.sh"]
