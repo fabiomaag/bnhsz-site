@@ -3,12 +3,73 @@
 -- Precisa ter rodado antes: baus.sql (inventario), outfit.sql (outfits) e baus-loja.sql (bau_aberturas).
 -- Regras (pedido do BNH em 01/12/2026):
 --   * abrir gasta 1 Baú da Twitch e 1 Chave da Twitch (os dois vêm nas recompensas diárias de dezembro, dia 28 e dia 31)
---   * Addon 2 Mage (male) e Addon 2 Summoner (female): liberam o addon E o outfit
+--   * Addon 2 Mage (male) e Addon 2 Summoner (female): liberam o outfit e o addon 2 SÓ NAQUELE SEXO
+--     (o Ferumbras' Hat do Tibia só existe no Mage male e no Summoner female)
 --   * Golden Outfit (male e female): fica trancado no Set outfit até sair aqui
 --   * Baú/Chave Lendária e Mítica vão pro inventário da página Baús
 --   * addon ou outfit repetido devolve Cash (coluna devolve_repetido)
 -- Pra mudar uma chance ou valor depois, é só mudar a tabela bau_twitch_premios.
 -- =====================================================================
+
+-- 0) Addon que vale só pra um sexo (pedido do BNH em 01/12/2026)
+--    perfil_outfits.addons: 1 = addon 1, 2 = addon 2 (os dois valem male e female)
+--                           4 = addon 1 só male, 8 = addon 2 só male, 16 = addon 1 só female, 32 = addon 2 só female
+alter table public.perfil_outfits drop constraint if exists perfil_outfits_addons_check;
+alter table public.perfil_outfits add constraint perfil_outfits_addons_check check (addons between 0 and 63);
+
+-- addons que a pessoa pode usar num sexo (devolve 0 a 3)
+create or replace function public.addons_do_sexo(p_addons integer, p_sexo text)
+returns integer
+language sql
+immutable
+set search_path = ''
+as $$
+  select (coalesce(p_addons, 0) & 3) | ((coalesce(p_addons, 0) >> (case when p_sexo = 'female' then 4 else 2 end)) & 3);
+$$;
+
+-- Salvar o outfit agora confere o addon no sexo escolhido
+create or replace function public.salvar_outfit(p_outfit text, p_sexo text, p_cores integer[], p_addons integer)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  eu uuid := auth.uid();
+  o public.outfits;
+  po public.perfil_outfits;
+  i integer;
+begin
+  if eu is null then return jsonb_build_object('ok', false, 'erro', 'Entre com a sua conta da Twitch.'); end if;
+  if p_sexo not in ('male', 'female') then return jsonb_build_object('ok', false, 'erro', 'Escolha male ou female.'); end if;
+  if p_cores is null or array_length(p_cores, 1) <> 4 then return jsonb_build_object('ok', false, 'erro', 'Cores inválidas.'); end if;
+  foreach i in array p_cores loop
+    if i is null or i < 0 or i > 132 then return jsonb_build_object('ok', false, 'erro', 'Cores inválidas.'); end if;
+  end loop;
+  p_addons := coalesce(p_addons, 0);
+  if p_addons < 0 or p_addons > 3 then return jsonb_build_object('ok', false, 'erro', 'Addon inválido.'); end if;
+
+  select * into o from public.outfits where id = p_outfit;
+  if not found then return jsonb_build_object('ok', false, 'erro', 'Esse outfit não existe.'); end if;
+  select * into po from public.perfil_outfits where perfil_id = eu and outfit = p_outfit;
+
+  if not (o.grupo = 'livre'
+          or (o.grupo = 'sub' and public.eh_sub(eu))
+          or coalesce(po.tem_outfit, false)) then
+    return jsonb_build_object('ok', false, 'erro', case when o.grupo = 'sub' then 'Esse outfit é só para subs do canal.' else 'Você ainda não conquistou esse outfit.' end);
+  end if;
+  if (p_addons & ~public.addons_do_sexo(po.addons, p_sexo)) <> 0 then
+    return jsonb_build_object('ok', false, 'erro', 'Você ainda não conquistou esse addon nesse sexo.');
+  end if;
+
+  update public.perfis
+    set outfit = p_outfit, outfit_sexo = p_sexo, outfit_cores = p_cores, outfit_addons = p_addons
+    where id = eu;
+  return jsonb_build_object('ok', true);
+end;
+$$;
+revoke execute on function public.salvar_outfit(text, text, integer[], integer) from public, anon;
+grant execute on function public.salvar_outfit(text, text, integer[], integer) to authenticated;
 
 -- 1) Golden Outfit no Set outfit (fica trancado até sair no Baú da Twitch)
 insert into public.outfits (id, nome, grupo, ordem) values
@@ -22,7 +83,7 @@ create table if not exists public.bau_twitch_premios (
   quantidade bigint not null default 0,
   outfit text,             -- só pra addon e outfit
   addon integer,           -- 1 ou 2, só pra addon
-  sexo text,               -- male / female: só pra mostrar no site
+  sexo text,               -- male / female: o addon só vale nesse sexo (vazio = vale nos dois)
   item text,               -- só pra item (ex.: bau-lendario)
   item_nome text,
   devolve_repetido bigint, -- Cash que volta se o addon/outfit for repetido
@@ -76,6 +137,7 @@ declare
   qtd_final bigint;
   tem_item integer;
   ja integer;
+  bit integer;
   pf record;
   nome_outfit text;
   motivo text := 'Abriu o Baú da Twitch';
@@ -102,14 +164,16 @@ begin
   if pr.tipo = 'addon' then
     select o.nome into nome_outfit from public.outfits o where o.id = pr.outfit;
     select addons into ja from public.perfil_outfits where perfil_id = eu and outfit = pr.outfit;
-    if coalesce(ja, 0) & pr.addon <> 0 then
+    -- addon de um sexo só: male = addon x4, female = addon x16 (ver o passo 0)
+    bit := case pr.sexo when 'male' then pr.addon << 2 when 'female' then pr.addon << 4 else pr.addon end;
+    if public.addons_do_sexo(ja, coalesce(pr.sexo, 'male')) & public.addons_do_sexo(ja, coalesce(pr.sexo, 'female')) & pr.addon <> 0 then
       repetido := true;
       tipo_final := 'gold_coins';
       qtd_final := coalesce(pr.devolve_repetido, 5000000);
       motivo := motivo || ' (addon ' || pr.addon || ' ' || coalesce(nome_outfit, pr.outfit) || ' repetido)';
     else
       insert into public.perfil_outfits (perfil_id, outfit, tem_outfit, addons, motivo)
-        values (eu, pr.outfit, true, pr.addon, motivo)
+        values (eu, pr.outfit, true, bit, motivo)
         on conflict (perfil_id, outfit) do update
           set tem_outfit = true, addons = public.perfil_outfits.addons | excluded.addons, ganho_em = now();
     end if;
