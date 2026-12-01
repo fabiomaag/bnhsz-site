@@ -934,7 +934,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 .of-palco{position:relative;overflow:hidden;flex:none;display:grid;place-items:center;background:radial-gradient(circle at 50% 60%,rgba(135,0,255,.35),transparent 65%),var(--fundo);border:1px solid var(--roxo-sombra)}
 .of-palco canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .of-palco-p{width:96px;height:96px}
-.of-palco-p canvas{width:128px;height:128px;flex:none}
+.of-palco-p canvas{width:96px;height:96px;flex:none}
 .of-janela{width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 24px)}
 .of-grade{display:grid;grid-template-columns:250px 1fr;gap:22px;align-items:start}
 .of-esq{display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -1085,7 +1085,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       <button class="btn btn-roxo" type="button" data-entrar>Entrar com a Twitch</button>
     </div>
     <div id="mc-dentro" hidden>
-      <div class="mc-perfil"><div class="mc-foto-box"><img id="mc-foto" alt="Sua foto de perfil" width="76" height="76" hidden><span class="mc-foto-vazia" id="mc-foto-vazia" aria-hidden="true">?</span></div><div><b id="mc-nome">viewer</b><small id="mc-login"></small><div class="mc-foto-acoes"><button class="mc-link" type="button" id="mc-trocar-foto">Trocar foto</button><button class="mc-link" type="button" id="mc-foto-twitch" hidden>Usar a foto da Twitch</button></div><input type="file" id="mc-arquivo" accept="image/jpeg,image/png,image/webp" hidden><p class="mc-msg" id="mc-foto-msg" role="status"></p></div><div class="of-card" id="of-card"><div class="of-palco of-palco-p"><canvas id="of-mini" width="64" height="64" aria-label="Seu outfit"></canvas></div><div class="of-card-txt"><small>Meu outfit</small><b id="of-mini-nome">Citizen</b><p id="of-mini-info">Male · sem addon</p><p class="of-sub-aviso" id="of-mini-sub" hidden>Sub: outfits de sub liberados.</p></div><button class="btn btn-roxo" type="button" id="of-abrir">Set outfit</button></div><div class="mc-level" id="mc-level"><div class="mc-level-topo"><small>Level</small><b id="mc-lv">0</b></div><div class="mc-level-barra" aria-hidden="true"><i id="mc-lv-barra"></i></div><p id="mc-lv-txt">0 EXP</p><a class="mc-lv-ir" href="#leveling">Ver hunts no Leveling &rsaquo;</a></div></div>
+      <div class="mc-perfil"><div class="mc-foto-box"><img id="mc-foto" alt="Sua foto de perfil" width="76" height="76" hidden><span class="mc-foto-vazia" id="mc-foto-vazia" aria-hidden="true">?</span></div><div><b id="mc-nome">viewer</b><small id="mc-login"></small><div class="mc-foto-acoes"><button class="mc-link" type="button" id="mc-trocar-foto">Trocar foto</button><button class="mc-link" type="button" id="mc-foto-twitch" hidden>Usar a foto da Twitch</button></div><input type="file" id="mc-arquivo" accept="image/jpeg,image/png,image/webp" hidden><p class="mc-msg" id="mc-foto-msg" role="status"></p></div><div class="of-card" id="of-card"><div class="of-palco of-palco-p"><canvas id="of-mini" width="96" height="96" aria-label="Seu outfit"></canvas></div><div class="of-card-txt"><small>Meu outfit</small><b id="of-mini-nome">Citizen</b><p id="of-mini-info">Male · sem addon</p><p class="of-sub-aviso" id="of-mini-sub" hidden>Sub: outfits de sub liberados.</p></div><button class="btn btn-roxo" type="button" id="of-abrir">Set outfit</button></div><div class="mc-level" id="mc-level"><div class="mc-level-topo"><small>Level</small><b id="mc-lv">0</b></div><div class="mc-level-barra" aria-hidden="true"><i id="mc-lv-barra"></i></div><p id="mc-lv-txt">0 EXP</p><a class="mc-lv-ir" href="#leveling">Ver hunts no Leveling &rsaquo;</a></div></div>
       <div class="mc-saldos">
         <article class="mc-saldo"><span class="rc rc-48 pc" aria-hidden="true"></span><div><small>Points</small><b id="mc-points">0</b><p>Ganhos assistindo as lives</p></div><a class="btn btn-roxo mc-loja" href="#loja">Loja</a></article>
         <article class="mc-saldo rubini"><span class="rc rc-48" aria-hidden="true"></span><div><small>Rubini Coins</small><b id="mc-rubini">0</b><p>Resgate quando quiser</p></div><button class="btn btn-verde mc-resgatar" type="button" id="mc-resgatar">Resgatar</button></article>
@@ -2263,7 +2263,15 @@ body.pagina-extra main>section.pagina.ativa{display:block}
         if(r&&g&&!b)k=0;else if(r&&!g&&!b)k=1;else if(!r&&g&&!b)k=2;else if(!r&&!g&&b)k=3;
         if(k<0)continue;var c=cs[k];px[i]=px[i]*c[0]/255;px[i+1]=px[i+1]*c[1]/255;px[i+2]=px[i+2]*c[2]/255;
       }
-      var ctx=canvas.getContext('2d');ctx.clearRect(0,0,64,64);ctx.putImageData(base,cx.dx,cx.dy);
+      var ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);
+      if(o.centrar){
+        // quadro da Minha conta: recorta só o personagem e põe bem no meio, no maior tamanho que couber
+        var x0=64,y0=64,x1=-1,y1=-1;for(var p=0;p<px.length;p+=4){if(px[p+3]){var q=p>>2,xx=q&63,yy=q>>6;if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy}}
+        if(x1<0)return;var w=x1-x0+1,hh=y1-y0+1,W=canvas.width,esc=Math.max(1,Math.floor((W-8)/Math.max(w,hh)));
+        ofTmpC.clearRect(0,0,64,64);ofTmpC.putImageData(base,0,0);ctx.imageSmoothingEnabled=false;
+        ctx.drawImage(ofTmp,x0,y0,w,hh,Math.round((W-w*esc)/2),Math.round((canvas.height-hh*esc)/2),w*esc,hh*esc);return;
+      }
+      ctx.putImageData(base,cx.dx,cx.dy);
     });
   }
   function ofPodeOutfit(id){var i=ofAchar(id);return i.g==='livre'||(i.g==='sub'&&ofSub)||!!(ofGanhos[id]&&ofGanhos[id].tem)}
@@ -2272,7 +2280,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   function ofMostrarMeu(){
     var o=ofMeu;if(!ofPodeOutfit(o.outfit))o=Object.assign({},o,{outfit:'citizen',addons:0});
     o=Object.assign({},o,{addons:o.addons&ofAddonsDe(o.outfit)});
-    ofDesenhar($('of-mini'),o);$('of-mini-nome').textContent=ofAchar(o.outfit).nome;
+    ofDesenhar($('of-mini'),Object.assign({centrar:true},o));$('of-mini-nome').textContent=ofAchar(o.outfit).nome;
     $('of-mini-info').textContent=(o.sexo==='female'?'Female':'Male')+' · '+ofTxtAddons(o.addons);
     $('of-mini-sub').hidden=!ofSub;
   }
