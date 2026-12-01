@@ -2321,7 +2321,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   function itemInfo(b,item){return item==='bau'?{nome:b.nome,preco:Number(b.preco_bau),moeda:'gold_coins',ico:'rc bau bau-'+b.id}:{nome:nomeChave(b),preco:Number(b.preco_chave),moeda:b.moeda_chave,ico:'chv bau-'+b.id}}
   function outfitNome(o){return OUTFIT_NOMES[o]||(o||'').charAt(0).toUpperCase()+(o||'').slice(1)}
   function addonTxt(p){return 'Addon '+p.addon+' '+outfitNome(p.outfit)+(p.sexo?' ('+p.sexo+')':p.outfit==='summoner'?' (male)':p.outfit==='mage'?' (female)':'')}
-  function addonHtml(p){return addonTxt(p)+(p.sexo&&p.addon===2&&(p.outfit==='mage'||p.outfit==='summoner')?'<span class="fhat" title="Ferumbras\' Hat" aria-hidden="true"></span>':'')}
+  function addonHtml(p){return addonTxt(p)+(p.addon===2&&((p.outfit==='mage'&&p.sexo==='male')||(p.outfit==='summoner'&&p.sexo==='female'))?'<span class="fhat" title="Ferumbras\' Hat" aria-hidden="true"></span>':'')}
   function premioTxt(p){return p.tipo==='addon'?addonHtml(p):p.tipo==='outfit'?(/Outfit$/.test(outfitNome(p.outfit))?'':'Outfit ')+outfitNome(p.outfit)+' (male e female)':p.tipo==='item'?(p.item_nome||p.item):fmt(Number(p.quantidade))+' '+moedaNome(p.tipo)}
   // ícone ao lado do prêmio na lista de prêmios (moedas, baús e chaves; outfit e addon ficam sem)
   function premioIco(p){var c=p.tipo==='item'?(ITENS_ESPECIAIS.test(p.item||'')?'bs-ico':itemIco(p.item)):(p.tipo==='gold_coins'||p.tipo==='points'||p.tipo==='rubini_coins')?moedaIco(p.tipo):'';if(!c)return '';return '<span class="'+c+' pr-ico"'+(c==='bs-ico'?' style="background-image:var(--'+p.item+')"':'')+' aria-hidden="true"></span>'}

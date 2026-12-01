@@ -6,8 +6,25 @@
 --   * ao abrir: gasta 1 baú + 1 chave da mesma cor e sorteia 1 prêmio
 --   * addon: libera o addon E o outfit (mesmo pra quem não é sub)
 --   * addon repetido: devolve o preço do baú + chave em Cash
+--   * Addon 2 Summoner só vale no MALE e Addon 2 Mage só no FEMALE (o Ferumbras' Hat do Mage male /
+--     Summoner female só sai no Baú da Twitch). Pedido do BNH em 01/12/2026.
 -- Pra mudar um número depois, é só mudar nas tabelas loja_baus e bau_premios.
 -- =====================================================================
+
+-- 0) Addon de um sexo só (igual ao bau-twitch.sql): 1/2 = vale nos dois sexos, 4/8 = addon 1/2 só male, 16/32 = só female
+alter table public.perfil_outfits drop constraint if exists perfil_outfits_addons_check;
+alter table public.perfil_outfits add constraint perfil_outfits_addons_check check (addons between 0 and 63);
+create or replace function public.addons_do_sexo(p_addons integer, p_sexo text)
+returns integer
+language sql
+immutable
+set search_path = ''
+as $$
+  select (coalesce(p_addons, 0) & 3) | ((coalesce(p_addons, 0) >> (case when p_sexo = 'female' then 4 else 2 end)) & 3);
+$$;
+-- Conserto de quem já ganhou nos baús da loja: Addon 2 Summoner vira só male e Addon 2 Mage vira só female
+update public.perfil_outfits set addons = (addons & ~2) | 8  where outfit = 'summoner' and addons & 2 <> 0;
+update public.perfil_outfits set addons = (addons & ~2) | 32 where outfit = 'mage'     and addons & 2 <> 0;
 
 -- 1) Os 8 baús, com preço do baú e da chave
 create table if not exists public.loja_baus (
@@ -176,6 +193,8 @@ declare
   sorteio integer;
   acumulado integer := 0;
   ja integer;
+  sexo_addon text;
+  bit integer;
   repetido boolean := false;
   tipo_final text;
   qtd_final bigint;
@@ -208,14 +227,17 @@ begin
   if pr.tipo = 'addon' then
     select o.nome into nome_outfit from public.outfits o where o.id = pr.outfit;
     select addons into ja from public.perfil_outfits where perfil_id = eu and outfit = pr.outfit;
-    if coalesce(ja, 0) & pr.addon <> 0 then
+    -- Addon 2 Summoner só male e Addon 2 Mage só female (o chapéu do outro sexo é do Baú da Twitch)
+    sexo_addon := case when pr.addon = 2 and pr.outfit = 'summoner' then 'male' when pr.addon = 2 and pr.outfit = 'mage' then 'female' end;
+    bit := case sexo_addon when 'male' then pr.addon << 2 when 'female' then pr.addon << 4 else pr.addon end;
+    if public.addons_do_sexo(ja, coalesce(sexo_addon, 'male')) & public.addons_do_sexo(ja, coalesce(sexo_addon, 'female')) & pr.addon <> 0 then
       repetido := true;
       tipo_final := 'gold_coins';
       qtd_final := b.devolve_repetido;
       motivo := motivo || ' (addon ' || pr.addon || ' ' || coalesce(nome_outfit, pr.outfit) || ' repetido)';
     else
       insert into public.perfil_outfits (perfil_id, outfit, tem_outfit, addons, motivo)
-        values (eu, pr.outfit, true, pr.addon, motivo)
+        values (eu, pr.outfit, true, bit, motivo)
         on conflict (perfil_id, outfit) do update
           set tem_outfit = true, addons = public.perfil_outfits.addons | excluded.addons, ganho_em = now();
     end if;
@@ -234,7 +256,7 @@ begin
   select gold_coins, points, rubini_coins into pf from public.perfis where id = eu;
   return jsonb_build_object(
     'bau', b.id, 'tipo', pr.tipo, 'quantidade', qtd_final, 'moeda', tipo_final,
-    'outfit', pr.outfit, 'outfit_nome', nome_outfit, 'addon', pr.addon, 'repetido', repetido,
+    'outfit', pr.outfit, 'outfit_nome', nome_outfit, 'addon', pr.addon, 'sexo', sexo_addon, 'repetido', repetido,
     'gold_coins', pf.gold_coins, 'points', pf.points, 'rubini_coins', pf.rubini_coins);
 end;
 $$;
