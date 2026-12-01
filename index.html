@@ -543,16 +543,17 @@ body.pagina-conta main>section:not(#minha-conta){display:none}
 .bs-acoes{width:100%;margin-top:12px;display:flex;flex-direction:column;gap:6px;align-items:stretch}
 .bs-acoes .btn{justify-content:center;width:100%}
 .bs-acoes p{font-size:12.5px;color:var(--texto-suave);margin:0}
-.bs-premios{width:100%;margin-top:10px;text-align:left;font-size:12.5px}
-.bs-premios summary{cursor:pointer;text-align:center;color:var(--roxo-claro);font-weight:700;list-style:none}
-.bs-premios summary::-webkit-details-marker{display:none}
-.bs-premios summary::after{content:" ▾"}
-.bs-premios[open] summary::after{content:" ▴"}
-.bs-premios ul{list-style:none;margin:8px 0 0;padding:0;border-top:1px dashed var(--roxo-sombra)}
-.bs-premios li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05);color:var(--texto-suave)}
-.bs-premios li b{color:#fff;font-weight:700}
-.bs-premios li.raro b{color:var(--magenta-brilho)}
-.bs-premios li.rubi b{color:#7cc4ff}
+.bs-clica{cursor:pointer;transition:transform .15s}
+.bs-clica:hover,.bs-clica:focus-visible{transform:scale(1.08) translateY(-3px)}
+.bs-clica:focus-visible{outline:2px solid var(--magenta);outline-offset:4px}
+.pr-topo{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.pr-topo .rc.bau{width:64px;height:64px}
+.pr-topo .rj-sub{margin:0}
+.pr-lista{list-style:none;margin:10px 0 0;padding:0;border-top:1px dashed var(--roxo-sombra);font-size:14px}
+.pr-lista li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);color:var(--texto-suave)}
+.pr-lista li b{color:#fff;font-weight:700}
+.pr-lista li.raro b{color:var(--magenta-brilho)}
+.pr-lista li.rubi b{color:#7cc4ff}
 .ab-palco{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 0 4px}
 .ab-palco .rc.bau{width:128px;height:128px;margin-bottom:10px}
 .ab-palco .rc.bau.treme{animation:ab-treme .25s linear infinite}
@@ -1663,6 +1664,14 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     </div>
   </form>
 </dialog>
+<dialog class="janela pj" id="pr-janela" aria-labelledby="pr-tit">
+  <form method="dialog" novalidate>
+    <div class="pr-topo"><span class="rc bau" id="pr-ico" aria-hidden="true"></span><div><h3 id="pr-tit">Prêmios</h3><p class="rj-sub">Ao abrir, sai 1 destes prêmios.</p></div></div>
+    <ul class="pr-lista" id="pr-lista"></ul>
+    <p class="dica">Addon libera o outfit junto. Se sair um addon que você já tem, o preço do baú e da chave volta em Cash.</p>
+    <div class="botoes"><button class="btn btn-linha" type="button" id="pr-fechar">Fechar</button></div>
+  </form>
+</dialog>
 <dialog class="janela pj" id="ab-janela" aria-labelledby="ab-tit">
   <form method="dialog" novalidate>
     <h3 id="ab-tit">Abrindo baú</h3>
@@ -2244,7 +2253,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   function cartaoLojaBau(b,item){
     var it=itemInfo(b,item),q=meuInventario[item+'-'+b.id]||0,saldo=moedaSaldo(it.moeda),c=document.createElement('article');
     c.className='lj-card lj-bau'+(item==='chave'?' lj-chave':'');c.setAttribute('aria-label',it.nome);
-    c.innerHTML='<span class="'+it.ico+'" aria-hidden="true"></span><div class="lj-nome">'+it.nome+'</div>'+(item==='chave'?'<p class="chv-abre">Abre o '+b.nome+'</p>':'')+
+    c.innerHTML=(item==='bau'?'<span class="'+it.ico+' bs-clica" data-premios="'+b.id+'" role="button" tabindex="0" aria-label="Ver os prêmios do '+b.nome+'" title="Clique pra ver os prêmios"></span>':'<span class="'+it.ico+'" aria-hidden="true"></span>')+'<div class="lj-nome">'+it.nome+'</div>'+(item==='chave'?'<p class="chv-abre">Abre o '+b.nome+'</p>':'')+
       '<div class="lj-preco"><span class="'+moedaIco(it.moeda)+'" aria-hidden="true"></span>'+fmt(it.preco)+' <small>'+moedaNome(it.moeda)+'</small></div><p class="lj-tem">'+(usuario?(q?'Você tem <b>'+fmt(q)+'</b>':'Você não tem'):'')+'</p>';
     var bt=document.createElement('button');bt.type='button';bt.className='btn btn-roxo';
     if(!usuario){bt.textContent='Entrar pra comprar';bt.onclick=login;c.appendChild(bt)}
@@ -2263,12 +2272,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       var qb=meuInventario['bau-'+b.id]||0,qc=meuInventario['chave-'+b.id]||0;box.textContent='';
       if(usuario&&qb&&qc){var bt=document.createElement('button');bt.type='button';bt.className='btn btn-roxo';bt.textContent='Abrir baú';bt.onclick=function(){abrirBau(b)};box.appendChild(bt)}
       else if(usuario&&(qb||qc)){var p=document.createElement('p');p.textContent=qb?'Falta a '+nomeChave(b)+' pra abrir.':'Falta o '+b.nome+' pra usar a chave.';box.appendChild(p)}
-      var lista=bauPremios[b.id];if(lista&&lista.length){
-        var d=card.querySelector('.bs-premios');var aberto=d&&d.open;if(d)d.remove();
-        d=document.createElement('details');d.className='bs-premios';d.open=!!aberto;
-        d.innerHTML='<summary>Ver prêmios</summary><ul>'+lista.map(function(p){return '<li class="'+(p.tipo==='addon'?'raro':p.tipo==='rubini_coins'?'rubi':'')+'"><b>'+premioTxt(p)+'</b><span>'+chanceTxt(p.chance)+'</span></li>'}).join('')+'</ul>';
-        box.after(d);
-      }
+      var ico=card.querySelector('.rc.bau');if(ico&&!ico.dataset.premios){ico.dataset.premios=b.id;ico.classList.add('bs-clica');ico.setAttribute('role','button');ico.setAttribute('tabindex','0');ico.setAttribute('aria-label','Ver os prêmios do '+b.nome);ico.removeAttribute('aria-hidden');ico.title='Clique pra ver os prêmios'}
     });
   }
   // comprar
@@ -2339,6 +2343,17 @@ body.pagina-extra main>section.pagina.ativa{display:block}
   $('ab-outro').addEventListener('click',abrirBauAgora);
   abJanela.addEventListener('click',function(e){if(e.target===abJanela)fecharAbrirBau()});
   abJanela.addEventListener('cancel',function(e){if(abOcupado)e.preventDefault()});
+  var prJanela=$('pr-janela');
+  function verPremios(id){
+    var b=(bausLoja||[]).filter(function(x){return x.id===id})[0],lista=bauPremios[id];if(!b)return;
+    $('pr-tit').textContent=b.nome;$('pr-ico').className='rc bau bau-'+id;
+    $('pr-lista').innerHTML=lista&&lista.length?lista.map(function(p){return '<li class="'+(p.tipo==='addon'?'raro':p.tipo==='rubini_coins'?'rubi':'')+'"><b>'+premioTxt(p)+'</b><span>'+chanceTxt(p.chance)+'</span></li>'}).join(''):'<li><span>Os prêmios ainda estão sendo preparados.</span></li>';
+    if(prJanela.showModal)prJanela.showModal();else prJanela.setAttribute('open','');
+  }
+  function fecharPremios(){if(prJanela.close)prJanela.close();else prJanela.removeAttribute('open')}
+  $('pr-fechar').addEventListener('click',fecharPremios);prJanela.addEventListener('click',function(e){if(e.target===prJanela)fecharPremios()});
+  document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-premios]');if(t)verPremios(t.getAttribute('data-premios'))});
+  document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.getAttribute&&e.target.getAttribute('data-premios')){e.preventDefault();verPremios(e.target.getAttribute('data-premios'))}});
   carregarBausLoja();
   desenharInventario();
 
