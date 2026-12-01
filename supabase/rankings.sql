@@ -4,8 +4,40 @@
 -- Pode rodar de novo quantas vezes quiser: não apaga nada.
 --
 -- Quem é admin (o próprio BNH) fica fora dos rankings.
--- Mostra só nome e foto da Twitch (que já são públicos), nunca o e-mail.
+-- Mostra só nome, foto da Twitch e o outfit escolhido no Set outfit
+-- (o boneco aparece no pódio e na lista), nunca o e-mail.
 -- =====================================================================
+
+-- Outfit que aparece no ranking: o que a pessoa escolheu na Minha conta.
+-- Se ela não pode mais usar (ex.: deixou de ser sub), aparece o Citizen,
+-- e só aparecem os addons que ela conquistou para aquele sexo.
+create or replace function public.outfit_do_ranking(p_id uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  p public.perfis;
+  o public.outfits;
+  po public.perfil_outfits;
+  ad integer;
+begin
+  select * into p from public.perfis where id = p_id;
+  if not found then return null; end if;
+  select * into o from public.outfits where id = p.outfit;
+  select * into po from public.perfil_outfits where perfil_id = p_id and outfit = p.outfit;
+  if o.id is null or not (o.grupo = 'livre'
+                          or (o.grupo = 'sub' and public.eh_sub(p_id))
+                          or coalesce(po.tem_outfit, false)) then
+    return jsonb_build_object('outfit', 'citizen', 'sexo', p.outfit_sexo, 'cores', to_jsonb(p.outfit_cores), 'addons', 0);
+  end if;
+  ad := coalesce(p.outfit_addons, 0) & public.addons_do_sexo(po.addons, p.outfit_sexo);
+  return jsonb_build_object('outfit', p.outfit, 'sexo', p.outfit_sexo, 'cores', to_jsonb(p.outfit_cores), 'addons', ad);
+end;
+$$;
+revoke execute on function public.outfit_do_ranking(uuid) from public, anon, authenticated;
 
 -- Points dropados = tudo que a pessoa já GANHOU de Points
 -- (lives, baús, recompensas diárias...). Gastar na loja não diminui.
@@ -34,6 +66,7 @@ begin
     select *, row_number() over (order by valor desc, criado_em asc) as posicao from base
   )
   select (select coalesce(jsonb_agg(jsonb_build_object('posicao', posicao, 'nome', nome, 'foto', foto_url,
+            'outfit', public.outfit_do_ranking(id),
             'valor', valor, 'level', public.level_da_exp(valor), 'eu', id = eu) order by posicao), '[]'::jsonb)
             from pos where posicao <= lim),
          (select jsonb_build_object('posicao', posicao, 'valor', valor, 'level', public.level_da_exp(valor))
@@ -53,6 +86,7 @@ begin
     select *, row_number() over (order by valor desc, criado_em asc) as posicao from base
   )
   select (select coalesce(jsonb_agg(jsonb_build_object('posicao', posicao, 'nome', nome, 'foto', foto_url,
+            'outfit', public.outfit_do_ranking(id),
             'valor', valor, 'eu', id = eu) order by posicao), '[]'::jsonb)
             from pos where posicao <= lim),
          (select jsonb_build_object('posicao', posicao, 'valor', valor) from pos where id = eu)
@@ -73,6 +107,7 @@ begin
     select *, row_number() over (order by valor desc, criado_em asc) as posicao from base
   )
   select (select coalesce(jsonb_agg(jsonb_build_object('posicao', posicao, 'nome', nome, 'foto', foto_url,
+            'outfit', public.outfit_do_ranking(id),
             'valor', valor, 'eu', id = eu) order by posicao), '[]'::jsonb)
             from pos where posicao <= lim),
          (select jsonb_build_object('posicao', posicao, 'valor', valor) from pos where id = eu)
