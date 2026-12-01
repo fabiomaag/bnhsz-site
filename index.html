@@ -2441,7 +2441,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     'boost-exp-100':{nome:'Boost de 100% de EXP',curto:'+100%',cls:'rc br-it br-bst',img:'--boost-exp-dourada',tipo:'boost'}
   };
   function moedaHtml(moeda){var it=ITENS_SEASON[moeda];if(it)return '<span class="'+it.cls+'"'+(it.img?' style="background-image:var('+it.img+')"':'')+' aria-hidden="true"></span>';return '<span class="'+(CLASSE_MOEDA[moeda]||'rc')+'" aria-hidden="true"></span>'}
-  function premioTxt(moeda,q){var it=ITENS_SEASON[moeda];if(it)return (q>1?q+'x ':'')+it.nome;return fmt(q)+' '+(NOMES[moeda]||moeda)}
+  function presenteTxt(moeda,q){var it=ITENS_SEASON[moeda];if(it)return (q>1?q+'x ':'')+it.nome;return fmt(q)+' '+(NOMES[moeda]||moeda)}
   function premioCurto(moeda,q){var it=ITENS_SEASON[moeda];return it?it.curto:curto(q)}
   function desenharSeason(){
     var ol=$('br-dias'),ac=$('br-acao'),pr=season.premios,logado=!!usuario&&season.ok,prox=season.abertos+1;
@@ -2454,7 +2454,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
       var li=document.createElement('li'),feito=logado&&x.dia<=season.abertos,hoje=x.dia===hojeDia;
       li.className=(x.moeda==='rubini_coins'?'rubi':ITENS_SEASON[x.moeda]?'it-'+ITENS_SEASON[x.moeda].tipo:'')+(x.dia===pr.length?' ultimo':'')+(feito?' feito':'')+(hoje?' hoje':'');
       li.innerHTML='Dia '+x.dia+moedaHtml(x.moeda)+'<b>'+premioCurto(x.moeda,x.quantidade)+'</b>';
-      li.title='Dia '+x.dia+': '+premioTxt(x.moeda,x.quantidade)+(feito?' (já aberto)':'');
+      li.title='Dia '+x.dia+': '+presenteTxt(x.moeda,x.quantidade)+(feito?' (já aberto)':'');
       li.setAttribute('aria-label',li.title);
       if(hoje&&presGanhou){li.classList.add('abriu');var f=document.createElement('span');f.className='br-mais';f.textContent='+'+(ITENS_SEASON[presGanhou.moeda]?presGanhou.quantidade:curto(presGanhou.quantidade));li.appendChild(f)}
       ol.appendChild(li);
@@ -2467,11 +2467,11 @@ body.pagina-extra main>section.pagina.ativa{display:block}
     if(season.estado==='acabou'){info('<b>Essa season acabou.</b>','A próxima chega em breve.','points');return}
     if(season.abriu_hoje){
       var g=presGanhou,amanha=pr[season.abertos];
-      info(g?'Você ganhou <b>'+premioTxt(g.moeda,g.quantidade)+'</b>!'+(ITENS_SEASON[g.moeda]?(ITENS_SEASON[g.moeda].tipo==='boost'?' Já está ligada nas suas lives (<a href="#loja">ver na Loja</a>).':' Já está na sua página Baús.'):'')+(g.chave?' E mais <b>1 Chave do Baú Diário</b> (<a href="#baus">ver baús</a>).':''):'Presente de hoje já aberto.',amanha?'Amanhã: Dia '+amanha.dia+' ('+(ITENS_SEASON[amanha.moeda]?'':'+')+premioTxt(amanha.moeda,amanha.quantidade)+'). Libera em '+tempoTxt(season.vira)+'.':'Você abriu todos os presentes da season!',g?g.moeda:'points',true);return;
+      info(g?'Você ganhou <b>'+presenteTxt(g.moeda,g.quantidade)+'</b>!'+(ITENS_SEASON[g.moeda]?(ITENS_SEASON[g.moeda].tipo==='boost'?' Já está ligada nas suas lives (<a href="#loja">ver na Loja</a>).':' Já está na sua página Baús.'):'')+(g.chave?' E mais <b>1 Chave do Baú Diário</b> (<a href="#baus">ver baús</a>).':''):'Presente de hoje já aberto.',amanha?'Amanhã: Dia '+amanha.dia+' ('+(ITENS_SEASON[amanha.moeda]?'':'+')+presenteTxt(amanha.moeda,amanha.quantidade)+'). Libera em '+tempoTxt(season.vira)+'.':'Você abriu todos os presentes da season!',g?g.moeda:'points',true);return;
     }
     if(prox>pr.length){info('<b>Você abriu todos os presentes!</b>','Aguarde a próxima season.','points',true);return}
     var px=pr[prox-1];
-    ac.innerHTML='<button class="btn btn-roxo" type="button" id="br-d-abrir" aria-label="Abrir presente do Dia '+px.dia+', ganha '+premioTxt(px.moeda,px.quantidade)+'">Abrir presente<span class="br-val">'+moedaHtml(px.moeda)+(ITENS_SEASON[px.moeda]?ITENS_SEASON[px.moeda].curto:'+'+curto(px.quantidade))+'</span></button>'+(presErro?'<p class="br-erro"></p>':'');
+    ac.innerHTML='<button class="btn btn-roxo" type="button" id="br-d-abrir" aria-label="Abrir presente do Dia '+px.dia+', ganha '+presenteTxt(px.moeda,px.quantidade)+'">Abrir presente<span class="br-val">'+moedaHtml(px.moeda)+(ITENS_SEASON[px.moeda]?ITENS_SEASON[px.moeda].curto:'+'+curto(px.quantidade))+'</span></button>'+(presErro?'<p class="br-erro"></p>':'');
     if(presErro)ac.querySelector('.br-erro').textContent=presErro;
     var bt=$('br-d-abrir');bt.disabled=presAbrindo;if(presAbrindo)bt.firstChild.textContent='Abrindo… ';bt.onclick=abrirPresente;
   }
