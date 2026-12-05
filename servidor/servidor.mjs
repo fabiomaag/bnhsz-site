@@ -5,7 +5,10 @@
 //  - de minuto em minuto pergunta à Twitch se o BNH está ao vivo
 //  - fica "ouvindo" o chat da live (sem login, só lendo) pra saber quem falou e quem é sub
 //  - de 10 em 10 minutos, se o BNH autorizou, baixa a lista de inscritos (subs)
-//  - recebe da extensão o aviso "estou assistindo" e manda o Supabase somar os Points
+//  - FARM PELA TWITCH: de 5 em 5 minutos, durante a live, pega na Twitch a lista de quem
+//    está no chat da live (mesmo calado) e soma os ganhos de quem tem conta no site
+//  - ainda aceita o aviso da extensão antiga (quem já tem instalada); as duas formas
+//    usam a mesma trava, então ninguém ganha em dobro
 //
 // Variáveis (ficam nos "Secrets" da Fly, nunca no código):
 //  SUPABASE_SECRET       chave secreta do Supabase (sb_secret_...)
@@ -40,6 +43,10 @@ let subs = new Set();        // lista oficial de subs (precisa da autorização 
 let subsAtualizadoEm = 0;
 const ultimoAviso = new Map(); // perfil -> horário (trava rápida antes do banco)
 const cachePerfil = new Map(); // perfil -> { twitch_id, login, nome, em }
+const vistoNoChat = new Map();  // twitch_id -> última vez que apareceu na lista do chat da live
+const contouEm = new Map();     // perfil -> última vez que o tempo contou (chat ou extensão)
+const leituraChat = { ok: null, em: 0, total: 0, comConta: 0, contaram: 0, erro: '' };
+const ESCOPOS = 'channel:read:subscriptions moderator:read:chatters';
 
 // ---------- Twitch: chave do app ----------
 let tokenApp = null, tokenAppExpira = 0;
@@ -169,6 +176,67 @@ function ehSub(twitchId) {
   return !!visto && Date.now() - visto < 12 * 3600 * 1000;
 }
 
+// ---------- farm pela Twitch: quem está no chat da live ----------
+async function listaDoChat() {
+  const a = await chaveBnh();
+  if (!a) throw new Error('o BNH ainda não autorizou');
+  const ids = new Set();
+  let cursor = '';
+  for (let pag = 0; pag < 100; pag++) {
+    const j = await helix('chat/chatters?broadcaster_id=' + a.user_id + '&moderator_id=' + a.user_id + '&first=1000' + (cursor ? '&after=' + cursor : ''), a.access_token);
+    for (const c of j.data || []) ids.add(c.user_id);
+    cursor = j.pagination && j.pagination.cursor;
+    if (!cursor) break;
+  }
+  return ids;
+}
+let farmRodando = false;
+export async function farmarPeloChat(lerLista = listaDoChat) {
+  if (farmRodando || !live.aoVivo || !live.id) return;
+  farmRodando = true;
+  try {
+    const agora = Date.now();
+    let ids = new Set();
+    try {
+      ids = await lerLista();
+      Object.assign(leituraChat, { ok: true, em: agora, total: ids.size, erro: '' });
+    } catch (e) {
+      Object.assign(leituraChat, { ok: false, em: agora, total: 0, erro: e.message });
+      log('erro ao ler quem está no chat:', e.message, /40[13]/.test(e.message) ? '(o BNH precisa autorizar de novo em /api/twitch/autorizar)' : '');
+    }
+    // quem mandou mensagem nos últimos minutos também conta (a lista da Twitch às vezes atrasa)
+    for (const [id, t] of falouEm) if (agora - t < 6 * 60000) ids.add(id);
+    for (const id of ids) vistoNoChat.set(id, agora);
+    if (!ids.size) return;
+    // de quem está no chat, quem tem conta no site?
+    const lista = [...ids].filter((id) => /^\d+$/.test(id));
+    const contas = [];
+    for (let i = 0; i < lista.length; i += 100) {
+      if (TESTE) { contas.push(...lista.slice(i, i + 100).map((t) => ({ id: 'perfil-' + t, twitch_id: t }))); continue; }
+      const r = await rest('perfis?select=id,twitch_id&twitch_id=in.(' + lista.slice(i, i + 100).join(',') + ')');
+      contas.push(...(r || []));
+    }
+    let contaram = 0;
+    const fila = contas.slice();
+    async function trabalhar() {
+      for (let c = fila.shift(); c; c = fila.shift()) {
+        const ant = ultimoAviso.get(c.id) || 0;
+        if (Date.now() - ant < 4.5 * 60000) continue; // já contou agora há pouco (pela extensão, por exemplo)
+        ultimoAviso.set(c.id, Date.now());
+        const falou = (Date.now() - (falouEm.get(c.twitch_id) || 0)) < 5.5 * 60000;
+        try {
+          const r = await registrar(c.id, ehSub(c.twitch_id), falou);
+          if (r) { if (r.contou !== false) contaram++; contouEm.set(c.id, Date.now()); }
+        } catch (e) { ultimoAviso.delete(c.id); log('erro ao registrar (chat):', e.message); }
+      }
+    }
+    await Promise.all(Array.from({ length: 8 }, trabalhar));
+    Object.assign(leituraChat, { comConta: contas.length, contaram });
+    log('farm pela Twitch:', ids.size, 'no chat,', contas.length, 'com conta no site,', contaram, 'contaram');
+  } catch (e) { log('erro no farm pela Twitch:', e.message); }
+  finally { farmRodando = false; }
+}
+
 // ---------- crachá da extensão ----------
 function b64u(buf) { return Buffer.from(buf).toString('base64url'); }
 export function assinar(dados) {
@@ -192,6 +260,15 @@ async function usuarioDoSite(tokenSite) {
   const r = await fetch(SUPABASE_URL + '/auth/v1/user', { headers: { apikey: SUPABASE_PUBLICA, Authorization: 'Bearer ' + tokenSite } });
   if (!r.ok) return null;
   return r.json();
+}
+const cacheUsuario = new Map(); // chave do site -> { u, em } (o site pergunta de minuto em minuto)
+async function usuarioCache(tokenSite) {
+  if (!tokenSite) return null;
+  const c = cacheUsuario.get(tokenSite);
+  if (c && Date.now() - c.em < 60000) return c.u;
+  const u = await usuarioDoSite(tokenSite).catch(() => null);
+  if (u && u.id) cacheUsuario.set(tokenSite, { u, em: Date.now() });
+  return u;
 }
 async function rest(caminho, opcoes = {}) {
   const r = await fetch(SUPABASE_URL + '/rest/v1/' + caminho, {
@@ -291,6 +368,7 @@ async function rotear(req, res) {
     const falou = (Date.now() - (falouEm.get(pf.twitch_id) || 0)) < 5.5 * 60000;
     try {
       const r = await registrar(c.p, ehSub(pf.twitch_id), falou);
+      if (r) contouEm.set(c.p, Date.now());
       return json(res, 200, { ...r, falou });
     } catch (e) {
       ultimoAviso.delete(c.p);
@@ -299,12 +377,32 @@ async function rotear(req, res) {
     }
   }
 
-  // o BNH autoriza o site a ver a lista de subs (uma vez só)
+  // o site pergunta "estou farmando?" (Status do farm e Assista e ganhe)
+  if (p === '/api/meu-farm') {
+    const u = await usuarioCache(bearer(req));
+    if (!u || !u.id) return json(res, 401, { erro: 'Entre no site com a Twitch primeiro.' });
+    const pf = await perfil(u.id).catch(() => null);
+    if (!pf || !pf.twitch_id) return json(res, 404, { erro: 'Conta não encontrada.' });
+    const agora = Date.now();
+    const visto = vistoNoChat.get(pf.twitch_id) || 0;
+    const contou = contouEm.get(u.id) || 0;
+    return json(res, 200, {
+      aoVivo: live.aoVivo,
+      login: pf.login,
+      noChat: live.aoVivo && agora - visto < 7 * 60000,
+      contando: live.aoVivo && agora - contou < 7 * 60000,
+      vistoHaSeg: visto ? Math.round((agora - visto) / 1000) : null,
+      leituraOk: leituraChat.ok !== false,
+      proximaLeituraSeg: leituraChat.em ? Math.max(0, Math.round((leituraChat.em + 5 * 60000 - agora) / 1000)) : null,
+    });
+  }
+
+  // o BNH autoriza o site a ver a lista de subs e quem está no chat (uma vez só)
   if (p === '/api/twitch/autorizar') {
     if (!TWITCH_ID) return html(res, 500, 'Falta configurar', 'O app da Twitch ainda não foi colocado no servidor.');
     const estado = crypto.randomBytes(16).toString('hex');
     estadosOAuth.set(estado, Date.now());
-    const q = new URLSearchParams({ client_id: TWITCH_ID, redirect_uri: SITE + '/api/twitch/retorno', response_type: 'code', scope: 'channel:read:subscriptions', state: estado, force_verify: 'true' });
+    const q = new URLSearchParams({ client_id: TWITCH_ID, redirect_uri: SITE + '/api/twitch/retorno', response_type: 'code', scope: ESCOPOS, state: estado, force_verify: 'true' });
     res.writeHead(302, { Location: 'https://id.twitch.tv/oauth2/authorize?' + q });
     return res.end();
   }
@@ -321,9 +419,9 @@ async function rotear(req, res) {
     const j = await r.json();
     const v = await fetch('https://id.twitch.tv/oauth2/validate', { headers: { Authorization: 'OAuth ' + j.access_token } }).then((x) => x.json());
     if ((v.login || '').toLowerCase() !== CANAL) return html(res, 403, 'Conta errada', 'Só a conta da Twitch do canal ' + CANAL + ' pode autorizar. Saia da Twitch e entre com a conta certa.');
-    salvarAutorizacao({ user_id: v.user_id, login: v.login, access_token: j.access_token, refresh_token: j.refresh_token, expira: Date.now() + j.expires_in * 1000 });
+    salvarAutorizacao({ user_id: v.user_id, login: v.login, access_token: j.access_token, refresh_token: j.refresh_token, expira: Date.now() + j.expires_in * 1000, escopos: v.scopes || [] });
     atualizarSubs();
-    return html(res, 200, 'Pronto!', 'O site agora consegue ver quem é inscrito no canal. Os subs vão ganhar Points em dobro.');
+    return html(res, 200, 'Pronto!', 'O site agora consegue ver quem está no chat da live (para dar os Points) e quem é inscrito (Points em dobro para os subs).');
   }
 
   // painel rápido pro BNH conferir se está tudo ligado
@@ -331,7 +429,9 @@ async function rotear(req, res) {
     const a = lerAutorizacao();
     return json(res, 200, {
       twitch_configurada: !!(TWITCH_ID && TWITCH_SEGREDO), supabase_configurado: !!SUPABASE_SECRET, extensao_configurada: !!EXT_SEGREDO,
-      bnh_autorizou_subs: !!a, chat_conectado: !!ws && ws.readyState === 1, ao_vivo: live.aoVivo,
+      bnh_autorizou_subs: !!a, bnh_autorizou_lista_do_chat: !!(a && (a.escopos || []).includes('moderator:read:chatters')),
+      lista_do_chat: { ok: leituraChat.ok, ha_seg: leituraChat.em ? Math.round((Date.now() - leituraChat.em) / 1000) : null, no_chat: leituraChat.total, com_conta: leituraChat.comConta, contaram: leituraChat.contaram, erro: leituraChat.erro || undefined },
+      chat_conectado: !!ws && ws.readyState === 1, ao_vivo: live.aoVivo,
       subs_na_lista: subs.size, conferido_ha_seg: live.conferidoEm ? Math.round((Date.now() - live.conferidoEm) / 1000) : null,
     });
   }
@@ -347,11 +447,15 @@ export function iniciar() {
   conferirLive(); setInterval(conferirLive, 60000);
   ligarChat();
   setTimeout(atualizarSubs, 15000); setInterval(atualizarSubs, 10 * 60000);
+  setTimeout(farmarPeloChat, 30000); setInterval(farmarPeloChat, 5 * 60000);
   // limpa a memória de vez em quando
   setInterval(() => {
     const limite = Date.now() - 24 * 3600 * 1000;
     for (const [k, v] of falouEm) if (v < limite) falouEm.delete(k);
     for (const [k, v] of ultimoAviso) if (v < limite) ultimoAviso.delete(k);
+    for (const [k, v] of vistoNoChat) if (v < limite) vistoNoChat.delete(k);
+    for (const [k, v] of contouEm) if (v < limite) contouEm.delete(k);
+    for (const [k, v] of cacheUsuario) if (v.em < Date.now() - 120000) cacheUsuario.delete(k);
     for (const [k, v] of estadosOAuth) if (v < Date.now() - 600000) estadosOAuth.delete(k);
   }, 3600 * 1000);
   return { srv, live };
