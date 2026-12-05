@@ -51,8 +51,6 @@ body{background:var(--fundo)}
 .principal .recomp .hero-bg,.principal .recomp .grid-lines,.principal .recomp .faixas{display:none}
 .principal .recomp{background:radial-gradient(ellipse 70% 40% at 80% 0,rgba(135,0,255,.16),transparent 70%)}
 .principal #parceiros{background:radial-gradient(ellipse 70% 55% at 50% 58%,rgba(135,0,255,.14),transparent 70%)}
-.principal .sobre{grid-template-columns:minmax(0,300px) 1fr;gap:34px}
-@media (max-width:1380px){.principal .sobre{grid-template-columns:1fr}.principal .sobre img{max-width:280px}}
 .principal .passos{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 
 /* página inicial: por enquanto, só o espaço reservado */

@@ -7,11 +7,11 @@ juntando as partes abaixo com `node montar.mjs` (o Dockerfile faz isso sozinho n
 ## Onde fica cada coisa
 
 - `pagina.html`: o HTML (topo com logo, menu lateral, caixa do meio `main.principal` com a
-  página inicial `#inicio` e as páginas `#recompensas`, `#loja`, `#baus`, `#rankings`, `#parceiros`, `#sobre`..., e os 4 painéis `aside.direita`).
+  página inicial `#inicio` e as páginas `#recompensas`, `#loja`, `#baus`, `#rankings`, `#parceiros`..., e os 4 painéis `aside.direita`).
   Cada aba do menu abre uma página (`section.pagina`); a página inicial por enquanto só tem o espaço reservado.
   As marcações `<!--@incluir ...-->` puxam o CSS e o JS; procure a seção pelo `id`.
 - `css/` (todos os arquivos viram um único `<style>`, em ordem alfabética; a ordem importa):
-  `00-fontes-cores-e-base` (fontes, cores `--roxo` etc.), `01-pagina-inicial` (header, hero, Parceiros, Quem é o BNH, Guias, rodapé),
+  `00-fontes-cores-e-base` (fontes, cores `--roxo` etc.), `01-pagina-inicial` (header, hero, Parceiros, Guias, rodapé; "Quem é o BNH" foi tirada em 05/12),
   `02-menu-lateral`, `03-login-minha-conta`, `04-level-hunts-leveling`, `05-rankings`, `06-loja-leveling-e-baus-da-loja`
   (+ imagens dos baús/chaves), `07-pagina-baus`, `09-foto-resgate-admin`,
   `10-moedas` (Points, Rubini, Cash, ícones dos cartões), `11-extensao-assista-e-ganhe`, `12-mapa-dos-monstros`,
