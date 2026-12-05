@@ -55,8 +55,39 @@
     rk.aba=b.dataset.rk;[].forEach.call(document.querySelectorAll('[data-rk]'),function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')});rkDesenhar();
   })});
   window.addEventListener('hashchange',rkCarregar);
-  window.bnhRankingsConta=function(logado){if(rk.logado!==logado){rk.logado=logado;rk.dados=null}rkCarregar()};
-  rkCarregar();
+  // painel "Top 5" da coluna da direita: os 5 primeiros do ranking escolhido (Nível, Horas ou Points)
+  var bxrk={dados:null,aba:'nivel',carregando:false};
+  function bxrkDesenhar(){
+    var lista=$('bx-rank-lista'),msg=$('bx-rank-msg');if(!lista)return;
+    if(!bxrk.dados){lista.innerHTML='';return}
+    var l=((bxrk.dados[bxrk.aba]||{}).lista||[]).slice(0,5),h='',desenhar=[];
+    l.forEach(function(x){
+      var of=rkOutfit(x),val;
+      if(bxrk.aba==='nivel')val='Lv '+rkFmt(x.level);
+      else if(bxrk.aba==='horas')val=rkHoras(x.valor);
+      else val='<span class="rc pc" aria-hidden="true"></span>'+rkFmt(x.valor);
+      var url=x.foto&&/^https:\/\//.test(x.foto)?x.foto:'';
+      var av=of?'<canvas class="bx-rank-av" width="40" height="40" data-bxrk-of="'+(desenhar.push(of)-1)+'" role="img" aria-label="Outfit de '+rkEsc(x.nome)+'"></canvas>':(url?'<img class="bx-rank-av" src="'+rkEsc(url)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<span class="bx-rank-av" aria-hidden="true">'+rkEsc((x.nome||'?').charAt(0).toUpperCase())+'</span>');
+      h+='<li class="p'+x.posicao+(x.eu?' eu':'')+'"><span class="bx-rank-n">'+x.posicao+'</span>'+av+'<span class="bx-rank-nome">'+rkEsc(x.nome)+'</span><span class="bx-rank-val">'+val+'</span></li>';
+    });
+    lista.innerHTML=h;
+    msg.textContent=l.length?'':'Ninguém entrou nesse ranking ainda. Assista a próxima live pra ser o primeiro!';
+    [].forEach.call(lista.querySelectorAll('[data-bxrk-of]'),function(cv){ofDesenhar(cv,Object.assign({centrar:true},desenhar[+cv.dataset.bxrkOf]))});
+  }
+  function bxrkCarregar(){
+    if(bxrk.carregando||!$('bx-rank-lista'))return;
+    bxrk.carregando=true;
+    sb.rpc('rankings',{p_limite:5}).then(function(r){
+      bxrk.carregando=false;
+      if(r.error||!r.data){if(!bxrk.dados)$('bx-rank-msg').textContent='O ranking ainda está sendo preparado.';return}
+      bxrk.dados=r.data;bxrkDesenhar();
+    },function(){bxrk.carregando=false;if(!bxrk.dados)$('bx-rank-msg').textContent='Não deu pra carregar o ranking agora.'});
+  }
+  [].forEach.call(document.querySelectorAll('[data-bxrk]'),function(b){b.addEventListener('click',function(){
+    bxrk.aba=b.dataset.bxrk;[].forEach.call(document.querySelectorAll('[data-bxrk]'),function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')});bxrkDesenhar();
+  })});
+  window.bnhRankingsConta=function(logado){if(rk.logado!==logado){rk.logado=logado;rk.dados=null;bxrkCarregar()}rkCarregar()};
+  rkCarregar();bxrkCarregar();
 
   sb.auth.onAuthStateChange(function(evento,sessao){
     setTimeout(function(){
