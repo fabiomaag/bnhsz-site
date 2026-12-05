@@ -53,7 +53,10 @@ body{background:var(--fundo)}
 .principal #parceiros{background:radial-gradient(ellipse 70% 55% at 50% 58%,rgba(135,0,255,.14),transparent 70%)}
 .principal .passos{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 
-/* página inicial: por enquanto, só o espaço reservado */
+/* página inicial: Assista a live (player da Twitch) */
+.ini-dica{margin-top:14px;text-align:center;color:var(--texto-suave);font-size:13px}
+.ini-dica a{color:var(--magenta,#c13cff)}
+.player .fallback .btn{margin-top:12px}
 .ini-vazio{display:grid;place-items:center;min-height:340px;padding:30px;border:1px dashed rgba(193,60,255,.35);background:repeating-linear-gradient(135deg,rgba(135,0,255,.035) 0 14px,transparent 14px 28px);text-align:center}
 .ini-vazio p{color:var(--texto-suave);font-size:14px;max-width:340px}
 
