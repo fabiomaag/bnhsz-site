@@ -6,10 +6,9 @@ juntando as partes abaixo com `node montar.mjs` (o Dockerfile faz isso sozinho n
 
 ## Onde fica cada coisa
 
-- `pagina.html`: o HTML (topo com logo + painel, Últimas atualizações, menu lateral, caixa do meio `main.principal` com a
+- `pagina.html`: o HTML (topo com logo, menu lateral, caixa do meio `main.principal` com a
   página inicial `#inicio` e as páginas `#recompensas`, `#loja`, `#baus`, `#rankings`, `#parceiros`, `#sobre`..., e os 4 painéis `aside.direita`).
   Cada aba do menu abre uma página (`section.pagina`); a página inicial por enquanto só tem o espaço reservado.
-  Novidades: escreva `<li><time>DD/MM</time><b>[Assunto]</b><span>texto</span></li>` dentro de `<ul id="nv-lista">` (aparecem as 5 primeiras).
   As marcações `<!--@incluir ...-->` puxam o CSS e o JS; procure a seção pelo `id`.
 - `css/` (todos os arquivos viram um único `<style>`, em ordem alfabética; a ordem importa):
   `00-fontes-cores-e-base` (fontes, cores `--roxo` etc.), `01-pagina-inicial` (header, hero, Parceiros, Quem é o BNH, Guias, rodapé),
@@ -17,7 +16,7 @@ juntando as partes abaixo com `node montar.mjs` (o Dockerfile faz isso sozinho n
   (+ imagens dos baús/chaves), `07-pagina-baus`, `09-foto-resgate-admin`,
   `10-moedas` (Points, Rubini, Cash, ícones dos cartões), `11-extensao-assista-e-ganhe`, `12-mapa-dos-monstros`,
   `13-barra-de-cima-e-calendario`, `14-loja`, `15-set-outfit`, `16-logo-animada`,
-  `17-layout-tres-colunas` (layout de 05/12: fundo com a arte, logo centralizado, coluna do meio com painel de cima + Últimas atualizações + página,
+  `17-layout-tres-colunas` (layout de 05/12: fundo com a arte, logo centralizado, coluna do meio com painel de cima + página; "Últimas atualizações" foi tirada em 05/12,
   3 colunas: menu | caixa do meio | 4 painéis da direita; vem por último e vale sobre os outros).
 - `js/principal/`: o script principal (login Supabase e quase tudo que depende da conta). É **uma função só**
   `(function(){ ... })();` cortada em pedaços: `01-login` abre a função e `19-rankings-e-inicio` fecha.

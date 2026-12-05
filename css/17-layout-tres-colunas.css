@@ -1,8 +1,8 @@
-/* ===== Layout novo (05/12): logo no topo, painel pequeno, últimas atualizações e 3 colunas
+/* ===== Layout novo (05/12): logo no topo, painel pequeno e 3 colunas
    (menu à esquerda, página no meio, 4 painéis à direita). Vem por último pra valer sobre o resto. ===== */
 :root{
   --painel:#1a0f22; --painel-2:#21122c; --painel-borda:#3a2150; --painel-cab:#2a1238;
-  --col-esq:232px; --col-dir:252px; --gap:18px; --max-site:1300px;
+  --col-esq:232px; --col-dir:252px; --gap:18px; --max-site:1440px;
 }
 
 /* fundo do site inteiro: a arte do BNH, escurecida e parada atrás de tudo */
@@ -32,29 +32,11 @@ body{background:var(--fundo)}
 .centro .br-div{height:20px;margin:0 2px}
 .centro .br-entrar{padding:0 16px;font-size:12px}
 
-/* caixa compacta de últimas atualizações */
-.novidades{position:relative;margin:0;padding:0;background:rgba(26,15,34,.94);border:1px solid var(--painel-borda);box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.nv-tit{justify-content:flex-start!important}
-.nv-tit svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--magenta-brilho);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.nv-lista{list-style:none;margin:0;padding:0}
-.nv-lista li{position:relative;display:flex;align-items:center;gap:12px;padding:8px 34px 8px 14px;font-size:12.5px;color:var(--texto-suave);min-width:0;border-top:1px solid rgba(58,33,80,.7);transition:background .2s}
-.nv-lista li:first-child{border-top:0}
-.nv-lista li:hover{background:rgba(135,0,255,.08)}
-.nv-lista li::before{content:"";flex:none;width:7px;height:7px;background:var(--magenta);transform:rotate(45deg);box-shadow:0 0 6px rgba(193,60,255,.8)}
-.nv-lista li::after{content:"";position:absolute;right:14px;top:50%;width:6px;height:6px;border-right:2px solid var(--texto-suave);border-top:2px solid var(--texto-suave);transform:translateY(-50%) rotate(45deg);opacity:.7}
-.nv-lista li:nth-child(n+6){display:none}
-.nv-lista time{flex:none;width:44px;font:700 11.5px var(--f-texto);color:var(--texto-suave)}
-.nv-lista b{flex:none;font-weight:800;color:#fff}
-.nv-lista span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d9cbe3}
-.nv-lista:empty{display:none}
-.nv-vazio{padding:12px 16px;font-size:13px;color:var(--texto-suave)}
-.nv-lista:not(:empty)~.nv-vazio{display:none}
-
 /* as 3 colunas */
 .site{position:relative;max-width:var(--max-site);margin:26px auto 0;padding:0 20px;display:grid;grid-template-columns:var(--col-esq) minmax(0,1fr) var(--col-dir);gap:var(--gap);align-items:start}
 .site>.lat-fundo{grid-column:auto}
 
-/* coluna do meio: Últimas atualizações em cima, a página embaixo (mesma largura) */
+/* coluna do meio: painel de cima e, embaixo, a página */
 .centro{min-width:0;display:flex;flex-direction:column;gap:16px}
 .centro>.principal{flex:1}
 /* página do meio: uma caixa roxo-escura */
@@ -193,8 +175,6 @@ footer .foot{max-width:none;padding:26px 28px;background:rgba(26,15,34,.88);bord
 }
 @media (max-width:640px){
   .direita{grid-template-columns:1fr}
-  .nv-lista li{flex-wrap:wrap;gap:2px 10px}
-  .nv-lista span{flex-basis:100%;white-space:normal;padding-left:19px}
   .principal .wrap{padding:0 16px}
   .principal section.bloco,.principal>section.pagina,.principal #minha-conta{padding:28px 0 34px}
   .ini-vazio{min-height:220px}
