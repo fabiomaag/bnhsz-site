@@ -11,7 +11,6 @@
 .lat-item .lat-ico{width:24px;height:24px;filter:drop-shadow(0 0 6px rgba(40,150,255,.5))}
 .lat-item .lat-gif{flex:none;object-fit:contain;filter:drop-shadow(0 0 5px rgba(40,120,255,.45))}
 .lat-item .lat-pixel{image-rendering:pixelated;filter:drop-shadow(0 0 5px rgba(193,60,255,.55))}
-.lat-item .lat-bnh{border-radius:50%;filter:drop-shadow(0 0 5px rgba(193,60,255,.6))}
 .lat-item svg.i{box-sizing:content-box;padding:2px;width:20px;height:20px;flex:none;fill:none;stroke:var(--magenta-brilho);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
 .lat-item:hover{background:rgba(135,0,255,.12)}
 .lat-item .seta{margin-left:auto;width:9px;height:9px;border-right:2px solid var(--texto-suave);border-bottom:2px solid var(--texto-suave);transform:rotate(45deg) translate(-2px,-2px);transition:transform .25s}

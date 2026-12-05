@@ -130,28 +130,6 @@ a.card{display:block;color:inherit;text-decoration:none}.card:hover{transform:tr
 .janela .mc-msg.ct-ok{color:#3ee6a0;font-size:13px;font-weight:700;min-height:1em;margin-top:10px}
 .parc-aviso{margin-top:22px}
 @media (max-width:900px){.parc-grid{grid-template-columns:1fr}.parc{padding:24px 20px}.parc-logo{margin:-24px -20px 0;height:130px}.parc-logo img{height:96px}.parc h3{font-size:38px}.parc .btn{align-self:stretch;justify-content:center}}
-/* sobre */
-/* fundo do Quem é o BNH: só os elementos de fundo do wallpaper (sem o personagem), fundo/sobre-fundo.webp */
-#sobre{overflow:hidden;background:
-  url(fundo/sobre-faixa-cima.webp) left top/clamp(70px,8%,180px) auto no-repeat,
-  url(fundo/sobre-faixa-baixo.webp) left bottom/clamp(170px,24%,520px) auto no-repeat,
-  url(fundo/sobre-manchas.webp) right center/clamp(130px,21%,460px) auto no-repeat,
-  #140c18 url(fundo/sobre-textura.webp) center/cover no-repeat}
-#sobre::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#140c18 0,rgba(20,12,24,0) 9%,rgba(20,12,24,0) 91%,#140c18 100%)}
-#sobre>.wrap{position:relative}
-@media (max-width:900px){#sobre::before{background:linear-gradient(180deg,#140c18 0,rgba(20,12,24,0) 5%,rgba(20,12,24,.35) 30%,rgba(20,12,24,.35) 75%,rgba(20,12,24,0) 95%,#140c18 100%)}}
-.sobre{display:grid;grid-template-columns:360px 1fr;gap:48px;align-items:center}
-.sobre img{border:1px solid var(--roxo-sombra);box-shadow:0 0 60px rgba(135,0,255,.25)}
-.sobre p{color:var(--texto-suave);font-size:17px;margin-top:16px;max-width:560px}
-.redes{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
-.sobre{align-items:start}
-.sobre .faq{margin-top:28px;max-width:560px;padding:22px 24px;background:linear-gradient(135deg,rgba(135,0,255,.16),rgba(193,60,255,.06));border:1px solid var(--roxo-sombra);border-left:4px solid var(--magenta);box-shadow:0 0 40px rgba(135,0,255,.18)}
-.sobre .faq h3{font-family:var(--f-titulo);text-transform:uppercase;font-weight:400;font-size:26px;letter-spacing:.02em;color:var(--branco);line-height:1}
-.sobre .faq-item{margin-top:16px}
-.sobre .faq-item+.faq-item{padding-top:16px;border-top:1px solid rgba(135,0,255,.25)}
-.sobre .faq .faq-q{margin-top:0;color:var(--magenta-brilho);font-weight:700;font-size:17px}
-.sobre .faq .faq-r{margin-top:4px;color:var(--branco);font-size:16px}
-.sobre .sobre-fim{margin-top:24px;color:var(--branco);font-weight:600}
 
 /* footer */
 footer{border-top:1px solid var(--roxo-sombra);padding:48px 0 40px;margin-top:40px}
@@ -188,12 +166,11 @@ body.leve .rev{opacity:1;transform:none}
 
 @media (max-width:900px){
   .nav>.btn{display:none}
-  .live-grid,.sobre,.parceiro{grid-template-columns:1fr}
+  .live-grid,.parceiro{grid-template-columns:1fr}
   .passos{grid-template-columns:1fr}
   .hero{min-height:560px}
   .hero-bg{aspect-ratio:auto;height:760px;background-position:40% top}
   .hero-bg::after{background:linear-gradient(180deg,var(--fundo) 0%,rgba(20,12,24,.55) 12%,rgba(20,12,24,.6) 55%,var(--fundo) 100%)}
-  .sobre img{max-width:300px}
   .faixas{display:none}
 }
 
