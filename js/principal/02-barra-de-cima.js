@@ -1,15 +1,28 @@
-  // ===== barra fixa do canto superior direito =====
+  // ===== painel de cima (logo abaixo do logo; no celular e tablet fica no cabeçalho) =====
   var barra=$('barra'),brNav=document.querySelector('header .nav'),brMenu=document.querySelector('.menu-btn'),brMq=window.matchMedia('(max-width:1023px)');
   var brAtalhos=$('br-atalhos'),brFaixa=document.createElement('div'),brMqP=window.matchMedia('(max-width:560px)');brFaixa.className='br-faixa';brNav.insertAdjacentElement('afterend',brFaixa);
   var brLv=$('br-lv');var brNf=$('br-nofarm');function posAtalhos(){if(brMqP.matches){if(brAtalhos.parentNode!==brFaixa)brFaixa.appendChild(brAtalhos);if(brNf.parentNode!==brFaixa)brFaixa.appendChild(brNf);if(brLv.parentNode!==brAtalhos)brAtalhos.appendChild(brLv)}else{if(brNf.parentNode!==barra)barra.insertBefore(brNf,barra.firstChild);if(brAtalhos.parentNode!==barra)barra.insertBefore(brAtalhos,brNf.nextSibling);if(brLv.parentNode!==barra.querySelector('.br-dentro'))barra.querySelector('.br-dentro').insertBefore(brLv,barra.querySelector('.br-foto'))}}
   posAtalhos();brMqP.addEventListener?brMqP.addEventListener('change',posAtalhos):brMqP.addListener(posAtalhos);
-  function posBarra(){if(brMq.matches){if(barra.parentNode!==brNav)brNav.insertBefore(barra,brMenu)}else if(barra.parentNode!==document.body)document.body.insertBefore(barra,document.querySelector('header'))}
+  function posBarra(){if(brMq.matches){if(barra.parentNode!==brNav)brNav.insertBefore(barra,brMenu)}else{var topo=document.querySelector('.topo');if(barra.parentNode!==topo)topo.appendChild(barra)}}
   if(brMq.addEventListener)brMq.addEventListener('change',posBarra);else brMq.addListener(posBarra);posBarra();
   var brCal=$('br-cal'),brPop=$('br-pop');
   (function(){
     var el=$('br-live'),txt=$('br-live-txt');
+    var bx=$('bx-live');
+    // painel "Status da live" da coluna da direita (usa a mesma conferência da barra)
+    function bxLive(j){
+      if(!bx)return;var on=!!(j&&j.aoVivo),img=$('bx-live-img');
+      bx.classList.remove('conferindo');bx.classList.toggle('on',on);
+      $('bx-live-estado').textContent=on?'Ao vivo':'Offline';
+      $('bx-live-tit2').textContent=on?(j.titulo||'O BNH está ao vivo agora!'):'O BNH não está ao vivo agora.';
+      var info='';if(on&&j.inicio){var min=Math.max(0,Math.round((Date.now()-new Date(j.inicio).getTime())/60000)),h=Math.floor(min/60),m=min%60;info='No ar há '+(h?h+'h'+(m<10?'0':'')+m:m+' min')}
+      $('bx-live-info').textContent=on?info:'Siga o canal pra saber quando a live começar.';
+      $('bx-live-btn-txt').textContent=on?'Assistir agora':'Seguir na Twitch';
+      if(on){img.onerror=function(){img.hidden=true};img.src='https://static-cdn.jtvnw.net/previews-ttv/live_user_bnhsz-640x360.jpg?t='+Math.floor(Date.now()/60000);img.hidden=false}else{img.hidden=true;img.removeAttribute('src')}
+    }
+    if(bx)bx.classList.add('conferindo');
     function poe(on){window.bnhLiveOn=on;if(window.bnhStatus)window.bnhStatus();el.classList.toggle('on',on);txt.textContent=on?'on':'off';el.title=on?'Live on: assistir agora na Twitch':'Live off: abrir o canal na Twitch'}
-    function confere(){fetch('/api/status',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){poe(!!j.aoVivo)}).catch(function(){if(window.bnhLiveOn===undefined){window.bnhLiveOn=null;if(window.bnhStatus)window.bnhStatus()}})}
+    function confere(){fetch('/api/status',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){poe(!!j.aoVivo);bxLive(j)}).catch(function(){if(window.bnhLiveOn===undefined){window.bnhLiveOn=null;if(window.bnhStatus)window.bnhStatus();if(bx){bx.classList.remove('conferindo');$('bx-live-estado').textContent='Sem sinal';$('bx-live-tit2').textContent='Não deu pra conferir a live agora.';$('bx-live-btn-txt').textContent='Abrir na Twitch'}}})}
     confere();setInterval(confere,60000);
   })();
   var brFarm=$('br-farm'),brFarmPop=$('br-farm-pop');
@@ -33,7 +46,26 @@
   function mostrarErro(t){erro.textContent=t;erro.hidden=!t}
 
   // "Minha conta" funciona como uma página separada
-  function rota(){var on=location.hash==='#minha-conta',ad=location.hash==='#admin-resgates';var antes=document.body.classList.contains('pagina-extra');var pg=document.querySelector('main>section.pagina'+(/^#[a-z-]+$/.test(location.hash)?location.hash:'#__'));document.querySelectorAll('main>section.pagina.ativa').forEach(function(x){x.classList.remove('ativa')});if(pg)pg.classList.add('ativa');document.body.classList.toggle('pagina-extra',!!pg);if(pg)window.scrollTo(0,0);document.body.classList.toggle('pagina-conta',on);document.body.classList.toggle('pagina-admin',ad);if(on||ad)window.scrollTo(0,0);if(ad&&window.bnhAbrirAdmin)window.bnhAbrirAdmin();if(antes&&!pg&&!on&&!ad&&/^#[a-z-]+$/.test(location.hash)){var alvo=document.querySelector(location.hash);if(alvo)alvo.scrollIntoView()}}
+  function rota(){
+    var h=/^#[a-z][a-z0-9-]*$/.test(location.hash)?location.hash:'';
+    var on=h==='#minha-conta',ad=h==='#admin-resgates';
+    var pg=h?document.querySelector('main>section.pagina'+h):null,alvo=null;
+    // um pedaço de dentro de uma página (ex.: #extensao no Assista e ganhe) abre a página dele
+    if(h&&!pg&&!on&&!ad){alvo=document.querySelector(h);pg=alvo&&alvo.closest?alvo.closest('main>section.pagina'):null;if(!pg)alvo=null}
+    document.querySelectorAll('main>section.pagina.ativa').forEach(function(x){x.classList.remove('ativa')});if(pg)pg.classList.add('ativa');
+    document.body.classList.toggle('pagina-extra',!!pg);document.body.classList.toggle('pagina-conta',on);document.body.classList.toggle('pagina-admin',ad);
+    // marca no menu da esquerda a aba aberta (os guias de PvP e PvE ficam dentro de Guias)
+    var aba=pg?pg.id:'';if(/^pv[pe]/.test(aba))aba='guias';
+    document.querySelectorAll('.lat-nav [data-sec]').forEach(function(i){i.classList.toggle('ativo',i.getAttribute('data-sec')===aba)});
+    if(ad&&window.bnhAbrirAdmin)window.bnhAbrirAdmin();
+    if(alvo){setTimeout(function(){alvo.scrollIntoView({block:'start'})},30);return}
+    // leva pro começo da caixa do meio (sem pular pro topo se ela já está na tela)
+    if(!rota.feita){rota.feita=true;if(!pg&&!on&&!ad)return}
+    var cx=document.querySelector('main.principal');if(!cx)return;
+    var cab=brMq.matches?(document.querySelector('header')||{offsetHeight:0}).offsetHeight:0;
+    var y=cx.getBoundingClientRect().top+window.pageYOffset-cab-12;
+    if(brMq.matches||window.pageYOffset>y)window.scrollTo(0,Math.max(0,y));
+  }
   window.addEventListener('hashchange',rota);rota();
 
   var configurado=/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(SUPABASE_URL)&&SUPABASE_KEY.indexOf('COLE_')!==0;
@@ -67,7 +99,7 @@
   $('sair').addEventListener('click',sair);$('br-sair').addEventListener('click',sair);
 
   function mostrarDeslogado(){
-    dentro.hidden=true;fora.hidden=false;setTimeout(desenharLoja);barra.querySelector('.br-dentro').hidden=true;barra.querySelector('.br-fora').hidden=false;mcDentro.hidden=true;mcFora.hidden=false;$('lv-fora').hidden=false;$('lv-dentro').hidden=true;$('br-lv').hidden=true;meusBoosts={};meuInventario={};desenharInventario();setTimeout(desenharBoosts);usuario=null;ultimaContagem=null;setTimeout(desenharStatus);$('mc-tempo').hidden=true;setTimeout(desenharExt);$('mc-foto-msg').textContent='';admin=false;$('lat-admin').hidden=true;minhaExp=0;minhaHunt=1;desenharLevel();desenharHunts();outfitSair();$('ad-aviso').textContent='Entre com a conta da Twitch do BNH pra ver os pedidos.';$('ad-aviso').hidden=false;$('ad-painel').hidden=true;
+    dentro.hidden=true;fora.hidden=false;setTimeout(desenharLoja);barra.querySelector('.br-dentro').hidden=true;barra.querySelector('.br-fora').hidden=false;mcDentro.hidden=true;mcFora.hidden=false;$('lv-fora').hidden=false;$('lv-dentro').hidden=true;$('br-lv').hidden=true;$('bx-hunt-fora').hidden=false;$('bx-hunt-dentro').hidden=true;meusBoosts={};meuInventario={};desenharInventario();setTimeout(desenharBoosts);usuario=null;ultimaContagem=null;setTimeout(desenharStatus);$('mc-tempo').hidden=true;setTimeout(desenharExt);$('mc-foto-msg').textContent='';admin=false;$('lat-admin').hidden=true;minhaExp=0;minhaHunt=1;desenharLevel();desenharHunts();outfitSair();$('ad-aviso').textContent='Entre com a conta da Twitch do BNH pra ver os pedidos.';$('ad-aviso').hidden=false;$('ad-painel').hidden=true;
     botoesEntrar.forEach(function(b){b.disabled=false});
     if(window.bnhDiaria)window.bnhDiaria();
   }

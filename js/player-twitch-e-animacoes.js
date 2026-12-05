@@ -28,12 +28,7 @@
       else{var d=document.querySelector(destino);if(d)d.scrollIntoView({behavior:'smooth',block:'start'})}
     }
   })});
-  // marcar no menu a parte do site que está na tela
-  var itens=lat.querySelectorAll('[data-sec]');
-  if('IntersectionObserver' in window){
-    var vis=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var id=e.target.id;itens.forEach(function(i){i.classList.toggle('ativo',i.getAttribute('data-sec')===id)})}})},{rootMargin:'-45% 0px -50% 0px'});
-    itens.forEach(function(i){var s=document.getElementById(i.getAttribute('data-sec'));if(s)vis.observe(s)});
-  }
+  // a aba aberta fica marcada no menu pela função rota (js/principal/02-barra-de-cima.js)
   // modo leve
   var t=document.getElementById('leve'),k='bnh-leve';
   function set(v){document.body.classList.toggle('leve',v);document.querySelectorAll('img.logo-anim').forEach(function(im){if(!im.dataset.anim)im.dataset.anim=im.getAttribute('src');im.src=v?im.dataset.parada:im.dataset.anim});t.setAttribute('aria-pressed',v);t.textContent=v?'Ativar animações':'Pausar animações (modo leve)';try{localStorage.setItem(k,v?'1':'0')}catch(e){}}
