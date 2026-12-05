@@ -14,7 +14,6 @@
       if(!bx)return;var on=!!(j&&j.aoVivo),img=$('bx-live-img');
       bx.classList.remove('conferindo');bx.classList.toggle('on',on);
       $('bx-live-estado').textContent=on?'Ao vivo':'Offline';
-      $('bx-live-tit2').textContent=on?(j.titulo||'O BNH está ao vivo agora!'):'O BNH não está ao vivo agora.';
       var info='';if(on&&j.inicio){var min=Math.max(0,Math.round((Date.now()-new Date(j.inicio).getTime())/60000)),h=Math.floor(min/60),m=min%60;info='No ar há '+(h?h+'h'+(m<10?'0':'')+m:m+' min')}
       $('bx-live-info').textContent=on?info:'Siga o canal pra saber quando a live começar.';
       $('bx-live-btn-txt').textContent=on?'Assistir agora':'Seguir na Twitch';
@@ -22,7 +21,7 @@
     }
     if(bx)bx.classList.add('conferindo');
     function poe(on){window.bnhLiveOn=on;if(window.bnhStatus)window.bnhStatus();el.classList.toggle('on',on);txt.textContent=on?'on':'off';el.title=on?'Live on: assistir agora na Twitch':'Live off: abrir o canal na Twitch'}
-    function confere(){fetch('/api/status',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){poe(!!j.aoVivo);bxLive(j)}).catch(function(){if(window.bnhLiveOn===undefined){window.bnhLiveOn=null;if(window.bnhStatus)window.bnhStatus();if(bx){bx.classList.remove('conferindo');$('bx-live-estado').textContent='Sem sinal';$('bx-live-tit2').textContent='Não deu pra conferir a live agora.';$('bx-live-btn-txt').textContent='Abrir na Twitch'}}})}
+    function confere(){fetch('/api/status',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){poe(!!j.aoVivo);bxLive(j)}).catch(function(){if(window.bnhLiveOn===undefined){window.bnhLiveOn=null;if(window.bnhStatus)window.bnhStatus();if(bx){bx.classList.remove('conferindo');$('bx-live-estado').textContent='Sem sinal';$('bx-live-info').textContent='Não deu pra conferir a live agora.';$('bx-live-btn-txt').textContent='Abrir na Twitch'}}})}
     confere();setInterval(confere,60000);
   })();
   function popCal(abrir){brPop.hidden=!abrir;brCal.setAttribute('aria-expanded',abrir?'true':'false');if(abrir&&window.bnhDiaria)window.bnhDiaria()}
@@ -92,7 +91,7 @@
   $('sair').addEventListener('click',sair);$('br-sair').addEventListener('click',sair);
 
   function mostrarDeslogado(){
-    dentro.hidden=true;fora.hidden=false;setTimeout(desenharLoja);barra.querySelector('.br-dentro').hidden=true;barra.querySelector('.br-fora').hidden=false;mcDentro.hidden=true;mcFora.hidden=false;$('lv-fora').hidden=false;$('lv-dentro').hidden=true;$('br-lv').hidden=true;$('bx-hunt-fora').hidden=false;$('bx-hunt-dentro').hidden=true;meusBoosts={};meuInventario={};desenharInventario();setTimeout(desenharBoosts);usuario=null;ultimaContagem=null;setTimeout(desenharStatus);$('mc-tempo').hidden=true;setTimeout(desenharExt);$('mc-foto-msg').textContent='';admin=false;$('lat-admin').hidden=true;minhaExp=0;minhaHunt=1;desenharLevel();desenharHunts();outfitSair();$('ad-aviso').textContent='Entre com a conta da Twitch do BNH pra ver os pedidos.';$('ad-aviso').hidden=false;$('ad-painel').hidden=true;
+    dentro.hidden=true;fora.hidden=false;setTimeout(desenharLoja);barra.querySelector('.br-dentro').hidden=true;barra.querySelector('.br-fora').hidden=false;mcDentro.hidden=true;mcFora.hidden=false;$('lv-fora').hidden=false;$('lv-dentro').hidden=true;$('br-lv').hidden=true;meusBoosts={};meuInventario={};desenharInventario();setTimeout(desenharBoosts);usuario=null;ultimaContagem=null;setTimeout(desenharStatus);$('mc-tempo').hidden=true;setTimeout(desenharExt);$('mc-foto-msg').textContent='';admin=false;$('lat-admin').hidden=true;minhaExp=0;minhaHunt=1;desenharLevel();desenharHunts();outfitSair();$('ad-aviso').textContent='Entre com a conta da Twitch do BNH pra ver os pedidos.';$('ad-aviso').hidden=false;$('ad-painel').hidden=true;
     botoesEntrar.forEach(function(b){b.disabled=false});
     if(window.bnhDiaria)window.bnhDiaria();
   }

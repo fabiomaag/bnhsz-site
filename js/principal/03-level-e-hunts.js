@@ -13,7 +13,7 @@
   function sprite(n){return 'mapa/sprites/'+n+'.gif'}
   function desenharHunts(){
     var lv=levelDaExp(minhaExp),at=huntAtual();
-    $('mc-hunt-img').src=sprite(at.sprites.split(',')[0]);bxHunt(at,lv);$('mc-hunt-nome').textContent=at.nome;$('lv-hb-atual').textContent=at.nome;$('lv-hb-img').src=sprite(at.sprites.split(',')[0]);
+    $('mc-hunt-img').src=sprite(at.sprites.split(',')[0]);$('mc-hunt-nome').textContent=at.nome;$('lv-hb-atual').textContent=at.nome;$('lv-hb-img').src=sprite(at.sprites.split(',')[0]);
     var box=$('mc-hunts-lista');box.textContent='';var faixas={},ordem=[];
     hunts.forEach(function(h){if(!faixas[h.faixa]){faixas[h.faixa]=[];ordem.push(h.faixa)}faixas[h.faixa].push(h)});
     ordem.forEach(function(f){
@@ -31,13 +31,6 @@
       });
       sec.appendChild(l);box.appendChild(sec);
     });
-  }
-  // painel "Hunt atual" da coluna da direita: mostra a hunt escolhida no Leveling
-  function bxHunt(at,lv){
-    var cena=$('bx-hunt-sprites');if(!cena)return;cena.textContent='';
-    at.sprites.split(',').slice(0,4).forEach(function(n){var im=document.createElement('img');im.src=sprite(n);im.alt='';im.width=64;im.height=64;cena.appendChild(im)});
-    $('bx-hunt-nome').textContent=at.nome;$('bx-hunt-lv').textContent='Seu level: '+lv+' · '+at.faixa;
-    $('bx-hunt-exp').textContent='+'+fmt(at.exp_bloco);$('bx-hunt-cash').textContent='+'+fmt(at.cash_bloco);
   }
   function escolherHunt(h){
     if(!usuario||escolhendo)return;var msg=$('mc-hunts-msg');
@@ -63,7 +56,7 @@
   function mostrarLogado(sessao){
     var u=sessao.user,md=u.user_metadata||{};usuario=u;$('mc-foto-msg').textContent='';
     preencher(md.nickname||md.slug||md.name||'viewer',md.name||'',md.avatar_url||md.picture||'',0,0);
-    fora.hidden=true;dentro.hidden=false;barra.querySelector('.br-fora').hidden=true;barra.querySelector('.br-dentro').hidden=false;mcFora.hidden=true;mcDentro.hidden=false;$('lv-fora').hidden=true;$('lv-dentro').hidden=false;$('br-lv').hidden=false;$('bx-hunt-fora').hidden=true;$('bx-hunt-dentro').hidden=false;
+    fora.hidden=true;dentro.hidden=false;barra.querySelector('.br-fora').hidden=true;barra.querySelector('.br-dentro').hidden=false;mcFora.hidden=true;mcDentro.hidden=false;$('lv-fora').hidden=true;$('lv-dentro').hidden=false;$('br-lv').hidden=false;
     sb.from('perfis').select('*').eq('id',u.id).maybeSingle().then(function(r){
       if(r.data){var p=r.data;preencher(p.nome||$('mc-nome').textContent,p.twitch_login||md.name||'',p.foto_url||md.avatar_url||'',p.points,p.rubini_coins);mostrarGold(p.gold_coins);mostrarLevel(p);outfitDoPerfil(p)}
     });

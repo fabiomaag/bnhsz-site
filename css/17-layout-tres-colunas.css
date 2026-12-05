@@ -1,5 +1,5 @@
 /* ===== Layout novo (05/12): logo no topo, painel pequeno e 3 colunas
-   (menu à esquerda, página no meio, 4 painéis à direita). Vem por último pra valer sobre o resto. ===== */
+   (menu à esquerda, página no meio, 3 painéis à direita). Vem por último pra valer sobre o resto. ===== */
 :root{
   --painel:#1a0f22; --painel-2:#21122c; --painel-borda:#3a2150; --painel-cab:#2a1238;
   --col-esq:232px; --col-dir:252px; --gap:18px; --max-site:1440px;
@@ -105,8 +105,7 @@ body{background:var(--fundo)}
 .bx-live.on .bx-selo i{background:#3ef08f;box-shadow:0 0 6px #3ef08f,0 0 14px rgba(62,240,143,.75)}
 .bx-live.conferindo .bx-selo{color:var(--texto-suave);border-color:var(--painel-borda);background:rgba(20,12,24,.9)}
 .bx-live.conferindo .bx-selo i{background:#6b5878;box-shadow:none;animation:none}
-.bx-live-tit{margin:12px 0 2px;font-weight:700;font-size:14px;line-height:1.35;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.bx-live-info{font-size:12.5px;color:var(--texto-suave);min-height:1em;margin-bottom:12px}
+.bx-live-info{margin-top:12px;font-size:12.5px;color:var(--texto-suave);min-height:1em;margin-bottom:12px}
 .bx-live.on .bx-btn{background:#2fb86e}
 
 /* 1b. Top 5 (mini ranking) */
@@ -130,29 +129,7 @@ body{background:var(--fundo)}
 .bx-rank-msg{font-size:12.5px;color:var(--texto-suave);text-align:center;margin:6px 0 0}
 .bx-rank-msg:empty{display:none}
 
-/* 2. Hunt atual */
-.bx-hunt{--cor:#9b5cff}
-.bx-hunt-fora p{font-size:13.5px;color:var(--texto-suave);margin-bottom:14px}
-.bx-hunt-dentro{text-align:center}
-.bx-hunt-cena{display:flex;justify-content:center;align-items:flex-end;gap:2px;min-height:84px;padding:8px;margin-bottom:10px;background:radial-gradient(ellipse 60% 70% at 50% 75%,rgba(135,0,255,.28),transparent 70%),#140c18;border:1px solid var(--painel-borda)}
-.bx-hunt-cena img{width:56px;height:56px;image-rendering:pixelated;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
-.bx-hunt-nome{display:block;font:400 20px var(--f-titulo);text-transform:uppercase;line-height:1.05;letter-spacing:.01em}
-.bx-hunt-lv{font:800 11px var(--f-texto);letter-spacing:.12em;text-transform:uppercase;color:var(--magenta-brilho);margin:4px 0 10px}
-.bx-hunt-ganho{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:6px}
-.bx-hunt-ganho>span{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;background:#140c18;border:1px solid var(--painel-borda);font-size:12.5px;color:var(--texto-suave)}
-.bx-hunt-ganho b{color:#fff;font-weight:800}
-.bx-hunt-ganho .rc{width:18px;height:18px}
-.ico-xp-mini{width:20px;height:auto;image-rendering:pixelated}
-
-/* 3. Hunt boostada do dia */
-.bx-boost{--cor:#ffc832}
-.bx-boost .bx-ico-img{image-rendering:pixelated}
-.bx-boost-breve{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 6px 4px;background:radial-gradient(ellipse 70% 60% at 50% 30%,rgba(255,200,50,.12),transparent 70%)}
-.bx-boost-x{width:58px;height:58px;display:grid;place-items:center;margin-bottom:10px;font:400 34px var(--f-titulo);color:#ffe9a0;border:2px solid #c88612;background:linear-gradient(180deg,rgba(255,200,50,.16),rgba(200,134,18,.06));box-shadow:0 0 16px rgba(255,200,50,.3)}
-.bx-boost-breve b{font:400 30px var(--f-titulo);text-transform:uppercase;letter-spacing:.04em;line-height:1;color:#ffe9a0;text-shadow:0 0 16px rgba(255,200,50,.45)}
-.bx-boost-breve p{margin-top:6px;font-size:12.5px;color:var(--texto-suave)}
-
-/* 4. Parcerias: alterna sozinha entre as duas */
+/* 3. Parcerias: alterna sozinha entre as duas */
 .bx-parc{--cor:var(--magenta)}
 .bx-slides{display:grid}
 .bx-slide{grid-area:1/1;display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateX(18px);transition:opacity .6s ease,transform .6s ease,visibility 0s .6s}
