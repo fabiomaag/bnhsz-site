@@ -56,8 +56,7 @@
     // leva pro começo da caixa do meio (sem pular pro topo se ela já está na tela)
     if(!rota.feita){rota.feita=true;if(!pg&&!on&&!ad)return}
     var cx=document.querySelector('main.principal');if(!cx)return;
-    var cab=brMq.matches?(document.querySelector('header')||{offsetHeight:0}).offsetHeight:0;
-    var y=cx.getBoundingClientRect().top+window.pageYOffset-cab-12;
+    var y=cx.getBoundingClientRect().top+window.pageYOffset-12;
     if(brMq.matches||window.pageYOffset>y)window.scrollTo(0,Math.max(0,y));
   }
   window.addEventListener('hashchange',rota);rota();
