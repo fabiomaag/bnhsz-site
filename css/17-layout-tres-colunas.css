@@ -17,7 +17,7 @@ body{background:var(--fundo)}
 .topo-logo{display:block}
 .topo-logo img{width:clamp(200px,24vw,330px);height:auto;filter:drop-shadow(0 6px 26px rgba(135,0,255,.45)) drop-shadow(0 2px 0 rgba(0,0,0,.6))}
 .topo{padding-bottom:4px}
-.centro .barra{position:relative;top:auto;left:auto;transform:none;z-index:45;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:6px 8px;background:linear-gradient(180deg,#2e1446,#1c0d2b);border:1px solid #6a2fa0;box-shadow:inset 0 1px 0 rgba(231,166,255,.22),0 10px 26px rgba(0,0,0,.4)}
+.centro .barra{position:sticky;top:10px;left:auto;transform:none;z-index:45;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:6px 8px;background:linear-gradient(180deg,#2e1446,#1c0d2b);border:1px solid #6a2fa0;box-shadow:inset 0 1px 0 rgba(231,166,255,.22),0 10px 26px rgba(0,0,0,.4)}
 .centro .barra::before,.centro .barra::after{content:"";position:absolute;top:50%;width:8px;height:8px;background:var(--magenta);box-shadow:0 0 8px var(--magenta);transform:translateY(-50%) rotate(45deg)}
 .centro .barra::before{left:-5px}.centro .barra::after{right:-5px}
 .centro .br-ico,.centro .br-foto{width:34px;height:34px}
@@ -31,9 +31,6 @@ body{background:var(--fundo)}
 .centro .br-lv{min-width:64px;padding:0 11px}
 .centro .br-div{height:20px;margin:0 2px}
 .centro .br-entrar{padding:0 16px;font-size:12px}
-/* aviso "não está farmando" vira uma linha em cima dos botões */
-.centro .br-nofarm{position:static;transform:none;order:-1;flex-basis:100%;flex-direction:row;justify-content:center;align-items:center;gap:10px;padding:2px 0 4px}
-.centro .br-nofarm.embaixo{left:auto;top:auto}
 
 /* caixa compacta de últimas atualizações */
 .novidades{position:relative;margin:0;padding:0;background:rgba(26,15,34,.94);border:1px solid var(--painel-borda);box-shadow:0 10px 30px rgba(0,0,0,.35)}

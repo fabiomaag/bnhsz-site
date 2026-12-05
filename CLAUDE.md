@@ -14,7 +14,7 @@ juntando as partes abaixo com `node montar.mjs` (o Dockerfile faz isso sozinho n
 - `css/` (todos os arquivos viram um único `<style>`, em ordem alfabética; a ordem importa):
   `00-fontes-cores-e-base` (fontes, cores `--roxo` etc.), `01-pagina-inicial` (header, hero, Parceiros, Quem é o BNH, Guias, rodapé),
   `02-menu-lateral`, `03-login-minha-conta`, `04-level-hunts-leveling`, `05-rankings`, `06-loja-leveling-e-baus-da-loja`
-  (+ imagens dos baús/chaves), `07-pagina-baus`, `08-status-farm-e-aviso`, `09-foto-resgate-admin`,
+  (+ imagens dos baús/chaves), `07-pagina-baus`, `09-foto-resgate-admin`,
   `10-moedas` (Points, Rubini, Cash, ícones dos cartões), `11-extensao-assista-e-ganhe`, `12-mapa-dos-monstros`,
   `13-barra-de-cima-e-calendario`, `14-loja`, `15-set-outfit`, `16-logo-animada`,
   `17-layout-tres-colunas` (layout de 05/12: fundo com a arte, logo centralizado, coluna do meio com painel de cima + Últimas atualizações + página,
@@ -22,8 +22,8 @@ juntando as partes abaixo com `node montar.mjs` (o Dockerfile faz isso sozinho n
 - `js/principal/`: o script principal (login Supabase e quase tudo que depende da conta). É **uma função só**
   `(function(){ ... })();` cortada em pedaços: `01-login` abre a função e `19-rankings-e-inicio` fecha.
   Os pedaços **não funcionam sozinhos**; são juntados em ordem. Variáveis de um pedaço valem nos outros.
-  Pedaços: 01-login, 02-barra-de-cima, 03-level-e-hunts, 04-farm-pela-twitch, 05-status-farm, 06-aviso-nao-farmando,
-  07-assista-passos, 08-loja-rubini-coins, 09-loja-premios, 10-loja-leveling, 11-pagina-baus, 12-baus-da-loja,
+  Pedaços: 01-login, 02-barra-de-cima, 03-level-e-hunts, 04-farm-pela-twitch, 05-status-farm (só atualiza os passos do Assista e ganhe;
+  o botão Status do farm e o aviso "não está farmando" saíram em 05/12), 07-assista-passos, 08-loja-rubini-coins, 09-loja-premios, 10-loja-leveling, 11-pagina-baus, 12-baus-da-loja,
   13-recompensas-diarias, 14-foto-de-perfil, 15-set-outfit, 16-resgatar-rubini, 17-admin-resgates,
   18-admin-premios, 19-rankings-e-inicio.
 - `js/*.js` (scripts separados, cada um em seu lugar no `pagina.html`): `player-twitch-e-animacoes`,
