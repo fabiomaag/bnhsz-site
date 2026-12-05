@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>BNH - Assista e ganhe</title>
+<title>BNH - Live automática</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Kaushan+Script&display=swap" rel="stylesheet">
 <style>
@@ -24,30 +24,22 @@ main{padding:14px 18px 18px}
 .btn{display:block;width:100%;border:0;padding:11px 14px;font:inherit;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;color:#fff;background:var(--roxo)}
 .btn:hover{background:#9a24ff}
 .btn.linha{background:transparent;border:1px solid var(--linha);color:var(--texto);margin-top:8px}
-label{display:flex;gap:10px;align-items:flex-start;margin:12px 0 4px;cursor:pointer;font-size:13px}
+label{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;cursor:pointer;font-size:13px}
 label input{accent-color:var(--roxo);margin-top:2px}
 .mini{color:var(--suave);font-size:12px;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;margin-top:10px;display:inline-block}
+.info:empty{display:none}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<header><span class="script">Assista e</span><h1>Ganhe</h1></header>
+<header><span class="script">Live</span><h1>Automática</h1></header>
 <main>
   <div class="status" id="status"><span class="bolinha"></span><span id="status-txt">Conferindo a live…</span></div>
-
-  <section id="fora" hidden>
-    <p class="info">Conecte sua conta pra começar a ganhar Points enquanto assiste às lives do BNH.</p>
-    <a class="btn" id="conectar" href="#">Conectar minha conta</a>
-  </section>
-
-  <section id="dentro" hidden>
-    <div class="saldo"><img src="icones/icone-128.png" alt=""><div><small id="nome">Seus Points</small><b id="points">0</b></div></div>
-    <p class="info" id="nesta-live"></p>
-    <a class="btn" id="abrir-live" href="#">Abrir a live</a>
-    <a class="btn linha" id="minha-conta" href="#">Ver minha conta no site</a>
-    <label><input type="checkbox" id="auto"> <span>Abrir a live sozinho quando o BNH ficar online</span></label>
-    <button class="mini" id="sair" type="button">Desconectar</button>
-  </section>
+  <p class="info" id="titulo"></p>
+  <label><input type="checkbox" id="auto"> <span>Abrir a live sozinha quando o BNH ficar online</span></label>
+  <p class="info">Pra ganhar no site, entre na Twitch com a sua conta e deixe o chat da live aparecendo.</p>
+  <a class="btn" id="abrir-live" href="#">Abrir a live</a>
+  <a class="btn linha" id="site" href="#">Ver o Assista e ganhe no site</a>
 </main>
 <script src="popup.js"></script>
 </body>

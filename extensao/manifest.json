@@ -1,16 +1,12 @@
 {
   "manifest_version": 3,
-  "name": "BNH - Assista e ganhe",
+  "name": "BNH - Live automática",
   "short_name": "BNH",
-  "version": "1.0.0",
-  "description": "Ganhe Points assistindo as lives do BNH na Twitch. Abre a live sozinha quando o BNH fica online.",
+  "version": "2.0.0",
+  "description": "Abre a live do BNH na Twitch sozinha quando ele fica online. Simples assim.",
   "icons": { "16": "icones/icone-16.png", "32": "icones/icone-32.png", "48": "icones/icone-48.png", "128": "icones/icone-128.png" },
-  "action": { "default_popup": "popup.html", "default_title": "BNH - Assista e ganhe", "default_icon": { "16": "icones/icone-16.png", "32": "icones/icone-32.png" } },
+  "action": { "default_popup": "popup.html", "default_title": "BNH - Live automática", "default_icon": { "16": "icones/icone-16.png", "32": "icones/icone-32.png" } },
   "background": { "service_worker": "background.js" },
   "permissions": ["alarms", "storage"],
-  "host_permissions": ["https://bnhsz.com.br/*", "https://www.twitch.tv/*"],
-  "content_scripts": [
-    { "matches": ["https://www.twitch.tv/*", "https://player.twitch.tv/*"], "js": ["twitch.js"], "all_frames": true, "run_at": "document_idle" },
-    { "matches": ["https://bnhsz.com.br/*", "https://www.bnhsz.com.br/*", "https://bnhsz-site.fly.dev/*"], "js": ["site.js"], "run_at": "document_idle" }
-  ]
+  "host_permissions": ["https://bnhsz.com.br/*", "https://www.twitch.tv/*"]
 }

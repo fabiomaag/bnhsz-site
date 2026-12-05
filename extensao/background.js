@@ -1,8 +1,10 @@
-// BNH - Assista e ganhe: a parte que fica rodando por trás
+// BNH - Live automática: confere de minuto em minuto se o BNH está ao vivo
+// e, quando ele entra, abre a live na Twitch (uma vez por live).
+// Não liga a nenhuma conta e não conta tempo assistido: o farm agora é feito
+// pelo próprio site, olhando quem está no chat da live.
 const SITE = 'https://bnhsz.com.br';
 const CANAL = 'bnhsz';
 const LIVE_URL = 'https://www.twitch.tv/' + CANAL;
-const CINCO_MIN = 5 * 60 * 1000;
 
 const ler = (k) => chrome.storage.local.get(k);
 const gravar = (o) => chrome.storage.local.set(o);
@@ -12,6 +14,8 @@ function ligarAlarmes() {
   conferirStatus();
 }
 chrome.runtime.onInstalled.addListener(async (d) => {
+  // versão antiga guardava um código da conta: não serve mais, apaga
+  await chrome.storage.local.remove(['token', 'nome', 'ultimo', 'ultimoAviso']);
   const { autoAbrir } = await ler('autoAbrir');
   if (autoAbrir === undefined) await gravar({ autoAbrir: true });
   ligarAlarmes();
@@ -31,55 +35,13 @@ async function conferirStatus() {
   chrome.action.setBadgeBackgroundColor({ color: '#c13cff' });
   if (!s.aoVivo) return;
 
-  // abre a live sozinha, uma vez por live
-  const { autoAbrir, abertoPara, token } = await ler(['autoAbrir', 'abertoPara', 'token']);
-  if (autoAbrir === false || !token || abertoPara === s.liveId) return;
+  // abre a live sozinha, uma vez por live (se a pessoa fechar, não reabre)
+  const { autoAbrir, abertoPara } = await ler(['autoAbrir', 'abertoPara']);
+  if (autoAbrir === false || abertoPara === s.liveId) return;
   await gravar({ abertoPara: s.liveId });
-  const abas = await chrome.tabs.query({ url: 'https://www.twitch.tv/' + CANAL + '*' });
+  const abas = await chrome.tabs.query({ url: LIVE_URL + '*' });
   if (abas.length) return;
-  chrome.tabs.create({ url: LIVE_URL, active: false });
+  const aba = await chrome.tabs.create({ url: LIVE_URL, active: false });
+  // pede pro Chrome não "dormir" a aba pra economizar memória (senão a pessoa sai do chat)
+  try { await chrome.tabs.update(aba.id, { autoDiscardable: false }); } catch (e) {}
 }
-
-async function avisarAssistindo() {
-  const { token, ultimoAviso = 0 } = await ler(['token', 'ultimoAviso']);
-  if (!token) return;
-  if (Date.now() - ultimoAviso < CINCO_MIN) return;
-  await gravar({ ultimoAviso: Date.now() }); // marca antes, pra várias abas não contarem junto
-  try {
-    const r = await fetch(SITE + '/api/assistindo', {
-      method: 'POST',
-      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ tocando: true }),
-    });
-    const j = await r.json();
-    if (r.status === 401) { await gravar({ token: null, nome: '' }); return; }
-    if (j.contou) {
-      await gravar({ ultimo: { minutos: j.minutos, pointsLive: j.points_live, saldo: j.saldo, ganho: j.ganho, sub: j.sub, falou: j.falou, em: Date.now() } });
-    } else if (j.motivo === 'offline' || j.motivo === 'cedo') {
-      // não contou: deixa tentar de novo no próximo minuto
-      await gravar({ ultimoAviso: Date.now() - CINCO_MIN + 60000 });
-    }
-  } catch (e) {
-    await gravar({ ultimoAviso: Date.now() - CINCO_MIN + 60000 });
-  }
-}
-
-chrome.runtime.onMessage.addListener((msg, quem, responder) => {
-  (async () => {
-    if (msg.tipo === 'tocando') {
-      const { aoVivo } = await ler('aoVivo');
-      if (aoVivo) await avisarAssistindo();
-      responder({ ok: true });
-    } else if (msg.tipo === 'conectar' && msg.token) {
-      await gravar({ token: msg.token, nome: msg.nome || '' });
-      conferirStatus();
-      responder({ ok: true, conectado: true });
-    } else if (msg.tipo === 'estado') {
-      const { token, nome } = await ler(['token', 'nome']);
-      responder({ instalada: true, conectado: !!token, nome: nome || '', versao: chrome.runtime.getManifest().version });
-    } else {
-      responder({ ok: false });
-    }
-  })();
-  return true;
-});
