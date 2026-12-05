@@ -27,7 +27,7 @@ body{background:var(--fundo)}
 .topo .br-entrar{padding:0 18px;font-size:12.5px}
 
 /* caixa compacta de últimas atualizações */
-.novidades{position:relative;max-width:820px;margin:18px auto 0;padding:0;display:flex;align-items:stretch;background:rgba(26,15,34,.9);border:1px solid var(--painel-borda);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.novidades{position:relative;margin:0;padding:0;display:flex;align-items:stretch;background:rgba(26,15,34,.9);border:1px solid var(--painel-borda);box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .novidades::before{content:"";position:absolute;left:-1px;top:-1px;width:42px;height:3px;background:var(--magenta)}
 .nv-tit{flex:none;display:flex;align-items:center;gap:8px;padding:10px 16px;background:linear-gradient(180deg,var(--painel-cab),#1d0f27);border-right:1px solid var(--painel-borda);font:400 17px var(--f-titulo);text-transform:uppercase;letter-spacing:.03em;line-height:1.05;white-space:nowrap}
 .nv-tit svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--magenta-brilho);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
@@ -41,9 +41,12 @@ body{background:var(--fundo)}
 .nv-lista:not(:empty)~.nv-vazio{display:none}
 
 /* as 3 colunas */
-.site{position:relative;max-width:var(--max-site);margin:22px auto 0;padding:0 20px;display:grid;grid-template-columns:var(--col-esq) minmax(0,1fr) var(--col-dir);gap:var(--gap);align-items:start}
+.site{position:relative;max-width:var(--max-site);margin:26px auto 0;padding:0 20px;display:grid;grid-template-columns:var(--col-esq) minmax(0,1fr) var(--col-dir);gap:var(--gap);align-items:start}
 .site>.lat-fundo{grid-column:auto}
 
+/* coluna do meio: Últimas atualizações em cima, a página embaixo (mesma largura) */
+.centro{min-width:0;display:flex;flex-direction:column;gap:16px}
+.centro>.principal{flex:1}
 /* página do meio: uma caixa roxo-escura */
 .principal{min-width:0;min-height:560px;background:linear-gradient(180deg,rgba(30,16,40,.96),rgba(22,12,30,.97));border:1px solid var(--painel-borda);box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(231,166,255,.06);position:relative;overflow:hidden}
 .principal::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--roxo),var(--magenta) 50%,var(--roxo));z-index:3}
@@ -160,7 +163,7 @@ footer .foot{max-width:none;padding:26px 28px;background:rgba(26,15,34,.88);bord
   :root{--col-esq:236px}
   .site{grid-template-columns:var(--col-esq) minmax(0,1fr)}
   .lateral{grid-row:1/span 2}
-  .direita{position:static;grid-column:2;display:grid;grid-template-columns:1fr 1fr;align-items:start}
+  .direita{position:static;grid-column:2;margin-top:0;display:grid;grid-template-columns:1fr 1fr;align-items:start}
 }
 
 /* tablet e celular: menu vira gaveta (botão Menu), painéis embaixo da página */
@@ -172,7 +175,6 @@ footer .foot{max-width:none;padding:26px 28px;background:rgba(26,15,34,.88);bord
   .topo{padding-top:22px}
   .site{grid-template-columns:minmax(0,1fr);padding:0 14px;margin-top:18px}
   .direita{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
-  .novidades{margin:16px 14px 0}
   .principal .wrap{padding:0 22px}
   footer{padding:0 14px 28px}
 }
@@ -188,5 +190,5 @@ footer .foot{max-width:none;padding:26px 28px;background:rgba(26,15,34,.88);bord
   .nav .menu-btn{font-size:0!important}
 }
 /* a caixa do meio acompanha a altura da coluna da direita */
-@media (min-width:1280px){.principal{align-self:stretch}}
+@media (min-width:1280px){.centro{align-self:stretch}}
 .principal .ag-acao .btn{white-space:nowrap}
