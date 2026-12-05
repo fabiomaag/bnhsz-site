@@ -10,7 +10,6 @@
   function posNoFarm(){
     var el=$('br-nofarm');if(!el||el.hidden||el.parentNode!==barra||brMq.matches)return;
     el.classList.remove('embaixo');
-    var lat=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lat'))||0;
-    if(barra.getBoundingClientRect().left-14-el.offsetWidth<lat+12)el.classList.add('embaixo');
+    if(barra.getBoundingClientRect().left-14-el.offsetWidth<12)el.classList.add('embaixo');
   }
   window.addEventListener('resize',posNoFarm);

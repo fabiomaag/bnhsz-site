@@ -11,32 +11,18 @@
 </head>
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
-
-<aside class="lateral" id="lateral" aria-label="Menu do site">
-  <div class="lat-topo"><a href="#inicio" aria-label="BNH, início"><img class="logo-anim" src="logo/bnh-animada.webp" data-parada="logo/bnh-parada.webp" width="320" height="150" alt="BNH"></a><button class="lat-fechar" type="button" aria-label="Fechar menu">✕</button></div>
-  <div class="conta" id="conta">
-    <div class="conta-fora">
-      <button class="conta-entrar" type="button" id="entrar" disabled aria-disabled="true" title="O login com a Twitch chega em breve"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.3 3 3 6.4v13.1h4.5V22H10l2.5-2.5h3.7l4.8-4.8V3H4.3zm15.9 10.9-2.8 2.8h-4.5L10.5 19v-2.3H6.8V4.7h13.4v9.2zM17.4 8h-1.7v4.9h1.7V8zm-4.6 0h-1.7v4.9h1.7V8z"/></svg>Entrar com a Twitch</button>
-      <p class="eb-btn">Em breve</p>
-      <p class="conta-erro" id="conta-erro" hidden></p>
-          </div>
-    <div class="conta-dentro" hidden>
-      <p class="logado"><img class="avatar-mini" id="conta-foto" alt="" hidden>Logado como <b id="conta-nome">viewer</b></p>
-      <div class="conta-acoes"><a class="bt-conta" href="#minha-conta">Minha conta</a><a class="bt-admin" href="#admin-resgates" id="lat-admin" hidden>Resgates</a><button class="bt-sair" type="button" id="sair"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>Sair</button></div>
-    </div>
+<div class="fundo-arte" aria-hidden="true"></div>
+<header>
+  <div class="wrap nav">
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="lateral"><span class="bar" aria-hidden="true"><i></i><i></i><i></i></span>Menu</button>
+    <a class="btn btn-roxo" href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M4.3 3 3 6.4v13.1h4.5V22H10l2.5-2.5h3.7l4.8-4.8V3H4.3zm15.9 10.9-2.8 2.8h-4.5L10.5 19v-2.3H6.8V4.7h13.4v9.2zM17.4 8h-1.7v4.9h1.7V8zm-4.6 0h-1.7v4.9h1.7V8z"/></svg>
+      Seguir na Twitch</a>
   </div>
-  <a class="lat-live" href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener"><span class="dot">Canal bnhsz</span><b>Assistir na Twitch</b></a>
-  <p class="lat-rotulo">Navegue pelo site</p>
-  <nav class="lat-nav" aria-label="Principal">
-    <div class="grupo"><a class="lat-item lat-link" href="#recompensas" data-sec="recompensas"><span class="rc lat-ico" aria-hidden="true"></span>Assista e ganhe</a></div><div class="grupo"><a class="lat-item lat-link" href="#loja" data-sec="loja"><span class="rc lc lat-ico lat-loja" aria-hidden="true"></span>Loja</a></div><div class="grupo"><a class="lat-item lat-link" href="#baus" data-sec="baus"><span class="rc bau lat-ico lat-bau" aria-hidden="true"></span>Baús</a></div><div class="grupo"><a class="lat-item lat-link" href="#leveling" data-sec="leveling"><img class="lat-ico lat-gif lat-xp" src="@embutir/img/menu-leveling.gif" alt="" aria-hidden="true">Leveling</a></div><div class="grupo"><a class="lat-item lat-link" href="#rankings" data-sec="rankings"><img class="lat-ico lat-gif lat-trofeu" src="@embutir/img/menu-rankings-trofeu.png" alt="" aria-hidden="true">Rankings</a></div><div class="grupo"><a class="lat-item lat-link" href="#guias" data-sec="guias"><img class="lat-ico lat-gif" src="@embutir/img/menu-guias.gif" alt="" aria-hidden="true">Guias</a></div><div class="grupo"><a class="lat-item lat-link" href="#parceiros" data-sec="parceiros"><img class="lat-ico lat-gif" src="@embutir/img/menu-parceiros.gif" alt="" aria-hidden="true">Parceiros</a></div><div class="grupo"><a class="lat-item lat-link" href="#sobre" data-sec="sobre"><img class="lat-ico lat-gif lat-bnh" src="@embutir/img/menu-quem-e-o-bnh.png" alt="" aria-hidden="true">Quem é o BNH</a></div>
-  </nav>
-  <div class="lat-pe">
-    <span class="script">Segue lá</span>
-    <div class="lat-redes"><a href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener" aria-label="Twitch"><svg viewBox="0 0 24 24"><path d="M4.3 3 3 6.4v13.1h4.5V22H10l2.5-2.5h3.7l4.8-4.8V3H4.3zm15.9 10.9-2.8 2.8h-4.5L10.5 19v-2.3H6.8V4.7h13.4v9.2zM17.4 8h-1.7v4.9h1.7V8zm-4.6 0h-1.7v4.9h1.7V8z"/></svg></a><a href="https://www.youtube.com/@bnhsz" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15.1V8.9l5.7 3.1-5.7 3.1z"/></svg></a><a href="https://www.tiktok.com/@fabio.bnh" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M16.6 2h-3.4v13.4a2.9 2.9 0 1 1-2-2.8V9.1a6.3 6.3 0 1 0 5.4 6.3V8.6a8 8 0 0 0 4.7 1.5V6.7a4.7 4.7 0 0 1-4.7-4.7z"/></svg></a><a href="https://instagram.com/fabio.bnh" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 2.2c-2.7 0-3 0-4 .1-4 .2-5.6 1.8-5.8 5.8-.1 1-.1 1.3-.1 4s0 3 .1 4c.2 4 1.8 5.6 5.8 5.8 1 .1 1.3.1 4 .1s3 0 4-.1c4-.2 5.6-1.8 5.8-5.8.1-1 .1-1.3.1-4s0-3-.1-4c-.2-4-1.8-5.6-5.8-5.8-1-.1-1.3-.1-4-.1zm0 1.8c2.6 0 2.9 0 4 .1 2.8.1 3.9 1.3 4 4 .1 1 .1 1.3.1 3.9s0 2.9-.1 4c-.1 2.7-1.2 3.9-4 4-1 .1-1.4.1-4 .1s-2.9 0-4-.1c-2.8-.1-3.9-1.3-4-4-.1-1-.1-1.4-.1-4s0-2.9.1-3.9c.1-2.8 1.2-3.9 4-4 1-.1 1.4-.1 4-.1z"/></svg></a></div>
-  </div>
-</aside>
-<div class="lat-fundo" aria-hidden="true"></div>
+</header>
 
+<div class="topo">
+  <a class="topo-logo" href="#inicio" aria-label="BNH, página inicial"><img class="logo-anim" src="logo/bnh-animada.webp" data-parada="logo/bnh-parada.webp" width="320" height="150" alt="BNH"></a>
 <div class="barra" id="barra">
   <button class="br-nofarm" type="button" id="br-nofarm" title="Abrir o Status do farm" hidden><b>Você não está farmando.</b><small>Veja o porquê em <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h4l2.5-6 4 12 2.5-6h6"/></svg></small></button>
   <div class="br-atalhos" id="br-atalhos">
@@ -70,18 +56,42 @@
     <p class="br-regra">Um presente por dia: cada dia que você entra, abre o próximo da lista. O dia vira à meia-noite (horário de Brasília).</p>
   </div>
 </div>
+</div>
 
-<header>
-  <div class="wrap nav">
-    <a class="logo" href="#inicio" aria-label="BNH, início"><img class="logo-anim" src="logo/bnh-animada.webp" data-parada="logo/bnh-parada.webp" width="320" height="150" alt="BNH"></a>
-    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="lateral"><span class="bar" aria-hidden="true"><i></i><i></i><i></i></span>Menu</button>
-    <a class="btn btn-roxo" href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24"><path d="M4.3 3 3 6.4v13.1h4.5V22H10l2.5-2.5h3.7l4.8-4.8V3H4.3zm15.9 10.9-2.8 2.8h-4.5L10.5 19v-2.3H6.8V4.7h13.4v9.2zM17.4 8h-1.7v4.9h1.7V8zm-4.6 0h-1.7v4.9h1.7V8z"/></svg>
-      Seguir na Twitch</a>
+<section class="novidades" aria-labelledby="nv-tit">
+  <h2 class="nv-tit" id="nv-tit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>Últimas atualizações</h2>
+  <!-- Para colocar uma novidade, escreva uma linha assim dentro do <ul> (a mais nova em cima; aparecem as 3 primeiras):
+       <li><time>05/12</time><span>Texto da novidade</span></li> -->
+  <ul class="nv-lista" id="nv-lista"></ul>
+  <p class="nv-vazio">Nenhuma atualização publicada ainda. As novidades do site vão aparecer aqui.</p>
+</section>
+
+<div class="site">
+<aside class="lateral" id="lateral" aria-label="Menu do site">
+  <div class="lat-topo"><a href="#inicio" aria-label="BNH, início"><img class="logo-anim" src="logo/bnh-animada.webp" data-parada="logo/bnh-parada.webp" width="320" height="150" alt="BNH"></a><button class="lat-fechar" type="button" aria-label="Fechar menu">✕</button></div>
+  <div class="conta" id="conta">
+    <div class="conta-fora">
+      <button class="conta-entrar" type="button" id="entrar" disabled aria-disabled="true" title="O login com a Twitch chega em breve"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.3 3 3 6.4v13.1h4.5V22H10l2.5-2.5h3.7l4.8-4.8V3H4.3zm15.9 10.9-2.8 2.8h-4.5L10.5 19v-2.3H6.8V4.7h13.4v9.2zM17.4 8h-1.7v4.9h1.7V8zm-4.6 0h-1.7v4.9h1.7V8z"/></svg>Entrar com a Twitch</button>
+      <p class="eb-btn">Em breve</p>
+      <p class="conta-erro" id="conta-erro" hidden></p>
+          </div>
+    <div class="conta-dentro" hidden>
+      <p class="logado"><img class="avatar-mini" id="conta-foto" alt="" hidden>Logado como <b id="conta-nome">viewer</b></p>
+      <div class="conta-acoes"><a class="bt-conta" href="#minha-conta">Minha conta</a><a class="bt-admin" href="#admin-resgates" id="lat-admin" hidden>Resgates</a><button class="bt-sair" type="button" id="sair"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>Sair</button></div>
+    </div>
   </div>
-</header>
-
-<main id="conteudo">
+  <a class="lat-live" href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener"><span class="dot">Canal bnhsz</span><b>Assistir na Twitch</b></a>
+  <p class="lat-rotulo">Navegue pelo site</p>
+  <nav class="lat-nav" aria-label="Principal">
+    <div class="grupo"><a class="lat-item lat-link" href="#recompensas" data-sec="recompensas"><span class="rc lat-ico" aria-hidden="true"></span>Assista e ganhe</a></div><div class="grupo"><a class="lat-item lat-link" href="#loja" data-sec="loja"><span class="rc lc lat-ico lat-loja" aria-hidden="true"></span>Loja</a></div><div class="grupo"><a class="lat-item lat-link" href="#baus" data-sec="baus"><span class="rc bau lat-ico lat-bau" aria-hidden="true"></span>Baús</a></div><div class="grupo"><a class="lat-item lat-link" href="#leveling" data-sec="leveling"><img class="lat-ico lat-gif lat-xp" src="@embutir/img/menu-leveling.gif" alt="" aria-hidden="true">Leveling</a></div><div class="grupo"><a class="lat-item lat-link" href="#rankings" data-sec="rankings"><img class="lat-ico lat-gif lat-trofeu" src="@embutir/img/menu-rankings-trofeu.png" alt="" aria-hidden="true">Rankings</a></div><div class="grupo"><a class="lat-item lat-link" href="#guias" data-sec="guias"><img class="lat-ico lat-gif" src="@embutir/img/menu-guias.gif" alt="" aria-hidden="true">Guias</a></div><div class="grupo"><a class="lat-item lat-link" href="#parceiros" data-sec="parceiros"><img class="lat-ico lat-gif" src="@embutir/img/menu-parceiros.gif" alt="" aria-hidden="true">Parceiros</a></div><div class="grupo"><a class="lat-item lat-link" href="#sobre" data-sec="sobre"><img class="lat-ico lat-gif lat-bnh" src="@embutir/img/menu-quem-e-o-bnh.png" alt="" aria-hidden="true">Quem é o BNH</a></div>
+  </nav>
+  <div class="lat-pe">
+    <span class="script">Segue lá</span>
+    <div class="lat-redes"><a href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener" aria-label="Twitch"><svg viewBox="0 0 24 24"><path d="M4.3 3 3 6.4v13.1h4.5V22H10l2.5-2.5h3.7l4.8-4.8V3H4.3zm15.9 10.9-2.8 2.8h-4.5L10.5 19v-2.3H6.8V4.7h13.4v9.2zM17.4 8h-1.7v4.9h1.7V8zm-4.6 0h-1.7v4.9h1.7V8z"/></svg></a><a href="https://www.youtube.com/@bnhsz" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15.1V8.9l5.7 3.1-5.7 3.1z"/></svg></a><a href="https://www.tiktok.com/@fabio.bnh" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M16.6 2h-3.4v13.4a2.9 2.9 0 1 1-2-2.8V9.1a6.3 6.3 0 1 0 5.4 6.3V8.6a8 8 0 0 0 4.7 1.5V6.7a4.7 4.7 0 0 1-4.7-4.7z"/></svg></a><a href="https://instagram.com/fabio.bnh" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 2.2c-2.7 0-3 0-4 .1-4 .2-5.6 1.8-5.8 5.8-.1 1-.1 1.3-.1 4s0 3 .1 4c.2 4 1.8 5.6 5.8 5.8 1 .1 1.3.1 4 .1s3 0 4-.1c4-.2 5.6-1.8 5.8-5.8.1-1 .1-1.3.1-4s0-3-.1-4c-.2-4-1.8-5.6-5.8-5.8-1-.1-1.3-.1-4-.1zm0 1.8c2.6 0 2.9 0 4 .1 2.8.1 3.9 1.3 4 4 .1 1 .1 1.3.1 3.9s0 2.9-.1 4c-.1 2.7-1.2 3.9-4 4-1 .1-1.4.1-4 .1s-2.9 0-4-.1c-2.8-.1-3.9-1.3-4-4-.1-1-.1-1.4-.1-4s0-2.9.1-3.9c.1-2.8 1.2-3.9 4-4 1-.1 1.4-.1 4-.1z"/></svg></a></div>
+  </div>
+</aside>
+<div class="lat-fundo" aria-hidden="true"></div>
+<main id="conteudo" class="principal">
 <section class="bloco" id="minha-conta" aria-labelledby="mc-tit">
   <div class="wrap">
     <div class="cabeca"><span class="script">Minha</span><h2 class="titulo" id="mc-tit">Conta</h2></div>
@@ -117,8 +127,13 @@
     </div>
   </div>
 </section>
-<div id="inicio"></div>
-<section class="bloco recomp" id="recompensas">
+<section class="bloco inicio" id="inicio" aria-labelledby="ini-tit">
+  <div class="wrap">
+    <div class="cabeca"><span class="script">Página</span><h2 class="titulo" id="ini-tit">Inicial</h2></div>
+    <div class="ini-vazio"><p>Espaço reservado para o conteúdo da página inicial.</p></div>
+  </div>
+</section>
+<section class="bloco pagina recomp" id="recompensas" aria-label="Assista e ganhe">
   <div class="hero-bg" role="img" aria-label="Arte do BNH: ninja de capuz roxo com raios"></div>
   <div class="grid-lines"></div>
   <div class="faixas" aria-hidden="true"><span></span><span></span></div>
@@ -169,7 +184,7 @@
 </section>
 
 
-<section class="bloco" id="parceiros">
+<section class="bloco pagina" id="parceiros" aria-label="Parceiros">
   <div class="wrap">
     <div class="cabeca rev"><span class="script">Nossos</span><h2 class="titulo">Parceiros</h2>
       <p>Quem apoia o canal e a comunidade do BNH. Usando os links daqui você ajuda o canal a continuar crescendo.</p></div>
@@ -191,7 +206,7 @@
   </div>
 </section>
 
-<section class="bloco" id="sobre">
+<section class="bloco pagina" id="sobre" aria-label="Quem é o BNH">
   <div class="wrap sobre">
     <img class="rev" src="@embutir/img/sobre-foto.webp" alt="Avatar do BNH: ninja de capuz roxo, óculos espelhado e raios" width="360" height="360">
     <div class="rev">
@@ -384,6 +399,61 @@
   </div>
 </section>
 </main>
+<aside class="direita" aria-label="Painéis informativos">
+  <section class="bx bx-live" id="bx-live" aria-labelledby="bx-live-tit">
+    <h2 class="bx-cab" id="bx-live-tit"><span class="bx-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.3 3 3 6.4v13.1h4.5V22H10l2.5-2.5h3.7l4.8-4.8V3H4.3zm15.9 10.9-2.8 2.8h-4.5L10.5 19v-2.3H6.8V4.7h13.4v9.2zM17.4 8h-1.7v4.9h1.7V8zm-4.6 0h-1.7v4.9h1.7V8z"/></svg></span>Status da live</h2>
+    <div class="bx-corpo">
+      <a class="bx-tela" id="bx-live-tela" href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener" aria-label="Abrir o canal bnhsz na Twitch">
+        <img class="bx-tela-img" id="bx-live-img" alt="" hidden>
+        <span class="bx-tela-off"><img src="logo/bnh-parada.webp" alt="" width="320" height="150" loading="lazy"></span>
+        <span class="bx-selo" id="bx-live-selo"><i aria-hidden="true"></i><span id="bx-live-estado">Conferindo</span></span>
+      </a>
+      <p class="bx-live-tit" id="bx-live-tit2">Conferindo se o BNH está ao vivo…</p>
+      <p class="bx-live-info" id="bx-live-info"></p>
+      <a class="btn btn-roxo bx-btn" id="bx-live-btn" href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.3 3 3 6.4v13.1h4.5V22H10l2.5-2.5h3.7l4.8-4.8V3H4.3zm15.9 10.9-2.8 2.8h-4.5L10.5 19v-2.3H6.8V4.7h13.4v9.2zM17.4 8h-1.7v4.9h1.7V8zm-4.6 0h-1.7v4.9h1.7V8z"/></svg><span id="bx-live-btn-txt">Abrir na Twitch</span></a>
+    </div>
+  </section>
+  <section class="bx bx-hunt" id="bx-hunt" aria-labelledby="bx-hunt-tit">
+    <h2 class="bx-cab" id="bx-hunt-tit"><img class="bx-ico bx-ico-img" src="@embutir/img/menu-leveling.gif" alt="" aria-hidden="true">Hunt atual</h2>
+    <div class="bx-corpo">
+      <div class="bx-hunt-fora" id="bx-hunt-fora">
+        <p>Entre com a sua conta da Twitch pra ver a hunt que você escolheu no Leveling.</p>
+        <button class="btn btn-roxo bx-btn" type="button" data-entrar>Entrar com a Twitch</button>
+      </div>
+      <div class="bx-hunt-dentro" id="bx-hunt-dentro" hidden>
+        <div class="bx-hunt-cena" id="bx-hunt-sprites" aria-hidden="true"></div>
+        <b class="bx-hunt-nome" id="bx-hunt-nome">Rat e Cave Rat</b>
+        <p class="bx-hunt-lv" id="bx-hunt-lv">Level 0</p>
+        <div class="bx-hunt-ganho"><span><img class="ico-xp-mini" src="@embutir/img/ico-xp.png" alt=""><b id="bx-hunt-exp">0</b> EXP</span><span><span class="rc gc" aria-hidden="true"></span><b id="bx-hunt-cash">0</b> Cash</span></div>
+        <small class="bx-nota">a cada 10 minutos de live assistida</small>
+        <a class="bx-link" href="#leveling">Trocar de hunt no Leveling &rsaquo;</a>
+      </div>
+    </div>
+  </section>
+  <section class="bx bx-boost" id="bx-boost" aria-labelledby="bx-boost-tit">
+    <h2 class="bx-cab" id="bx-boost-tit"><img class="bx-ico bx-ico-img" src="@embutir/img/boost-exp-dourada.png" alt="" aria-hidden="true">Hunt boostada do dia</h2>
+    <div class="bx-corpo">
+      <div class="bx-boost-breve"><span class="bx-boost-x" aria-hidden="true">?</span><b>Em breve</b><p>Todo dia uma hunt vai ganhar boost. Ela vai aparecer aqui.</p></div>
+    </div>
+  </section>
+  <section class="bx bx-parc" id="bx-parc" aria-labelledby="bx-parc-tit">
+    <h2 class="bx-cab" id="bx-parc-tit"><img class="bx-ico bx-ico-img" src="@embutir/img/menu-parceiros.gif" alt="" aria-hidden="true">Parcerias</h2>
+    <div class="bx-corpo">
+      <div class="bx-slides" id="bx-slides" aria-live="off">
+        <a class="bx-slide on" href="https://rubinot.com.br/r/BNHSZ" target="_blank" rel="noopener">
+          <span class="bx-slide-logo"><img src="parceiros/rubinot.webp" alt="RubinOT" width="542" height="240" loading="lazy"></span>
+          <small>Servidor de Tibia</small><b>RubinOT</b><span class="bx-slide-txt">O maior servidor alternativo da história. Cadastre-se pelo link do BNH.</span><span class="bx-slide-ir">Ir para o RubinOT <span aria-hidden="true">↗</span></span>
+        </a>
+        <a class="bx-slide bx-slide-dragao" href="https://dracoins.com.br/rubinicoins?ref=BNH" target="_blank" rel="noopener">
+          <span class="bx-slide-logo"><img src="parceiros/dracoins.webp" alt="Dracoins" width="286" height="240" loading="lazy"></span>
+          <small>Revendedor de Rubini Coins</small><b>Dracoins</b><span class="bx-slide-txt">Compre e venda Rubini Coins com velocidade e segurança.</span><span class="bx-slide-ir">Ir para a Dracoins <span aria-hidden="true">↗</span></span>
+        </a>
+      </div>
+      <div class="bx-pontos" role="group" aria-label="Escolher parceria"><button type="button" class="on" aria-label="RubinOT" aria-pressed="true"></button><button type="button" aria-label="Dracoins" aria-pressed="false"></button></div>
+    </div>
+  </section>
+</aside>
+</div>
 
 <footer>
   <div class="wrap foot">
@@ -550,7 +620,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script><!--@incluir js/principal/--></script>
 <script><!--@incluir js/mapa-dos-monstros.js--></script>
-<script><!--@incluir js/parceiros-menu.js--></script>
+<script><!--@incluir js/painel-parcerias.js--></script>
 <script><!--@incluir js/personagem-guias.js--></script>
 </body>
 </html>
