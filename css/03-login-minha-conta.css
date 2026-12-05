@@ -38,3 +38,7 @@ body.pagina-conta main>section:not(#minha-conta){display:none}
 @media (max-width:560px){.mc-extrato li{flex-direction:column;gap:6px}.mc-ext-valores{justify-content:flex-start;max-width:none}}
 .mc-futuro{color:var(--texto-suave);font-size:14.5px;margin-bottom:28px}
 .mc-futuro .tag{margin:0 8px 0 0}
+/* abas do extrato (05/12): Recompensas, Resgates, Baús */
+.mc-ext-abas{margin-bottom:14px}
+.mc-extrato li b.mc-ext-rep{color:var(--texto-suave);font-weight:600}
+@media (max-width:560px){.lj-abas.mc-ext-abas{flex-wrap:nowrap;gap:6px}.lj-abas.mc-ext-abas button{flex:1 1 auto;min-width:0;justify-content:center;padding:11px 6px;font-size:10.5px;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mc-ext-abas button .lj-ab-ico{display:none!important}.mc-ext-pags{gap:8px}.mc-ext-btn{white-space:nowrap;padding:8px 10px}.mc-ext-pags span{white-space:nowrap}}

@@ -122,16 +122,36 @@
 
   var NOMES={points:'Points',rubini_coins:'Rubini Coins',gold_coins:'Cash'};
   function comMoeda(elem,texto,moeda){elem.textContent='';var c=document.createElement('span');c.className=CLASSE_MOEDA[moeda]||'rc';c.setAttribute('aria-hidden','true');elem.appendChild(c);elem.appendChild(document.createTextNode(' '+texto))}
-  var POR_PAGINA=10,extratoPag=0,extratoTotal=0,extratoNovo=true;
+  /* Extrato em 3 abas (05/12): Recompensas (só ganhos), Resgates (gastos: loja, boosts, pedidos de resgate) e Baús (bau_aberturas) */
+  var POR_PAGINA=10,extratoPag=0,extratoTotal=0,extratoNovo=true,extratoAba='ganhos';
+  var EXT_VAZIO={ganhos:'Nada por aqui ainda. Tudo que você ganhar nas lives e nas recompensas diárias aparece nesta lista.',gastos:'Nada por aqui ainda. Compras na Loja (baús, chaves, boosts, Rubini Coins) e pedidos de resgate aparecem nesta lista.',baus:'Você ainda não abriu nenhum baú. Cada baú aberto aparece aqui com o que veio dentro.'};
+  function extVazio(){var ul=$('mc-extrato');ul.textContent='';var li=document.createElement('li');li.className='vazio';li.textContent=EXT_VAZIO[extratoAba];ul.appendChild(li);$('mc-extrato-pags').hidden=true}
   function carregarExtrato(pag){
     if(!usuario)return;pag=Math.max(0,pag||0);
-    var de=pag*POR_PAGINA,ate=de+POR_PAGINA-1;
-    function pedir(cols){return sb.from('extrato').select(cols,{count:'exact'}).order('criado_em',{ascending:false}).order('id',{ascending:false}).range(de,ate)}
+    var de=pag*POR_PAGINA,ate=de+POR_PAGINA-1,aba=extratoAba;
+    function chegou(r,desenhar){
+      if(aba!==extratoAba)return;
+      if(!r.data){if(r.error)extVazio();return}
+      if(!r.data.length&&pag>0){carregarExtrato(pag-1);return}
+      extratoPag=pag;extratoTotal=r.count||r.data.length;
+      if(!r.data.length){extVazio();return}
+      desenhar(r.data);
+    }
+    if(aba==='baus'){
+      sb.from('bau_aberturas').select('id,bau_id,tipo,quantidade,outfit,addon,repetido,aberto_em',{count:'exact'}).order('aberto_em',{ascending:false}).order('id',{ascending:false}).range(de,ate).then(function(r){chegou(r,extratoBaus)});
+      return;
+    }
+    function pedir(cols){
+      var q=sb.from('extrato').select(cols,{count:'exact'});
+      // Resgates = tudo que saiu (valor negativo) + as Rubini Coins que entram junto com a compra do pacote + devoluções de prêmio
+      if(aba==='gastos')q=q.or('quantidade.lt.0,motivo.eq."Compra na loja",motivo.like."Devolução*"');
+      // Recompensas = só ganhos (lives, diárias, créditos); baús abertos ficam na aba Baús
+      else q=q.gte('quantidade',0).neq('motivo','Compra na loja').not('motivo','like','Devolução%').not('motivo','like','Abriu %');
+      return q.order('criado_em',{ascending:false}).order('id',{ascending:false}).range(de,ate);
+    }
     pedir(extratoNovo?'id,moeda,quantidade,cash,exp,motivo,criado_em':'id,moeda,quantidade,motivo,criado_em').then(function(r){
       if(r.error&&extratoNovo){extratoNovo=false;carregarExtrato(pag);return}
-      if(!r.data)return;
-      if(!r.data.length&&pag>0){carregarExtrato(pag-1);return}
-      extratoPag=pag;extratoTotal=r.count||r.data.length;extrato(r.data);
+      chegou(r,extrato);
     });
   }
   function pedacoMoeda(q,moeda){
@@ -139,25 +159,59 @@
     if(CLASSE_MOEDA[moeda])comMoeda(sp,txt,moeda);else sp.textContent=txt;
     sp.className=q<0?'menos':'mais';return sp;
   }
+  function dataExtrato(d){return new Date(d).toLocaleString('pt-BR',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+  function linhaExtrato(titulo,quando){
+    var li=document.createElement('li'),sp=document.createElement('span'),sm=document.createElement('small'),dir=document.createElement('div');
+    sp.textContent=titulo;sm.textContent=dataExtrato(quando);sp.appendChild(sm);dir.className='mc-ext-valores';
+    li.appendChild(sp);li.appendChild(dir);$('mc-extrato').appendChild(li);return dir;
+  }
+  function paginasExtrato(){
+    var nav=$('mc-extrato-pags'),tot=Math.max(1,Math.ceil(extratoTotal/POR_PAGINA));
+    nav.hidden=tot<2;$('mc-ext-pag').textContent='Página '+(extratoPag+1)+' de '+tot;
+    $('mc-ext-ant').disabled=extratoPag<=0;$('mc-ext-prox').disabled=extratoPag>=tot-1;
+  }
   function extrato(lista){
-    var ul=$('mc-extrato'),nav=$('mc-extrato-pags');
-    if(!lista||!lista.length){nav.hidden=true;return}
-    ul.textContent='';
+    $('mc-extrato').textContent='';
     lista.forEach(function(m){
-      var li=document.createElement('li'),sp=document.createElement('span'),sm=document.createElement('small'),dir=document.createElement('div');
-      sp.textContent=m.motivo;
-      sm.textContent=new Date(m.criado_em).toLocaleString('pt-BR',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
-      sp.appendChild(sm);dir.className='mc-ext-valores';
+      var dir=linhaExtrato(m.motivo,m.criado_em);
       var q=Number(m.quantidade)||0;
       if(q||!(m.cash||m.exp))dir.appendChild(pedacoMoeda(q,m.moeda));
       if(Number(m.cash))dir.appendChild(pedacoMoeda(Number(m.cash),'gold_coins'));
       if(Number(m.exp)){var e=document.createElement('b');e.className='mais mc-ext-exp';e.innerHTML='<i class="ico-xp" title="EXP"></i>';e.appendChild(document.createTextNode('+'+fmt(Number(m.exp))));dir.appendChild(e)}
-      li.appendChild(sp);li.appendChild(dir);ul.appendChild(li);
     });
-    var tot=Math.max(1,Math.ceil(extratoTotal/POR_PAGINA));
-    nav.hidden=tot<2;$('mc-ext-pag').textContent='Página '+(extratoPag+1)+' de '+tot;
-    $('mc-ext-ant').disabled=extratoPag<=0;$('mc-ext-prox').disabled=extratoPag>=tot-1;
+    paginasExtrato();
   }
+  // nome do baú e do que veio dentro (usa os nomes da página Baús)
+  function extNomeBau(id){
+    if(id==='diario')return 'Baú Diário';if(id==='twitch')return 'Baú da Twitch';
+    var l=(bausLoja&&bausLoja.length?bausLoja:BAUS_PADRAO);for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i].nome;
+    return 'Baú '+id;
+  }
+  function extNomeItem(item){
+    if(ITENS_SEASON[item])return ITENS_SEASON[item].nome;
+    var m=/^(bau|chave)-(.+)$/.exec(item||'');if(!m)return item;
+    var nb=m[2]==='lendario'?'Baú Lendário':m[2]==='mitico'?'Baú Mítico':m[2]==='haha'?'Baú Haha':extNomeBau(m[2]);
+    return m[1]==='bau'?nb:'Chave do '+nb;
+  }
+  function extratoBaus(lista){
+    $('mc-extrato').textContent='';
+    lista.forEach(function(a){
+      var dir=linhaExtrato('Abriu '+extNomeBau(a.bau_id),a.aberto_em),q=Number(a.quantidade)||0,t=a.tipo;
+      if(t==='gold_coins'||t==='points'||t==='rubini_coins'){dir.appendChild(pedacoMoeda(q,t));return}
+      var b=document.createElement('b');b.className='mais';
+      if(t==='addon'){var sx=a.bau_id==='twitch'&&a.addon===2?(a.outfit==='mage'?'male':a.outfit==='summoner'?'female':null):null;b.textContent=addonTxt({addon:a.addon,outfit:a.outfit,sexo:sx})}
+      else if(t==='outfit')b.textContent=(/Outfit$/.test(outfitNome(a.outfit))?'':'Outfit ')+outfitNome(a.outfit);
+      else b.textContent='+'+(q>1?q:1)+' '+extNomeItem(t);
+      if(a.repetido){b.className='mc-ext-rep';b.textContent+=' (repetido)';dir.appendChild(b);if(q)dir.appendChild(pedacoMoeda(q,'gold_coins'));return}
+      dir.appendChild(b);
+    });
+    paginasExtrato();
+  }
+  document.querySelectorAll('[data-ext]').forEach(function(bt){bt.addEventListener('click',function(){
+    if(extratoAba===bt.getAttribute('data-ext'))return;extratoAba=bt.getAttribute('data-ext');
+    document.querySelectorAll('[data-ext]').forEach(function(o){var on=o===bt;o.classList.toggle('on',on);o.setAttribute('aria-pressed',on?'true':'false')});
+    extVazio();carregarExtrato(0);
+  })});
   $('mc-ext-ant').addEventListener('click',function(){carregarExtrato(extratoPag-1)});
   $('mc-ext-prox').addEventListener('click',function(){carregarExtrato(extratoPag+1)});
 
