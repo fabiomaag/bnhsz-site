@@ -19,7 +19,7 @@ body{background:var(--fundo)}
 .topo{padding-bottom:4px}
 .centro .barra{position:relative;top:auto;left:auto;transform:none;z-index:45;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:6px 8px;background:linear-gradient(180deg,#2e1446,#1c0d2b);border:1px solid #6a2fa0;box-shadow:inset 0 1px 0 rgba(231,166,255,.22),0 10px 26px rgba(0,0,0,.4)}
 .centro .barra::before,.centro .barra::after{content:"";position:absolute;top:50%;width:8px;height:8px;background:var(--magenta);box-shadow:0 0 8px var(--magenta);transform:translateY(-50%) rotate(45deg)}
-.centro .barra::before{left:-5px}.centro .barra::after{right:-5px}
+.centro .barra::before{left:9px}.centro .barra::after{right:9px}
 .centro .br-ico,.centro .br-foto{width:34px;height:34px}
 .centro .br-live,.centro .br-loja,.centro .br-saldo,.centro .br-entrar,.centro .br-lv{height:34px}
 .centro .br-live,.centro .br-loja{padding:0 10px;font-size:11.5px;gap:6px}
@@ -172,7 +172,10 @@ body{background:var(--fundo)}
 
 /* rodapé embaixo das 3 colunas */
 footer{max-width:var(--max-site);margin:28px auto 0;border-top:0;padding:0 20px 34px}
-footer .foot{max-width:none;padding:26px 28px;background:rgba(26,15,34,.88);border:1px solid var(--painel-borda)}
+footer .foot{max-width:none;padding:18px 0 0;background:none;border:0;flex-direction:column;justify-content:center;gap:14px;text-align:center}
+footer .foot nav{justify-content:center;gap:8px 20px}
+footer .foot .copy{max-width:640px;margin:0 auto;line-height:1.6}
+footer .foot :is(nav,.copy){text-shadow:0 1px 3px rgba(0,0,0,.8)}
 
 /* telas médias (notebook): os 4 painéis descem pra baixo da página, em 2 colunas */
 @media (min-width:1024px) and (max-width:1279px){
