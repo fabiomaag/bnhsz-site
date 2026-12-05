@@ -1,0 +1,52 @@
+/* ===== Guias > PvE: Mapa dos Monstros ===== */
+.pvp-quadro .prov-mapa{position:absolute;inset:0;margin:auto;width:46%;height:46%;fill:none;stroke:var(--roxo-claro);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
+.mm{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:stretch}
+.mm-lado{display:flex;flex-direction:column;gap:12px;min-width:0}
+.mm-busca{position:relative}
+.mm-busca input{width:100%;font:600 15px var(--f-texto);color:var(--branco);background:var(--fundo-elevado);border:2px solid var(--roxo-sombra);padding:12px 14px 12px 40px;outline:none;border-radius:0}
+.mm-busca input:focus{border-color:var(--roxo)}
+.mm-busca svg{position:absolute;left:12px;top:50%;width:18px;height:18px;transform:translateY(-50%);fill:none;stroke:var(--texto-suave);stroke-width:2;stroke-linecap:round}
+.mm-lista{background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);overflow-y:auto;max-height:560px;flex:1;min-height:0}
+.mm-lista button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--roxo-sombra);color:var(--branco);font:600 14px var(--f-texto);padding:7px 12px;cursor:pointer}
+.mm-lista button:hover,.mm-lista button:focus-visible{background:#2c1838;outline:none}
+.mm-lista button small{margin-left:auto;color:var(--texto-suave);font-weight:700;font-size:12px;white-space:nowrap}
+.mm-gif{width:32px;height:32px;flex:none;display:grid;place-items:center}
+.mm-gif img{max-width:32px;max-height:32px;image-rendering:pixelated}
+.mm-gif i{width:10px;height:10px;border-radius:50%;background:var(--roxo-claro);opacity:.5}
+.mm-vazio{padding:16px;color:var(--texto-suave);font-size:14px}
+.mm-ficha{background:var(--fundo-elevado);border:1px solid var(--roxo);padding:14px;display:none}
+.mm-ficha.on{display:block}
+.mm-ficha-topo{display:flex;align-items:center;gap:12px}
+.mm-ficha-topo .mm-gif{width:56px;height:56px}
+.mm-ficha-topo .mm-gif img{max-width:56px;max-height:56px}
+.mm-ficha h3{font-family:var(--f-titulo);font-weight:400;font-size:26px;line-height:1.05;text-transform:uppercase}
+.mm-ficha p{color:var(--texto-suave);font-size:13.5px}
+.mm-fechar{margin-left:auto;align-self:flex-start;background:none;border:1px solid var(--roxo-sombra);color:var(--texto-suave);width:30px;height:30px;cursor:pointer;font:700 16px var(--f-texto);flex:none}
+.mm-fechar:hover{color:var(--branco);border-color:var(--roxo)}
+.mm-locais{margin-top:12px;display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto}
+.mm-locais button{display:flex;justify-content:space-between;gap:8px;background:var(--fundo);border:1px solid var(--roxo-sombra);color:var(--branco);font:600 13px var(--f-texto);padding:8px 10px;cursor:pointer;text-align:left}
+.mm-locais button:hover,.mm-locais button.on{border-color:var(--magenta);background:#2c1838}
+.mm-locais small{color:var(--texto-suave);font-weight:700}
+.mm-wiki{display:inline-block;margin-top:10px;font:700 12px var(--f-texto);text-transform:uppercase;letter-spacing:.06em;color:var(--magenta-brilho)}
+.mm-mapa{position:relative;background:#000;border:2px solid var(--roxo-sombra);height:72vh;min-height:460px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.mm-mapa canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;display:block}
+.mm-mapa canvas.arrastando{cursor:grabbing}
+.mm-andares{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:3px;z-index:2}
+.mm-andares button,.mm-zoom button{min-width:44px;height:30px;padding:0 6px;background:rgba(20,12,24,.88);border:1px solid var(--roxo-sombra);color:var(--branco);font:700 12px var(--f-texto);cursor:pointer;position:relative}
+.mm-andares button:hover,.mm-zoom button:hover{border-color:var(--roxo)}
+.mm-andares button.on{background:var(--roxo);border-color:var(--roxo)}
+.mm-andares button b{position:absolute;left:-8px;top:50%;transform:translate(-100%,-50%);background:var(--magenta);color:#fff;font:800 10.5px var(--f-texto);padding:1px 5px;white-space:nowrap}
+.mm-zoom{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:3px;z-index:2}
+.mm-zoom button{width:36px;min-width:0;height:36px;font-size:18px}
+.mm-info{position:absolute;left:10px;bottom:10px;right:70px;z-index:2;pointer-events:none;display:flex;flex-wrap:wrap;gap:6px}
+.mm-info span{background:rgba(20,12,24,.88);border:1px solid var(--roxo-sombra);padding:4px 8px;font:700 12px var(--f-texto);color:var(--texto-suave)}
+.mm-info span b{color:var(--branco)}
+.mm-pop{position:absolute;z-index:3;width:240px;background:rgba(20,12,24,.96);border:1px solid var(--roxo);box-shadow:0 8px 24px rgba(0,0,0,.5);display:none}
+.mm-pop.on{display:block}
+.mm-pop header{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--roxo-sombra);font:800 11px var(--f-texto);text-transform:uppercase;letter-spacing:.06em;color:var(--texto-suave)}
+.mm-pop header button{background:none;border:0;color:var(--texto-suave);font:700 16px var(--f-texto);cursor:pointer}
+.mm-pop .mm-lista{max-height:220px;border:0}
+.mm-carregando{position:absolute;inset:0;display:grid;place-items:center;color:var(--texto-suave);font:700 14px var(--f-texto);z-index:1;pointer-events:none}
+.mm-lista,.mm-locais{scrollbar-width:thin;scrollbar-color:var(--roxo-profundo) transparent;overscroll-behavior:contain}
+.mm-dica{margin-top:12px;color:var(--texto-suave);font-size:13px}
+@media (max-width:860px){.mm-andares button{height:23px;min-width:40px;font-size:11px}.mm-andares{gap:2px;top:8px;right:8px}.mm-zoom{top:8px;left:8px}.mm{grid-template-columns:1fr}.mm-lista{max-height:260px}.mm-mapa{height:62vh;min-height:380px}.mm-lado{order:0}}

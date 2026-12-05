@@ -1,0 +1,5 @@
+/* logo animada (vídeo do BNH) */
+.nav .logo img,.lat-topo a img,.foot>img{width:auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.lat-topo a img{height:62px}.nav .logo img{height:44px}.foot>img{height:44px}
+@media (max-width:560px){.nav .logo img{height:40px}}
+@media (max-width:370px){.nav .logo img{height:34px}}

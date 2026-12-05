@@ -1,0 +1,20 @@
+
+@font-face{font-family:'Anton';font-weight:400;font-style:normal;font-display:swap;src:url(@embutir/fontes/anton.woff2) format('woff2')}
+@font-face{font-family:'Kaushan Script';font-weight:400;font-style:normal;font-display:swap;src:url(@embutir/fontes/kaushan-script.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:500;font-style:normal;font-display:swap;src:url(@embutir/fontes/montserrat-500.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:700;font-style:normal;font-display:swap;src:url(@embutir/fontes/montserrat-700.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:800;font-style:normal;font-display:swap;src:url(@embutir/fontes/montserrat-800.woff2) format('woff2')}
+
+:root{
+  --fundo:#140c18; --fundo-elevado:#22142b; --roxo-sombra:#2e193b; --roxo-profundo:#490a5d;
+  --roxo:#8700ff; --roxo-claro:#9b5cff; --magenta:#c13cff; --magenta-brilho:#e7a6ff;
+  --branco:#fff; --texto-suave:#b9a8c4;
+  --glow:0 0 12px rgba(193,60,255,.85),0 0 32px rgba(135,0,255,.6);
+  --f-titulo:"Anton","Bebas Neue",Impact,sans-serif;
+  --f-script:"Kaushan Script","Pacifico",cursive;
+  --f-texto:"Montserrat",system-ui,sans-serif;
+  --max:1180px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--fundo);color:var(--branco);font-family:var(--f-texto);font-weight:500;line-height:1.5;overflow-x:hidden}

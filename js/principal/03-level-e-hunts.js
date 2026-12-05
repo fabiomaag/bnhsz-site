@@ -1,0 +1,71 @@
+  /* ===== Level da conta e Hunts ===== */
+  var HUNTS_PADRAO=[[1,'Level 0 a 8','Rat e Cave Rat','rat,cave-rat',0,280,1000],[2,'Level 0 a 8','Snake, Bug e Spider','snake,bug,spider',3,330,1150],[3,'Level 0 a 8','Troll, Orc e Minotaur','troll,orc,minotaur',6,370,1350],[4,'Level 8 a 20','Orc Spearman, Orc Warrior e Orc Berserker','orc-spearman,orc-warrior,orc-berserker',8,3400,1550],[5,'Level 8 a 20','Minotaur, Minotaur Archer, Guard e Mage','minotaur,minotaur-archer,minotaur-guard,minotaur-mage',12,3900,1750],[6,'Level 8 a 20','Dwarf, Dwarf Soldier e Dwarf Guard','dwarf,dwarf-soldier,dwarf-guard',16,4500,2000],[7,'Level 20 a 50','Cyclops, Cyclops Drone e Cyclops Smith','cyclops,cyclops-drone,cyclops-smith',20,10000,2250],[8,'Level 20 a 50','Stonerefiner','stonerefiner',30,11500,2550],[9,'Level 20 a 50','Dragon','dragon',40,13500,2900],[10,'Level 50 a 100','Adept, Acolyte e Enlightened of the Cult','adept-of-the-cult,acolyte-of-the-cult,enlightened-of-the-cult',50,27500,3250],[11,'Level 50 a 100','Ghoul, Mummy, Vampire e Stalker','ghoul,mummy,vampire,stalker',65,31500,3700],[12,'Level 50 a 100','Larva, Scarab e Ancient Scarab','larva,scarab,ancient-scarab',80,36000,4150],[13,'Level 100 a 200','Dragon e Dragon Lord','dragon,dragon-lord',100,158000,4700],[14,'Level 100 a 200','Lizard Chosen','lizard-chosen',130,182000,5300],[15,'Level 100 a 200','Hero, Renegade Knight, Cult Believer e Vicious Squire','hero,renegade-knight,cult-believer,vicious-squire',165,209000,6000]].map(function(h){return{id:h[0],faixa:h[1],nome:h[2],sprites:h[3],level_min:h[4],exp_bloco:h[5],cash_bloco:h[6]}});
+  var hunts=HUNTS_PADRAO,huntsProntas=false,minhaExp=0,minhaHunt=1,escolhendo=false;
+  function expDoLevel(l){var k=l-1;return l<=1?0:Math.round((50*k*k*k-150*k*k+400*k)/3)}
+  function levelDaExp(e){e=Number(e)||0;if(e<=0)return 0;var l=1;while(expDoLevel(l+1)<=e)l++;return l}
+  function huntAtual(){var lv=levelDaExp(minhaExp),h=null;hunts.forEach(function(x){if(x.id===minhaHunt&&x.level_min<=lv)h=x});if(!h)hunts.forEach(function(x){if(x.level_min<=lv&&(!h||x.level_min>=h.level_min))h=x});return h||hunts[0]}
+  function desenharLevel(){
+    var lv=levelDaExp(minhaExp);$('mc-lv').textContent=lv;
+    var de=lv<1?0:expDoLevel(lv),ate=expDoLevel(Math.max(lv,1)+1),pct=lv<1?0:Math.max(0,Math.min(100,(minhaExp-de)/(ate-de)*100));
+    $('mc-lv-barra').style.width=pct+'%';$('lv-lv').textContent=lv;$('lv-lv-barra').style.width=pct+'%';$('br-lv-num').textContent=lv;$('br-lv-barra').style.width=pct+'%';$('br-lv').title='Level '+lv+(lv<1?'':' · '+Math.floor(pct)+'% pro level '+(lv+1))+' (abrir Leveling)';
+    $('mc-lv-txt').textContent=$('lv-lv-txt').textContent=lv<1?'Assista 10 minutos de live pra começar a upar':fmt(minhaExp)+' EXP · faltam '+fmt(ate-minhaExp)+' pro level '+(lv+1);
+  }
+  function sprite(n){return 'mapa/sprites/'+n+'.gif'}
+  function desenharHunts(){
+    var lv=levelDaExp(minhaExp),at=huntAtual();
+    $('mc-hunt-img').src=sprite(at.sprites.split(',')[0]);$('mc-hunt-nome').textContent=at.nome;$('lv-hb-atual').textContent=at.nome;$('lv-hb-img').src=sprite(at.sprites.split(',')[0]);
+    var box=$('mc-hunts-lista');box.textContent='';var faixas={},ordem=[];
+    hunts.forEach(function(h){if(!faixas[h.faixa]){faixas[h.faixa]=[];ordem.push(h.faixa)}faixas[h.faixa].push(h)});
+    ordem.forEach(function(f){
+      var sec=document.createElement('div');sec.className='hf';var t=document.createElement('h4');t.textContent=f;sec.appendChild(t);
+      var l=document.createElement('div');l.className='hf-lista';
+      faixas[f].forEach(function(h){
+        var ok=lv>=h.level_min,b=document.createElement('button');b.type='button';b.className='hc'+(ok?'':' trancada')+(h.id===at.id?' atual':'');
+        b.disabled=!ok||h.id===at.id||escolhendo;
+        var sp='';h.sprites.split(',').forEach(function(n){sp+='<img src="'+sprite(n)+'" alt="" width="64" height="64" loading="lazy">'});
+        b.innerHTML='<span class="hc-sprites">'+sp+'</span><b></b><span class="hc-lv">'+(ok?'Level '+h.level_min+'+':'Libera no level '+h.level_min)+'</span><span class="hc-ganho"><span><em>+'+fmt(h.exp_bloco)+'</em> EXP</span><span><span class="rc gc" aria-hidden="true"></span><em>+'+fmt(h.cash_bloco)+'</em> Cash</span><span>a cada 10 min</span></span>'+(h.id===at.id?'<span class="hc-tag">Caçando</span>':'');
+        b.querySelector('b').textContent=h.nome;
+        b.setAttribute('aria-label',h.nome+', '+(ok?(h.id===at.id?'caçando agora':'escolher esta hunt'):'libera no level '+h.level_min));
+        b.addEventListener('click',function(){escolherHunt(h)});
+        l.appendChild(b);
+      });
+      sec.appendChild(l);box.appendChild(sec);
+    });
+  }
+  function escolherHunt(h){
+    if(!usuario||escolhendo)return;var msg=$('mc-hunts-msg');
+    if(!huntsProntas){msg.textContent='As hunts ainda estão sendo ligadas. Volte daqui a pouco.';return}
+    escolhendo=true;msg.textContent='';var antes=minhaHunt;minhaHunt=h.id;desenharHunts();
+    sb.rpc('escolher_hunt',{p_hunt:h.id}).then(function(r){
+      escolhendo=false;if(!r.error)lvHunts(false);if(r.error){minhaHunt=antes;msg.textContent=/Level baixo/.test(r.error.message||'')?'Você ainda não tem level pra essa hunt.':'Não deu pra trocar agora. Tente de novo.'}
+      desenharHunts();
+    },function(){escolhendo=false;minhaHunt=antes;msg.textContent='Não deu pra trocar agora. Tente de novo.';desenharHunts()});
+  }
+  function mostrarLevel(p){if(!p)return;if(p.exp!=null)minhaExp=Number(p.exp)||0;if(p.hunt_id!=null)minhaHunt=Number(p.hunt_id)||1;desenharLevel();desenharHunts()}
+  function carregarHunts(){
+    sb.from('hunts').select('*').order('id').then(function(r){if(r.data&&r.data.length){hunts=r.data;huntsProntas=true}desenharHunts()});
+  }
+  // botão "Hunts" do Leveling: abre o painel com as hunts (igual ao calendário das recompensas diárias)
+  var lvHbBtn=$('lv-hb-btn'),lvHbPop=$('lv-hb-pop');
+  function lvHunts(abrir){lvHbPop.hidden=!abrir;lvHbBtn.setAttribute('aria-expanded',abrir?'true':'false')}
+  lvHbBtn.addEventListener('click',function(e){e.stopPropagation();lvHunts(lvHbPop.hidden)});
+  lvHbPop.addEventListener('click',function(e){e.stopPropagation()});
+  document.addEventListener('click',function(e){if(!lvHbPop.hidden&&!lvHbPop.contains(e.target))lvHunts(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!lvHbPop.hidden){lvHunts(false);lvHbBtn.focus()}});
+  desenharLevel();desenharHunts();
+  function mostrarLogado(sessao){
+    var u=sessao.user,md=u.user_metadata||{};usuario=u;$('mc-foto-msg').textContent='';
+    preencher(md.nickname||md.slug||md.name||'viewer',md.name||'',md.avatar_url||md.picture||'',0,0);
+    fora.hidden=true;dentro.hidden=false;barra.querySelector('.br-fora').hidden=true;barra.querySelector('.br-dentro').hidden=false;mcFora.hidden=true;mcDentro.hidden=false;$('lv-fora').hidden=true;$('lv-dentro').hidden=false;$('br-lv').hidden=false;
+    sb.from('perfis').select('*').eq('id',u.id).maybeSingle().then(function(r){
+      if(r.data){var p=r.data;preencher(p.nome||$('mc-nome').textContent,p.twitch_login||md.name||'',p.foto_url||md.avatar_url||'',p.points,p.rubini_coins);mostrarGold(p.gold_coins);mostrarLevel(p);outfitDoPerfil(p)}
+    });
+    sb.rpc('sou_admin').then(function(r){
+      admin=r.data===true;$('lat-admin').hidden=!admin;
+      if(location.hash==='#admin-resgates')abrirAdmin();
+    });
+    carregarExtrato(0);
+    sb.rpc('meu_tempo_assistido').then(function(r){var t=r.data,el=$('mc-tempo');if(!t||!t.minutos_total){el.hidden=true;return}var h=Math.floor(t.minutos_total/60),m=t.minutos_total%60;el.innerHTML='Tempo assistido: <b>'+(h?h+'h ':'')+m+'min</b> em '+t.lives+(t.lives===1?' live':' lives');el.hidden=false});
+    carregarUltimaContagem();desenharExt();carregarHunts();carregarMeusOutfits();carregarMeusBoosts();carregarInventario();if(window.bnhDiaria)window.bnhDiaria();
+  }
+
