@@ -1,9 +1,9 @@
-  // ===== painel de cima (logo abaixo do logo; no celular e tablet fica no cabeçalho) =====
+  // ===== painel de cima (no topo da coluna do meio; no celular e tablet fica no cabeçalho) =====
   var barra=$('barra'),brNav=document.querySelector('header .nav'),brMenu=document.querySelector('.menu-btn'),brMq=window.matchMedia('(max-width:1023px)');
   var brAtalhos=$('br-atalhos'),brFaixa=document.createElement('div'),brMqP=window.matchMedia('(max-width:560px)');brFaixa.className='br-faixa';brNav.insertAdjacentElement('afterend',brFaixa);
   var brLv=$('br-lv');var brNf=$('br-nofarm');function posAtalhos(){if(brMqP.matches){if(brAtalhos.parentNode!==brFaixa)brFaixa.appendChild(brAtalhos);if(brNf.parentNode!==brFaixa)brFaixa.appendChild(brNf);if(brLv.parentNode!==brAtalhos)brAtalhos.appendChild(brLv)}else{if(brNf.parentNode!==barra)barra.insertBefore(brNf,barra.firstChild);if(brAtalhos.parentNode!==barra)barra.insertBefore(brAtalhos,brNf.nextSibling);if(brLv.parentNode!==barra.querySelector('.br-dentro'))barra.querySelector('.br-dentro').insertBefore(brLv,barra.querySelector('.br-foto'))}}
   posAtalhos();brMqP.addEventListener?brMqP.addEventListener('change',posAtalhos):brMqP.addListener(posAtalhos);
-  function posBarra(){if(brMq.matches){if(barra.parentNode!==brNav)brNav.insertBefore(barra,brMenu)}else{var topo=document.querySelector('.topo');if(barra.parentNode!==topo)topo.appendChild(barra)}}
+  function posBarra(){if(brMq.matches){if(barra.parentNode!==brNav)brNav.insertBefore(barra,brMenu)}else{var centro=document.querySelector('.centro');if(barra.parentNode!==centro)centro.insertBefore(barra,centro.firstChild)}}
   if(brMq.addEventListener)brMq.addEventListener('change',posBarra);else brMq.addListener(posBarra);posBarra();
   var brCal=$('br-cal'),brPop=$('br-pop');
   (function(){

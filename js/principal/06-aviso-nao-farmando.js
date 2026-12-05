@@ -8,7 +8,7 @@
 
   // fica à esquerda da barra; se não couber (tela menor), desce para logo abaixo dela
   function posNoFarm(){
-    var el=$('br-nofarm');if(!el||el.hidden||el.parentNode!==barra||brMq.matches)return;
+    var el=$('br-nofarm');if(!el||el.hidden||el.parentNode!==barra||brMq.matches||barra.closest('.centro'))return;
     el.classList.remove('embaixo');
     if(barra.getBoundingClientRect().left-14-el.offsetWidth<12)el.classList.add('embaixo');
   }

@@ -5,10 +5,6 @@
 .lat-topo{display:flex;align-items:center;justify-content:space-between;padding:22px 22px 18px}
 .lat-topo img{height:38px;width:auto}
 .lat-fechar{display:none;background:none;border:1px solid var(--roxo-sombra);color:var(--branco);width:40px;height:40px;cursor:pointer;font:700 18px var(--f-texto)}
-.lat-live{display:block;margin:0 16px 18px;padding:14px 16px;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%);transition:border-color .2s,background .2s}
-.lat-live:hover{border-color:var(--roxo);background:#2a1834}
-.lat-live b{display:block;font-family:var(--f-titulo);font-weight:400;font-size:22px;text-transform:uppercase;line-height:1.05;margin-top:6px}
-.lat-live small{display:block;color:var(--texto-suave);font-size:12px;margin-top:2px}
 .lat-rotulo{font:800 10.5px var(--f-texto);letter-spacing:.16em;text-transform:uppercase;color:var(--texto-suave);opacity:.7;padding:0 22px;margin:6px 0 8px}
 .lat-nav{display:flex;flex-direction:column;padding:0 10px}
 .lat-item{display:flex;align-items:center;gap:12px;width:100%;padding:12px 12px;background:none;border:none;border-left:3px solid transparent;color:var(--branco);font:700 13.5px var(--f-texto);text-transform:uppercase;letter-spacing:.07em;text-align:left;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
