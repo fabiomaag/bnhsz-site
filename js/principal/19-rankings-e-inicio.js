@@ -37,7 +37,7 @@
       var m=r.eu,nomes={nivel:'no nível da conta',horas:'em horas assistidas',points:'em Points dropados'};
       eu.hidden=false;
       if(m){var mv=rkValor(m,aba);eu.innerHTML='<span class="rk-pos">#'+m.posicao+'</span><div><small>Sua posição '+nomes[aba]+'</small><b>'+mv.v+'</b> '+(aba==='nivel'?'<span class="rk-sub">('+mv.s+')</span>':'')+'</div>'}
-      else{eu.innerHTML='<div><small>Sua posição '+nomes[aba]+'</small><b>Você ainda não entrou nesse ranking.</b> Assista a live com a extensão ligada pra aparecer aqui.</div>'}
+      else{eu.innerHTML='<div><small>Sua posição '+nomes[aba]+'</small><b>Você ainda não entrou nesse ranking.</b> Assista a live na Twitch com a sua conta pra aparecer aqui.</div>'}
     }else{eu.hidden=true}
     $('rk-fora').hidden=rk.logado;
     $('rk-nota').textContent=l.length?'Aparecem os 50 primeiros de cada ranking. O BNH não participa dos rankings.':'';

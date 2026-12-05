@@ -1,11 +1,9 @@
   // ===== Aviso "não está farmando" à esquerda do botão Status do farm =====
   $('br-nofarm').addEventListener('click',function(e){e.stopPropagation();$('br-farm').click()});
-  function desenharNoFarm(itens,falta,live,recente,celular){
+  // aparece quando falta algo: não entrou no site, ou a live está no ar e a Twitch ainda não mostrou a pessoa no chat
+  function desenharNoFarm(falta){
     var el=$('br-nofarm');if(!el)return;
-    var conferindo=!extRespondeu;
-    var mostra=!conferindo&&falta>0;
-    if(celular&&extRespondeu)mostra=true;
-    el.hidden=!mostra;if(mostra)posNoFarm();
+    el.hidden=!falta;if(falta)posNoFarm();
   }
 
   // fica à esquerda da barra; se não couber (tela menor), desce para logo abaixo dela

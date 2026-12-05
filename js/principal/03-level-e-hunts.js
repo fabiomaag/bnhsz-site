@@ -66,6 +66,6 @@
     });
     carregarExtrato(0);
     sb.rpc('meu_tempo_assistido').then(function(r){var t=r.data,el=$('mc-tempo');if(!t||!t.minutos_total){el.hidden=true;return}var h=Math.floor(t.minutos_total/60),m=t.minutos_total%60;el.innerHTML='Tempo assistido: <b>'+(h?h+'h ':'')+m+'min</b> em '+t.lives+(t.lives===1?' live':' lives');el.hidden=false});
-    carregarUltimaContagem();desenharExt();carregarHunts();carregarMeusOutfits();carregarMeusBoosts();carregarInventario();if(window.bnhDiaria)window.bnhDiaria();
+    carregarFarm();carregarHunts();carregarMeusOutfits();carregarMeusBoosts();carregarInventario();if(window.bnhDiaria)window.bnhDiaria();
   }
 
