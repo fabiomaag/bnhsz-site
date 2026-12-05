@@ -236,3 +236,8 @@ footer .foot :is(nav,.copy){text-shadow:0 1px 3px rgba(0,0,0,.8)}
 #loja .chv{width:80px;height:80px}
 @media (max-width:760px){#loja .lj-grade{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:560px){#loja .lj-grade{grid-template-columns:repeat(2,minmax(0,1fr))}#loja .lj-premio .lj-foto{height:130px}#loja .lj-premio .lj-foto img{max-height:104px}}
+
+/* Minha conta: botões Loja e Resgatar sempre embaixo do saldo (a coluna do meio ficou estreita e eles cobriam os números) */
+.mc-saldo{flex-wrap:wrap;align-content:flex-start}
+.mc-saldo>div{flex:1 1 0}
+.mc-saldo .mc-loja,.mc-saldo .mc-resgatar{width:100%;justify-content:center;margin-top:auto}
