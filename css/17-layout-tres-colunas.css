@@ -186,3 +186,29 @@ footer .foot{max-width:none;padding:26px 28px;background:rgba(26,15,34,.88);bord
 /* a caixa do meio acompanha a altura da coluna da direita */
 @media (min-width:1280px){.centro{align-self:stretch}}
 .principal .ag-acao .btn{white-space:nowrap}
+/* ===== Loja: 4 ofertas por linha em todas as abas (05/12), cartões menores ===== */
+#loja .lj-grade{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#loja .lj-card{padding:20px 12px 14px}
+#loja .lj-card:hover{transform:translateY(-3px)}
+#loja .lj-selo{font-size:9.5px;padding:4px 9px}
+#loja .lj-pilha{height:78px;margin-bottom:10px}
+#loja .lj-pilha .rc{width:50px;height:50px;margin:0 -11px}
+#loja .lj-qtd b{font-size:44px}
+#loja .lj-qtd span{font-size:15px}
+#loja .lj-preco{font-size:16px;margin:14px 0 4px;padding-top:12px;flex-wrap:wrap;gap:4px 6px}
+#loja .lj-preco small{font-size:12px}
+#loja .lj-horas,#loja .lj-desc,#loja .lj-falta p,#loja .chv-abre,#loja .bst-dura{font-size:11.5px}
+#loja .lj-card .btn{padding:11px 8px;font-size:11.5px}
+#loja .lj-premio .lj-foto{height:150px;margin:-20px -12px 12px}
+#loja .lj-premio .lj-foto img{max-height:120px}
+#loja .lj-premio .lj-nome{font-size:19px}
+#loja .lj-premio .lj-full{font-size:11px}
+#loja .bst-ico{width:92px;height:79px;margin-bottom:8px}
+#loja .lj-boost .lj-qtd b{font-size:38px}
+#loja .lj-bau{padding-top:28px}
+#loja .lj-bau .rc{width:68px;height:68px;margin-bottom:10px}
+#loja .lj-bau .lj-nome{font-size:20px}
+#loja .lj-chave .lj-nome{font-size:18px}
+#loja .chv{width:80px;height:80px}
+@media (max-width:760px){#loja .lj-grade{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){#loja .lj-grade{grid-template-columns:repeat(2,minmax(0,1fr))}#loja .lj-premio .lj-foto{height:130px}#loja .lj-premio .lj-foto img{max-height:104px}}
