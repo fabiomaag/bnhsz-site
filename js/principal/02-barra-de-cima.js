@@ -1,9 +1,9 @@
-  // ===== painel de cima (logo abaixo do logo; no celular e tablet fica no cabeçalho) =====
+  // ===== painel de cima (no topo da coluna do meio; no celular e tablet fica no cabeçalho) =====
   var barra=$('barra'),brNav=document.querySelector('header .nav'),brMenu=document.querySelector('.menu-btn'),brMq=window.matchMedia('(max-width:1023px)');
   var brAtalhos=$('br-atalhos'),brFaixa=document.createElement('div'),brMqP=window.matchMedia('(max-width:560px)');brFaixa.className='br-faixa';brNav.insertAdjacentElement('afterend',brFaixa);
-  var brLv=$('br-lv');var brNf=$('br-nofarm');function posAtalhos(){if(brMqP.matches){if(brAtalhos.parentNode!==brFaixa)brFaixa.appendChild(brAtalhos);if(brNf.parentNode!==brFaixa)brFaixa.appendChild(brNf);if(brLv.parentNode!==brAtalhos)brAtalhos.appendChild(brLv)}else{if(brNf.parentNode!==barra)barra.insertBefore(brNf,barra.firstChild);if(brAtalhos.parentNode!==barra)barra.insertBefore(brAtalhos,brNf.nextSibling);if(brLv.parentNode!==barra.querySelector('.br-dentro'))barra.querySelector('.br-dentro').insertBefore(brLv,barra.querySelector('.br-foto'))}}
+  var brLv=$('br-lv');function posAtalhos(){if(brMqP.matches){if(brAtalhos.parentNode!==brFaixa)brFaixa.appendChild(brAtalhos);if(brLv.parentNode!==brAtalhos)brAtalhos.appendChild(brLv)}else{if(brAtalhos.parentNode!==barra)barra.insertBefore(brAtalhos,barra.firstChild);if(brLv.parentNode!==barra.querySelector('.br-dentro'))barra.querySelector('.br-dentro').insertBefore(brLv,barra.querySelector('.br-foto'))}}
   posAtalhos();brMqP.addEventListener?brMqP.addEventListener('change',posAtalhos):brMqP.addListener(posAtalhos);
-  function posBarra(){if(brMq.matches){if(barra.parentNode!==brNav)brNav.insertBefore(barra,brMenu)}else{var topo=document.querySelector('.topo');if(barra.parentNode!==topo)topo.appendChild(barra)}}
+  function posBarra(){if(brMq.matches){if(barra.parentNode!==brNav)brNav.insertBefore(barra,brMenu)}else{var centro=document.querySelector('.centro');if(barra.parentNode!==centro)centro.insertBefore(barra,centro.firstChild)}}
   if(brMq.addEventListener)brMq.addEventListener('change',posBarra);else brMq.addListener(posBarra);posBarra();
   var brCal=$('br-cal'),brPop=$('br-pop');
   (function(){
@@ -25,13 +25,7 @@
     function confere(){fetch('/api/status',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){poe(!!j.aoVivo);bxLive(j)}).catch(function(){if(window.bnhLiveOn===undefined){window.bnhLiveOn=null;if(window.bnhStatus)window.bnhStatus();if(bx){bx.classList.remove('conferindo');$('bx-live-estado').textContent='Sem sinal';$('bx-live-tit2').textContent='Não deu pra conferir a live agora.';$('bx-live-btn-txt').textContent='Abrir na Twitch'}}})}
     confere();setInterval(confere,60000);
   })();
-  var brFarm=$('br-farm'),brFarmPop=$('br-farm-pop');
-  function popFarm(abrir){brFarmPop.hidden=!abrir;brFarm.setAttribute('aria-expanded',abrir?'true':'false');if(abrir){if(!brPop.hidden)popCal(false);if(window.bnhStatusAbrir)window.bnhStatusAbrir()}}
-  brFarm.addEventListener('click',function(e){e.stopPropagation();popFarm(brFarmPop.hidden)});
-  brFarmPop.addEventListener('click',function(e){e.stopPropagation()});
-  document.addEventListener('click',function(e){if(!brFarmPop.hidden&&!brFarmPop.contains(e.target))popFarm(false)});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!brFarmPop.hidden){popFarm(false);brFarm.focus()}});
-  function popCal(abrir){if(abrir&&!brFarmPop.hidden)popFarm(false);brPop.hidden=!abrir;brCal.setAttribute('aria-expanded',abrir?'true':'false');if(abrir&&window.bnhDiaria)window.bnhDiaria()}
+  function popCal(abrir){brPop.hidden=!abrir;brCal.setAttribute('aria-expanded',abrir?'true':'false');if(abrir&&window.bnhDiaria)window.bnhDiaria()}
   brCal.addEventListener('click',function(e){e.stopPropagation();popCal(brPop.hidden)});
   brPop.addEventListener('click',function(e){e.stopPropagation()});
   document.addEventListener('click',function(e){if(!brPop.hidden&&!brPop.contains(e.target))popCal(false)});
@@ -62,8 +56,7 @@
     // leva pro começo da caixa do meio (sem pular pro topo se ela já está na tela)
     if(!rota.feita){rota.feita=true;if(!pg&&!on&&!ad)return}
     var cx=document.querySelector('main.principal');if(!cx)return;
-    var cab=brMq.matches?(document.querySelector('header')||{offsetHeight:0}).offsetHeight:0;
-    var y=cx.getBoundingClientRect().top+window.pageYOffset-cab-12;
+    var y=cx.getBoundingClientRect().top+window.pageYOffset-12;
     if(brMq.matches||window.pageYOffset>y)window.scrollTo(0,Math.max(0,y));
   }
   window.addEventListener('hashchange',rota);rota();
