@@ -1,5 +1,8 @@
 /* logo animada (vídeo do BNH) */
-.nav .logo img,.lat-topo a img,.foot>img{width:auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
-.lat-topo a img{height:62px}.nav .logo img{height:44px}.foot>img{height:44px}
+/* 05/12: logo 3D (vídeo com fundo transparente; o JS troca a imagem parada pelo vídeo) */
+.nav .logo img,.lat-topo a :is(img,video),.foot>:is(img,video){width:auto}
+.lat-topo a :is(img,video){height:62px}.nav .logo img{height:44px}.foot>:is(img,video){height:52px}
+img.logo-anim[hidden],video.logo-video[hidden]{display:none!important}
+video.logo-video{display:inline-block;background:transparent;object-fit:contain;pointer-events:none}
 @media (max-width:560px){.nav .logo img{height:40px}}
 @media (max-width:370px){.nav .logo img{height:34px}}
