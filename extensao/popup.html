@@ -28,6 +28,10 @@ label{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;cursor:pointe
 label input{accent-color:var(--roxo);margin-top:2px}
 .mini{color:var(--suave);font-size:12px;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;margin-top:10px;display:inline-block}
 .info:empty{display:none}
+.conta{margin:0 0 12px;padding:10px 12px;background:#1f1226;border:1px solid var(--linha);font-size:13px}
+.conta b{color:#3ee6a0}
+.conta.fora{border-color:var(--magenta)}
+.conta .btn{margin-top:8px;padding:8px 12px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -37,6 +41,7 @@ label input{accent-color:var(--roxo);margin-top:2px}
   <div class="status" id="status"><span class="bolinha"></span><span id="status-txt">Conferindo a live…</span></div>
   <p class="info" id="titulo"></p>
   <label><input type="checkbox" id="auto"> <span>Abrir a live sozinha quando o BNH ficar online</span></label>
+  <div class="conta" id="conta"></div>
   <p class="info">Pra ganhar no site, entre na Twitch com a sua conta e deixe o chat da live aparecendo.</p>
   <a class="btn" id="abrir-live" href="#">Abrir a live</a>
   <a class="btn linha" id="site" href="#">Ver o Assista e ganhe no site</a>

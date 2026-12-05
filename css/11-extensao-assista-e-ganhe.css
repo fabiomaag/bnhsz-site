@@ -78,3 +78,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 .ag-dica p{margin-top:4px;font-size:14px;color:var(--texto-suave)}
 .ag-dica .btn{flex:none;margin-left:auto}
 @media(max-width:900px){.ag-dica{display:none}}
+.ag-dica strong{color:#fff}
+.ag-dica .ag-dica-estado{margin-top:8px;font-weight:700;color:var(--magenta-brilho)}
+.ag-dica .ag-dica-estado.ok{color:#3ee6a0}
+.ag-dica.conectada{border-style:solid;border-color:#3ee6a0}

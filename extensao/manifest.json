@@ -3,10 +3,43 @@
   "name": "BNH - Live automática",
   "short_name": "BNH",
   "version": "2.0.0",
-  "description": "Abre a live do BNH na Twitch sozinha quando ele fica online. Simples assim.",
-  "icons": { "16": "icones/icone-16.png", "32": "icones/icone-32.png", "48": "icones/icone-48.png", "128": "icones/icone-128.png" },
-  "action": { "default_popup": "popup.html", "default_title": "BNH - Live automática", "default_icon": { "16": "icones/icone-16.png", "32": "icones/icone-32.png" } },
-  "background": { "service_worker": "background.js" },
-  "permissions": ["alarms", "storage"],
-  "host_permissions": ["https://bnhsz.com.br/*", "https://www.twitch.tv/*"]
+  "description": "Abre a live do BNH na Twitch sozinha quando ele fica online. Conectada à sua conta do bnhsz.com.br, dá +1 Point a cada 10 minutos de live.",
+  "icons": {
+    "16": "icones/icone-16.png",
+    "32": "icones/icone-32.png",
+    "48": "icones/icone-48.png",
+    "128": "icones/icone-128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "BNH - Live automática",
+    "default_icon": {
+      "16": "icones/icone-16.png",
+      "32": "icones/icone-32.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "alarms",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://bnhsz.com.br/*",
+    "https://www.bnhsz.com.br/*",
+    "https://www.twitch.tv/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://bnhsz.com.br/*",
+        "https://www.bnhsz.com.br/*"
+      ],
+      "js": [
+        "site.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
 }

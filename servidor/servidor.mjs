@@ -44,7 +44,10 @@ let subsAtualizadoEm = 0;
 const ultimoAviso = new Map(); // perfil -> horário (trava rápida antes do banco)
 const cachePerfil = new Map(); // perfil -> { twitch_id, login, nome, em }
 const vistoNoChat = new Map();  // twitch_id -> última vez que apareceu na lista do chat da live
-const contouEm = new Map();     // perfil -> última vez que o tempo contou (chat ou extensão)
+const contouEm = new Map();     // perfil -> última vez que o tempo contou (pelo chat)
+const extAtivaEm = new Map();   // perfil -> último sinal da extensão conectada (dá +1 Point a cada 10 min)
+const EXT_JANELA = 6 * 60000;   // a extensão avisa de 2 em 2 min; sem sinal por 6 min = desligada
+const extAtiva = (perfilId) => Date.now() - (extAtivaEm.get(perfilId) || 0) < EXT_JANELA;
 const leituraChat = { ok: null, em: 0, total: 0, comConta: 0, contaram: 0, erro: '' };
 const ESCOPOS = 'channel:read:subscriptions moderator:read:chatters';
 
@@ -221,11 +224,11 @@ export async function farmarPeloChat(lerLista = listaDoChat) {
     async function trabalhar() {
       for (let c = fila.shift(); c; c = fila.shift()) {
         const ant = ultimoAviso.get(c.id) || 0;
-        if (Date.now() - ant < 4.5 * 60000) continue; // já contou agora há pouco (pela extensão, por exemplo)
+        if (Date.now() - ant < 4.5 * 60000) continue; // já contou agora há pouco
         ultimoAviso.set(c.id, Date.now());
         const falou = (Date.now() - (falouEm.get(c.twitch_id) || 0)) < 5.5 * 60000;
         try {
-          const r = await registrar(c.id, ehSub(c.twitch_id), falou);
+          const r = await registrar(c.id, ehSub(c.twitch_id), falou, extAtiva(c.id));
           if (r) { if (r.contou !== false) contaram++; contouEm.set(c.id, Date.now()); }
         } catch (e) { ultimoAviso.delete(c.id); log('erro ao registrar (chat):', e.message); }
       }
@@ -289,11 +292,11 @@ async function perfil(id) {
   cachePerfil.set(id, p);
   return p;
 }
-async function registrar(perfilId, sub, falou) {
-  if (TESTE) return { contou: true, minutos: 5, points_live: 0, ganho: 0, saldo: 0, sub };
+async function registrar(perfilId, sub, falou, extensao) {
+  if (TESTE) return { contou: true, minutos: 5, points_live: 0, ganho: 0, saldo: 0, sub, extensao };
   return rest('rpc/registrar_assistindo', {
     method: 'POST',
-    body: JSON.stringify({ p_perfil: perfilId, p_live_id: live.id, p_live_inicio: live.inicio, p_sub: sub, p_falou: falou }),
+    body: JSON.stringify({ p_perfil: perfilId, p_live_id: live.id, p_live_inicio: live.inicio, p_sub: sub, p_falou: falou, p_extensao: !!extensao }),
   });
 }
 
@@ -340,7 +343,7 @@ async function rotear(req, res) {
     const u = await usuarioDoSite(bearer(req));
     if (!u || !u.id) return json(res, 401, { erro: 'Entre no site com a Twitch primeiro.' });
     const pf = await perfil(u.id).catch(() => null);
-    return json(res, 200, { token: assinar({ p: u.id, em: Date.now() }), nome: pf ? pf.nome || pf.login : '' });
+    return json(res, 200, { token: assinar({ p: u.id, em: Date.now() }), id: u.id, nome: pf ? pf.nome || pf.login : '' });
   }
 
   // a extensão pergunta "quem sou eu e quanto tenho"
@@ -353,28 +356,16 @@ async function rotear(req, res) {
     return json(res, 200, { nome: pf.nome || pf.login, login: pf.login, points: pf.points || 0, aoVivo: live.aoVivo });
   }
 
-  // a extensão avisa "estou assistindo" (a cada 5 min)
-  if (p === '/api/assistindo' && req.method === 'POST') {
+  // a extensão conectada avisa "estou ligada" (de 2 em 2 min). Não conta tempo sozinha:
+  // o tempo conta pelo chat da Twitch; isso só dá o bônus de +1 Point a cada 10 min.
+  // /api/assistindo é o endereço da extensão antiga (1.0), que agora também só vale como sinal.
+  if ((p === '/api/extensao/ativa' || p === '/api/assistindo') && req.method === 'POST') {
     const c = conferirCracha(bearer(req));
     if (!c) return json(res, 401, { erro: 'Conecte a extensão de novo.' });
-    const corpo = await lerCorpo(req);
-    if (!live.aoVivo || !live.id) return json(res, 200, { contou: false, motivo: 'offline' });
-    if (corpo.tocando !== true) return json(res, 200, { contou: false, motivo: 'parado' });
-    const ant = ultimoAviso.get(c.p) || 0;
-    if (Date.now() - ant < 4.5 * 60000) return json(res, 200, { contou: false, motivo: 'cedo' });
-    const pf = await perfil(c.p).catch(() => null);
-    if (!pf || !pf.twitch_id) return json(res, 404, { erro: 'Conta não encontrada.' });
-    ultimoAviso.set(c.p, Date.now());
-    const falou = (Date.now() - (falouEm.get(pf.twitch_id) || 0)) < 5.5 * 60000;
-    try {
-      const r = await registrar(c.p, ehSub(pf.twitch_id), falou);
-      if (r) contouEm.set(c.p, Date.now());
-      return json(res, 200, { ...r, falou });
-    } catch (e) {
-      ultimoAviso.delete(c.p);
-      log('erro ao registrar:', e.message);
-      return json(res, 500, { erro: 'Não deu pra contar agora.' });
-    }
+    await lerCorpo(req).catch(() => ({}));
+    if (!live.aoVivo || !live.id) return json(res, 200, { ativa: false, contou: false, motivo: 'offline' });
+    extAtivaEm.set(c.p, Date.now());
+    return json(res, 200, { ativa: true, contou: false, motivo: 'chat' });
   }
 
   // o site pergunta "estou farmando?" (Status do farm e Assista e ganhe)
@@ -391,6 +382,7 @@ async function rotear(req, res) {
       login: pf.login,
       noChat: live.aoVivo && agora - visto < 7 * 60000,
       contando: live.aoVivo && agora - contou < 7 * 60000,
+      extensao: live.aoVivo && extAtiva(u.id),
       vistoHaSeg: visto ? Math.round((agora - visto) / 1000) : null,
       leituraOk: leituraChat.ok !== false,
       proximaLeituraSeg: leituraChat.em ? Math.max(0, Math.round((leituraChat.em + 5 * 60000 - agora) / 1000)) : null,
@@ -432,7 +424,7 @@ async function rotear(req, res) {
       bnh_autorizou_subs: !!a, bnh_autorizou_lista_do_chat: !!(a && (a.escopos || []).includes('moderator:read:chatters')),
       lista_do_chat: { ok: leituraChat.ok, ha_seg: leituraChat.em ? Math.round((Date.now() - leituraChat.em) / 1000) : null, no_chat: leituraChat.total, com_conta: leituraChat.comConta, contaram: leituraChat.contaram, erro: leituraChat.erro || undefined },
       chat_conectado: !!ws && ws.readyState === 1, ao_vivo: live.aoVivo,
-      subs_na_lista: subs.size, conferido_ha_seg: live.conferidoEm ? Math.round((Date.now() - live.conferidoEm) / 1000) : null,
+      subs_na_lista: subs.size, extensoes_ativas: [...extAtivaEm.values()].filter((t) => Date.now() - t < EXT_JANELA).length, conferido_ha_seg: live.conferidoEm ? Math.round((Date.now() - live.conferidoEm) / 1000) : null,
     });
   }
 
@@ -455,6 +447,7 @@ export function iniciar() {
     for (const [k, v] of ultimoAviso) if (v < limite) ultimoAviso.delete(k);
     for (const [k, v] of vistoNoChat) if (v < limite) vistoNoChat.delete(k);
     for (const [k, v] of contouEm) if (v < limite) contouEm.delete(k);
+    for (const [k, v] of extAtivaEm) if (v < limite) extAtivaEm.delete(k);
     for (const [k, v] of cacheUsuario) if (v.em < Date.now() - 120000) cacheUsuario.delete(k);
     for (const [k, v] of estadosOAuth) if (v < Date.now() - 600000) estadosOAuth.delete(k);
   }, 3600 * 1000);
