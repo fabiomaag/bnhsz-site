@@ -38,9 +38,8 @@ body{background:var(--fundo)}
 
 /* coluna do meio: painel de cima e, embaixo, a página */
 .centro{min-width:0;display:flex;flex-direction:column;gap:16px}
-.centro>.principal{flex:1}
 /* página do meio: uma caixa roxo-escura */
-.principal{min-width:0;min-height:560px;background:linear-gradient(180deg,rgba(30,16,40,.96),rgba(22,12,30,.97));border:1px solid var(--painel-borda);box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(231,166,255,.06);position:relative;overflow:hidden}
+.principal{min-width:0;background:linear-gradient(180deg,rgba(30,16,40,.96),rgba(22,12,30,.97));border:1px solid var(--painel-borda);box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(231,166,255,.06);position:relative;overflow:hidden}
 .principal::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--roxo),var(--magenta) 50%,var(--roxo));z-index:3}
 .principal .wrap{max-width:none;padding:0 34px}
 .principal section.bloco,.principal>section.pagina,.principal #minha-conta{padding:38px 0 46px}
@@ -185,8 +184,7 @@ footer .foot :is(nav,.copy){text-shadow:0 1px 3px rgba(0,0,0,.8)}
 @media (max-width:560px){
   .nav .menu-btn{font-size:0!important}
 }
-/* a caixa do meio acompanha a altura da coluna da direita */
-@media (min-width:1280px){.centro{align-self:stretch}}
+/* a caixa do meio só vai até onde tem conteúdo (não acompanha a coluna da direita) */
 .principal .ag-acao .btn{white-space:nowrap}
 /* ===== Loja: 4 ofertas por linha em todas as abas (05/12), cartões menores ===== */
 #loja .lj-grade{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
