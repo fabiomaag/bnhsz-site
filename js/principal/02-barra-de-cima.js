@@ -1,0 +1,140 @@
+  // ===== barra fixa do canto superior direito =====
+  var barra=$('barra'),brNav=document.querySelector('header .nav'),brMenu=document.querySelector('.menu-btn'),brMq=window.matchMedia('(max-width:1023px)');
+  var brAtalhos=$('br-atalhos'),brFaixa=document.createElement('div'),brMqP=window.matchMedia('(max-width:560px)');brFaixa.className='br-faixa';brNav.insertAdjacentElement('afterend',brFaixa);
+  var brLv=$('br-lv');var brNf=$('br-nofarm');function posAtalhos(){if(brMqP.matches){if(brAtalhos.parentNode!==brFaixa)brFaixa.appendChild(brAtalhos);if(brNf.parentNode!==brFaixa)brFaixa.appendChild(brNf);if(brLv.parentNode!==brAtalhos)brAtalhos.appendChild(brLv)}else{if(brNf.parentNode!==barra)barra.insertBefore(brNf,barra.firstChild);if(brAtalhos.parentNode!==barra)barra.insertBefore(brAtalhos,brNf.nextSibling);if(brLv.parentNode!==barra.querySelector('.br-dentro'))barra.querySelector('.br-dentro').insertBefore(brLv,barra.querySelector('.br-foto'))}}
+  posAtalhos();brMqP.addEventListener?brMqP.addEventListener('change',posAtalhos):brMqP.addListener(posAtalhos);
+  function posBarra(){if(brMq.matches){if(barra.parentNode!==brNav)brNav.insertBefore(barra,brMenu)}else if(barra.parentNode!==document.body)document.body.insertBefore(barra,document.querySelector('header'))}
+  if(brMq.addEventListener)brMq.addEventListener('change',posBarra);else brMq.addListener(posBarra);posBarra();
+  var brCal=$('br-cal'),brPop=$('br-pop');
+  (function(){
+    var el=$('br-live'),txt=$('br-live-txt');
+    function poe(on){window.bnhLiveOn=on;if(window.bnhStatus)window.bnhStatus();el.classList.toggle('on',on);txt.textContent=on?'on':'off';el.title=on?'Live on: assistir agora na Twitch':'Live off: abrir o canal na Twitch'}
+    function confere(){fetch('/api/status',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){poe(!!j.aoVivo)}).catch(function(){if(window.bnhLiveOn===undefined){window.bnhLiveOn=null;if(window.bnhStatus)window.bnhStatus()}})}
+    confere();setInterval(confere,60000);
+  })();
+  var brFarm=$('br-farm'),brFarmPop=$('br-farm-pop');
+  function popFarm(abrir){brFarmPop.hidden=!abrir;brFarm.setAttribute('aria-expanded',abrir?'true':'false');if(abrir){if(!brPop.hidden)popCal(false);if(window.bnhStatusAbrir)window.bnhStatusAbrir()}}
+  brFarm.addEventListener('click',function(e){e.stopPropagation();popFarm(brFarmPop.hidden)});
+  brFarmPop.addEventListener('click',function(e){e.stopPropagation()});
+  document.addEventListener('click',function(e){if(!brFarmPop.hidden&&!brFarmPop.contains(e.target))popFarm(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!brFarmPop.hidden){popFarm(false);brFarm.focus()}});
+  function popCal(abrir){if(abrir&&!brFarmPop.hidden)popFarm(false);brPop.hidden=!abrir;brCal.setAttribute('aria-expanded',abrir?'true':'false');if(abrir&&window.bnhDiaria)window.bnhDiaria()}
+  brCal.addEventListener('click',function(e){e.stopPropagation();popCal(brPop.hidden)});
+  brPop.addEventListener('click',function(e){e.stopPropagation()});
+  document.addEventListener('click',function(e){if(!brPop.hidden&&!brPop.contains(e.target))popCal(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!brPop.hidden){popCal(false);brCal.focus()}});
+  var entrar=$('entrar'),aviso=document.querySelector('.eb-btn'),erro=$('conta-erro');
+  var fora=document.querySelector('.conta-fora'),dentro=document.querySelector('.conta-dentro');
+  var mcFora=$('mc-fora'),mcDentro=$('mc-dentro'),mcForaTxt=$('mc-fora-txt');
+  var botoesEntrar=[entrar].concat([].slice.call(document.querySelectorAll('[data-entrar]')));
+  function fmt(n){return (Number(n)||0).toLocaleString('pt-BR')}
+  // Quantas horas de live pra juntar um preço: 60 Points por hora, sub ganha em dobro (120)
+  function horasLive(preco){var h=Math.ceil(preco/60),hs=Math.ceil(preco/120);var e=document.createElement('p');e.className='lj-horas';e.innerHTML='Umas <b>'+fmt(h)+(h===1?' hora':' horas')+'</b> de live<br><span>Sub farma em dobro: '+fmt(hs)+(hs===1?' hora':' horas')+'</span>';return e}
+  function mostrarErro(t){erro.textContent=t;erro.hidden=!t}
+
+  // "Minha conta" funciona como uma página separada
+  function rota(){var on=location.hash==='#minha-conta',ad=location.hash==='#admin-resgates';var antes=document.body.classList.contains('pagina-extra');var pg=document.querySelector('main>section.pagina'+(/^#[a-z-]+$/.test(location.hash)?location.hash:'#__'));document.querySelectorAll('main>section.pagina.ativa').forEach(function(x){x.classList.remove('ativa')});if(pg)pg.classList.add('ativa');document.body.classList.toggle('pagina-extra',!!pg);if(pg)window.scrollTo(0,0);document.body.classList.toggle('pagina-conta',on);document.body.classList.toggle('pagina-admin',ad);if(on||ad)window.scrollTo(0,0);if(ad&&window.bnhAbrirAdmin)window.bnhAbrirAdmin();if(antes&&!pg&&!on&&!ad&&/^#[a-z-]+$/.test(location.hash)){var alvo=document.querySelector(location.hash);if(alvo)alvo.scrollIntoView()}}
+  window.addEventListener('hashchange',rota);rota();
+
+  var configurado=/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(SUPABASE_URL)&&SUPABASE_KEY.indexOf('COLE_')!==0;
+  if(!configurado||!window.supabase){
+    botoesEntrar.forEach(function(b){b.disabled=true});
+    mcForaTxt.textContent='O login com a Twitch chega em breve. Aqui você vai ver seus Points e Rubini Coins.';
+    return;
+  }
+  var sb=window.supabase.createClient(SUPABASE_URL.replace(/\/$/,''),SUPABASE_KEY,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+
+  // liberar o botão
+  entrar.disabled=false;entrar.removeAttribute('aria-disabled');entrar.title='Entrar com a sua conta da Twitch';aviso.hidden=true;
+
+  // erro vindo da Twitch (ex.: a pessoa clicou em Cancelar)
+  var q=new URLSearchParams(location.search);
+  if(q.get('error')){mostrarErro(q.get('error')==='access_denied'?'Login cancelado. Tente de novo quando quiser.':'Não deu pra entrar agora. Tente de novo em alguns minutos.');limparEndereco()}
+
+  function limparEndereco(){if(location.search){history.replaceState(null,'',location.pathname+location.hash)}}
+
+  function login(){
+    mostrarErro('');
+    botoesEntrar.forEach(function(b){b.disabled=true});
+    try{sessionStorage.setItem('bnh-pos-login','1')}catch(e){}
+    sb.auth.signInWithOAuth({provider:'twitch',options:{redirectTo:location.origin+location.pathname}}).then(function(r){
+      if(r.error){mostrarErro('Não deu pra abrir a Twitch. Tente de novo.');botoesEntrar.forEach(function(b){b.disabled=false})}
+    });
+  }
+  botoesEntrar.forEach(function(b){b.addEventListener('click',login)});
+
+  function sair(){sb.auth.signOut().finally(function(){mostrarDeslogado();if(location.hash==='#minha-conta'||location.hash==='#admin-resgates')location.hash='#inicio'})}
+  $('sair').addEventListener('click',sair);$('br-sair').addEventListener('click',sair);
+
+  function mostrarDeslogado(){
+    dentro.hidden=true;fora.hidden=false;setTimeout(desenharLoja);barra.querySelector('.br-dentro').hidden=true;barra.querySelector('.br-fora').hidden=false;mcDentro.hidden=true;mcFora.hidden=false;$('lv-fora').hidden=false;$('lv-dentro').hidden=true;$('br-lv').hidden=true;meusBoosts={};meuInventario={};desenharInventario();setTimeout(desenharBoosts);usuario=null;ultimaContagem=null;setTimeout(desenharStatus);$('mc-tempo').hidden=true;setTimeout(desenharExt);$('mc-foto-msg').textContent='';admin=false;$('lat-admin').hidden=true;minhaExp=0;minhaHunt=1;desenharLevel();desenharHunts();outfitSair();$('ad-aviso').textContent='Entre com a conta da Twitch do BNH pra ver os pedidos.';$('ad-aviso').hidden=false;$('ad-painel').hidden=true;
+    botoesEntrar.forEach(function(b){b.disabled=false});
+    if(window.bnhDiaria)window.bnhDiaria();
+  }
+
+  function preencher(nome,login,foto,points,rubini){
+    $('conta-nome').textContent=nome;$('mc-nome').textContent=nome;
+    $('mc-login').textContent=login?'twitch.tv/'+login:'';
+    mostrarFoto(foto);
+    $('mc-points').textContent=fmt(points);saldoRubini=Number(rubini)||0;$('mc-rubini').textContent=fmt(saldoRubini);
+    $('br-points').textContent=fmt(points);$('br-rubini').textContent=fmt(saldoRubini);
+    saldoPoints=Number(points)||0;desenharLoja();
+  }
+  function mostrarGold(g){saldoGold=Number(g)||0;desenharBausLoja();$('mc-gold').textContent=fmt(saldoGold);$('br-gold').textContent=curto(saldoGold);$('br-gold').title=fmt(saldoGold)+' Cash'}
+  function atualizarSaldos(p,r,g){
+    if(p!=null){saldoPoints=Number(p)||0;$('mc-points').textContent=fmt(saldoPoints);$('br-points').textContent=fmt(saldoPoints)}
+    if(r!=null){saldoRubini=Number(r)||0;$('mc-rubini').textContent=fmt(saldoRubini);$('br-rubini').textContent=fmt(saldoRubini)}
+    if(g!=null)mostrarGold(g);
+    desenharLoja();
+  }
+  function mostrarFoto(foto){
+    if(foto){$('conta-foto').src=foto;$('mc-foto').src=foto}
+    if(foto)$('br-foto').src=foto;$('br-foto').hidden=!foto;$('br-inicial').hidden=!!foto;$('br-inicial').textContent=($('mc-nome').textContent||'?').charAt(0).toUpperCase();
+    $('conta-foto').hidden=!foto;$('mc-foto').hidden=!foto;$('mc-foto-vazia').hidden=!!foto;
+    $('mc-foto-vazia').textContent=($('mc-nome').textContent||'?').charAt(0).toUpperCase();
+    $('mc-foto-twitch').hidden=!(foto&&foto.indexOf('/storage/v1/object/public/avatares/')>-1);
+  }
+
+  var NOMES={points:'Points',rubini_coins:'Rubini Coins',gold_coins:'Cash'};
+  function comMoeda(elem,texto,moeda){elem.textContent='';var c=document.createElement('span');c.className=CLASSE_MOEDA[moeda]||'rc';c.setAttribute('aria-hidden','true');elem.appendChild(c);elem.appendChild(document.createTextNode(' '+texto))}
+  var POR_PAGINA=10,extratoPag=0,extratoTotal=0,extratoNovo=true;
+  function carregarExtrato(pag){
+    if(!usuario)return;pag=Math.max(0,pag||0);
+    var de=pag*POR_PAGINA,ate=de+POR_PAGINA-1;
+    function pedir(cols){return sb.from('extrato').select(cols,{count:'exact'}).order('criado_em',{ascending:false}).order('id',{ascending:false}).range(de,ate)}
+    pedir(extratoNovo?'id,moeda,quantidade,cash,exp,motivo,criado_em':'id,moeda,quantidade,motivo,criado_em').then(function(r){
+      if(r.error&&extratoNovo){extratoNovo=false;carregarExtrato(pag);return}
+      if(!r.data)return;
+      if(!r.data.length&&pag>0){carregarExtrato(pag-1);return}
+      extratoPag=pag;extratoTotal=r.count||r.data.length;extrato(r.data);
+    });
+  }
+  function pedacoMoeda(q,moeda){
+    var sp=document.createElement('b');var txt=(q>0?'+':'')+fmt(q)+' '+(NOMES[moeda]||moeda);
+    if(CLASSE_MOEDA[moeda])comMoeda(sp,txt,moeda);else sp.textContent=txt;
+    sp.className=q<0?'menos':'mais';return sp;
+  }
+  function extrato(lista){
+    var ul=$('mc-extrato'),nav=$('mc-extrato-pags');
+    if(!lista||!lista.length){nav.hidden=true;return}
+    ul.textContent='';
+    lista.forEach(function(m){
+      var li=document.createElement('li'),sp=document.createElement('span'),sm=document.createElement('small'),dir=document.createElement('div');
+      sp.textContent=m.motivo;
+      sm.textContent=new Date(m.criado_em).toLocaleString('pt-BR',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+      sp.appendChild(sm);dir.className='mc-ext-valores';
+      var q=Number(m.quantidade)||0;
+      if(q||!(m.cash||m.exp))dir.appendChild(pedacoMoeda(q,m.moeda));
+      if(Number(m.cash))dir.appendChild(pedacoMoeda(Number(m.cash),'gold_coins'));
+      if(Number(m.exp)){var e=document.createElement('b');e.className='mais mc-ext-exp';e.innerHTML='<i class="ico-xp" title="EXP"></i>';e.appendChild(document.createTextNode('+'+fmt(Number(m.exp))));dir.appendChild(e)}
+      li.appendChild(sp);li.appendChild(dir);ul.appendChild(li);
+    });
+    var tot=Math.max(1,Math.ceil(extratoTotal/POR_PAGINA));
+    nav.hidden=tot<2;$('mc-ext-pag').textContent='Página '+(extratoPag+1)+' de '+tot;
+    $('mc-ext-ant').disabled=extratoPag<=0;$('mc-ext-prox').disabled=extratoPag>=tot-1;
+  }
+  $('mc-ext-ant').addEventListener('click',function(){carregarExtrato(extratoPag-1)});
+  $('mc-ext-prox').addEventListener('click',function(){carregarExtrato(extratoPag+1)});
+
+  var usuario=null,admin=false,saldoRubini=0,saldoPoints=0,saldoGold=0;
+

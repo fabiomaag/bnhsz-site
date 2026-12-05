@@ -1,0 +1,20 @@
+/* moedas Points e Rubini (pixel art 24px ampliada 4x; mostradas a 24/36/48px) */
+:root{--moeda-rubini:url(@embutir/img/moeda-rubini.png)}
+.rc{display:inline-block;width:24px;height:24px;flex:none;vertical-align:-6px;background:var(--moeda-rubini) center/100% 100% no-repeat;image-rendering:pixelated;image-rendering:crisp-edges}
+.rc-48{width:48px;height:48px;filter:drop-shadow(0 0 10px rgba(40,150,255,.55))}
+.rc-36{width:36px;height:36px;vertical-align:-5px}
+.rc-txt{display:inline-flex;align-items:center;gap:6px}
+:root{--moeda-points:url(@embutir/img/moeda-points.png)}
+.pc{--moeda-rubini:var(--moeda-points)}
+:root{--moeda-gold:url(@embutir/img/moeda-gold.png)}
+.gc{--moeda-rubini:var(--moeda-gold)}
+.rc-48.gc{filter:drop-shadow(0 0 10px rgba(255,190,40,.5))}
+.rc-48.pc{filter:drop-shadow(0 0 10px rgba(193,60,255,.6))}
+.ico .rc{width:48px;height:48px;filter:drop-shadow(0 0 10px rgba(193,60,255,.6))}
+:root{--icone-bau:url(@embutir/img/icone-bau.png);--moeda-loja:url(@embutir/img/moeda-loja.png)}
+.bau{--moeda-rubini:var(--icone-bau)}
+.ico .rc.bau{filter:drop-shadow(0 0 10px rgba(255,190,40,.55))}
+.lc{--moeda-rubini:var(--moeda-loja)}
+.ico .rc.lc{filter:drop-shadow(0 0 10px rgba(40,200,90,.55))}
+.ico:has(.rc){background:none}
+

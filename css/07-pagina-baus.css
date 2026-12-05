@@ -1,0 +1,46 @@
+/* ===== Página Baús ===== */
+.bs-ico{display:block;background:center/100% 100% no-repeat;image-rendering:pixelated;image-rendering:crisp-edges}
+.bs-diario-card{position:relative;max-width:620px;margin:0 auto 44px;text-align:center;background:var(--fundo-elevado);border:1px solid var(--roxo);padding:34px 24px 28px;overflow:hidden;box-shadow:0 0 0 1px var(--roxo-sombra),0 0 40px rgba(135,0,255,.25)}
+.bs-diario-card::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 32%,rgba(135,0,255,.38),transparent 62%);pointer-events:none}
+.bs-diario-card>*{position:relative}
+.bs-diario-card .bs-grande{width:208px;height:208px;margin:0 auto 4px;animation:bs-flutua 3.2s ease-in-out infinite;filter:drop-shadow(0 0 18px rgba(135,0,255,.7)) drop-shadow(0 8px 12px rgba(0,0,0,.55))}
+@keyframes bs-flutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.bs-diario-card .bs-grande{animation:none}}
+.bs-diario-card .bs-nome{font-size:44px}
+.bs-nome{font-family:var(--f-titulo);font-weight:400;text-transform:uppercase;font-size:24px;line-height:1.05;color:#fff;margin:4px 0 2px}
+.bs-desc{color:var(--texto-suave);font-size:14px;margin:4px 0 14px}
+.bs-tem{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0;font-size:14px}
+.bs-tem .bs-ico{width:40px;height:40px;flex:none}
+.bs-pilula{display:inline-flex;align-items:center;gap:6px;background:var(--fundo);border:1px solid var(--roxo-sombra);padding:4px 12px 4px 4px;font-size:13px;color:var(--texto-suave)}
+.bs-pilula b{color:#fff;font-size:15px}
+.bs-pilula.zero b{color:var(--texto-suave)}
+.bs-card .bs-pilula .bs-ico,.bs-card .bs-pilula .rc.bau,.bs-pilula .bs-ico,.bs-pilula .rc,.bs-pilula .chv{width:34px;height:34px;margin:0;flex:none}
+.bs-card .bs-tem{flex-direction:column;align-items:stretch;gap:6px;width:100%}
+.bs-card .bs-pilula{justify-content:flex-start;text-align:left}
+.bs-como{margin:14px 0 0;padding-top:12px;border-top:1px dashed var(--roxo-sombra);font-size:13px;color:var(--texto-suave);text-align:center}
+.bs-como b{display:block;color:#fff;font:800 11px var(--f-texto);letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px}
+.bs-como .btn{margin-top:8px;padding:9px 16px;font-size:13px}
+.bs-abrir{margin-top:16px}
+.bs-abrir[disabled]{opacity:.55;cursor:not-allowed}
+.bs-grade{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin-bottom:36px}
+.bs-especiais,.bs-loja{grid-template-columns:repeat(4,1fr)}
+.bs-card{position:relative;display:flex;flex-direction:column;align-items:center;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);padding:34px 16px 18px;text-align:center;overflow:hidden}
+.bs-card .bs-ico{width:96px;height:96px;margin-bottom:8px}
+.bs-card .rc.bau{width:84px;height:84px;margin:6px 0 14px}
+.bs-card .bs-tem{margin-top:0;padding:10px 0 4px}
+.bs-card .bs-como{margin-top:0;padding-top:12px}
+.bs-card::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 22%,var(--bs-luz,rgba(135,0,255,.18)),transparent 65%);pointer-events:none}
+.bs-card>*{position:relative}
+.bs-card.twitch{--bs-luz:rgba(145,70,255,.3);border-color:#5b2fa8}
+.bs-card.lendario{--bs-luz:rgba(255,200,40,.24);border-color:#7a5a12}
+.bs-card.mitico{--bs-luz:rgba(255,100,20,.28);border-color:#8a3810}
+.bs-card.haha{--bs-luz:rgba(193,60,255,.3);border-color:var(--magenta)}
+.bs-card .bs-twitch{filter:drop-shadow(0 0 12px rgba(145,70,255,.6))}
+.bs-card .bs-lendario{filter:drop-shadow(0 0 12px rgba(255,200,40,.55))}
+.bs-card .bs-mitico{filter:drop-shadow(0 0 12px rgba(255,100,20,.6))}
+.bs-card .bs-haha{filter:drop-shadow(0 0 12px rgba(193,60,255,.65))}
+.bs-sel{position:absolute;top:0;left:0;padding:5px 12px;background:var(--magenta);color:#fff;font:800 10.5px var(--f-texto);letter-spacing:.1em;text-transform:uppercase;z-index:1}
+.bs-fora-aviso{text-align:center;color:var(--texto-suave);font-size:14px;margin:-24px auto 32px;max-width:560px}
+.bs-fora-aviso button{background:none;border:0;color:var(--roxo-claro);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+@media (max-width:900px){.bs-especiais,.bs-loja{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.bs-diario-card .bs-grande{width:160px;height:160px}.bs-diario-card .bs-nome{font-size:34px}.bs-grade{grid-template-columns:1fr 1fr;gap:12px}.bs-card{padding:30px 10px 14px}.bs-card .bs-ico{width:72px;height:72px}.bs-card .rc.bau{width:64px;height:64px}.bs-nome{font-size:19px}.bs-pilula{font-size:12px}.bs-card .bs-pilula .bs-ico,.bs-card .bs-pilula .rc.bau,.bs-pilula .bs-ico,.bs-pilula .rc,.bs-pilula .chv{width:28px;height:28px}}

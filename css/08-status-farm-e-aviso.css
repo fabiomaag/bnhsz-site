@@ -1,0 +1,33 @@
+/* ===== Status do farm (botão na barra de cima) ===== */
+.br-farm::after{content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:#6b5878}
+.br-farm.ok::after{background:#3ee6a0;box-shadow:0 0 8px #3ee6a0}
+.br-farm.falta::after{background:#ff4d5e;box-shadow:0 0 8px #ff4d5e;animation:br-pisca 1.5s ease-in-out infinite}
+.br-farm.aviso::after{background:#ffc83d;box-shadow:0 0 8px #ffc83d}
+.br-farm-pop{width:420px}
+.ms-geral{display:inline-block;margin:8px 0 6px;font:800 11px var(--f-texto);letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;background:rgba(193,60,255,.14);color:var(--magenta-brilho)}
+.ms-geral.ok{background:rgba(62,230,160,.14);color:#3ee6a0}
+.ms-geral.falta{background:rgba(255,77,94,.14);color:#ff7a88}
+.ms-lista,.nav .ms-lista{display:block;list-style:none;margin:0;padding:0}
+.ms-lista li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--roxo-sombra)}
+.ms-lista li:first-child{border-top:none}
+.ms-bola{flex:none;width:12px;height:12px;border-radius:50%;background:#6b5878}
+.ms-lista li.ok .ms-bola{background:#3ee6a0;box-shadow:0 0 10px rgba(62,230,160,.8)}
+.ms-lista li.erro .ms-bola{background:#ff4d5e;box-shadow:0 0 10px rgba(255,77,94,.8)}
+.ms-lista li.aviso .ms-bola{background:#ffc83d;box-shadow:0 0 10px rgba(255,200,61,.7)}
+.ms-lista li.ok.vivo .ms-bola{animation:ms-pulso 1.6s ease-in-out infinite}
+@keyframes ms-pulso{50%{box-shadow:0 0 2px rgba(62,230,160,.4)}}
+.ms-txt{flex:1;min-width:0;font-size:14px;font-weight:700;line-height:1.3;color:var(--branco)}
+.ms-txt small{display:block;font-weight:500;font-size:12px;color:var(--texto-suave);margin-top:2px}
+.ms-lista .btn,.nav .ms-lista a.btn{color:#fff;flex:none;padding:8px 12px;font-size:11px;gap:6px}
+@media (prefers-reduced-motion:reduce){.ms-lista li.ok.vivo .ms-bola,.br-farm.falta::after{animation:none}}
+@media (max-width:560px){.nav .br-pop.br-farm-pop{top:124px;max-height:calc(100vh - 136px)}.br-faixa .br-farm{flex:none;width:34px;height:34px}.br-faixa .br-farm::after{top:5px;right:5px}}
+/* ===== Aviso "não está farmando" (à esquerda do Status do farm) ===== */
+.br-nofarm{position:absolute;right:calc(100% + 16px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;gap:2px;width:max-content;padding:2px 0;background:none;border:0;font-family:var(--f-texto);cursor:pointer;line-height:1.2}
+.br-nofarm[hidden]{display:none}
+.br-nofarm b{font-size:13.5px;font-weight:800;color:#ff4d5e;text-shadow:0 0 12px rgba(255,77,94,.35);white-space:nowrap}
+.br-nofarm small{font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.br-nofarm:hover small{text-decoration:underline}
+.br-nofarm small{display:inline-flex;align-items:center;gap:5px}.br-nofarm small svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.br-nofarm.embaixo{right:auto;left:2px;top:calc(100% + 9px);transform:none}
+@media (min-width:561px) and (max-width:1023px){.br-nofarm{display:none!important}}
+@media (max-width:560px){.br-faixa .br-nofarm{position:static;transform:none;margin:-1px auto 0;padding:0 0 8px}}

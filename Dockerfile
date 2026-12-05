@@ -10,7 +10,13 @@ COPY --from=node /usr/lib/libgcc_s.so.1 /usr/lib/
 COPY fly/nginx.conf /etc/nginx/conf.d/default.conf
 COPY fly/iniciar.sh /iniciar.sh
 COPY servidor/servidor.mjs /app/servidor.mjs
-COPY index.html /usr/share/nginx/html/index.html
+# a página (index.html) é montada aqui juntando as partes (css/, js/, img/, fontes/) com montar.mjs
+COPY pagina.html montar.mjs /tmp/site/
+COPY css /tmp/site/css
+COPY js /tmp/site/js
+COPY img /tmp/site/img
+COPY fontes /tmp/site/fontes
+RUN node /tmp/site/montar.mjs /usr/share/nginx/html && rm -rf /tmp/site
 COPY privacidade.html /usr/share/nginx/html/privacidade.html
 COPY mapa /usr/share/nginx/html/mapa
 COPY parceiros /usr/share/nginx/html/parceiros

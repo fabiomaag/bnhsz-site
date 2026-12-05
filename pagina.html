@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BNH — Tibia ao vivo com o bnhsz</title>
+<meta name="description" content="Site oficial do bnhsz: lives de Tibia, vídeos, guias e recompensas para quem assiste.">
+<meta name="theme-color" content="#140c18">
+<link rel="icon" href="@embutir/img/favicon.png">
+<style><!--@incluir css/--></style>
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+<aside class="lateral" id="lateral" aria-label="Menu do site">
+  <div class="lat-topo"><a href="#inicio" aria-label="BNH, início"><img class="logo-anim" src="logo/bnh-animada.webp" data-parada="logo/bnh-parada.webp" width="320" height="150" alt="BNH"></a><button class="lat-fechar" type="button" aria-label="Fechar menu">✕</button></div>
+  <div class="conta" id="conta">
+    <div class="conta-fora">
+      <button class="conta-entrar" type="button" id="entrar" disabled aria-disabled="true" title="O login com a Twitch chega em breve"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.3 3 3 6.4v13.1h4.5V22H10l2.5-2.5h3.7l4.8-4.8V3H4.3zm15.9 10.9-2.8 2.8h-4.5L10.5 19v-2.3H6.8V4.7h13.4v9.2zM17.4 8h-1.7v4.9h1.7V8zm-4.6 0h-1.7v4.9h1.7V8z"/></svg>Entrar com a Twitch</button>
+      <p class="eb-btn">Em breve</p>
+      <p class="conta-erro" id="conta-erro" hidden></p>
+          </div>
+    <div class="conta-dentro" hidden>
+      <p class="logado"><img class="avatar-mini" id="conta-foto" alt="" hidden>Logado como <b id="conta-nome">viewer</b></p>
+      <div class="conta-acoes"><a class="bt-conta" href="#minha-conta">Minha conta</a><a class="bt-admin" href="#admin-resgates" id="lat-admin" hidden>Resgates</a><button class="bt-sair" type="button" id="sair"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>Sair</button></div>
+    </div>
+  </div>
+  <a class="lat-live" href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener"><span class="dot">Canal bnhsz</span><b>Assistir na Twitch</b></a>
+  <p class="lat-rotulo">Navegue pelo site</p>
+  <nav class="lat-nav" aria-label="Principal">
+    <div class="grupo"><a class="lat-item lat-link" href="#recompensas" data-sec="recompensas"><span class="rc lat-ico" aria-hidden="true"></span>Assista e ganhe</a></div><div class="grupo"><a class="lat-item lat-link" href="#loja" data-sec="loja"><span class="rc lc lat-ico lat-loja" aria-hidden="true"></span>Loja</a></div><div class="grupo"><a class="lat-item lat-link" href="#baus" data-sec="baus"><span class="rc bau lat-ico lat-bau" aria-hidden="true"></span>Baús</a></div><div class="grupo"><a class="lat-item lat-link" href="#leveling" data-sec="leveling"><img class="lat-ico lat-gif lat-xp" src="@embutir/img/menu-leveling.gif" alt="" aria-hidden="true">Leveling</a></div><div class="grupo"><a class="lat-item lat-link" href="#rankings" data-sec="rankings"><img class="lat-ico lat-gif lat-trofeu" src="@embutir/img/menu-rankings-trofeu.png" alt="" aria-hidden="true">Rankings</a></div><div class="grupo"><a class="lat-item lat-link" href="#guias" data-sec="guias"><img class="lat-ico lat-gif" src="@embutir/img/menu-guias.gif" alt="" aria-hidden="true">Guias</a></div><div class="grupo"><a class="lat-item lat-link" href="#parceiros" data-sec="parceiros"><img class="lat-ico lat-gif" src="@embutir/img/menu-parceiros.gif" alt="" aria-hidden="true">Parceiros</a></div><div class="grupo"><a class="lat-item lat-link" href="#sobre" data-sec="sobre"><img class="lat-ico lat-gif lat-bnh" src="@embutir/img/menu-quem-e-o-bnh.png" alt="" aria-hidden="true">Quem é o BNH</a></div>
+  </nav>
+  <div class="lat-pe">
+    <span class="script">Segue lá</span>
+    <div class="lat-redes"><a href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener" aria-label="Twitch"><svg viewBox="0 0 24 24"><path d="M4.3 3 3 6.4v13.1h4.5V22H10l2.5-2.5h3.7l4.8-4.8V3H4.3zm15.9 10.9-2.8 2.8h-4.5L10.5 19v-2.3H6.8V4.7h13.4v9.2zM17.4 8h-1.7v4.9h1.7V8zm-4.6 0h-1.7v4.9h1.7V8z"/></svg></a><a href="https://www.youtube.com/@bnhsz" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15.1V8.9l5.7 3.1-5.7 3.1z"/></svg></a><a href="https://www.tiktok.com/@fabio.bnh" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M16.6 2h-3.4v13.4a2.9 2.9 0 1 1-2-2.8V9.1a6.3 6.3 0 1 0 5.4 6.3V8.6a8 8 0 0 0 4.7 1.5V6.7a4.7 4.7 0 0 1-4.7-4.7z"/></svg></a><a href="https://instagram.com/fabio.bnh" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 2.2c-2.7 0-3 0-4 .1-4 .2-5.6 1.8-5.8 5.8-.1 1-.1 1.3-.1 4s0 3 .1 4c.2 4 1.8 5.6 5.8 5.8 1 .1 1.3.1 4 .1s3 0 4-.1c4-.2 5.6-1.8 5.8-5.8.1-1 .1-1.3.1-4s0-3-.1-4c-.2-4-1.8-5.6-5.8-5.8-1-.1-1.3-.1-4-.1zm0 1.8c2.6 0 2.9 0 4 .1 2.8.1 3.9 1.3 4 4 .1 1 .1 1.3.1 3.9s0 2.9-.1 4c-.1 2.7-1.2 3.9-4 4-1 .1-1.4.1-4 .1s-2.9 0-4-.1c-2.8-.1-3.9-1.3-4-4-.1-1-.1-1.4-.1-4s0-2.9.1-3.9c.1-2.8 1.2-3.9 4-4 1-.1 1.4-.1 4-.1z"/></svg></a></div>
+  </div>
+</aside>
+<div class="lat-fundo" aria-hidden="true"></div>
+
+<div class="barra" id="barra">
+  <button class="br-nofarm" type="button" id="br-nofarm" title="Abrir o Status do farm" hidden><b>Você não está farmando.</b><small>Veja o porquê em <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h4l2.5-6 4 12 2.5-6h6"/></svg></small></button>
+  <div class="br-atalhos" id="br-atalhos">
+  <button class="br-ico br-farm" type="button" id="br-farm" aria-expanded="false" aria-controls="br-farm-pop" aria-label="Status do farm" title="Status do farm: está tudo certo pra ganhar Points?"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h4l2.5-6 4 12 2.5-6h6"/></svg></button>
+  <a class="br-live" id="br-live" href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener" title="Live off: abrir o canal na Twitch"><i class="br-bola" aria-hidden="true"></i><span>Live <small id="br-live-txt">off</small></span></a>
+  <a class="br-loja" href="#loja" title="Abrir a loja"><span class="rc lc" aria-hidden="true"></span><span>Loja</span></a>
+  </div>
+  <span class="br-div" aria-hidden="true"></span>
+  <button class="br-ico br-cal" type="button" id="br-cal" aria-expanded="false" aria-controls="br-pop" aria-label="Recompensas diárias" title="Recompensas diárias"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8.5 14h2M13.5 14h2M8.5 17h2"/></svg></button>
+  <span class="br-div" aria-hidden="true"></span>
+  <div class="br-fora">
+    <button class="br-entrar" type="button" data-entrar><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.3 3 3 6.4v13.1h4.5V22H10l2.5-2.5h3.7l4.8-4.8V3H4.3zm15.9 10.9-2.8 2.8h-4.5L10.5 19v-2.3H6.8V4.7h13.4v9.2zM17.4 8h-1.7v4.9h1.7V8zm-4.6 0h-1.7v4.9h1.7V8z"/></svg>Entrar</button>
+  </div>
+  <div class="br-dentro" hidden>
+    <a class="br-saldo" href="#minha-conta" title="Seus saldos (abrir Minha conta)"><span class="rc pc" aria-hidden="true"></span><b id="br-points">0</b><span class="sr">Points</span><i class="br-sep" aria-hidden="true"></i><span class="rc" aria-hidden="true"></span><b id="br-rubini">0</b><span class="sr">Rubini Coins</span><i class="br-sep" aria-hidden="true"></i><span class="rc gc" aria-hidden="true"></span><b id="br-gold">0</b><span class="sr">Cash</span></a>
+    <a class="br-lv" id="br-lv" href="#leveling" title="Level da conta (abrir Leveling)" hidden><span class="br-lv-n"><small>Lv</small><b id="br-lv-num">0</b></span><span class="br-lv-barra" aria-hidden="true"><i id="br-lv-barra"></i></span><span class="sr">Level da conta</span></a>
+    <a class="br-foto" href="#minha-conta" aria-label="Minha conta" title="Minha conta"><img id="br-foto" alt="" hidden><span id="br-inicial">?</span></a>
+    <button class="br-ico br-sair" type="button" id="br-sair" aria-label="Sair da conta" title="Sair da conta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></button>
+  </div>
+  <div class="br-pop br-farm-pop" id="br-farm-pop" hidden>
+    <span class="br-script">Seu</span><h3>Status do farm</h3>
+    <span class="ms-geral" id="ms-geral">Conferindo…</span>
+    <ul class="ms-lista" id="ms-lista"></ul>
+  </div>
+  <div class="br-pop" id="br-pop" hidden>
+    <span class="br-script">Recompensas</span><h3>Diárias</h3>
+    <p class="br-season" id="br-season">Season de Dezembro · 01/12 a 31/12</p>
+    <div class="br-total" id="br-total"></div>
+    <ol class="br-dias" id="br-dias"></ol>
+    <div class="br-acao" id="br-acao" aria-live="polite"></div>
+    <p class="br-regra">Um presente por dia: cada dia que você entra, abre o próximo da lista. O dia vira à meia-noite (horário de Brasília).</p>
+  </div>
+</div>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#inicio" aria-label="BNH, início"><img class="logo-anim" src="logo/bnh-animada.webp" data-parada="logo/bnh-parada.webp" width="320" height="150" alt="BNH"></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="lateral"><span class="bar" aria-hidden="true"><i></i><i></i><i></i></span>Menu</button>
+    <a class="btn btn-roxo" href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M4.3 3 3 6.4v13.1h4.5V22H10l2.5-2.5h3.7l4.8-4.8V3H4.3zm15.9 10.9-2.8 2.8h-4.5L10.5 19v-2.3H6.8V4.7h13.4v9.2zM17.4 8h-1.7v4.9h1.7V8zm-4.6 0h-1.7v4.9h1.7V8z"/></svg>
+      Seguir na Twitch</a>
+  </div>
+</header>
+
+<main id="conteudo">
+<section class="bloco" id="minha-conta" aria-labelledby="mc-tit">
+  <div class="wrap">
+    <div class="cabeca"><span class="script">Minha</span><h2 class="titulo" id="mc-tit">Conta</h2></div>
+    <div class="mc-fora" id="mc-fora">
+      <p id="mc-fora-txt">Entre com a sua conta da Twitch pra ver seus Points e Rubini Coins. Não precisa criar cadastro.</p>
+      <button class="btn btn-roxo" type="button" data-entrar>Entrar com a Twitch</button>
+    </div>
+    <div id="mc-dentro" hidden>
+      <div class="mc-perfil"><div class="mc-id"><div class="mc-foto-box"><img id="mc-foto" alt="Sua foto de perfil" width="76" height="76" hidden><span class="mc-foto-vazia" id="mc-foto-vazia" aria-hidden="true">?</span></div><div><b id="mc-nome">viewer</b><small id="mc-login"></small><div class="mc-foto-acoes"><button class="mc-link" type="button" id="mc-trocar-foto">Trocar foto</button><button class="mc-link" type="button" id="mc-foto-twitch" hidden>Usar a foto da Twitch</button></div><input type="file" id="mc-arquivo" accept="image/jpeg,image/png,image/webp" hidden><p class="mc-msg" id="mc-foto-msg" role="status"></p></div></div><div class="of-card" id="of-card"><div class="of-palco of-palco-p"><canvas id="of-mini" width="96" height="96" aria-label="Seu outfit"></canvas></div><div class="of-card-txt"><small>Meu outfit</small><b id="of-mini-nome">Citizen</b><p id="of-mini-info">Male · sem addon</p></div><button class="btn btn-roxo" type="button" id="of-abrir">Set outfit</button></div><div class="mc-level" id="mc-level"><div class="mc-level-topo"><small>Level</small><b id="mc-lv">0</b></div><div class="mc-level-barra" aria-hidden="true"><i id="mc-lv-barra"></i></div><p id="mc-lv-txt">0 EXP</p><a class="mc-lv-ir" href="#leveling">Ver hunts no Leveling &rsaquo;</a></div></div>
+      <div class="mc-saldos">
+        <article class="mc-saldo"><span class="rc rc-48 pc" aria-hidden="true"></span><div><small>Points</small><b id="mc-points">0</b><p>Ganhos assistindo as lives</p></div><a class="btn btn-roxo mc-loja" href="#loja">Loja</a></article>
+        <article class="mc-saldo rubini"><span class="rc rc-48" aria-hidden="true"></span><div><small>Rubini Coins</small><b id="mc-rubini">0</b><p>Resgate quando quiser</p></div><button class="btn btn-verde mc-resgatar" type="button" id="mc-resgatar">Resgatar</button></article>
+        <article class="mc-saldo gold"><span class="rc rc-48 gc" aria-hidden="true"></span><div><small>Cash</small><b id="mc-gold">0</b><p>Ganhos nas recompensas diárias e nas hunts</p></div></article>
+      </div>
+      <p class="mc-tempo" id="mc-tempo" hidden></p>
+      <h3 class="mc-sub">Extrato</h3>
+      <ul class="mc-extrato" id="mc-extrato"><li class="vazio">Nada por aqui ainda. Quando as recompensas começarem, tudo que você ganhar e gastar aparece nesta lista.</li></ul>
+      <div class="mc-ext-pags" id="mc-extrato-pags" hidden><button type="button" class="mc-ext-btn" id="mc-ext-ant">&lsaquo; Anterior</button><span id="mc-ext-pag">Página 1 de 1</span><button type="button" class="mc-ext-btn" id="mc-ext-prox">Próxima &rsaquo;</button></div>
+    </div>
+  </div>
+</section>
+<section class="bloco" id="admin-resgates" aria-labelledby="ad-tit">
+  <div class="wrap">
+    <div class="cabeca"><span class="script">Pedidos de</span><h2 class="titulo" id="ad-tit">Resgate</h2><p>Só você vê esta página. Mande as Rubini Coins no jogo e depois marque o pedido como pago.</p></div>
+    <div class="ad-aviso" id="ad-aviso">Carregando…</div>
+    <div id="ad-painel" hidden>
+      <div class="ad-resumo"><div><small>Pendentes</small><b id="ad-n-pend">0</b></div><div><small>Rubini Coins a pagar</small><b id="ad-q-pend" class="rc-txt">0</b></div><div><small>Rubini Coins já pagas</small><b id="ad-q-pago" class="rc-txt">0</b></div></div>
+      <div class="ad-filtros" role="group" aria-label="Mostrar"><button type="button" data-filtro="pendente" aria-pressed="true">Pendentes</button><button type="button" data-filtro="pago" aria-pressed="false">Pagos</button><button type="button" data-filtro="recusado" aria-pressed="false">Recusados</button><button type="button" data-filtro="todos" aria-pressed="false">Todos</button><button type="button" id="ad-atualizar" aria-pressed="false">Atualizar</button></div>
+      <ul class="ad-lista" id="ad-lista"></ul>
+      <h3 class="ad-h3">Pedidos de prêmios</h3>
+      <p class="ad-end">Chame a pessoa pela Twitch pra combinar o endereço, envie o prêmio e depois marque como enviado. Se recusar, os Points voltam pra pessoa.</p>
+      <ul class="ad-lista" id="ad-premios"></ul>
+    </div>
+  </div>
+</section>
+<div id="inicio"></div>
+<section class="bloco recomp" id="recompensas">
+  <div class="hero-bg" role="img" aria-label="Arte do BNH: ninja de capuz roxo com raios"></div>
+  <div class="grid-lines"></div>
+  <div class="faixas" aria-hidden="true"><span></span><span></span></div>
+  <div class="wrap">
+    <div class="cabeca rev"><span class="script">Assista e</span><h2 class="titulo">Ganhe Rubini Coins</h2>
+      <p>Assista às lives do BNH, junte Points e troque por Rubini Coins na loja. São só 3 passos, e cada um fica marcado quando você já fez.</p></div>
+    <div class="passos ag-passos rev" id="extensao">
+      <div class="passo ag-passo" id="ag-p1"><span class="ag-feito" hidden>Feito</span><h3>Entre com a Twitch</h3><p>Use a mesma conta da Twitch com que você assiste. É nela que os seus ganhos caem.</p><div class="ag-acao" id="ag-a1"><button class="btn btn-roxo" type="button" id="ag-entrar">Entrar com a Twitch</button></div></div>
+      <div class="passo ag-passo" id="ag-p2"><span class="ag-feito" hidden>Feito</span><h3>Instale e conecte a extensão</h3><p>A extensão do BNH conta o seu tempo e abre a live sozinha quando o BNH fica online. Funciona no Chrome, Edge, Brave e Opera do computador.</p><div class="ag-acao"><a class="btn btn-roxo" id="ext-loja" href="https://chromewebstore.google.com/detail/bnh-assista-e-ganhe/ahbdddjnkaogkmkgmlkiebjbkcgaflfj" target="_blank" rel="noopener">Adicionar ao Chrome</a><span class="tag" id="ext-loja-breve" hidden>Chega em breve na loja do Chrome</span><div class="ext-caixa" id="ext-status"><p>Carregando…</p></div></div></div>
+      <div class="passo ag-passo" id="ag-p3"><span class="ag-feito" hidden>Feito</span><h3>Deixe a live tocando</h3><p>Com a live aberta e tocando, a cada 10 minutos os ganhos caem na sua conta. Vale na Twitch e no player aqui do site. Pausada não conta.</p><div class="ag-acao" id="ag-a3"><a class="btn btn-roxo" href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener">Assistir na Twitch</a></div></div>
+    </div>
+    <h3 class="ext-h3 rev">O que você ganha a cada 10 minutos</h3>
+    <div class="ag-ganhos rev">
+      <div class="ag-ganho"><b><span class="rc rc-36 pc" aria-hidden="true"></span>10 Points</b><p>Junte e troque por Rubini Coins na <a class="mc-link" href="#loja">Loja</a>.</p></div>
+      <div class="ag-ganho"><b><span class="ico-xp ag-exp" aria-hidden="true"></span>EXP</b><p>Sobe o level da sua conta. Quanto vem depende da hunt que você escolheu no <a class="mc-link" href="#leveling">Leveling</a>.</p></div>
+      <div class="ag-ganho"><b><span class="rc rc-36 gc" aria-hidden="true"></span>Cash</b><p>Também vem da sua hunt: de 1.000 a 6.000, quanto melhor a hunt, mais Cash.</p></div>
+    </div>
+    <div class="ag-bonus rev">
+      <div class="ag-bonus-item"><b>Sub</b><p>Quem é sub no canal ganha <strong>tudo em dobro</strong>: 20 Points, e EXP e Cash x2.</p></div>
+      <div class="ag-bonus-item"><b>Chat</b><p>Mandou mensagem no chat naqueles 10 minutos? Ganha <strong>+5 Points</strong> e <strong>+25%</strong> de EXP e Cash.</p></div>
+    </div>
+    <p class="ext-exemplo rev">Exemplo, numa live de 3 horas: quem só assiste ganha <b>180 Points</b>, quem conversa no chat ganha <b>270</b> e um sub que conversa ganha <b>450</b>.</p>
+    <details class="ag-regras rev"><summary>Regras</summary><ul class="ext-regras">
+      <li>Só conta com o BNH ao vivo e com a live aberta e tocando (pausada não conta).</li>
+      <li>Abrir várias abas ou vários computadores não soma: conta uma vez só por conta.</li>
+      <li>Tudo aparece na sua <a href="#minha-conta">Minha conta</a>, com uma linha no extrato pra cada live.</li>
+      <li>Quem tentar trapacear perde o que ganhou.</li>
+    </ul></details>
+  </div>
+</section>
+
+<section class="bloco pagina" id="guias" aria-labelledby="gu-tit">
+  <div class="anda-bnh" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="cabeca rev"><span class="script">Aprenda com os</span><h2 class="titulo" id="gu-tit">Guias</h2>
+      <p>Guias de Tibia feitos pelo BNH, com dados conferidos na TibiaWiki.</p></div>
+    <div class="cards rev">
+      <a class="card guia-cena guia-pvp" href="#pvp"><div class="ico"><svg viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 17.5 21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2"/></svg></div><h3>PvP</h3><p>Presets para correr hunt, traps e tudo para não morrer (e matar) no PvP.</p><span class="tag">Abrir</span></a>
+      <a class="card guia-cena guia-pve" href="#pve"><div class="ico"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg></div><h3>PvE</h3><p>Mapa dos Monstros: descubra onde achar cada criatura do Tibia.</p><span class="tag">Abrir</span></a>
+    </div>
+  </div>
+</section>
+
+
+<section class="bloco" id="parceiros">
+  <div class="wrap">
+    <div class="cabeca rev"><span class="script">Nossos</span><h2 class="titulo">Parceiros</h2>
+      <p>Quem apoia o canal e a comunidade do BNH. Usando os links daqui você ajuda o canal a continuar crescendo.</p></div>
+    <div class="parc-grid">
+      <article class="parc rev" id="parceiro-rubinot">
+        <div class="parc-logo"><img src="parceiros/rubinot.webp" alt="Logo do RubinOT" width="542" height="240" loading="lazy"></div>
+        <div><small>Servidor de Tibia</small><h3>RubinOT</h3></div>
+        <p>O RubinOT é o maior servidor alternativo da história. Estou jogando lá e você pode acessar o link abaixo para se cadastrar:</p>
+        <a class="btn btn-roxo" href="https://rubinot.com.br/r/BNHSZ" target="_blank" rel="noopener">Ir para o RubinOT <span aria-hidden="true">↗</span></a>
+      </article>
+      <article class="parc rev" id="parceiro-dracoins">
+        <div class="parc-logo parc-logo-dragao"><img src="parceiros/dracoins.webp" alt="Logo da Dracoins" width="286" height="240" loading="lazy"></div>
+        <div><small>Revendedor de Rubini Coins</small><h3>Dracoins</h3></div>
+        <p>Dracoins, o melhor e maior revendedor de <span class="parc-rc">Rubini Coins<i class="rc" aria-hidden="true"></i></span>!<br>Compre e venda suas coins com velocidade e segurança.</p>
+        <a class="btn btn-roxo" href="https://dracoins.com.br/rubinicoins?ref=BNH" target="_blank" rel="noopener">Ir para a Dracoins <span aria-hidden="true">↗</span></a>
+      </article>
+    </div>
+    <p class="aviso parc-aviso rev">As compras são feitas direto no site de cada parceiro. Quer ser parceiro do canal? Entre em <a class="parc-contato" href="#contato" id="parc-contato" aria-haspopup="dialog">contato</a>.</p>
+  </div>
+</section>
+
+<section class="bloco" id="sobre">
+  <div class="wrap sobre">
+    <img class="rev" src="@embutir/img/sobre-foto.webp" alt="Avatar do BNH: ninja de capuz roxo, óculos espelhado e raios" width="360" height="360">
+    <div class="rev">
+      <span class="script" style="font-size:44px;margin-bottom:-.3em">Quem é o</span>
+      <h2 class="titulo" style="font-size:clamp(56px,8vw,96px)">BNH</h2>
+      <p>Me chamo Fábio Magalhães, tenho 25 anos e jogo Tibia desde 2009.</p>
+      <p>De 2009 até a pandemia, eu jogava de forma bem random, totalmente for fun e sem me apegar a nada. Foi na pandemia que comecei a fazer lives, e de 2020 pra cá fiz parte de alguns times, participei de algumas guerras... e o resto é história pra gente conversar na live! No início de 2024, as lives viraram a minha profissão.</p>
+      <p>Hoje, meu foco é a resenha: conversar com o chat e tornar a nossa comunidade cada vez melhor. Sempre fui focado em PvP, mas agora também tô me aventurando no PvE.</p>
+      <div class="faq">
+        <h3>Perguntas frequentes</h3>
+        <div class="faq-item"><p class="faq-q">"Bnh, você faz luzes?"</p><p class="faq-r">Não. O cabelo é branco natural mesmo.</p></div>
+        <div class="faq-item"><p class="faq-q">"O que significa Bnh?"</p><p class="faq-r">Fábio → Fabinho → Binho → BNH. Ou seja, é a abreviação do meu apelido! kkkkkkkkkkkk</p></div>
+      </div>
+      <p class="sobre-fim">Espero que curtam as lives e os conteúdos. Muito obrigado por fazer parte dessa história! 💜</p>
+      <div class="redes">
+        <a class="btn btn-roxo" href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener">Twitch</a>
+        <a class="btn btn-linha" href="https://instagram.com/fabio.bnh" target="_blank" rel="noopener">Instagram</a>
+        <a class="btn btn-linha" href="https://www.youtube.com/@bnhsz" target="_blank" rel="noopener">YouTube</a>
+        <a class="btn btn-linha" href="https://www.tiktok.com/@fabio.bnh" target="_blank" rel="noopener">TikTok</a>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="bloco pagina" id="rankings" aria-labelledby="rk-tit">
+  <div class="wrap">
+    <div class="cabeca"><span class="script">Os melhores do</span><h2 class="titulo" id="rk-tit">Rankings</h2><p>Quem mais upou, quem mais assistiu e quem mais dropou Points nas lives do BNH. Os rankings se atualizam sozinhos a cada 10 minutos de live.</p></div>
+    <div class="lj-abas rk-abas" aria-label="Rankings"><button type="button" class="on" data-rk="nivel" aria-pressed="true">Nível da conta</button><button type="button" data-rk="horas" aria-pressed="false">Horas assistidas</button><button type="button" data-rk="points" aria-pressed="false">Points dropados</button></div>
+    <div class="rk-eu" id="rk-eu" hidden></div>
+    <div class="rk-fora" id="rk-fora" hidden><p>Entre com a sua conta da Twitch pra ver a sua posição nos rankings.</p><button class="btn btn-roxo" type="button" data-entrar>Entrar com a Twitch</button></div>
+    <p class="rk-msg" id="rk-msg" role="status">Carregando os rankings...</p>
+    <div class="rk-podio" id="rk-podio"></div>
+    <ol class="rk-lista" id="rk-lista"></ol>
+    <p class="rk-nota" id="rk-nota"></p>
+  </div>
+</section>
+<section class="bloco pagina" id="leveling" aria-labelledby="lv-tit">
+  <div class="wrap">
+    <div class="cabeca"><span class="script">Suba de level no</span><h2 class="titulo" id="lv-tit">Leveling</h2><p>A cada 10 minutos assistindo a live, sua conta ganha a EXP e o Cash da hunt que você escolher, junto com os Points. Quanto maior o level, melhores as hunts.</p></div>
+    <div class="mc-fora lv-fora" id="lv-fora">
+      <p>Entre com a sua conta da Twitch pra ver o seu level e escolher a sua hunt.</p>
+      <button class="btn btn-roxo" type="button" data-entrar>Entrar com a Twitch</button>
+    </div>
+    <div class="lv-topo" id="lv-dentro" hidden>
+      <div class="lv-card"><small>Level da conta</small><b id="lv-lv">0</b><div class="mc-level-barra lv-barra" aria-hidden="true"><i id="lv-lv-barra"></i></div><p id="lv-lv-txt">0 EXP</p></div>
+      <div class="lv-card lv-hunt"><img id="mc-hunt-img" src="mapa/sprites/rat.gif" alt="" width="64" height="64"><div><small>Caçando agora</small><b id="mc-hunt-nome">Rat e Cave Rat</b><p>Pra trocar, é só abrir o botão Hunts aqui embaixo.</p></div></div>
+      <div class="lv-card lv-boosts" id="lv-boosts"><small>Boosts ativas</small><div id="lv-boosts-lista"><p>Nenhuma boost ligada. <a class="mc-link" href="#loja" data-loja-aba="leveling">Ver boosts na Loja</a></p></div></div>
+    </div>
+    <div class="lv-hb" id="lv-hb">
+      <button class="lv-hb-btn" type="button" id="lv-hb-btn" aria-expanded="false" aria-controls="lv-hb-pop">
+        <span class="lv-hb-ico" aria-hidden="true"><img id="lv-hb-img" src="mapa/sprites/rat.gif" alt="" width="64" height="64"></span>
+        <span class="lv-hb-txt"><b>Hunts</b><small>Escolha onde caçar · agora: <em id="lv-hb-atual">Rat e Cave Rat</em></small></span>
+        <span class="lv-hb-seta" aria-hidden="true"></span>
+      </button>
+      <div class="lv-hb-pop" id="lv-hb-pop" hidden>
+        <span class="br-script">Escolha sua</span><h3>Hunt</h3>
+        <p>As hunts apagadas liberam quando você chegar no level delas. A troca de hunt é sempre sua: o site nunca troca sozinho.</p>
+        <p class="mc-hunts-msg" id="mc-hunts-msg" role="status"></p>
+        <div id="mc-hunts-lista"></div>
+      </div>
+    </div>
+    <h3 class="ext-h3">Como upar mais rápido</h3>
+    <div class="ext-ganhos">
+      <div class="ext-ganho"><b>10 min</b><p>A cada 10 minutos de live assistida, cai a EXP e o Cash da sua hunt.</p></div>
+      <div class="ext-ganho"><b>x2</b><p>Quem é sub no canal ganha EXP e Cash em dobro.</p></div>
+      <div class="ext-ganho"><b>+25%</b><p>Bônus pra quem conversar no chat naqueles 10 minutos.</p></div>
+    </div>
+  </div>
+</section>
+<section class="bloco pagina" id="baus" aria-labelledby="bs-tit">
+  <div class="wrap">
+    <div class="cabeca"><span class="script">Sala dos</span><h2 class="titulo" id="bs-tit">Baús</h2><p>Aqui ficam todos os seus baús e chaves. Cada baú abre com a chave da mesma cor. Clique nos baús para ver as recompensas.</p></div>
+    <div class="bs-diario-card bs-clica" data-premios="diario" tabindex="0" title="Clique pra ver os prêmios do Baú Diário">
+      <span class="bs-ico bs-grande" style="background-image:var(--bau-diario)" aria-hidden="true"></span>
+      <div class="bs-nome">Baú Diário</div>
+      <p class="bs-desc">Todo dia que você resgatar a recompensa diária, ganha 1 chave pra abrir este baú.</p>
+      <div class="bs-tem"><span class="bs-pilula zero" data-inv="chave-diario"><span class="bs-ico" style="background-image:var(--chave-diario)" aria-hidden="true"></span><span><b>0</b> chaves</span></span></div>
+      <p class="bs-como"><b>Como conseguir a chave</b>Abra o presente do dia no calendário de recompensas diárias, lá no alto da página.</p>
+      <button class="btn btn-roxo bs-abrir" type="button" id="bs-diario-abrir">Abrir baú</button>
+      <p class="bs-ver">Clique no baú pra ver os prêmios</p>
+    </div>
+    <p class="bs-fora-aviso" id="bs-fora"><button type="button" data-entrar>Entre com a Twitch</button> pra ver quantos baús e chaves você tem.</p>
+    <h3 class="ext-h3">Baús especiais</h3>
+    <div class="bs-grade bs-especiais">
+      <article class="bs-card twitch bs-clica" data-premios="twitch" tabindex="0" title="Clique pra ver os prêmios do Baú da Twitch"><span class="bs-ico bs-twitch" style="background-image:var(--bau-twitch)" aria-hidden="true"></span><div class="bs-nome">Baú da Twitch</div><div class="bs-tem"><span class="bs-pilula zero" data-inv="bau-twitch"><span class="bs-ico" style="background-image:var(--bau-twitch)" aria-hidden="true"></span><span><b>0</b> baús</span></span><span class="bs-pilula zero" data-inv="chave-twitch"><span class="bs-ico" style="background-image:var(--chave-twitch)" aria-hidden="true"></span><span><b>0</b> chaves</span></span></div><div class="bs-acoes" id="bs-twitch-acoes"></div><p class="bs-como"><b>Como conseguir</b>Ganhe nas recompensas diárias, junto com a chave dele.</p></article>
+      <article class="bs-card lendario"><span class="bs-sel">Em breve</span><span class="bs-ico bs-lendario" style="background-image:var(--bau-lendario)" aria-hidden="true"></span><div class="bs-nome">Baú Lendário</div><div class="bs-tem"><span class="bs-pilula zero" data-inv="bau-lendario"><span class="bs-ico" style="background-image:var(--bau-lendario)" aria-hidden="true"></span><span><b>0</b> baús</span></span><span class="bs-pilula zero" data-inv="chave-lendario"><span class="bs-ico" style="background-image:var(--chave-lendario)" aria-hidden="true"></span><span><b>0</b> chaves</span></span></div><p class="bs-como"><b>Como conseguir</b>Em breve</p></article>
+      <article class="bs-card mitico"><span class="bs-sel">Em breve</span><span class="bs-ico bs-mitico" style="background-image:var(--bau-mitico)" aria-hidden="true"></span><div class="bs-nome">Baú Mítico</div><div class="bs-tem"><span class="bs-pilula zero" data-inv="bau-mitico"><span class="bs-ico" style="background-image:var(--bau-mitico)" aria-hidden="true"></span><span><b>0</b> baús</span></span><span class="bs-pilula zero" data-inv="chave-mitico"><span class="bs-ico" style="background-image:var(--chave-mitico)" aria-hidden="true"></span><span><b>0</b> chaves</span></span></div><p class="bs-como"><b>Como conseguir</b>Em breve</p></article>
+      <article class="bs-card haha"><span class="bs-sel">Em breve</span><span class="bs-ico bs-haha" style="background-image:var(--bau-haha)" aria-hidden="true"></span><div class="bs-nome">Baú Haha</div><div class="bs-tem"><span class="bs-pilula zero" data-inv="bau-haha"><span class="bs-ico" style="background-image:var(--bau-haha)" aria-hidden="true"></span><span><b>0</b> baús</span></span><span class="bs-pilula zero" data-inv="chave-haha"><span class="bs-ico" style="background-image:var(--chave-haha)" aria-hidden="true"></span><span><b>0</b> chaves</span></span></div><p class="bs-como"><b>Como conseguir</b>Em breve</p></article>
+    </div>
+    <h3 class="ext-h3">Baús da Loja</h3>
+    <div class="bs-grade bs-loja">
+      <article class="bs-card"><span class="rc bau bau-madeira" aria-hidden="true"></span><div class="bs-nome">Baú de Madeira</div><div class="bs-tem"><span class="bs-pilula zero" data-inv="bau-madeira"><span class="rc bau bau-madeira" aria-hidden="true"></span><span><b>0</b> baús</span></span><span class="bs-pilula zero" data-inv="chave-madeira"><span class="chv bau-madeira" aria-hidden="true"></span><span><b>0</b> chaves</span></span></div><p class="bs-como"><b>Como conseguir</b>Na Loja, na aba Baús.<br><a class="btn btn-linha" href="#loja" data-loja-aba="baus">Ver na Loja</a></p></article>
+      <article class="bs-card"><span class="rc bau bau-pedra" aria-hidden="true"></span><div class="bs-nome">Baú de Pedra</div><div class="bs-tem"><span class="bs-pilula zero" data-inv="bau-pedra"><span class="rc bau bau-pedra" aria-hidden="true"></span><span><b>0</b> baús</span></span><span class="bs-pilula zero" data-inv="chave-pedra"><span class="chv bau-pedra" aria-hidden="true"></span><span><b>0</b> chaves</span></span></div><p class="bs-como"><b>Como conseguir</b>Na Loja, na aba Baús.<br><a class="btn btn-linha" href="#loja" data-loja-aba="baus">Ver na Loja</a></p></article>
+      <article class="bs-card"><span class="rc bau bau-bronze" aria-hidden="true"></span><div class="bs-nome">Baú de Bronze</div><div class="bs-tem"><span class="bs-pilula zero" data-inv="bau-bronze"><span class="rc bau bau-bronze" aria-hidden="true"></span><span><b>0</b> baús</span></span><span class="bs-pilula zero" data-inv="chave-bronze"><span class="chv bau-bronze" aria-hidden="true"></span><span><b>0</b> chaves</span></span></div><p class="bs-como"><b>Como conseguir</b>Na Loja, na aba Baús.<br><a class="btn btn-linha" href="#loja" data-loja-aba="baus">Ver na Loja</a></p></article>
+      <article class="bs-card"><span class="rc bau bau-ferro" aria-hidden="true"></span><div class="bs-nome">Baú de Ferro</div><div class="bs-tem"><span class="bs-pilula zero" data-inv="bau-ferro"><span class="rc bau bau-ferro" aria-hidden="true"></span><span><b>0</b> baús</span></span><span class="bs-pilula zero" data-inv="chave-ferro"><span class="chv bau-ferro" aria-hidden="true"></span><span><b>0</b> chaves</span></span></div><p class="bs-como"><b>Como conseguir</b>Na Loja, na aba Baús.<br><a class="btn btn-linha" href="#loja" data-loja-aba="baus">Ver na Loja</a></p></article>
+      <article class="bs-card"><span class="rc bau bau-prata" aria-hidden="true"></span><div class="bs-nome">Baú de Prata</div><div class="bs-tem"><span class="bs-pilula zero" data-inv="bau-prata"><span class="rc bau bau-prata" aria-hidden="true"></span><span><b>0</b> baús</span></span><span class="bs-pilula zero" data-inv="chave-prata"><span class="chv bau-prata" aria-hidden="true"></span><span><b>0</b> chaves</span></span></div><p class="bs-como"><b>Como conseguir</b>Na Loja, na aba Baús.<br><a class="btn btn-linha" href="#loja" data-loja-aba="baus">Ver na Loja</a></p></article>
+      <article class="bs-card"><span class="rc bau bau-ouro" aria-hidden="true"></span><div class="bs-nome">Baú de Ouro</div><div class="bs-tem"><span class="bs-pilula zero" data-inv="bau-ouro"><span class="rc bau bau-ouro" aria-hidden="true"></span><span><b>0</b> baús</span></span><span class="bs-pilula zero" data-inv="chave-ouro"><span class="chv bau-ouro" aria-hidden="true"></span><span><b>0</b> chaves</span></span></div><p class="bs-como"><b>Como conseguir</b>Na Loja, na aba Baús.<br><a class="btn btn-linha" href="#loja" data-loja-aba="baus">Ver na Loja</a></p></article>
+      <article class="bs-card"><span class="rc bau bau-platina" aria-hidden="true"></span><div class="bs-nome">Baú de Platina</div><div class="bs-tem"><span class="bs-pilula zero" data-inv="bau-platina"><span class="rc bau bau-platina" aria-hidden="true"></span><span><b>0</b> baús</span></span><span class="bs-pilula zero" data-inv="chave-platina"><span class="chv bau-platina" aria-hidden="true"></span><span><b>0</b> chaves</span></span></div><p class="bs-como"><b>Como conseguir</b>Na Loja, na aba Baús.<br><a class="btn btn-linha" href="#loja" data-loja-aba="baus">Ver na Loja</a></p></article>
+      <article class="bs-card"><span class="rc bau bau-diamante" aria-hidden="true"></span><div class="bs-nome">Baú de Diamante</div><div class="bs-tem"><span class="bs-pilula zero" data-inv="bau-diamante"><span class="rc bau bau-diamante" aria-hidden="true"></span><span><b>0</b> baús</span></span><span class="bs-pilula zero" data-inv="chave-diamante"><span class="chv bau-diamante" aria-hidden="true"></span><span><b>0</b> chaves</span></span></div><p class="bs-como"><b>Como conseguir</b>Na Loja, na aba Baús.<br><a class="btn btn-linha" href="#loja" data-loja-aba="baus">Ver na Loja</a></p></article>
+    </div>
+  </div>
+</section>
+<section class="bloco pagina" id="loja" aria-labelledby="lj-tit">
+  <div class="wrap">
+    <div class="cabeca"><span class="script">Loja do</span><h2 class="titulo" id="lj-tit">BNH</h2><p>Troque os Points que você ganhou assistindo às lives por Rubini Coins, a moeda do RubinOT. Depois é só pedir o resgate que o BNH envia as moedas pro seu personagem.</p></div>
+    <div class="lj-topo" id="lj-topo">
+      <div id="lj-topo-fora"><small>Sua conta</small><p>Entre com a Twitch pra ver seus Points e trocar na loja.</p></div>
+      <div id="lj-topo-dentro" hidden><small>Seus saldos</small><div class="lj-saldos"><b><span class="rc pc" aria-hidden="true"></span><span id="lj-points">0</span><span class="sr">Points</span></b><b><span class="rc" aria-hidden="true"></span><span id="lj-rubini">0</span><span class="sr">Rubini Coins</span></b><b><span class="rc gc" aria-hidden="true"></span><span id="lj-gold">0</span><span class="sr">Cash</span></b></div></div>
+      <button class="btn btn-roxo" type="button" data-entrar id="lj-entrar">Entrar com a Twitch</button>
+      <button class="btn btn-verde" type="button" id="lj-resgatar" hidden>Resgatar no jogo</button>
+    </div>
+    <div class="lj-abas" aria-label="Categorias"><button type="button" class="on" data-aba="rc" aria-pressed="true"><span class="rc lj-ab-ico" aria-hidden="true"></span>Rubini Coins</button><button type="button" data-aba="baus" aria-pressed="false"><span class="rc bau bau-diamante lj-ab-ico" aria-hidden="true"></span>Baús</button><button type="button" data-aba="premios" aria-pressed="false"><img class="lj-ab-ico lj-ab-trofeu" alt="" aria-hidden="true">Prêmios</button><button type="button" data-aba="leveling" aria-pressed="false"><span class="ico-xp lj-ab-ico lj-ab-xp" aria-hidden="true"></span>Leveling</button></div>
+    <script>(function(){var t=document.querySelector('.lat-trofeu'),a=document.querySelector('.lj-ab-trofeu');if(t&&a)a.src=t.src})()</script>
+    <div class="lj-aba" id="lj-aba-rc">
+    <div class="lj-grade" id="lj-grade"><p class="lj-msg">Carregando a loja…</p></div>
+    <p class="lj-aviso">Os pacotes maiores saem mais baratos. As Rubini Coins compradas ficam no seu saldo até você pedir o resgate na <a href="#minha-conta" class="mc-link">Minha conta</a>.</p>
+    </div>
+    <div class="lj-aba" id="lj-aba-baus" hidden>
+    <h3 class="ext-h3">Baús</h3>
+    <div class="lj-grade lj-grade-baus" id="lj-baus"><p class="lj-msg">Carregando os baús…</p></div>
+    <h3 class="ext-h3">Chaves</h3>
+    <p class="lj-aviso lj-aviso-topo">Cada baú abre com a chave da mesma cor.</p>
+    <div class="lj-grade lj-grade-baus lj-grade-chaves" id="lj-chaves"></div>
+    <p class="lj-aviso">Depois de comprar, é só abrir na página <a class="mc-link" href="#baus">Baús</a>. Cada baú aberto gasta 1 baú e 1 chave da mesma cor e dá 1 prêmio sorteado.</p>
+    </div>
+    <div class="lj-aba" id="lj-aba-premios" hidden>
+    <div class="lj-grade lj-grade-premios" id="lj-premios"><p class="lj-msg">Carregando os prêmios…</p></div>
+    <p class="lj-aviso">Prêmios de verdade, entregues na sua casa. Depois da troca o BNH chama você pela Twitch pra combinar o endereço e envia o prêmio. <b>A entrega é feita pelo BNH e pode levar alguns dias.</b></p>
+    </div>
+    <div class="lj-aba" id="lj-aba-leveling" hidden>
+    <h3 class="ext-h3">Boosts</h3>
+    <p class="lj-aviso lj-aviso-topo">Cada boost vale por <b>10 horas de live assistida</b>: o tempo só corre enquanto você está assistindo a live e ganhando EXP. Dá pra ter as 4 ligadas ao mesmo tempo, e as porcentagens somam. Comprar de novo uma boost ativa soma mais 10 horas.</p>
+    <div class="lj-grade lj-grade-boosts" id="lj-boosts"><p class="lj-msg">Carregando as boosts…</p></div>
+    </div>
+    <h3 class="ext-h3">Como funciona</h3>
+    <div class="passos lj-passos">
+      <div class="passo"><h3><span class="rc pc" aria-hidden="true"></span>Junte Points</h3><p>Assista às lives com a <a class="mc-link" href="#extensao">extensão</a> ligada. São 10 Points a cada 10 minutos, 20 pra quem é sub.</p></div>
+      <div class="passo"><h3><span class="rc" aria-hidden="true"></span>Troque aqui</h3><p>Escolha um pacote e confirme. Os Points viram Rubini Coins e ficam guardadas no seu saldo aqui do site.</p></div>
+      <div class="passo"><h3>Receba no jogo</h3><p>Clique em Resgatar e escreva o nome do seu personagem. O BNH confere o pedido e envia as Rubini Coins pra você no RubinOT.</p></div>
+    </div>
+  </div>
+</section>
+<section class="bloco pagina" id="pvp" aria-labelledby="pvp-tit">
+  <div class="wrap">
+    <a class="voltar" href="#guias">Voltar para Guias</a>
+    <div class="cabeca"><span class="script">Guias de</span><h2 class="titulo" id="pvp-tit">PvP</h2><p>Escolha um assunto pra abrir o guia.</p></div>
+    <div class="pvp-grade">
+      <a class="pvp-ico" href="#pvp-presets"><span class="pvp-quadro"><img class="trap-img" src="mapa/icone-presets-hunt.webp" alt="Preset de equipamento na frente da hunt Darklight, com os monstros em volta" loading="lazy" style="image-rendering:pixelated"></span><span class="pvp-nome">Presets para correr hunt</span></a>
+    </div>
+  </div>
+</section>
+<section class="bloco pagina" id="pvp-presets" aria-labelledby="pvp-presets-tit">
+  <div class="wrap">
+    <a class="voltar" href="#pvp">Voltar para PvP</a>
+    <div class="cabeca"><span class="script">Guia PvP</span><h2 class="titulo" id="pvp-presets-tit">Presets para correr hunt</h2></div>
+    <div class="pvp-breve"><span class="tag">Em breve</span><p>Aqui vão ficar os presets pra você correr a hunt sem passar aperto.</p></div>
+  </div>
+</section>
+<section class="bloco pagina" id="pve" aria-labelledby="pve-tit">
+  <div class="wrap">
+    <a class="voltar" href="#guias">Voltar para Guias</a>
+    <div class="cabeca"><span class="script">Guias de</span><h2 class="titulo" id="pve-tit">PvE</h2><p>Escolha um assunto pra abrir o guia.</p></div>
+    <div class="pvp-grade">
+      <a class="pvp-ico" href="#pve-mapa"><span class="pvp-quadro" data-mapa-monstros><img class="trap-img" src="mapa/icone-mapa-monstros.webp" alt="Mapa de Tibia com uma lupa em cima de um Dragon" loading="lazy"></span><span class="pvp-nome">Mapa dos Monstros</span></a>
+    </div>
+  </div>
+</section>
+<section class="bloco pagina" id="pve-mapa" aria-labelledby="pve-mapa-tit">
+  <div class="wrap">
+    <a class="voltar" href="#pve">Voltar para PvE</a>
+    <div class="cabeca"><span class="script">Guia PvE</span><h2 class="titulo" id="pve-mapa-tit">Mapa dos Monstros</h2><p>Procure um monstro e veja no mapa onde ele aparece.</p></div>
+    <div class="mm">
+      <div class="mm-lado">
+        <label class="mm-busca"><span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Buscar monstro</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="mm-busca" type="search" placeholder="Buscar monstro (ex.: Dragon)" autocomplete="off" spellcheck="false"></label>
+        <div class="mm-ficha" id="mm-ficha" aria-live="polite"></div>
+        <div class="mm-lista" id="mm-lista" role="list"><p class="mm-vazio">Carregando a lista de monstros...</p></div>
+      </div>
+      <div>
+        <div class="mm-mapa" id="mm-mapa">
+          <canvas id="mm-canvas" aria-label="Mapa de Tibia"></canvas>
+          <div class="mm-carregando" id="mm-carregando">Carregando o mapa...</div>
+          <div class="mm-zoom"><button type="button" data-zoom="1" aria-label="Aproximar">+</button><button type="button" data-zoom="-1" aria-label="Afastar">&minus;</button></div>
+          <div class="mm-andares" id="mm-andares" aria-label="Andar"></div>
+          <div class="mm-info" id="mm-info"></div>
+          <div class="mm-pop" id="mm-pop"><header><span id="mm-pop-tit">Monstros aqui</span><button type="button" id="mm-pop-x" aria-label="Fechar">&times;</button></header><div class="mm-lista" id="mm-pop-lista"></div></div>
+        </div>
+        <p class="mm-dica">Sem nenhum monstro pesquisado, os monstros aparecem a partir do zoom 5 (juntos) e vão se separando até o zoom 8, onde aparecem todos. O monstro pesquisado aparece em qualquer zoom. Arraste pra mexer no mapa, use a rodinha do mouse (ou dois dedos no celular) pra dar zoom e troque o andar nos botões da direita. Clique em qualquer ponto do mapa pra ver os monstros que ficam ali perto.</p>
+        <p class="mm-dica">Mapa: TibiaMaps.io. Locais dos monstros: dados abertos do projeto OpenTibiaBR (Canary). Imagens dos monstros: TibiaWiki.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <img class="logo-anim" src="logo/bnh-animada.webp" data-parada="logo/bnh-parada.webp" width="320" height="150" alt="BNH">
+    <nav aria-label="Rodapé">
+      <a href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener">Live</a><a href="https://www.youtube.com/@bnhsz" target="_blank" rel="noopener">Vídeos</a><a href="#guias">Guias</a><a href="#leveling">Leveling</a><a href="#recompensas">Recompensas</a><a href="#parceiros">Parceiros</a>
+    </nav>
+    <button class="toggle" id="leve" aria-pressed="false">Pausar animações (modo leve)</button>
+    <p class="copy">© 2026 BNH · bnhsz. Tibia é uma marca da CipSoft GmbH; este site não é afiliado à CipSoft.</p>
+  </div>
+</footer>
+
+<script><!--@incluir js/player-twitch-e-animacoes.js--></script>
+
+<dialog class="janela" id="contato-janela" aria-labelledby="ct-tit">
+  <form method="dialog" novalidate>
+    <h3 id="ct-tit">Contato</h3>
+    <p class="rj-sub">Quer ser parceiro do canal? Mande um e-mail para:</p>
+    <a class="sp-email" href="mailto:contato.bnhstudios@gmail.com">contato.bnhstudios<wbr>@gmail.com</a>
+    <p class="mc-msg ct-ok" id="ct-ok" role="status"></p>
+    <div class="botoes"><button class="btn btn-linha" type="submit">Fechar</button><button class="btn btn-roxo" type="button" id="ct-copiar">Copiar</button></div>
+  </form>
+</dialog>
+<script><!--@incluir js/contato-parceiros.js--></script>
+<dialog class="janela" id="resgate-janela" aria-labelledby="rj-tit">
+  <form method="dialog" id="rj-form" novalidate>
+    <div id="rj-pedido">
+      <h3 id="rj-tit" class="rc-txt"><span class="rc rc-36" aria-hidden="true"></span>Resgatar Rubini Coins</h3>
+      <p class="rj-sub">Seu saldo: <span class="rc" aria-hidden="true"></span> <b id="rj-saldo">0</b> Rubini Coins</p>
+      <label for="rj-personagem">Nome do personagem</label>
+      <input id="rj-personagem" type="text" maxlength="30" autocomplete="off" placeholder="Ex.: Bnh Knight" required>
+      <p class="dica">Escreva igual aparece no jogo.</p>
+      <label for="rj-qtd">Quantas Rubini Coins</label>
+      <input id="rj-qtd" type="number" inputmode="numeric" min="1" step="1" required>
+      <p class="dica">As moedas saem do seu saldo na hora do pedido. Se o pedido for recusado, elas voltam.</p>
+      <p class="mc-msg erro" id="rj-erro" role="alert"></p>
+      <div class="botoes"><button class="btn btn-linha" type="button" id="rj-cancelar">Cancelar</button><button class="btn btn-verde" type="submit" id="rj-enviar">Pedir resgate</button></div>
+    </div>
+    <div class="ok-box" id="rj-ok" hidden>
+      <b>Pedido enviado!</b>
+      <p id="rj-ok-txt"></p>
+      <button class="btn btn-roxo" type="button" id="rj-fechar">Fechar</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="janela of-janela" id="outfit-janela" aria-labelledby="of-tit">
+  <form method="dialog" novalidate>
+    <h3 id="of-tit">Set outfit</h3>
+    <p class="rj-sub">Monte o seu personagem: escolha o outfit, as cores e os addons que você já conquistou.</p>
+    <div class="of-grade">
+      <div class="of-esq">
+        <div class="of-palco"><canvas id="of-tela" width="64" height="64" aria-label="Como o seu outfit vai ficar"></canvas>
+          <button type="button" class="of-girar of-girar-e" id="of-girar-e" aria-label="Girar para a esquerda">&lsaquo;</button><button type="button" class="of-girar of-girar-d" id="of-girar-d" aria-label="Girar para a direita">&rsaquo;</button></div>
+        <b class="of-nome" id="of-nome">Citizen</b>
+        <div class="of-sexo" role="group" aria-label="Male ou female"><button type="button" data-sexo="male">Male</button><button type="button" data-sexo="female">Female</button></div>
+        <div class="of-addons">
+          <label class="of-addon" id="of-a1-box"><input type="checkbox" id="of-a1"><span>Addon 1</span><em id="of-a1-trava">🔒</em></label>
+          <label class="of-addon" id="of-a2-box"><input type="checkbox" id="of-a2"><span>Addon 2</span><em id="of-a2-trava">🔒</em></label>
+        </div>
+        <p class="of-dica" id="of-addon-dica">Addons trancados: em breve vai dar pra conquistar no site.</p>
+      </div>
+      <div class="of-dir">
+        <div class="of-partes" role="tablist" aria-label="Parte do corpo">
+          <button type="button" data-parte="0"><i></i>Cabeça</button><button type="button" data-parte="1"><i></i>Corpo</button><button type="button" data-parte="2"><i></i>Pernas</button><button type="button" data-parte="3"><i></i>Pés</button>
+        </div>
+        <div class="of-cores" id="of-cores" aria-label="Cores"></div>
+        <h4 class="of-h4">Outfits</h4>
+        <div class="of-lista" id="of-lista"></div>
+      </div>
+    </div>
+    <p class="mc-msg erro" id="of-erro" role="alert"></p>
+    <div class="botoes"><button class="btn btn-linha" type="button" id="of-cancelar">Cancelar</button><button class="btn btn-verde" type="button" id="of-salvar">Salvar outfit</button></div>
+  </form>
+</dialog>
+<dialog class="janela" id="loja-janela" aria-labelledby="lj-j-tit">
+  <form method="dialog" novalidate>
+    <div id="lj-confirmar">
+      <h3 id="lj-j-tit">Confirmar troca</h3>
+      <p class="rj-sub">Confira antes de trocar. Essa troca não pode ser desfeita.</p>
+      <div class="lj-troca"><div><small>Você paga</small><b><span class="rc pc" aria-hidden="true"></span><span id="lj-j-preco">0</span></b><em>Points</em></div><i class="seta" aria-hidden="true"></i><div><small>Você recebe</small><b><span class="rc" aria-hidden="true"></span><span id="lj-j-qtd">0</span></b><em>Rubini Coins</em></div></div>
+      <p class="dica">Depois da troca você fica com <b id="lj-j-sobra">0</b> Points.</p>
+      <p class="mc-msg erro" id="lj-j-erro" role="alert"></p>
+      <div class="botoes"><button class="btn btn-linha" type="button" id="lj-j-cancelar">Cancelar</button><button class="btn btn-verde" type="button" id="lj-j-ok">Confirmar troca</button></div>
+    </div>
+    <div class="ok-box" id="lj-feito" hidden>
+      <b>Troca feita!</b>
+      <p id="lj-feito-txt"></p>
+      <div class="botoes"><button class="btn btn-linha" type="button" id="lj-j-fechar">Continuar na loja</button><button class="btn btn-verde" type="button" id="lj-j-resgatar">Resgatar no jogo</button></div>
+    </div>
+  </form>
+</dialog>
+<dialog class="janela pj" id="boost-janela" aria-labelledby="bj-tit">
+  <form method="dialog" novalidate>
+    <div id="bj-passo1">
+      <h3 id="bj-tit">Comprar boost</h3>
+      <p class="rj-sub">Confira antes de comprar. Essa compra não pode ser desfeita.</p>
+      <div class="pj-premio bj-boost"><span class="bj-ico" id="bj-ico" aria-hidden="true"></span><div><b id="bj-nome">Boost</b><span><span class="rc gc" id="bj-moeda" aria-hidden="true"></span><span id="bj-preco">0</span></span></div></div>
+      <p class="dica">Vale por 10 horas de live assistida: o tempo só corre enquanto você assiste. Depois da compra você fica com <b id="bj-sobra">0</b>.</p>
+      <p class="mc-msg erro" id="bj-erro" role="alert"></p>
+      <div class="botoes"><button class="btn btn-linha" type="button" id="bj-cancelar">Cancelar</button><button class="btn btn-verde" type="button" id="bj-ok">Confirmar compra</button></div>
+    </div>
+    <div class="ok-box" id="bj-feito" hidden>
+      <b>Boost ativada!</b>
+      <p id="bj-feito-txt"></p>
+      <div class="botoes"><button class="btn btn-linha" type="button" id="bj-fechar">Continuar na loja</button><a class="btn btn-roxo" href="#leveling" id="bj-leveling">Ver no Leveling</a></div>
+    </div>
+  </form>
+</dialog>
+<dialog class="janela pj" id="bc-janela" aria-labelledby="bc-tit">
+  <form method="dialog" novalidate>
+    <div id="bc-passo1">
+      <h3 id="bc-tit">Comprar</h3>
+      <p class="rj-sub">Confira antes de comprar. Essa compra não pode ser desfeita.</p>
+      <div class="pj-premio bj-boost"><span class="bc-ico" id="bc-ico" aria-hidden="true"></span><div><b id="bc-nome">Baú</b><span><span class="rc gc" id="bc-moeda" aria-hidden="true"></span><span id="bc-preco">0</span> cada</span></div></div>
+      <label for="bc-n">Quantidade</label>
+      <div class="bc-qtd"><button type="button" id="bc-menos" aria-label="Menos um">−</button><input type="number" id="bc-n" min="1" max="100" value="1" inputmode="numeric"><button type="button" id="bc-mais" aria-label="Mais um">+</button></div>
+      <div class="bc-atalhos" id="bc-atalhos"><button type="button" data-n="1">1</button><button type="button" data-n="5">5</button><button type="button" data-n="10">10</button><button type="button" data-n="max">O máximo que dá</button></div>
+      <div class="bc-total"><span>Total</span><b><span class="rc gc" id="bc-moeda2" aria-hidden="true"></span><span id="bc-total">0</span></b></div>
+      <p class="dica">Depois da compra você fica com <b id="bc-sobra">0</b>.</p>
+      <p class="mc-msg erro" id="bc-erro" role="alert"></p>
+      <div class="botoes"><button class="btn btn-linha" type="button" id="bc-cancelar">Cancelar</button><button class="btn btn-verde" type="button" id="bc-ok">Confirmar compra</button></div>
+    </div>
+    <div class="ok-box" id="bc-feito" hidden>
+      <b>Comprado!</b>
+      <p id="bc-feito-txt"></p>
+      <div class="botoes"><button class="btn btn-linha" type="button" id="bc-fechar">Continuar na loja</button><a class="btn btn-roxo" href="#baus" id="bc-baus">Ir pros Baús</a></div>
+    </div>
+  </form>
+</dialog>
+<dialog class="janela pj" id="pr-janela" aria-labelledby="pr-tit">
+  <form method="dialog" novalidate>
+    <div class="pr-topo"><span class="rc bau" id="pr-ico" aria-hidden="true"></span><div><h3 id="pr-tit">Prêmios</h3><p class="rj-sub">Ao abrir, sai 1 destes prêmios.</p></div></div>
+    <ul class="pr-lista" id="pr-lista"></ul>
+    <p class="dica" id="pr-dica">Addon libera o outfit junto. Se sair um addon que você já tem, o preço do baú e da chave volta em Cash.</p>
+    <div class="botoes"><button class="btn btn-linha" type="button" id="pr-fechar">Fechar</button></div>
+  </form>
+</dialog>
+<dialog class="janela pj" id="ab-janela" aria-labelledby="ab-tit">
+  <form method="dialog" novalidate>
+    <h3 id="ab-tit">Abrindo baú</h3>
+    <div class="ab-palco" id="ab-palco" aria-live="polite"></div>
+    <p class="mc-msg erro" id="ab-erro" role="alert"></p>
+    <div class="botoes"><button class="btn btn-linha" type="button" id="ab-fechar">Fechar</button><a class="btn btn-linha" href="#minha-conta" id="ab-outfit" hidden>Ver no Set outfit</a><button class="btn btn-roxo" type="button" id="ab-outro" hidden>Abrir outro</button></div>
+  </form>
+</dialog>
+<dialog class="janela pj" id="premio-janela" aria-labelledby="pj-tit">
+  <form method="dialog" novalidate id="pj-form">
+    <div id="pj-passo1">
+      <h3 id="pj-tit">Trocar prêmio</h3>
+      <p class="rj-sub">Confira antes de trocar. Essa troca não pode ser desfeita.</p>
+      <div class="pj-premio"><img id="pj-img" alt=""><div><b id="pj-nome"></b><span><span class="rc pc" aria-hidden="true"></span><span id="pj-preco">0</span> Points</span></div></div>
+      <p class="dica">Depois da troca você fica com <b id="pj-sobra">0</b> Points.</p>
+      <p class="dica">Depois da troca o BNH chama você pela Twitch pra combinar a entrega. Fique de olho nas mensagens.</p>
+      <p class="mc-msg erro" id="pj-erro" role="alert"></p>
+      <div class="botoes"><button class="btn btn-linha" type="button" id="pj-cancelar">Cancelar</button><button class="btn btn-verde" type="button" id="pj-ok">Confirmar troca</button></div>
+    </div>
+    <div class="ok-box" id="pj-feito" hidden>
+      <b>Pedido feito!</b>
+      <p id="pj-feito-txt"></p>
+      <div class="botoes"><button class="btn btn-roxo" type="button" id="pj-fechar">Continuar na loja</button></div>
+    </div>
+  </form>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script><!--@incluir js/principal/--></script>
+<script><!--@incluir js/mapa-dos-monstros.js--></script>
+<script><!--@incluir js/parceiros-menu.js--></script>
+<script><!--@incluir js/personagem-guias.js--></script>
+</body>
+</html>
