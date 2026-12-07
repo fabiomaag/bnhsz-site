@@ -137,11 +137,11 @@
       desenhar(r.data);
     }
     if(aba==='baus'){
-      sb.from('bau_aberturas').select('id,bau_id,tipo,quantidade,outfit,addon,repetido,aberto_em',{count:'exact'}).order('aberto_em',{ascending:false}).order('id',{ascending:false}).range(de,ate).then(function(r){chegou(r,extratoBaus)});
+      sb.from('bau_aberturas').select('id,bau_id,tipo,quantidade,outfit,addon,repetido,aberto_em',{count:'exact'}).eq('perfil_id',usuario.id).order('aberto_em',{ascending:false}).order('id',{ascending:false}).range(de,ate).then(function(r){chegou(r,extratoBaus)});
       return;
     }
     function pedir(cols){
-      var q=sb.from('extrato').select(cols,{count:'exact'});
+      var q=sb.from('extrato').select(cols,{count:'exact'}).eq('perfil_id',usuario.id);
       // Resgates = tudo que saiu (valor negativo) + as Rubini Coins que entram junto com a compra do pacote + devoluções de prêmio
       if(aba==='gastos')q=q.or('quantidade.lt.0,motivo.eq."Compra na loja",motivo.like."Devolução*"');
       // Recompensas = só ganhos (lives, diárias, créditos); baús abertos ficam na aba Baús
