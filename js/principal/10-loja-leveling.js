@@ -15,20 +15,21 @@
   function carregarMeusBoosts(){
     if(!usuario){meusBoosts={};desenharBoosts();return}
     sb.rpc('minhas_boosts').then(function(r){
-      meusBoosts={};(r.data||[]).forEach(function(x){meusBoosts[x.boost_id]=x.minutos_restantes});desenharBoosts();
+      meusBoosts={};(r.data||[]).forEach(function(x){meusBoosts[x.boost_id]=x.minutos_restantes});desenharBoosts();ivDesenhar();
     });
   }
   function desenharBoostsLeveling(){
     var box=$('lv-boosts-lista');if(!box||!boosts)return;var lista=boosts.filter(function(b){return meusBoosts[b.id]>0});
     if(!lista.length){box.innerHTML='<p>Nenhuma boost ligada. <a class="mc-link" href="#loja" data-loja-aba="leveling">Ver boosts na Loja</a></p>';return}
     box.textContent='';var te=0,tc=0;
-    lista.forEach(function(b){if(b.tipo==='exp')te+=b.pct;else tc+=b.pct;var d=document.createElement('span');d.className='lv-bst';d.innerHTML='<i style="background-image:'+icoBoost(b)+'"></i><span><b>+'+b.pct+'% '+(b.tipo==='exp'?'EXP':'Cash')+'</b> · faltam '+horasMin(meusBoosts[b.id])+' de live assistida</span>';box.appendChild(d)});
+    lista.forEach(function(b){if(b.tipo==='exp')te+=b.pct;else tc+=b.pct;var d=document.createElement('span');d.className='lv-bst';d.innerHTML='<i style="background-image:'+icoBoost(b)+'"></i><span><b>+'+b.pct+'% '+(b.tipo==='exp'?'EXP':'Cash')+(/^drop-/.test(b.id)?' (drop do chat)':'')+'</b> · faltam '+horasMin(meusBoosts[b.id])+' de live assistida</span>';box.appendChild(d)});
     var t=document.createElement('p');t.className='lv-bst-total';t.style.cssText='flex-basis:100%;font-size:13px;color:var(--texto-suave)';t.textContent='Somando tudo: '+(te?'+'+te+'% de EXP':'')+(te&&tc?' e ':'')+(tc?'+'+tc+'% de Cash':'')+' em cada 10 minutos de live.';box.appendChild(t);
   }
   function desenharBoosts(){
     desenharBoostsLeveling();
     var grade=$('lj-boosts');if(!grade||!boosts)return;grade.textContent='';
     boosts.forEach(function(b){
+      if(/^drop-/.test(b.id))return; // boost que vem dos drops do chat: não é vendida
       var cor=corBoost(b),ativa=meusBoosts[b.id]>0,c=document.createElement('article');
       c.className='lj-card lj-boost '+cor+(ativa?' ligada':'');
       c.innerHTML='<span class="bst-ico bst-'+b.tipo+' '+cor+'" aria-hidden="true"></span><div class="lj-qtd"><b>+'+b.pct+'%</b><span>'+(b.tipo==='exp'?'Experiência':'Cash')+'</span></div><p class="bst-dura">'+b.horas+' horas de live assistida</p><div class="lj-preco"><span class="'+(b.moeda==='gold_coins'?'rc gc':'rc')+'" aria-hidden="true"></span>'+fmt(b.preco)+' <small>'+nomeMoeda(b.moeda)+'</small></div><span class="bst-ativa">'+(ativa?'Ativa · faltam '+horasMin(meusBoosts[b.id]):'')+'</span>';
