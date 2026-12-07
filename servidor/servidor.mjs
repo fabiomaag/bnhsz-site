@@ -342,7 +342,13 @@ export async function cuidarDosDrops(agora = Date.now()) {
   if (dropRodando) return;
   dropRodando = true;
   try {
-    for (const [k, p] of drops.pendentes) if (agora > p.expira + 15000) drops.pendentes.delete(k);
+    // passou o tempo e ninguém resgatou: avisa no chat que perdeu
+    for (const [k, p] of drops.pendentes) {
+      if (agora <= p.expira + 3000) continue;
+      drops.pendentes.delete(k);
+      log('DROP perdido:', p.item, 'de', p.login);
+      await dropsDeps.enviar('@' + p.login + ', o tempo acabou! Você não resgatou o "' + p.nome + '" e perdeu o drop.').catch((e) => log('erro ao avisar drop perdido:', e.message));
+    }
     if (!DROPS_LIGADOS || !live.aoVivo || !live.id) { drops.plano = null; return; }
     if (!dropsDeps.autorizou()) { drops.erro = 'o BNH precisa autorizar de novo em /api/twitch/autorizar (permissão de escrever no chat)'; return; }
     if (!drops.plano || agora >= drops.plano.fim) drops.plano = planoDaHora(agora);
@@ -561,7 +567,7 @@ export function iniciar() {
   ligarChat();
   setTimeout(atualizarSubs, 15000); setInterval(atualizarSubs, 10 * 60000);
   setTimeout(farmarPeloChat, 30000); setInterval(farmarPeloChat, 5 * 60000);
-  setInterval(() => cuidarDosDrops().catch((e) => log('erro nos drops:', e.message)), 15000);
+  setInterval(() => cuidarDosDrops().catch((e) => log('erro nos drops:', e.message)), 5000);
   // limpa a memória de vez em quando
   setInterval(() => {
     const limite = Date.now() - 24 * 3600 * 1000;
