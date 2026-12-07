@@ -1,3 +1,5 @@
+-- ATENÇÃO (07/12/2026): as funções de abrir baú deste arquivo foram trocadas em inventario-outfits.sql
+-- (outfit e addon viram item do Inventário). Se rodar este arquivo de novo, rode inventario-outfits.sql depois.
 -- =====================================================================
 -- bnhsz.com.br: BAÚS DA LOJA (comprar baú/chave e abrir) — pode rodar mais de uma vez sem problema.
 -- Precisa ter rodado antes: baus.sql (tabela inventario) e outfit.sql (outfits e addons).

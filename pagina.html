@@ -481,7 +481,7 @@
 <dialog class="janela of-janela iv-janela" id="inv-janela" aria-labelledby="iv-tit">
   <form method="dialog" novalidate>
     <h3 id="iv-tit">Inventário</h3>
-    <p class="rj-sub">Tudo o que você ganhou fica guardado aqui: baús, chaves e outfits.</p>
+    <p class="rj-sub">Tudo o que você ganhou fica guardado aqui: baús, chaves, outfits e addons.</p>
     <div class="lj-abas iv-abas" role="group" aria-label="Escolher parte do inventário"><button type="button" class="on" data-iv-aba="baus" aria-pressed="true"><span class="rc bau bau-ouro lj-ab-ico" aria-hidden="true"></span>Baús <i id="iv-n-baus">0</i></button><button type="button" data-iv-aba="chaves" aria-pressed="false"><span class="chv bau-ouro lj-ab-ico" aria-hidden="true"></span>Chaves <i id="iv-n-chaves">0</i></button><button type="button" data-iv-aba="outfits" aria-pressed="false"><span class="iv-ab-of lj-ab-ico" aria-hidden="true"></span>Outfits <i id="iv-n-outfits">0</i></button></div>
     <div class="of-grade iv-grade">
       <div class="of-esq">
@@ -496,6 +496,7 @@
       </div>
     </div>
     <p class="mc-msg erro" id="iv-erro" role="alert"></p>
+    <p class="iv-ok" id="iv-ok" role="status" hidden><span id="iv-ok-txt"></span> <button class="btn btn-verde" type="button" id="iv-usar">Usar agora</button></p>
     <div class="botoes"><button class="btn btn-linha" type="button" id="iv-fechar">Fechar</button></div>
   </form>
 </dialog>
@@ -558,7 +559,7 @@
   <form method="dialog" novalidate>
     <div class="pr-topo"><span class="rc bau" id="pr-ico" aria-hidden="true"></span><div><h3 id="pr-tit">Prêmios</h3><p class="rj-sub">Ao abrir, sai 1 destes prêmios.</p></div></div>
     <ul class="pr-lista" id="pr-lista"></ul>
-    <p class="dica" id="pr-dica">Addon libera o outfit junto. Se sair um addon que você já tem, o preço do baú e da chave volta em Cash.</p>
+    <p class="dica" id="pr-dica">Addon vai pro seu Inventário e libera o outfit junto ao aplicar. Se sair um que você já tem, ele fica guardado lá.</p>
     <div class="botoes"><button class="btn btn-linha" type="button" id="pr-fechar">Fechar</button></div>
   </form>
 </dialog>
