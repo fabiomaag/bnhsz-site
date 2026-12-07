@@ -77,3 +77,21 @@
 /* bônus das outfits completas (07/12) */
 .mc-perfil .mc-level p.mc-bonus{margin-top:6px;color:var(--magenta-brilho);font-weight:700}
 .of-bonus{color:var(--magenta-brilho);font-weight:700}
+
+/* Botão e janela "Ver meus bônus" (07/12) */
+.of-ver-bonus{width:100%;justify-content:center;padding:10px 14px;font-size:12.5px}
+.bn-janela{width:min(520px,calc(100vw - 24px))}
+.bn-total{display:flex;flex-direction:column;align-items:center;gap:2px;margin:6px 0 14px;padding:12px;background:var(--fundo);border:1px solid var(--magenta);box-shadow:0 0 18px rgba(193,60,255,.25);text-align:center}
+.bn-total small{font:800 11px var(--f-texto);letter-spacing:.14em;text-transform:uppercase;color:var(--magenta-brilho)}
+.bn-total b{font:400 26px/1.1 var(--f-titulo);color:#fff}
+.bn-total span{font-size:12px;color:var(--texto-suave)}
+.bn-lista{list-style:none;display:flex;flex-direction:column;gap:8px;max-height:min(46vh,380px);overflow:auto;margin-bottom:10px}
+.bn-lista li{display:flex;align-items:center;gap:12px;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);border-left:3px solid var(--roxo);padding:8px 12px 8px 8px}
+.bn-lista li.bn-vazio{display:block;border-left-color:var(--roxo-sombra);color:var(--texto-suave);font-size:13.5px;padding:14px;text-align:center}
+.bn-palco{width:64px;height:64px}
+.bn-palco canvas{width:64px;height:64px}
+.bn-lista b{display:block;font:400 20px/1.1 var(--f-titulo);text-transform:uppercase}
+.bn-lista small{display:block;color:var(--texto-suave);font-size:12px}
+.bn-lista p{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px}
+.bn-v{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13.5px;color:#fff}
+.bn-v .rc,.bn-v .ico-xp{width:20px;height:20px;flex:none}

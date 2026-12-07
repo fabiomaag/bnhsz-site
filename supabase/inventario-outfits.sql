@@ -1,3 +1,5 @@
+-- ATENÇÃO (07/12/2026): abrir_bau_diario deste arquivo foi trocada em baus-por-horas.sql (Baú Diário por horas, sem chave).
+--   Se rodar este arquivo de novo, rode baus-por-horas.sql depois.
 -- =====================================================================
 -- Outfits e addons viram ITEM do Inventário (07/12/2026)
 -- Rode este arquivo DEPOIS de baus-loja.sql, bau-diario.sql e bau-twitch.sql

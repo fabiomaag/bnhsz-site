@@ -18,7 +18,7 @@
   function ivItens(tipo){
     if(tipo==='boosts')return Object.keys(IV_BOOSTS).filter(function(k){return meuInventario[k]>0}).map(function(k){return {item:k,q:meuInventario[k]}});
     var l=[];ivIds().forEach(function(id){
-      if(tipo==='baus'&&id==='diario')return; // o Baú Diário não é item: só a chave dele (aba Chaves) fica no Inventário
+      if(id==='diario')return; // 07/12: o Baú Diário abre por horas de live, sem chave (página Baús); chave antiga não aparece mais
       var it=(tipo==='baus'?'bau-':'chave-')+id,q=meuInventario[it]||0;if(q>0)l.push({item:it,id:id,q:q});
     });return l;
   }

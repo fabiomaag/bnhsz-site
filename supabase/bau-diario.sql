@@ -1,3 +1,6 @@
+-- ATENÇÃO (07/12/2026): o Baú Diário NÃO usa mais chave: abre com 3 horas de live no dia (baus-por-horas.sql).
+--   Os prêmios continuam vindo da tabela bau_diario_premios daqui. Se rodar este arquivo de novo, rode
+--   inventario-outfits.sql e baus-por-horas.sql depois.
 -- ATENÇÃO (07/12/2026): as funções de abrir baú deste arquivo foram trocadas em inventario-outfits.sql
 -- (outfit e addon viram item do Inventário). Se rodar este arquivo de novo, rode inventario-outfits.sql depois.
 -- =====================================================================

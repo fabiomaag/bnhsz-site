@@ -274,14 +274,13 @@
 </section>
 <section class="bloco pagina" id="baus" aria-labelledby="bs-tit">
   <div class="wrap">
-    <div class="cabeca"><span class="script">Sala dos</span><h2 class="titulo" id="bs-tit">Baús</h2><p>Aqui ficam todos os seus baús e chaves. Cada baú abre com a chave da mesma cor. Clique nos baús para ver as recompensas.</p></div>
-    <div class="bs-diario-card bs-clica" data-premios="diario" tabindex="0" title="Clique pra ver os prêmios do Baú Diário">
-      <span class="bs-ico bs-grande" style="background-image:var(--bau-diario)" aria-hidden="true"></span>
-      <div class="bs-nome">Baú Diário</div>
-      <div class="bs-tem"><span class="bs-pilula zero" data-inv="chave-diario"><span class="bs-ico" style="background-image:var(--chave-diario)" aria-hidden="true"></span><span><b>0</b> chaves</span></span></div>
-      <p class="bs-como"><b>Como conseguir a chave</b>Abra o presente do dia no calendário de recompensas diárias, lá no alto da página.</p>
-      <button class="btn btn-roxo bs-abrir" type="button" id="bs-diario-abrir">Abrir baú</button>
+    <div class="cabeca"><span class="script">Sala dos</span><h2 class="titulo" id="bs-tit">Baús</h2><p>Assista as lives na Twitch e abra o Baú Diário, o Semanal e o Mensal sem chave. Os outros baús abrem com a chave da mesma cor. Clique nos baús para ver as recompensas.</p></div>
+    <div class="bs-horas" id="bs-horas">
+      <article class="bs-hr-card bs-hr-diario bs-clica" data-premios="diario" data-bau-horas="diario" tabindex="0" title="Clique pra ver os prêmios do Baú Diário"><span class="bs-hr-estado" data-hr="estado">Bloqueado</span><span class="bs-ico bs-grande" style="background-image:var(--bau-diario)" aria-hidden="true"></span><div class="bs-nome">Baú Diário</div><p class="bs-hr-req"><b data-hr="req">3h</b> de live no dia</p><div class="bs-hr-prog"><b data-hr="tem">0h</b> / <span data-hr="precisa">3h</span></div><div class="bs-hr-barra" role="progressbar" aria-label="Progresso do Baú Diário" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i data-hr="barra"></i></div><p class="bs-hr-msg" data-hr="msg">Entre com a Twitch pra ver o seu progresso.</p><button class="btn btn-roxo bs-abrir" type="button" data-hr="botao" disabled>Resgatar</button></article>
+      <article class="bs-hr-card bs-hr-semanal bs-clica" data-premios="semanal" data-bau-horas="semanal" tabindex="0" title="Clique pra ver os prêmios do Baú Semanal"><span class="bs-hr-estado" data-hr="estado">Bloqueado</span><span class="bs-ico bs-grande" style="background-image:var(--bau-semanal)" aria-hidden="true"></span><div class="bs-nome">Baú Semanal</div><p class="bs-hr-req"><b data-hr="req">30h</b> de live na semana</p><div class="bs-hr-prog"><b data-hr="tem">0h</b> / <span data-hr="precisa">30h</span></div><div class="bs-hr-barra" role="progressbar" aria-label="Progresso do Baú Semanal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i data-hr="barra"></i></div><p class="bs-hr-msg" data-hr="msg">Entre com a Twitch pra ver o seu progresso.</p><button class="btn btn-roxo bs-abrir" type="button" data-hr="botao" disabled>Resgatar</button></article>
+      <article class="bs-hr-card bs-hr-mensal bs-clica" data-premios="mensal" data-bau-horas="mensal" tabindex="0" title="Clique pra ver os prêmios do Baú Mensal"><span class="bs-hr-estado" data-hr="estado">Bloqueado</span><span class="bs-ico bs-grande" style="background-image:var(--bau-mensal)" aria-hidden="true"></span><div class="bs-nome">Baú Mensal</div><p class="bs-hr-req"><b data-hr="req">100h</b> de live no mês</p><div class="bs-hr-prog"><b data-hr="tem">0h</b> / <span data-hr="precisa">100h</span></div><div class="bs-hr-barra" role="progressbar" aria-label="Progresso do Baú Mensal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i data-hr="barra"></i></div><p class="bs-hr-msg" data-hr="msg">Entre com a Twitch pra ver o seu progresso.</p><button class="btn btn-roxo bs-abrir" type="button" data-hr="botao" disabled>Resgatar</button></article>
     </div>
+    <p class="bs-hr-nota">As horas são as mesmas que o site conta enquanto você assiste a live na Twitch. Dia, semana (segunda a domingo) e mês viram à meia-noite de Brasília. Não precisa de chave.</p>
     <p class="bs-fora-aviso" id="bs-fora"><button type="button" data-entrar>Entre com a Twitch</button> pra ver quantos baús e chaves você tem.</p>
     <h3 class="ext-h3">Baús especiais</h3>
     <div class="bs-grade bs-especiais">
@@ -494,8 +493,9 @@
           <label class="of-addon" id="of-a1-box"><input type="checkbox" id="of-a1"><span>Addon 1</span><em id="of-a1-trava">🔒</em></label>
           <label class="of-addon" id="of-a2-box"><input type="checkbox" id="of-a2"><span>Addon 2</span><em id="of-a2-trava">🔒</em></label>
         </div>
-        <p class="of-dica" id="of-addon-dica">Addons trancados: em breve vai dar pra conquistar no site.</p>
+        <p class="of-dica" id="of-addon-dica" hidden></p>
         <p class="of-dica of-bonus" id="of-bonus" hidden></p>
+        <button class="btn btn-linha of-ver-bonus" type="button" id="of-ver-bonus">Ver meus bônus</button>
       </div>
       <div class="of-dir">
         <div class="of-partes" role="tablist" aria-label="Parte do corpo">
@@ -508,6 +508,16 @@
     </div>
     <p class="mc-msg erro" id="of-erro" role="alert"></p>
     <div class="botoes"><button class="btn btn-linha" type="button" id="of-cancelar">Cancelar</button><button class="btn btn-verde" type="button" id="of-salvar">Salvar outfit</button></div>
+  </form>
+</dialog>
+<dialog class="janela pj bn-janela" id="bonus-janela" aria-labelledby="bn-tit">
+  <form method="dialog" novalidate>
+    <h3 id="bn-tit">Meus bônus</h3>
+    <p class="rj-sub">Bônus dos seus outfits completos (Addon 1 e Addon 2 aplicados na conta). Valem a cada 10 minutos de live assistida.</p>
+    <div class="bn-total" id="bn-total" hidden></div>
+    <ul class="bn-lista" id="bn-lista"></ul>
+    <p class="dica" id="bn-dica">Os bônus se somam. Se você trocar de outfit no Set outfit, eles continuam valendo: conta todo outfit completo que você tem.</p>
+    <div class="botoes"><button class="btn btn-linha" type="button" id="bn-fechar">Fechar</button></div>
   </form>
 </dialog>
 <dialog class="janela of-janela iv-janela" id="inv-janela" aria-labelledby="iv-tit">
