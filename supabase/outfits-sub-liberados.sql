@@ -6,7 +6,8 @@
 update public.outfits
    set grupo = 'livre'
  where id in ('barbarian', 'druid', 'nobleman', 'oriental', 'summoner', 'warrior', 'wizard',
-              'beggar', 'assassin', 'pirate', 'shaman', 'norseman', 'jester', 'demonhunter');
+              'beggar', 'assassin', 'pirate', 'shaman', 'norseman', 'jester');
+-- (Demon Hunter saiu do Set outfit em 07/12/2026: ver baus-por-horas.sql)
 
--- conferência: deve mostrar 19 outfits liberados (5 de antes + 14 que eram de sub)
+-- conferência: deve mostrar 18 outfits liberados (5 de antes + 13 que eram de sub)
 select count(*) as outfits_liberados from public.outfits where grupo = 'livre';

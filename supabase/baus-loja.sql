@@ -4,7 +4,7 @@
 -- bnhsz.com.br: BAÚS DA LOJA (comprar baú/chave e abrir) — pode rodar mais de uma vez sem problema.
 -- Precisa ter rodado antes: baus.sql (tabela inventario) e outfit.sql (outfits e addons).
 -- Preços e prêmios aprovados pelo BNH em 01/12/2026:
---   * baú e chave compram com Cash (Platina e Diamante: chave em Points)
+--   * baú e chave compram com Cash (07/12/2026: chaves de Platina e Diamante também em Cash, 320.000 e 640.000)
 --   * ao abrir: gasta 1 baú + 1 chave da mesma cor e sorteia 1 prêmio
 --   * addon: libera o addon E o outfit (mesmo pra quem não é sub)
 --   * addon repetido: devolve o preço do baú + chave em Cash
@@ -46,8 +46,8 @@ insert into public.loja_baus (id, nome, ordem, preco_bau, preco_chave, moeda_cha
   ('ferro',    'Baú de Ferro',       4,  120000,  40000, 'gold_coins',  160000, true),
   ('prata',    'Baú de Prata',       5,  240000,  80000, 'gold_coins',  320000, true),
   ('ouro',     'Baú de Ouro',        6,  480000, 160000, 'gold_coins',  640000, true),
-  ('platina',  'Baú de Platina',     7,  700000,    250, 'points',      750000, true),
-  ('diamante', 'Baú de Diamante',    8, 1200000,    500, 'points',     1300000, true)
+  ('platina',  'Baú de Platina',     7,  700000, 320000, 'gold_coins', 1020000, true),
+  ('diamante', 'Baú de Diamante',    8, 1200000, 640000, 'gold_coins', 1840000, true)
 on conflict (id) do update set
   nome = excluded.nome, ordem = excluded.ordem, preco_bau = excluded.preco_bau, preco_chave = excluded.preco_chave,
   moeda_chave = excluded.moeda_chave, devolve_repetido = excluded.devolve_repetido, ativo = excluded.ativo;

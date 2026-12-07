@@ -3,7 +3,7 @@
   var OUTFITS=[
     {id:'citizen',nome:'Citizen',m:128,f:136,g:'livre'},{id:'hunter',nome:'Hunter',m:129,f:137,g:'livre'},{id:'mage',nome:'Mage',m:130,f:138,g:'livre'},{id:'knight',nome:'Knight',m:131,f:139,g:'livre'},{id:'monk',nome:'Monk',m:1824,f:1825,g:'livre'},
     {id:'barbarian',nome:'Barbarian',m:143,f:147,g:'livre'},{id:'druid',nome:'Druid',m:144,f:148,g:'livre'},{id:'nobleman',nome:'Nobleman',m:132,f:140,g:'livre'},{id:'oriental',nome:'Oriental',m:146,f:150,g:'livre'},{id:'summoner',nome:'Summoner',m:133,f:141,g:'livre'},{id:'warrior',nome:'Warrior',m:134,f:142,g:'livre'},{id:'wizard',nome:'Wizard',m:145,f:149,g:'livre'},{id:'beggar',nome:'Beggar',m:153,f:157,g:'livre'},{id:'assassin',nome:'Assassin',m:152,f:156,g:'livre'},
-    {id:'pirate',nome:'Pirate',m:151,f:155,g:'livre'},{id:'shaman',nome:'Shaman',m:154,f:158,g:'livre'},{id:'norseman',nome:'Norseman',m:251,f:252,g:'livre'},{id:'jester',nome:'Jester',m:273,f:270,g:'livre'},{id:'demonhunter',nome:'Demon Hunter',m:289,f:288,g:'livre'},
+    {id:'pirate',nome:'Pirate',m:151,f:155,g:'livre'},{id:'shaman',nome:'Shaman',m:154,f:158,g:'livre'},{id:'norseman',nome:'Norseman',m:251,f:252,g:'livre'},{id:'jester',nome:'Jester',m:273,f:270,g:'livre'},
     {id:'retro-knight',nome:'Retro Knight',m:970,f:971,g:'diario'},{id:'retro-citizen',nome:'Retro Citizen',m:974,f:975,g:'diario'},{id:'retro-warrior',nome:'Retro Warrior',m:962,f:963,g:'diario'},{id:'retro-summoner',nome:'Retro Summoner',m:964,f:965,g:'diario'},{id:'retro-hunter',nome:'Retro Hunter',m:972,f:973,g:'diario'},{id:'retro-mage',nome:'Retro Mage',m:968,f:969,g:'diario'},{id:'retro-nobleman',nome:'Retro Nobleman',m:966,f:967,g:'diario'},
     {id:'golden',nome:'Golden Outfit',m:1210,f:1211,g:'twitch'}
   ];
@@ -86,8 +86,31 @@
   }
   function carregarBonusOutfits(){
     sb.from('outfit_bonus').select('outfit,sexo,cash_pct,exp_pct').then(function(r){if(r.error||!r.data)return;ofBonusTab={};r.data.forEach(function(b){ofBonusTab[b.outfit]={sexo:b.sexo,cash:b.cash_pct,exp:b.exp_pct}});if(ofJanela.open)ofDesenharJanela()});
-    sb.rpc('meus_bonus_outfits').then(function(r){var d=r.data;if(!d||!d.ok)return;ofBonusAtivos={};(d.lista||[]).forEach(function(b){ofBonusAtivos[b.outfit]=b});ofMostrarBonus();if(ofJanela.open)ofDesenharJanela()});
+    sb.rpc('meus_bonus_outfits').then(function(r){var d=r.data;if(!d||!d.ok)return;ofBonusAtivos={};(d.lista||[]).forEach(function(b){ofBonusAtivos[b.outfit]=b});ofMostrarBonus();if(ofJanela.open)ofDesenharJanela();bnDesenhar()});
   }
+  // Janela "Ver meus bônus" (Set outfit): só os outfits completos que a pessoa tem aplicados na conta (mesma conta do banco: meus_bonus_outfits)
+  var bnJanela=$('bonus-janela');
+  function bnDesenhar(){
+    if(!bnJanela||!bnJanela.open)return;
+    var l=Object.keys(ofBonusAtivos).map(function(k){return ofBonusAtivos[k]}),c=0,x=0;
+    l.forEach(function(b){c+=Number(b.cash)||0;x+=Number(b.exp)||0});
+    $('bn-total').hidden=!l.length;$('bn-total').innerHTML='<small>Total dos outfits</small><b>'+(ofTxtBonus({cash:c,exp:x})||'+0%')+'</b><span>a cada 10 min de live</span>';
+    if(!l.length){$('bn-lista').innerHTML='<li class="bn-vazio">Você ainda não tem nenhum outfit completo. Quando aplicar o Addon 1 e o Addon 2 do mesmo outfit (eles saem nos baús e nos drops do chat), o bônus dele aparece aqui.</li>';return}
+    $('bn-lista').innerHTML=l.map(function(b,i){var sx=b.sexo?' ('+(b.sexo==='female'?'Female':'Male')+')':'',v=[];
+      if(Number(b.cash)>0)v.push('<span class="bn-v"><span class="rc gc" aria-hidden="true"></span>'+ofPct(b.cash)+' de Cash</span>');
+      if(Number(b.exp)>0)v.push('<span class="bn-v"><span class="ico-xp" aria-hidden="true"></span>'+ofPct(b.exp)+' de EXP</span>');
+      return '<li><span class="of-palco bn-palco"><canvas width="64" height="64" data-bn="'+i+'" aria-hidden="true"></canvas></span><div><b>'+(b.nome||ofAchar(b.outfit).nome)+'</b><small>Addon 1 + Addon 2'+sx+'</small><p>'+v.join('')+'</p></div></li>'}).join('');
+    l.forEach(function(b,i){var cv=$('bn-lista').querySelector('[data-bn="'+i+'"]');if(cv)ofDesenhar(cv,{outfit:b.outfit,sexo:b.sexo||ofMeu.sexo,cores:ofMeu.cores,addons:3,centrar:true})});
+  }
+  function abrirBonus(){
+    if(!usuario)return login();
+    $('bn-lista').innerHTML='<li class="bn-vazio">Carregando…</li>';$('bn-total').hidden=true;
+    if(bnJanela.showModal)bnJanela.showModal();else bnJanela.setAttribute('open','');
+    sb.rpc('meus_bonus_outfits').then(function(r){var d=r.data;if(d&&d.ok){ofBonusAtivos={};(d.lista||[]).forEach(function(b){ofBonusAtivos[b.outfit]=b});ofMostrarBonus()}bnDesenhar()},function(){bnDesenhar()});
+  }
+  function fecharBonus(){if(bnJanela.close)bnJanela.close();else bnJanela.removeAttribute('open')}
+  $('of-ver-bonus').addEventListener('click',abrirBonus);$('bn-fechar').addEventListener('click',fecharBonus);
+  bnJanela.addEventListener('click',function(e){if(e.target===bnJanela)fecharBonus()});
   function carregarMeusOutfits(){
     sb.rpc('meus_outfits').then(function(r){
       var d=r.data;if(!d||!d.ok)return;ofSub=!!d.sub;ofGanhos={};(d.ganhos||[]).forEach(function(x){ofGanhos[x.outfit]=x});
@@ -106,7 +129,7 @@
     [].forEach.call(ofJanela.querySelectorAll('[data-sexo]'),function(b){b.classList.toggle('ativo',b.dataset.sexo===e.sexo)});
     [1,2].forEach(function(n){var bit=n,tem=!!(pode&bit),cx=$('of-a'+n);cx.disabled=!tem;cx.checked=tem&&!!(e.addons&bit);$('of-a'+n+'-box').classList.toggle('trava',!tem);$('of-a'+n+'-trava').hidden=tem;$('of-a'+n+'-box').title=tem?'':(outro&bit)?'Esse addon é só no '+(e.sexo==='male'?'Female':'Male'):'Você ainda não conquistou esse addon'});
     var bn=ofBonusTab[e.outfit];$('of-bonus').hidden=!bn;if(bn)$('of-bonus').textContent='Com o Addon 1 e o Addon 2'+(bn.sexo?' no '+(bn.sexo==='male'?'Male':'Female'):'')+': '+ofTxtBonus(bn)+' a cada 10 min'+(ofBonusAtivos[e.outfit]?' (ativo ✓)':'');
-    $('of-addon-dica').hidden=pode===3;$('of-addon-dica').textContent=(outro&~pode)?'O addon '+((outro&~pode)&2?2:1)+' do '+ofAchar(e.outfit).nome+' que você ganhou é só no '+(e.sexo==='male'?'Female':'Male')+'. Troque pra '+(e.sexo==='male'?'Female':'Male')+' pra usar.':'Addons trancados: em breve vai dar pra conquistar no site.';
+    $('of-addon-dica').hidden=!(outro&~pode);$('of-addon-dica').textContent=(outro&~pode)?'O addon '+((outro&~pode)&2?2:1)+' do '+ofAchar(e.outfit).nome+' que você ganhou é só no '+(e.sexo==='male'?'Female':'Male')+'. Troque pra '+(e.sexo==='male'?'Female':'Male')+' pra usar.':'';
     [].forEach.call(ofJanela.querySelectorAll('[data-parte]'),function(b){var p=+b.dataset.parte;b.classList.toggle('ativo',p===ofParte);b.querySelector('i').style.background=ofHex(e.cores[p])});
     [].forEach.call($('of-cores').children,function(b){b.classList.toggle('ativo',+b.dataset.cor===e.cores[ofParte])});
     var lista=$('of-lista'),h='',grupos=[['livre','Liberados',''],['diario','Saem no Baú Diário',''],['twitch','Sai no Baú da Twitch','']];

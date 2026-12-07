@@ -270,12 +270,10 @@ begin
             atualizado_em = now();
   end if;
 
-  -- todo dia que abre o presente também ganha 1 chave do Baú Diário (pedido em 30/11/2026)
-  insert into public.inventario (perfil_id, item, quantidade) values (v_id, 'chave-diario', 1)
-    on conflict (perfil_id, item) do update set quantidade = public.inventario.quantidade + 1, atualizado_em = now();
+  -- 07/12/2026: o presente NÃO dá mais a Chave do Baú Diário (o Baú Diário abre com 3 horas de live no dia: baus-por-horas.sql)
 
   return (select jsonb_build_object('dia', v_dia, 'moeda', p.moeda, 'quantidade', p.quantidade,
-                 'nome_moeda', v_nomes->>p.moeda, 'chave_diaria', 1,
+                 'nome_moeda', v_nomes->>p.moeda,
                  'points', points, 'rubini_coins', rubini_coins, 'gold_coins', gold_coins)
             from public.perfis where id = v_id);
 end;

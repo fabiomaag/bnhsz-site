@@ -49,7 +49,7 @@ insert into public.outfits (id, nome, grupo, ordem) values
   ('shaman', 'Shaman', 'livre', 22),
   ('norseman', 'Norseman', 'livre', 23),
   ('jester', 'Jester', 'livre', 25),
-  ('demonhunter', 'Demon Hunter', 'livre', 27)
+  ('demonhunter', 'Demon Hunter', 'conquista', 27)   -- 07/12/2026: fora do Set outfit (ainda não dá pra ganhar)
 on conflict (id) do update set nome = excluded.nome, grupo = excluded.grupo, ordem = excluded.ordem;
 
 -- 3) Outfits e addons que cada pessoa ganhou no site
