@@ -2,8 +2,8 @@
   // desenhos: outfit/<looktype>.png = 24 quadros de 64x64: [addon 0,1,2] x [norte, leste, sul, oeste] x [desenho, máscara de cor]
   var OUTFITS=[
     {id:'citizen',nome:'Citizen',m:128,f:136,g:'livre'},{id:'hunter',nome:'Hunter',m:129,f:137,g:'livre'},{id:'mage',nome:'Mage',m:130,f:138,g:'livre'},{id:'knight',nome:'Knight',m:131,f:139,g:'livre'},{id:'monk',nome:'Monk',m:1824,f:1825,g:'livre'},
-    {id:'barbarian',nome:'Barbarian',m:143,f:147,g:'sub'},{id:'druid',nome:'Druid',m:144,f:148,g:'sub'},{id:'nobleman',nome:'Nobleman',m:132,f:140,g:'sub'},{id:'oriental',nome:'Oriental',m:146,f:150,g:'sub'},{id:'summoner',nome:'Summoner',m:133,f:141,g:'sub'},{id:'warrior',nome:'Warrior',m:134,f:142,g:'sub'},{id:'wizard',nome:'Wizard',m:145,f:149,g:'sub'},{id:'beggar',nome:'Beggar',m:153,f:157,g:'sub'},{id:'assassin',nome:'Assassin',m:152,f:156,g:'sub'},
-    {id:'pirate',nome:'Pirate',m:151,f:155,g:'sub'},{id:'shaman',nome:'Shaman',m:154,f:158,g:'sub'},{id:'norseman',nome:'Norseman',m:251,f:252,g:'sub'},{id:'nightmare',nome:'Nightmare',m:268,f:269,g:'conquista'},{id:'jester',nome:'Jester',m:273,f:270,g:'sub'},{id:'brotherhood',nome:'Brotherhood',m:278,f:279,g:'conquista'},{id:'demonhunter',nome:'Demon Hunter',m:289,f:288,g:'sub'},{id:'yalaharian',nome:'Yalaharian',m:325,f:324,g:'conquista'},{id:'warmaster',nome:'Warmaster',m:335,f:336,g:'conquista'},{id:'wayfarer',nome:'Wayfarer',m:367,f:366,g:'conquista'},
+    {id:'barbarian',nome:'Barbarian',m:143,f:147,g:'livre'},{id:'druid',nome:'Druid',m:144,f:148,g:'livre'},{id:'nobleman',nome:'Nobleman',m:132,f:140,g:'livre'},{id:'oriental',nome:'Oriental',m:146,f:150,g:'livre'},{id:'summoner',nome:'Summoner',m:133,f:141,g:'livre'},{id:'warrior',nome:'Warrior',m:134,f:142,g:'livre'},{id:'wizard',nome:'Wizard',m:145,f:149,g:'livre'},{id:'beggar',nome:'Beggar',m:153,f:157,g:'livre'},{id:'assassin',nome:'Assassin',m:152,f:156,g:'livre'},
+    {id:'pirate',nome:'Pirate',m:151,f:155,g:'livre'},{id:'shaman',nome:'Shaman',m:154,f:158,g:'livre'},{id:'norseman',nome:'Norseman',m:251,f:252,g:'livre'},{id:'jester',nome:'Jester',m:273,f:270,g:'livre'},{id:'demonhunter',nome:'Demon Hunter',m:289,f:288,g:'livre'},
     {id:'retro-knight',nome:'Retro Knight',m:970,f:971,g:'diario'},{id:'retro-citizen',nome:'Retro Citizen',m:974,f:975,g:'diario'},{id:'retro-warrior',nome:'Retro Warrior',m:962,f:963,g:'diario'},{id:'retro-summoner',nome:'Retro Summoner',m:964,f:965,g:'diario'},{id:'retro-hunter',nome:'Retro Hunter',m:972,f:973,g:'diario'},{id:'retro-mage',nome:'Retro Mage',m:968,f:969,g:'diario'},{id:'retro-nobleman',nome:'Retro Nobleman',m:966,f:967,g:'diario'},
     {id:'golden',nome:'Golden Outfit',m:1210,f:1211,g:'twitch'}
   ];
@@ -23,19 +23,27 @@
     return{dx:Math.round(32-(x0+x1+1)/2),dy:Math.round(32-(y0+y1+1)/2)};
   }
   var ofTmp=document.createElement('canvas');ofTmp.width=ofTmp.height=64;var ofTmpC=ofTmp.getContext('2d',{willReadFrequently:true});
+  var ofJunta=document.createElement('canvas');ofJunta.width=ofJunta.height=64;var ofJuntaC=ofJunta.getContext('2d',{willReadFrequently:true});
   // desenha o outfit no canvas (64x64): camada base + addons, depois pinta pela máscara (amarelo=cabeça, vermelho=corpo, verde=pernas, azul=pés)
   function ofDesenhar(canvas,o){
     var info=ofAchar(o.outfit),lt=o.sexo==='female'?info.f:info.m,dir=o.dir==null?2:o.dir;
     ofImg(lt,function(img,cx){
       var cam=[0];if(o.addons&1)cam.push(1);if(o.addons&2)cam.push(2);
-      ofTmpC.clearRect(0,0,64,64);cam.forEach(function(a){ofTmpC.drawImage(img,((a*4+dir)*2)*64,0,64,64,0,0,64,64)});var base=ofTmpC.getImageData(0,0,64,64);
-      ofTmpC.clearRect(0,0,64,64);cam.forEach(function(a){ofTmpC.drawImage(img,((a*4+dir)*2+1)*64,0,64,64,0,0,64,64)});var mas=ofTmpC.getImageData(0,0,64,64).data,px=base.data;
+      // cada camada (corpo, addon 1, addon 2) é pintada só pela própria máscara e depois empilhada:
+      // assim um addon sem cor (ex.: cajado azul do Mage) não pega a cor da roupa que fica embaixo dele
       var cs=o.cores.map(function(c){var v=OF_CORES[c]||0;return[v>>16&255,v>>8&255,v&255]});
-      for(var i=0;i<mas.length;i+=4){
-        if(!mas[i+3])continue;var r=mas[i]>127,g=mas[i+1]>127,b=mas[i+2]>127,k=-1;
-        if(r&&g&&!b)k=0;else if(r&&!g&&!b)k=1;else if(!r&&g&&!b)k=2;else if(!r&&!g&&b)k=3;
-        if(k<0)continue;var c=cs[k];px[i]=px[i]*c[0]/255;px[i+1]=px[i+1]*c[1]/255;px[i+2]=px[i+2]*c[2]/255;
-      }
+      var jc=ofJuntaC;jc.clearRect(0,0,64,64);
+      cam.forEach(function(a){
+        ofTmpC.clearRect(0,0,64,64);ofTmpC.drawImage(img,((a*4+dir)*2+1)*64,0,64,64,0,0,64,64);var mas=ofTmpC.getImageData(0,0,64,64).data;
+        ofTmpC.clearRect(0,0,64,64);ofTmpC.drawImage(img,((a*4+dir)*2)*64,0,64,64,0,0,64,64);var cam1=ofTmpC.getImageData(0,0,64,64),q=cam1.data;
+        for(var i=0;i<mas.length;i+=4){
+          if(!mas[i+3]||!q[i+3])continue;var r=mas[i]>127,g=mas[i+1]>127,b=mas[i+2]>127,k=-1;
+          if(r&&g&&!b)k=0;else if(r&&!g&&!b)k=1;else if(!r&&g&&!b)k=2;else if(!r&&!g&&b)k=3;
+          if(k<0)continue;var c=cs[k];q[i]=q[i]*c[0]/255;q[i+1]=q[i+1]*c[1]/255;q[i+2]=q[i+2]*c[2]/255;
+        }
+        ofTmpC.putImageData(cam1,0,0);jc.drawImage(ofTmp,0,0);
+      });
+      var base=jc.getImageData(0,0,64,64),px=base.data;
       var ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);
       if(o.centrar){
         // quadro da Minha conta: recorta só o personagem e põe bem no meio, no maior tamanho que couber
@@ -85,7 +93,7 @@
     $('of-addon-dica').hidden=pode===3;$('of-addon-dica').textContent=(outro&~pode)?'O addon '+((outro&~pode)&2?2:1)+' do '+ofAchar(e.outfit).nome+' que você ganhou é só no '+(e.sexo==='male'?'Female':'Male')+'. Troque pra '+(e.sexo==='male'?'Female':'Male')+' pra usar.':'Addons trancados: em breve vai dar pra conquistar no site.';
     [].forEach.call(ofJanela.querySelectorAll('[data-parte]'),function(b){var p=+b.dataset.parte;b.classList.toggle('ativo',p===ofParte);b.querySelector('i').style.background=ofHex(e.cores[p])});
     [].forEach.call($('of-cores').children,function(b){b.classList.toggle('ativo',+b.dataset.cor===e.cores[ofParte])});
-    var lista=$('of-lista'),h='',grupos=[['livre','Liberados',''],['sub','Para subs',ofSub?'(liberados pra você)':'(seja sub do canal)'],['diario','Saem no Baú Diário',''],['twitch','Sai no Baú da Twitch',''],['conquista','Conquiste no site','(em breve)']];
+    var lista=$('of-lista'),h='',grupos=[['livre','Liberados',''],['diario','Saem no Baú Diário',''],['twitch','Sai no Baú da Twitch','']];
     grupos.forEach(function(g){
       h+='<p class="of-grupo">'+g[1]+' <span>'+g[2]+'</span></p><div class="of-itens">';
       OUTFITS.forEach(function(o){if(o.g!==g[0])return;var ok=ofPodeOutfit(o.id);
