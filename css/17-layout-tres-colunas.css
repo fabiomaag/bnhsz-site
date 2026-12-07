@@ -207,6 +207,7 @@ footer .foot :is(nav,.copy){text-shadow:0 1px 3px rgba(0,0,0,.8)}
 #loja .lj-boost .lj-qtd b{font-size:38px}
 #loja .lj-bau{padding-top:28px}
 #loja .lj-bau .rc{width:68px;height:68px;margin-bottom:10px}
+#loja .lj-bau .lj-preco .rc{width:24px;height:24px;margin:0;filter:none}
 #loja .lj-bau .lj-nome{font-size:20px}
 #loja .lj-chave .lj-nome{font-size:18px}
 #loja .chv{width:80px;height:80px}
