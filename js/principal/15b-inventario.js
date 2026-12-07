@@ -4,8 +4,8 @@
      outfit-<id>, addon-<1|2>-<id>[-male|-female]. "Aplicar na conta" (aplicar_item) gasta 1 e libera no Set outfit (perfil_outfits).
      Repetido (já aplicado) fica guardado. Vender/trocar: ainda não existe (botões "Em breve"). */
   var ivJanela=$('inv-janela'),ivAba='baus',ivSel={baus:null,chaves:null,outfits:null,boosts:null},ivOcupado=false;
-  var IV_ESPECIAIS=['diario','twitch','lendario','mitico','haha'];
-  var IV_NOMES={'bau-diario':'Baú Diário','bau-twitch':'Baú da Twitch','bau-lendario':'Baú Lendário','bau-mitico':'Baú Mítico','bau-haha':'Baú Haha','chave-diario':'Chave do Baú Diário','chave-twitch':'Chave da Twitch','chave-lendario':'Chave do Baú Lendário','chave-mitico':'Chave do Baú Mítico','chave-haha':'Chave do Baú Haha'};
+  var IV_ESPECIAIS=['diario','comum','incomum','raro','epico','lendario','mitico','haha','twitch'];
+  var IV_NOMES={'bau-diario':'Baú Diário','bau-twitch':'Baú da Twitch','bau-comum':'Baú Comum','bau-incomum':'Baú Incomum','bau-raro':'Baú Raro','bau-epico':'Baú Épico','chave-comum':'Chave do Baú Comum','chave-incomum':'Chave do Baú Incomum','chave-raro':'Chave do Baú Raro','chave-epico':'Chave do Baú Épico','bau-lendario':'Baú Lendário','bau-mitico':'Baú Mítico','bau-haha':'Baú Haha','chave-diario':'Chave do Baú Diário','chave-twitch':'Chave da Twitch','chave-lendario':'Chave do Baú Lendário','chave-mitico':'Chave do Baú Mítico','chave-haha':'Chave do Baú Haha'};
   function ivLoja(){return bausLoja||BAUS_PADRAO}
   function ivBauLoja(id){return ivLoja().filter(function(b){return b.id===id})[0]}
   function ivNome(item){if(IV_NOMES[item])return IV_NOMES[item];var m=/^(bau|chave)-(.+)$/.exec(item),b=m&&ivBauLoja(m[2]);if(b)return m[1]==='bau'?b.nome:nomeChave(b);return m?(m[1]==='bau'?'Baú ':'Chave ')+m[2]:item}
@@ -30,7 +30,7 @@
   function ivDesenhoOutfit(x){var s=x.sexo||ofMeu.sexo;return {outfit:x.outfit,sexo:s,cores:ofMeu.cores,addons:x.tipo==='addon'?x.addon:0,centrar:true}}
   // dá pra abrir o baú agora? devolve {ok, falta}
   function ivPodeAbrir(id){
-    if(id==='lendario'||id==='mitico'||id==='haha')return {ok:false,breve:true,falta:'Esse baú ainda não abre. Em breve!'};
+    if(/^(comum|incomum|raro|epico|lendario|mitico|haha|twitch)$/.test(id))return {ok:false,breve:true,falta:'Esse baú ainda não abre. Em breve!'};
     var qc=meuInventario['chave-'+id]||0;
     if(id==='diario')return qc?{ok:true,n:qc}:{ok:false,falta:'Sem chave: a Chave do Baú Diário vem 1 por dia nas recompensas diárias.'};
     var qb=meuInventario['bau-'+id]||0;
@@ -97,7 +97,6 @@
   }
   function ivAbrir(id){
     if(id==='diario')return abrirBau(BAU_DIARIO);
-    if(id==='twitch')return abrirBau(BAU_TWITCH);
     var b=ivBauLoja(id);if(b)abrirBau(b);
   }
   function ivAplicar(x,bt){

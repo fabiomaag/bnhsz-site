@@ -1,3 +1,5 @@
+-- ATENÇÃO (07/12/2026): os prêmios do Semanal/Mensal e as funções abrir_bau_horas e abrir_presente foram trocados
+--   em baus-raridade.sql. Se rodar este arquivo de novo, rode baus-raridade.sql depois.
 -- =====================================================================
 -- Baús por HORAS de live (Diário, Semanal, Mensal) + chaves de Platina/Diamante em Cash
 -- + Demon Hunter fora do Set outfit (07/12/2026)

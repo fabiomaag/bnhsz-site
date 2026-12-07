@@ -132,10 +132,12 @@
     $('of-addon-dica').hidden=!(outro&~pode);$('of-addon-dica').textContent=(outro&~pode)?'O addon '+((outro&~pode)&2?2:1)+' do '+ofAchar(e.outfit).nome+' que você ganhou é só no '+(e.sexo==='male'?'Female':'Male')+'. Troque pra '+(e.sexo==='male'?'Female':'Male')+' pra usar.':'';
     [].forEach.call(ofJanela.querySelectorAll('[data-parte]'),function(b){var p=+b.dataset.parte;b.classList.toggle('ativo',p===ofParte);b.querySelector('i').style.background=ofHex(e.cores[p])});
     [].forEach.call($('of-cores').children,function(b){b.classList.toggle('ativo',+b.dataset.cor===e.cores[ofParte])});
-    var lista=$('of-lista'),h='',grupos=[['livre','Liberados',''],['diario','Saem no Baú Diário',''],['twitch','Sai no Baú da Twitch','']];
+    var lista=$('of-lista'),h='',grupos=[['livre','Liberados',''],['diario','Saem no Baú Diário',''],['twitch','Especiais','']];
     grupos.forEach(function(g){
+      // 07/12: o Golden Outfit não sai mais em baú nenhum (Baú da Twitch acabou); só aparece pra quem já tem
+      if(g[0]==='twitch'&&!OUTFITS.some(function(o){return o.g==='twitch'&&ofPodeOutfit(o.id)}))return;
       h+='<p class="of-grupo">'+g[1]+' <span>'+g[2]+'</span></p><div class="of-itens">';
-      OUTFITS.forEach(function(o){if(o.g!==g[0])return;var ok=ofPodeOutfit(o.id);
+      OUTFITS.forEach(function(o){if(o.g!==g[0])return;var ok=ofPodeOutfit(o.id);if(o.g==='twitch'&&!ok)return;
         h+='<button type="button" class="of-item'+(o.id===e.outfit?' ativo':'')+(ok?'':' trava')+'" data-outfit="'+o.id+'"'+(ok?'':' aria-disabled="true" title="'+(o.g==='sub'?'Só para subs do canal':o.g==='diario'?'Sai no Baú Diário (1% de chance)':o.g==='twitch'?'Sai no Baú da Twitch (1% de chance)':'Em breve: conquiste no site')+'"')+'><canvas width="64" height="64"></canvas><span>'+o.nome+'</span>'+(ok?'':'<b aria-hidden="true">🔒</b>')+'</button>'});
       h+='</div>';
     });

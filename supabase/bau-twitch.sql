@@ -1,3 +1,6 @@
+-- !!! NÃO RODE MAIS ESTE ARQUIVO (07/12/2026) !!!
+-- O Baú da Twitch foi APAGADO em baus-raridade.sql: os prêmios dele viraram os do Baú Mensal (sem o Golden Outfit).
+-- Fica aqui só de histórico (a função addons_do_sexo e o salvar_outfit daqui continuam valendo no banco).
 -- ATENÇÃO (07/12/2026): as funções de abrir baú deste arquivo foram trocadas em inventario-outfits.sql
 -- (outfit e addon viram item do Inventário). Se rodar este arquivo de novo, rode inventario-outfits.sql depois.
 -- =====================================================================

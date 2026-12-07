@@ -46,7 +46,8 @@
 .bs-abrir{margin-top:16px}
 .bs-abrir[disabled]{opacity:.55;cursor:not-allowed}
 .bs-grade{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin-bottom:36px}
-.bs-especiais,.bs-loja{grid-template-columns:repeat(4,1fr)}
+.bs-raridade{grid-template-columns:repeat(3,1fr)}
+.bs-loja{grid-template-columns:repeat(4,1fr)}
 .bs-card{position:relative;display:flex;flex-direction:column;align-items:center;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);padding:34px 16px 18px;text-align:center;overflow:hidden}
 .bs-card .bs-ico{width:96px;height:96px;margin-bottom:8px}
 .bs-card .rc.bau{width:84px;height:84px;margin:6px 0 14px}
@@ -54,16 +55,18 @@
 .bs-card .bs-como{margin-top:0;padding-top:12px}
 .bs-card::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 22%,var(--bs-luz,rgba(135,0,255,.18)),transparent 65%);pointer-events:none}
 .bs-card>*{position:relative}
-.bs-card.twitch{--bs-luz:rgba(145,70,255,.3);border-color:#5b2fa8}
-.bs-card.lendario{--bs-luz:rgba(255,200,40,.24);border-color:#7a5a12}
-.bs-card.mitico{--bs-luz:rgba(255,100,20,.28);border-color:#8a3810}
-.bs-card.haha{--bs-luz:rgba(193,60,255,.3);border-color:var(--magenta)}
-.bs-card .bs-twitch{filter:drop-shadow(0 0 12px rgba(145,70,255,.6))}
-.bs-card .bs-lendario{filter:drop-shadow(0 0 12px rgba(255,200,40,.55))}
-.bs-card .bs-mitico{filter:drop-shadow(0 0 12px rgba(255,100,20,.6))}
-.bs-card .bs-haha{filter:drop-shadow(0 0 12px rgba(193,60,255,.65))}
+/* Baús de Raridade (07/12): Comum cinza, Incomum verde, Raro azul, Épico roxo, Lendário dourado, Mítico laranja */
+.bs-card.rar-comum{--bs-luz:rgba(190,190,200,.2);--rar-brilho:rgba(200,200,210,.45);border-color:#55555f}
+.bs-card.rar-incomum{--bs-luz:rgba(60,200,80,.24);--rar-brilho:rgba(60,210,80,.55);border-color:#1d6e2a}
+.bs-card.rar-raro{--bs-luz:rgba(47,106,255,.26);--rar-brilho:rgba(47,106,255,.6);border-color:#1c3f9e}
+.bs-card.rar-epico{--bs-luz:rgba(135,0,255,.3);--rar-brilho:rgba(135,0,255,.65);border-color:#5a10a8}
+.bs-card.rar-lendario{--bs-luz:rgba(255,200,40,.24);--rar-brilho:rgba(255,200,40,.55);border-color:#7a5a12}
+.bs-card.rar-mitico{--bs-luz:rgba(255,100,20,.28);--rar-brilho:rgba(255,100,20,.6);border-color:#8a3810}
+.bs-card .bs-rar{filter:drop-shadow(0 0 12px var(--rar-brilho))}
+.bs-card.rar-comum .bs-nome{color:#d4d4dc}.bs-card.rar-incomum .bs-nome{color:#6ade72}.bs-card.rar-raro .bs-nome{color:#6c9aff}
+.bs-card.rar-epico .bs-nome{color:#b47aff}.bs-card.rar-lendario .bs-nome{color:#ffd23a}.bs-card.rar-mitico .bs-nome{color:#ff8a3a}
 .bs-sel{position:absolute;top:0;left:0;padding:5px 12px;background:var(--magenta);color:#fff;font:800 10.5px var(--f-texto);letter-spacing:.1em;text-transform:uppercase;z-index:1}
 .bs-fora-aviso{text-align:center;color:var(--texto-suave);font-size:14px;margin:-24px auto 32px;max-width:560px}
 .bs-fora-aviso button{background:none;border:0;color:var(--roxo-claro);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
-@media (max-width:900px){.bs-especiais,.bs-loja{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){.bs-raridade,.bs-loja{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.bs-grade{grid-template-columns:1fr 1fr;gap:12px}.bs-card{padding:30px 10px 14px}.bs-card .bs-ico{width:72px;height:72px}.bs-card .rc.bau{width:64px;height:64px}.bs-nome{font-size:19px}.bs-pilula{font-size:12px}.bs-card .bs-pilula .bs-ico,.bs-card .bs-pilula .rc.bau,.bs-pilula .bs-ico,.bs-pilula .rc,.bs-pilula .chv{width:28px;height:28px}}

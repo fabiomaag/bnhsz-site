@@ -51,7 +51,7 @@ create table if not exists public.season_premios (
 alter table public.season_premios drop constraint if exists season_premios_moeda_check;
 alter table public.season_premios add constraint season_premios_moeda_check check (moeda in (
   'points','rubini_coins','gold_coins',
-  'bau-twitch','chave-twitch','bau-prata','chave-prata','boost-exp-50','boost-exp-100'));
+  'bau-twitch','chave-twitch','bau-mitico','chave-mitico','bau-prata','chave-prata','boost-exp-50','boost-exp-100'));
 delete from public.season_premios where season_id = '2026-12';
 insert into public.season_premios (season_id, dia, moeda, quantidade) values
   ('2026-12',  1, 'points', 75),
@@ -81,10 +81,10 @@ insert into public.season_premios (season_id, dia, moeda, quantidade) values
   ('2026-12', 25, 'points', 175),
   ('2026-12', 26, 'gold_coins',   120000),
   ('2026-12', 27, 'points', 225),
-  ('2026-12', 28, 'bau-twitch',        1),
+  ('2026-12', 28, 'bau-mitico',        1),
   ('2026-12', 29, 'gold_coins',   130000),
   ('2026-12', 30, 'rubini_coins', 7),
-  ('2026-12', 31, 'chave-twitch',      1);
+  ('2026-12', 31, 'chave-mitico',      1);
 
 alter table public.season_premios enable row level security;
 revoke insert, update, delete on public.season_premios from anon, authenticated;
