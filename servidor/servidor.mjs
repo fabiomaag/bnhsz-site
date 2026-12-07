@@ -9,6 +9,9 @@
 //    está no chat da live (mesmo calado) e soma os ganhos de quem tem conta no site
 //  - ainda aceita o aviso da extensão antiga (quem já tem instalada); as duas formas
 //    usam a mesma trava, então ninguém ganha em dobro
+//  - DROPS NO CHAT: durante a live, 7 drops por hora (3 baús, 3 chaves, 1 Boost de EXP)
+//    sorteados entre quem está no chat e tem conta no site. O aviso sai no chat pela conta
+//    do BNH; quem digitar !resgatar em 60 s recebe o item no Inventário (supabase/drops-twitch.sql)
 //
 // Variáveis (ficam nos "Secrets" da Fly, nunca no código):
 //  SUPABASE_SECRET       chave secreta do Supabase (sb_secret_...)
@@ -49,7 +52,8 @@ const extAtivaEm = new Map();   // perfil -> último sinal da extensão conectad
 const EXT_JANELA = 6 * 60000;   // a extensão avisa de 2 em 2 min; sem sinal por 6 min = desligada
 const extAtiva = (perfilId) => Date.now() - (extAtivaEm.get(perfilId) || 0) < EXT_JANELA;
 const leituraChat = { ok: null, em: 0, total: 0, comConta: 0, contaram: 0, erro: '' };
-const ESCOPOS = 'channel:read:subscriptions moderator:read:chatters';
+const ESCOPOS = 'channel:read:subscriptions moderator:read:chatters user:write:chat';
+const DROPS_LIGADOS = process.env.DROPS !== '0'; // DROPS=0 nos Secrets da Fly desliga os drops
 
 // ---------- Twitch: chave do app ----------
 let tokenApp = null, tokenAppExpira = 0;
@@ -130,6 +134,10 @@ export function lerMensagem(linha) {
   const id = tags['user-id'];
   if (!id) return;
   falouEm.set(id, Date.now());
+  const ini = linha.indexOf(' PRIVMSG #');
+  const doisPontos = ini >= 0 ? linha.indexOf(' :', ini) : -1;
+  const texto = doisPontos >= 0 ? linha.slice(doisPontos + 2).trim() : '';
+  if (/^!resgatar\b/i.test(texto)) resgatarDoChat(id, tags['display-name'] || '').catch((e) => log('erro no !resgatar:', e.message));
   const selos = (tags['badges'] || '') + ',' + (tags['badge-info'] || '');
   if (/(^|,)(subscriber|founder)\//.test(selos)) subsChat.set(id, Date.now());
 }
@@ -238,6 +246,117 @@ export async function farmarPeloChat(lerLista = listaDoChat) {
     log('farm pela Twitch:', ids.size, 'no chat,', contas.length, 'com conta no site,', contaram, 'contaram');
   } catch (e) { log('erro no farm pela Twitch:', e.message); }
   finally { farmRodando = false; }
+}
+
+// ---------- DROPS no chat da Twitch ----------
+// Chances de cada baú/chave (somam 100): os comuns caem mais, diamante é raro.
+export const CHANCES_DROP = [
+  ['madeira', 'Madeira', 30], ['pedra', 'Pedra', 22], ['bronze', 'Bronze', 16], ['ferro', 'Ferro', 12],
+  ['prata', 'Prata', 9], ['ouro', 'Ouro', 6], ['platina', 'Platina', 3.5], ['diamante', 'Diamante', 1.5],
+];
+const DROP_SEGUNDOS = 60;
+const DROPS_POR_HORA = ['bau', 'bau', 'bau', 'chave', 'chave', 'chave', 'boost'];
+const drops = { plano: null, pendentes: new Map(), ganhouEm: new Map(), feitos: 0, resgatados: 0, ultimo: null, erro: '' };
+export const _drops = drops;
+export const _live = live;
+const dropsDeps = { rest: (...a) => rest(...a), enviar: (m) => enviarChat(m), autorizou: () => { const a = lerAutorizacao(); return !!(a && (a.escopos || []).includes('user:write:chat')); } };
+export function _trocarDepsDrops(d) { Object.assign(dropsDeps, d); }
+
+export function sortearItem(tipo, rnd = Math.random) {
+  if (tipo === 'boost') return { item: 'boost-exp', nome: 'Boost de EXP (1 hora)', artigo: 'um' };
+  let r = rnd() * 100;
+  let b = CHANCES_DROP[0];
+  for (const x of CHANCES_DROP) { if (r < x[2]) { b = x; break; } r -= x[2]; }
+  return tipo === 'chave'
+    ? { item: 'chave-' + b[0], nome: 'Chave de ' + b[1], artigo: 'uma' }
+    : { item: 'bau-' + b[0], nome: 'Baú de ' + b[1], artigo: 'um' };
+}
+// plano da hora: os 7 drops embaralhados, um em cada pedaço de ~8,5 min da hora
+export function planoDaHora(inicio, rnd = Math.random) {
+  const tipos = DROPS_POR_HORA.slice();
+  for (let i = tipos.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [tipos[i], tipos[j]] = [tipos[j], tipos[i]]; }
+  const pedaco = 3600000 / tipos.length;
+  return { inicio, fim: inicio + 3600000, itens: tipos.map((tipo, i) => ({ tipo, em: Math.round(inicio + i * pedaco + 60000 + rnd() * (pedaco - 150000)), feito: false })) };
+}
+async function enviarChat(mensagem) {
+  const a = await chaveBnh();
+  if (!a) throw new Error('o BNH ainda não autorizou');
+  const r = await fetch('https://api.twitch.tv/helix/chat/messages', {
+    method: 'POST',
+    headers: { 'Client-Id': TWITCH_ID, Authorization: 'Bearer ' + a.access_token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ broadcaster_id: a.user_id, sender_id: a.user_id, message: mensagem.slice(0, 480) }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error('enviar no chat ' + r.status + ' ' + (j.message || ''));
+  const d = j.data && j.data[0];
+  if (d && d.is_sent === false) throw new Error('a Twitch não mostrou a mensagem: ' + ((d.drop_reason && d.drop_reason.message) || ''));
+}
+// quem pode ganhar: está no chat agora (últimos 7 min), tem conta no site e não é o BNH
+async function candidatosDrop() {
+  const agora = Date.now();
+  const ids = [...vistoNoChat].filter(([, t]) => agora - t < 7 * 60000).map(([id]) => id).filter((id) => /^\d+$/.test(id));
+  const contas = [];
+  for (let i = 0; i < ids.length; i += 100) {
+    const r = await dropsDeps.rest('perfis?select=id,twitch_id,twitch_login,nome&twitch_id=in.(' + ids.slice(i, i + 100).join(',') + ')');
+    contas.push(...(r || []));
+  }
+  const a = lerAutorizacao();
+  return contas.filter((c) => c.twitch_login && c.twitch_login.toLowerCase() !== CANAL && (!a || c.twitch_id !== a.user_id) && !drops.pendentes.has(c.twitch_id));
+}
+async function fazerDrop(tipo) {
+  const lista = await candidatosDrop();
+  if (!lista.length) return false;
+  // quem já ganhou na última hora só entra se não tiver mais ninguém
+  const novos = lista.filter((c) => Date.now() - (drops.ganhouEm.get(c.twitch_id) || 0) > 3600000);
+  const pool = novos.length ? novos : lista;
+  const c = pool[Math.floor(Math.random() * pool.length)];
+  const it = sortearItem(tipo);
+  const id = await dropsDeps.rest('rpc/criar_drop', { method: 'POST', body: JSON.stringify({ p_perfil: c.id, p_item: it.item, p_live_id: live.id, p_login: c.twitch_login, p_segundos: DROP_SEGUNDOS }) });
+  const p = { id, item: it.item, nome: it.nome, login: c.twitch_login, expira: Date.now() + DROP_SEGUNDOS * 1000 };
+  drops.pendentes.set(c.twitch_id, p);
+  drops.ganhouEm.set(c.twitch_id, Date.now());
+  try {
+    await dropsDeps.enviar('@' + c.twitch_login + ', você acabou de dropar ' + it.artigo + ' "' + it.nome + '", você tem ' + DROP_SEGUNDOS + ' segundos para resgatar. Digite !resgatar');
+  } catch (e) { drops.pendentes.delete(c.twitch_id); throw e; }
+  drops.feitos++; drops.ultimo = { item: it.item, login: c.twitch_login, em: Date.now() };
+  log('DROP:', it.item, 'para', c.twitch_login);
+  return true;
+}
+export async function resgatarDoChat(twitchId, nome) {
+  const p = drops.pendentes.get(twitchId);
+  if (!p) return;
+  drops.pendentes.delete(twitchId);
+  const quem = '@' + (nome || p.login);
+  if (Date.now() > p.expira + 5000) { await dropsDeps.enviar(quem + ', o tempo acabou e o "' + p.nome + '" se foi. Fica pro próximo drop!').catch(() => {}); return; }
+  const r = await dropsDeps.rest('rpc/resgatar_drop', { method: 'POST', body: JSON.stringify({ p_id: p.id }) });
+  if (r && r.ok) {
+    drops.resgatados++;
+    log('DROP resgatado:', p.item, 'por', p.login);
+    await dropsDeps.enviar(quem + ' resgatou "' + p.nome + '"! Já está no seu Inventário em bnhsz.com.br').catch((e) => log('erro ao avisar resgate:', e.message));
+  } else if (r && r.erro === 'expirou') {
+    await dropsDeps.enviar(quem + ', o tempo acabou e o "' + p.nome + '" se foi. Fica pro próximo drop!').catch(() => {});
+  }
+}
+let dropRodando = false;
+export async function cuidarDosDrops(agora = Date.now()) {
+  if (dropRodando) return;
+  dropRodando = true;
+  try {
+    for (const [k, p] of drops.pendentes) if (agora > p.expira + 15000) drops.pendentes.delete(k);
+    if (!DROPS_LIGADOS || !live.aoVivo || !live.id) { drops.plano = null; return; }
+    if (!dropsDeps.autorizou()) { drops.erro = 'o BNH precisa autorizar de novo em /api/twitch/autorizar (permissão de escrever no chat)'; return; }
+    if (!drops.plano || agora >= drops.plano.fim) drops.plano = planoDaHora(agora);
+    if (drops.pendentes.size) return; // um drop por vez
+    const prox = drops.plano.itens.find((x) => !x.feito && x.em <= agora);
+    if (!prox) return;
+    try {
+      if (await fazerDrop(prox.tipo)) { prox.feito = true; drops.erro = ''; }
+      else if (agora > prox.em + 5 * 60000) prox.feito = true; // ninguém com conta no chat: perde esse drop
+    } catch (e) {
+      drops.erro = e.message; log('erro no drop:', e.message);
+      if (agora > prox.em + 5 * 60000) prox.feito = true;
+    }
+  } finally { dropRodando = false; }
 }
 
 // ---------- crachá da extensão ----------
@@ -413,7 +532,7 @@ async function rotear(req, res) {
     if ((v.login || '').toLowerCase() !== CANAL) return html(res, 403, 'Conta errada', 'Só a conta da Twitch do canal ' + CANAL + ' pode autorizar. Saia da Twitch e entre com a conta certa.');
     salvarAutorizacao({ user_id: v.user_id, login: v.login, access_token: j.access_token, refresh_token: j.refresh_token, expira: Date.now() + j.expires_in * 1000, escopos: v.scopes || [] });
     atualizarSubs();
-    return html(res, 200, 'Pronto!', 'O site agora consegue ver quem está no chat da live (para dar os Points) e quem é inscrito (Points em dobro para os subs).');
+    return html(res, 200, 'Pronto!', 'O site agora consegue ver quem está no chat da live (para dar os Points), quem é inscrito (Points em dobro para os subs) e mandar os avisos de drop no chat pela sua conta.');
   }
 
   // painel rápido pro BNH conferir se está tudo ligado
@@ -424,6 +543,8 @@ async function rotear(req, res) {
       bnh_autorizou_subs: !!a, bnh_autorizou_lista_do_chat: !!(a && (a.escopos || []).includes('moderator:read:chatters')),
       lista_do_chat: { ok: leituraChat.ok, ha_seg: leituraChat.em ? Math.round((Date.now() - leituraChat.em) / 1000) : null, no_chat: leituraChat.total, com_conta: leituraChat.comConta, contaram: leituraChat.contaram, erro: leituraChat.erro || undefined },
       chat_conectado: !!ws && ws.readyState === 1, ao_vivo: live.aoVivo,
+      drops: { ligados: DROPS_LIGADOS, bnh_autorizou_escrever_no_chat: !!(a && (a.escopos || []).includes('user:write:chat')), feitos: drops.feitos, resgatados: drops.resgatados, esperando_resgate: drops.pendentes.size,
+        faltam_nesta_hora: drops.plano ? drops.plano.itens.filter((x) => !x.feito).length : null, ultimo: drops.ultimo ? { item: drops.ultimo.item, para: drops.ultimo.login, ha_seg: Math.round((Date.now() - drops.ultimo.em) / 1000) } : null, erro: drops.erro || undefined },
       subs_na_lista: subs.size, extensoes_ativas: [...extAtivaEm.values()].filter((t) => Date.now() - t < EXT_JANELA).length, conferido_ha_seg: live.conferidoEm ? Math.round((Date.now() - live.conferidoEm) / 1000) : null,
     });
   }
@@ -440,6 +561,7 @@ export function iniciar() {
   ligarChat();
   setTimeout(atualizarSubs, 15000); setInterval(atualizarSubs, 10 * 60000);
   setTimeout(farmarPeloChat, 30000); setInterval(farmarPeloChat, 5 * 60000);
+  setInterval(() => cuidarDosDrops().catch((e) => log('erro nos drops:', e.message)), 15000);
   // limpa a memória de vez em quando
   setInterval(() => {
     const limite = Date.now() - 24 * 3600 * 1000;
@@ -448,6 +570,7 @@ export function iniciar() {
     for (const [k, v] of vistoNoChat) if (v < limite) vistoNoChat.delete(k);
     for (const [k, v] of contouEm) if (v < limite) contouEm.delete(k);
     for (const [k, v] of extAtivaEm) if (v < limite) extAtivaEm.delete(k);
+    for (const [k, v] of drops.ganhouEm) if (v < limite) drops.ganhouEm.delete(k);
     for (const [k, v] of cacheUsuario) if (v.em < Date.now() - 120000) cacheUsuario.delete(k);
     for (const [k, v] of estadosOAuth) if (v < Date.now() - 600000) estadosOAuth.delete(k);
   }, 3600 * 1000);

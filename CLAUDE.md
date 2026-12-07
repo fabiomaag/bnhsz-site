@@ -31,7 +31,7 @@ juntando as partes abaixo com `node montar.mjs` (o Dockerfile faz isso sozinho n
   `@embutir/img/nome.png` e o `montar.mjs` troca pelo conteúdo da imagem. Para trocar uma imagem, troque o arquivo.
 - Imagens grandes servidas como arquivo (não embutidas): `fundo/`, `guias-fundos/`, `logo/`, `mapa/`, `outfit/`,
   `parceiros/`, `personagem/`, `premios/` (cada pasta nova precisa de um `COPY` no `Dockerfile`).
-- `privacidade.html`: página separada. `extensao/`: extensão do Chrome. `servidor/`: servidor do Assista e ganhe (/api/): farm pela Twitch (lista de quem está no chat da live, de 5 em 5 min).
+- `privacidade.html`: página separada. `extensao/`: extensão do Chrome. `servidor/`: servidor do Assista e ganhe (/api/): farm pela Twitch (lista de quem está no chat da live, de 5 em 5 min) e drops no chat (7 por hora, `!resgatar`; SQL supabase/drops-twitch.sql).
   `supabase/`: SQL do banco (o usuário roda no Supabase). `fly/` + `fly.toml` + `Dockerfile`: hospedagem na Fly.
 
 ## Ver e publicar
