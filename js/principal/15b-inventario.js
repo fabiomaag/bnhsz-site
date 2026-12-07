@@ -47,7 +47,7 @@
     [].forEach.call(ivJanela.querySelectorAll('[data-iv-aba]'),function(x){var on=x.dataset.ivAba===ivAba;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')});
     var lista=ivAba==='baus'?nb:ivAba==='chaves'?nc:ivAba==='boosts'?nbo:no,box=$('iv-lista');
     if(!lista.length){
-      box.innerHTML='<p class="iv-vazio">'+(ivAba==='baus'?'Você ainda não tem baús. Eles vêm nas recompensas diárias, na Loja e nos drops do chat da Twitch.':ivAba==='chaves'?'Você ainda não tem chaves. Elas vêm nas recompensas diárias, na Loja e nos drops do chat da Twitch.':ivAba==='boosts'?'Nenhuma boost guardada. O Boost de EXP cai nos drops do chat da Twitch durante a live: quando o seu nome aparecer, digite !resgatar.':'Nenhum outfit ou addon guardado. Eles saem nos baús (Baú Diário, Baú da Twitch e baús da Loja) e vêm pra cá.')+'</p>';
+      box.innerHTML='<p class="iv-vazio">'+(ivAba==='baus'?'Você ainda não tem baús. Eles vêm nas recompensas diárias, na Loja e nos drops do chat da Twitch.':ivAba==='chaves'?'Você ainda não tem chaves. Elas vêm nas recompensas diárias, na Loja e nos drops do chat da Twitch.':ivAba==='boosts'?'Nenhuma boost guardada. O Boost de EXP cai nos drops do chat da Twitch durante a live: quando o seu nome aparecer, digite !resgatar.':'Nenhum outfit ou addon guardado. Eles saem nos baús (Baú Diário, Baú da Twitch e baús da Loja) e os addons do Jester nos drops do chat da Twitch, e vêm pra cá.')+'</p>';
       ivDetalhe(null);return;
     }
     if(!lista.some(function(x){return x.item===ivSel[ivAba]}))ivSel[ivAba]=lista[0].item;

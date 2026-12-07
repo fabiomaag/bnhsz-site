@@ -91,7 +91,9 @@ language sql
 immutable
 set search_path = ''
 as $$
-  select p_item = 'boost-exp' or p_item ~ '^(bau|chave)-(madeira|pedra|bronze|ferro|prata|ouro|platina|diamante)$';
+  select p_item = 'boost-exp'
+      or p_item in ('addon-1-jester', 'addon-2-jester')   -- 07/12: Jester só nos drops (chance bem baixa, no servidor)
+      or p_item ~ '^(bau|chave)-(madeira|pedra|bronze|ferro|prata|ouro|platina|diamante)$';
 $$;
 
 -- 3) O robô registra o drop sorteado (só o servidor do site pode chamar)

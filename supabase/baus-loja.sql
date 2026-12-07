@@ -57,6 +57,7 @@ grant select on public.loja_baus to anon, authenticated;
 drop policy if exists "Ver os baus" on public.loja_baus;
 create policy "Ver os baus" on public.loja_baus for select to anon, authenticated using (ativo);
 
+-- 07/12/2026: Barbarian/Beggar e Shaman/Warrior trocaram de baú e Jester saiu do Diamante (só nos drops do chat).
 -- 2) Prêmios de cada baú. chance em décimos de por cento (455 = 45,5%). Cada baú soma 1000.
 create table if not exists public.bau_premios (
   bau_id text not null references public.loja_baus(id) on delete cascade,
@@ -82,11 +83,11 @@ from (values
   ('madeira',      8000,   15000,  20,   40000,  2, 'citizen',   'nobleman',  null),
   ('pedra',       16000,   30000,  30,   80000,  3, 'knight',    'norseman',  null),
   ('bronze',      32000,   60000,  50,  160000,  5, 'hunter',    'oriental',  null),
-  ('ferro',       64000,  120000,  80,  320000,  8, 'barbarian', 'druid',     null),
+  ('ferro',       64000,  120000,  80,  320000,  8, 'beggar',    'druid',     null),
   ('prata',      128000,  240000, 120,  640000, 12, 'summoner',  'mage',      null),
-  ('ouro',       256000,  480000, 200, 1280000, 20, 'warrior',   'wizard',    null),
-  ('platina',    300000,  560000, 300, 1500000, 30, 'beggar',    'pirate',    null),
-  ('diamante',   520000,  980000, 500, 2600000, 50, 'assassin',  'shaman',    'jester')
+  ('ouro',       256000,  480000, 200, 1280000, 20, 'shaman',    'wizard',    null),
+  ('platina',    300000,  560000, 300, 1500000, 30, 'barbarian', 'pirate',    null),
+  ('diamante',   520000,  980000, 500, 2600000, 50, 'assassin',  'warrior',   null)
 ) as v(bau, c1, c2, pts, c3, rc, oa, ob, oc)
 join public.loja_baus b on b.id = v.bau
 cross join lateral (values

@@ -74,3 +74,6 @@
 .mc-saldo .mc-loja{flex:none;padding:12px 18px;font-size:13px}
 @media (max-width:420px){.mc-saldo:not(.rubini){flex-wrap:wrap}.mc-saldo .mc-loja{width:100%;justify-content:center}}
 @media (max-width:560px){.lj-premio .lj-foto{margin:-20px -12px 14px}.lj-grade{grid-template-columns:1fr 1fr;gap:12px}.lj-card{padding:20px 12px 14px}.lj-pilha{height:72px}.lj-pilha .rc{width:46px;height:46px;margin:0 -10px}.lj-qtd b{font-size:42px}.lj-qtd span{font-size:14px}.lj-preco{font-size:15px;flex-wrap:wrap;gap:4px 6px}.lj-card .btn{padding:12px 10px;font-size:12px}.lj-selo{font-size:9px;padding:4px 8px}.lj-saldos b{font-size:26px}}
+/* bônus das outfits completas (07/12) */
+.mc-perfil .mc-level p.mc-bonus{margin-top:6px;color:var(--magenta-brilho);font-weight:700}
+.of-bonus{color:var(--magenta-brilho);font-weight:700}

@@ -1,3 +1,5 @@
+-- ATENÇÃO (07/12/2026): registrar_assistindo foi trocada em bonus-outfits.sql (sub +30%, chat +20%, outfits).
+-- Se rodar este arquivo de novo, rode bonus-outfits.sql depois.
 -- ===== Bônus da extensão: +1 Point a cada 10 min pra quem está com a extensão ligada =====
 -- 05/12/2026. Pode rodar várias vezes sem problema.
 -- RODE ISTO ANTES de publicar o site novo (o servidor novo manda a informação "extensão ligada").
