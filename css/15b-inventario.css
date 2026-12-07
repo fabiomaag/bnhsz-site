@@ -8,8 +8,9 @@
 .iv-palco-vazio{font:400 80px var(--f-titulo);color:var(--roxo-sombra)}
 .iv-ico{display:grid;place-items:center;width:64px;height:64px}
 .iv-ico .rc,.iv-ico .bs-ico,.iv-ico .chv{width:56px;height:56px;margin:0;background-size:contain;background-repeat:no-repeat;background-position:center;image-rendering:pixelated}
-.iv-ico.iv-ico-g{width:160px;height:160px}
-.iv-ico-g .rc,.iv-ico-g .bs-ico,.iv-ico-g .chv{width:140px;height:140px;filter:drop-shadow(0 0 14px rgba(193,60,255,.5))}
+/* o brilho fica na caixa de fora: o filter do ícone é a cor de cada baú/chave (.bau-diamante etc.) e não pode ser trocado */
+.iv-ico.iv-ico-g{width:160px;height:160px;filter:drop-shadow(0 0 14px rgba(193,60,255,.45))}
+.iv-ico-g .rc,.iv-ico-g .bs-ico,.iv-ico-g .chv{width:140px;height:140px}
 .iv-nome{text-align:center}
 .iv-info{text-align:center;color:var(--texto-suave);font-size:14px;line-height:1.5}
 .iv-info b{color:#fff}
