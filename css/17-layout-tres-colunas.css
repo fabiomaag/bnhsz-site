@@ -219,24 +219,13 @@ footer .foot :is(nav,.copy){text-shadow:0 1px 3px rgba(0,0,0,.8)}
 .mc-saldo .mc-loja,.mc-saldo .mc-resgatar{width:100%;justify-content:center;margin-top:auto}
 
 /* Topo da Minha conta (05/12): esquerda = nome em cima do level (mesma largura);
-   direita = outfit em cima e "Abrir inventário" embaixo, ao lado do level */
+   direita = outfit em cima e Inventário (mochila + Abrir, igual ao Meu outfit) embaixo, ao lado do level */
 .mc-perfil{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"id outfit" "level inv";gap:14px 18px;align-items:stretch}
 .mc-perfil .mc-id{grid-area:id;min-width:0;max-width:none}
 .mc-perfil .mc-level{grid-area:level;min-width:0;max-width:none}
 .mc-perfil .of-card{grid-area:outfit;min-width:0}
 .mc-perfil .mc-inv{grid-area:inv}
-.mc-inv{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:var(--branco);background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);border-left:4px solid var(--roxo);padding:12px 16px;cursor:pointer;transition:border-color .2s,box-shadow .2s}
-.mc-inv:hover{border-color:var(--roxo-claro);box-shadow:0 0 18px rgba(135,0,255,.35)}
-.mc-inv:hover .mc-inv-ico svg{opacity:1}
-.mc-inv-ico{flex:none;width:56px;height:56px;display:grid;place-items:center;background:radial-gradient(circle at 50% 60%,rgba(135,0,255,.35),transparent 65%),var(--fundo);border:1px solid var(--roxo-sombra)}
-.mc-inv-ico svg{width:34px;height:34px;fill:none;stroke:var(--magenta-brilho);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;opacity:.75}
-.mc-inv-txt{flex:1;min-width:0}
-.mc-perfil .mc-inv small{display:block;margin:0;font:800 11px var(--f-texto);letter-spacing:.14em;text-transform:uppercase;color:var(--magenta-brilho)}
-.mc-perfil .mc-inv b{display:block;font:400 26px/1.1 var(--f-titulo);text-transform:uppercase;color:var(--branco)}
-.mc-inv-seta{flex:none;font:800 30px/1 var(--f-texto);color:var(--magenta-brilho);transition:transform .2s}
-.mc-inv:hover .mc-inv-seta{transform:translateX(4px)}
-.mc-inv-breve{flex:none;font:800 11px var(--f-texto);letter-spacing:.14em;text-transform:uppercase;color:var(--magenta-brilho);border:1px solid var(--roxo-sombra);background:rgba(135,0,255,.15);padding:6px 10px}
+.mc-perfil .mc-inv-palco img{width:64px;height:64px;border:0;outline:0;box-shadow:none;border-radius:0;background:none;padding:0;margin:0;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(0 0 8px rgba(193,60,255,.35))}
 @media (max-width:760px){
   .mc-perfil{grid-template-columns:minmax(0,1fr);grid-template-areas:"id" "level" "outfit" "inv"}
-  .mc-perfil .mc-inv b{font-size:22px}
 }
