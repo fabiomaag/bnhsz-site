@@ -74,13 +74,28 @@
     ofMeu={outfit:p.outfit||'citizen',sexo:p.outfit_sexo==='female'?'female':'male',cores:(p.outfit_cores&&p.outfit_cores.length===4)?p.outfit_cores.slice():OF_PADRAO.cores.slice(),addons:p.outfit_addons||0};
     ofMostrarMeu();
   }
+  // Bônus das outfits completas (Addon 1 + Addon 2), 07/12, supabase/bonus-outfits.sql: tabela outfit_bonus e meus_bonus_outfits()
+  var ofBonusTab={},ofBonusAtivos={};
+  function ofPct(n){return '+'+Number(n).toLocaleString('pt-BR',{maximumFractionDigits:2})+'%'}
+  function ofTxtBonus(b){var t=[];if(Number(b.cash)>0)t.push(ofPct(b.cash)+' Cash');if(Number(b.exp)>0)t.push(ofPct(b.exp)+' EXP');return t.join(' · ')}
+  function ofMostrarBonus(){
+    var el=$('mc-bonus'),nomes=Object.keys(ofBonusAtivos).map(function(k){return ofBonusAtivos[k].nome});
+    if(!nomes.length){el.hidden=true;return}
+    var c=0,x=0;Object.keys(ofBonusAtivos).forEach(function(k){c+=Number(ofBonusAtivos[k].cash)||0;x+=Number(ofBonusAtivos[k].exp)||0});
+    el.textContent='Bônus das outfits: '+ofTxtBonus({cash:c,exp:x})+' a cada 10 min';el.title='Outfits completos: '+nomes.join(', ');el.hidden=false;
+  }
+  function carregarBonusOutfits(){
+    sb.from('outfit_bonus').select('outfit,sexo,cash_pct,exp_pct').then(function(r){if(r.error||!r.data)return;ofBonusTab={};r.data.forEach(function(b){ofBonusTab[b.outfit]={sexo:b.sexo,cash:b.cash_pct,exp:b.exp_pct}});if(ofJanela.open)ofDesenharJanela()});
+    sb.rpc('meus_bonus_outfits').then(function(r){var d=r.data;if(!d||!d.ok)return;ofBonusAtivos={};(d.lista||[]).forEach(function(b){ofBonusAtivos[b.outfit]=b});ofMostrarBonus();if(ofJanela.open)ofDesenharJanela()});
+  }
   function carregarMeusOutfits(){
     sb.rpc('meus_outfits').then(function(r){
       var d=r.data;if(!d||!d.ok)return;ofSub=!!d.sub;ofGanhos={};(d.ganhos||[]).forEach(function(x){ofGanhos[x.outfit]=x});
       ofMostrarMeu();if(ofJanela.open)ofDesenharJanela();ivDesenhar();
     });
+    carregarBonusOutfits();
   }
-  function outfitSair(){if(ivJanela&&ivJanela.open)ivFechar();ofMeu=Object.assign({},OF_PADRAO,{cores:OF_PADRAO.cores.slice()});ofSub=false;ofGanhos={};ofMostrarMeu()}
+  function outfitSair(){if(ivJanela&&ivJanela.open)ivFechar();ofMeu=Object.assign({},OF_PADRAO,{cores:OF_PADRAO.cores.slice()});ofSub=false;ofGanhos={};ofBonusAtivos={};ofMostrarBonus();ofMostrarMeu()}
   var ofJanela=$('outfit-janela');
   // monta a paleta (19 colunas x 7 linhas, igual ao Tibia)
   (function(){var box=$('of-cores'),h='';for(var i=0;i<OF_CORES.length;i++){h+='<button type="button" data-cor="'+i+'" style="background:#'+('00000'+OF_CORES[i].toString(16)).slice(-6)+'" aria-label="Cor '+i+'"></button>'}box.innerHTML=h})();
@@ -90,6 +105,7 @@
     ofDesenhar($('of-tela'),Object.assign({dir:ofDir},e));$('of-nome').textContent=ofAchar(e.outfit).nome;
     [].forEach.call(ofJanela.querySelectorAll('[data-sexo]'),function(b){b.classList.toggle('ativo',b.dataset.sexo===e.sexo)});
     [1,2].forEach(function(n){var bit=n,tem=!!(pode&bit),cx=$('of-a'+n);cx.disabled=!tem;cx.checked=tem&&!!(e.addons&bit);$('of-a'+n+'-box').classList.toggle('trava',!tem);$('of-a'+n+'-trava').hidden=tem;$('of-a'+n+'-box').title=tem?'':(outro&bit)?'Esse addon é só no '+(e.sexo==='male'?'Female':'Male'):'Você ainda não conquistou esse addon'});
+    var bn=ofBonusTab[e.outfit];$('of-bonus').hidden=!bn;if(bn)$('of-bonus').textContent='Com o Addon 1 e o Addon 2'+(bn.sexo?' no '+(bn.sexo==='male'?'Male':'Female'):'')+': '+ofTxtBonus(bn)+' a cada 10 min'+(ofBonusAtivos[e.outfit]?' (ativo ✓)':'');
     $('of-addon-dica').hidden=pode===3;$('of-addon-dica').textContent=(outro&~pode)?'O addon '+((outro&~pode)&2?2:1)+' do '+ofAchar(e.outfit).nome+' que você ganhou é só no '+(e.sexo==='male'?'Female':'Male')+'. Troque pra '+(e.sexo==='male'?'Female':'Male')+' pra usar.':'Addons trancados: em breve vai dar pra conquistar no site.';
     [].forEach.call(ofJanela.querySelectorAll('[data-parte]'),function(b){var p=+b.dataset.parte;b.classList.toggle('ativo',p===ofParte);b.querySelector('i').style.background=ofHex(e.cores[p])});
     [].forEach.call($('of-cores').children,function(b){b.classList.toggle('ativo',+b.dataset.cor===e.cores[ofParte])});

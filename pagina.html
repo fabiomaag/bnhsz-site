@@ -86,7 +86,7 @@
       <button class="btn btn-roxo" type="button" data-entrar>Entrar com a Twitch</button>
     </div>
     <div id="mc-dentro" hidden>
-      <div class="mc-perfil"><div class="mc-id"><div class="mc-foto-box"><img id="mc-foto" alt="Sua foto de perfil" width="76" height="76" hidden><span class="mc-foto-vazia" id="mc-foto-vazia" aria-hidden="true">?</span></div><div><b id="mc-nome">viewer</b><small id="mc-login"></small><div class="mc-foto-acoes"><button class="mc-link" type="button" id="mc-trocar-foto">Trocar foto</button><button class="mc-link" type="button" id="mc-foto-twitch" hidden>Usar a foto da Twitch</button></div><input type="file" id="mc-arquivo" accept="image/jpeg,image/png,image/webp" hidden><p class="mc-msg" id="mc-foto-msg" role="status"></p></div></div><div class="of-card" id="of-card"><div class="of-palco of-palco-p"><canvas id="of-mini" width="96" height="96" aria-label="Seu outfit"></canvas></div><div class="of-card-txt"><small>Meu outfit</small><b id="of-mini-nome">Citizen</b><p id="of-mini-info">Male · sem addon</p></div><button class="btn btn-roxo" type="button" id="of-abrir">Set outfit</button></div><div class="mc-level" id="mc-level"><div class="mc-level-topo"><small>Level</small><b id="mc-lv">0</b></div><div class="mc-level-barra" aria-hidden="true"><i id="mc-lv-barra"></i></div><p id="mc-lv-txt">0 EXP</p><a class="mc-lv-ir" href="#leveling">Ver hunts no Leveling &rsaquo;</a></div><div class="of-card mc-inv"><div class="of-palco of-palco-p mc-inv-palco"><img src="@embutir/img/backpack.png" alt="" width="64" height="64"></div><div class="of-card-txt"><b>Inventário</b><p>Baús, chaves e outfits</p></div><button class="btn btn-roxo" type="button" id="inv-abrir">Abrir</button></div></div>
+      <div class="mc-perfil"><div class="mc-id"><div class="mc-foto-box"><img id="mc-foto" alt="Sua foto de perfil" width="76" height="76" hidden><span class="mc-foto-vazia" id="mc-foto-vazia" aria-hidden="true">?</span></div><div><b id="mc-nome">viewer</b><small id="mc-login"></small><div class="mc-foto-acoes"><button class="mc-link" type="button" id="mc-trocar-foto">Trocar foto</button><button class="mc-link" type="button" id="mc-foto-twitch" hidden>Usar a foto da Twitch</button></div><input type="file" id="mc-arquivo" accept="image/jpeg,image/png,image/webp" hidden><p class="mc-msg" id="mc-foto-msg" role="status"></p></div></div><div class="of-card" id="of-card"><div class="of-palco of-palco-p"><canvas id="of-mini" width="96" height="96" aria-label="Seu outfit"></canvas></div><div class="of-card-txt"><small>Meu outfit</small><b id="of-mini-nome">Citizen</b><p id="of-mini-info">Male · sem addon</p></div><button class="btn btn-roxo" type="button" id="of-abrir">Set outfit</button></div><div class="mc-level" id="mc-level"><div class="mc-level-topo"><small>Level</small><b id="mc-lv">0</b></div><div class="mc-level-barra" aria-hidden="true"><i id="mc-lv-barra"></i></div><p id="mc-lv-txt">0 EXP</p><p class="mc-bonus" id="mc-bonus" hidden></p><a class="mc-lv-ir" href="#leveling">Ver hunts no Leveling &rsaquo;</a></div><div class="of-card mc-inv"><div class="of-palco of-palco-p mc-inv-palco"><img src="@embutir/img/backpack.png" alt="" width="64" height="64"></div><div class="of-card-txt"><b>Inventário</b><p>Baús, chaves e outfits</p></div><button class="btn btn-roxo" type="button" id="inv-abrir">Abrir</button></div></div>
       <div class="mc-saldos">
         <article class="mc-saldo"><span class="rc rc-48 pc" aria-hidden="true"></span><div><small>Points</small><b id="mc-points">0</b><p>Ganhos assistindo as lives</p></div><a class="btn btn-roxo mc-loja" href="#loja">Loja</a></article>
         <article class="mc-saldo rubini"><span class="rc rc-48" aria-hidden="true"></span><div><small>Rubini Coins</small><b id="mc-rubini">0</b><p>Resgate quando quiser</p></div><button class="btn btn-verde mc-resgatar" type="button" id="mc-resgatar">Resgatar</button></article>
@@ -145,10 +145,10 @@
       <div class="ag-ganho"><b><span class="rc rc-36 gc" aria-hidden="true"></span>Cash</b><p>Também vem da sua hunt: de 1.000 a 6.000, quanto melhor a hunt, mais Cash.</p></div>
     </div>
     <div class="ag-bonus rev">
-      <div class="ag-bonus-item"><b>Sub</b><p>Quem é sub no canal ganha <strong>tudo em dobro</strong>: 20 Points, e EXP e Cash x2.</p></div>
-      <div class="ag-bonus-item"><b>Chat</b><p>Mandou mensagem no chat naqueles 10 minutos? Ganha <strong>+5 Points</strong> e <strong>+25%</strong> de EXP e Cash.</p></div>
+      <div class="ag-bonus-item"><b>Sub</b><p>Quem é sub no canal ganha <strong>+30%</strong> de Points, EXP e Cash.</p></div>
+      <div class="ag-bonus-item"><b>Chat</b><p>Mandou mensagem no chat naqueles 10 minutos? Ganha <strong>+20%</strong> de Points, EXP e Cash.</p></div>
     </div>
-    <p class="ext-exemplo rev">Exemplo, numa live de 3 horas: quem só assiste ganha <b>180 Points</b>, quem conversa no chat ganha <b>270</b> e um sub que conversa ganha <b>450</b>.</p>
+    <p class="ext-exemplo rev">Exemplo, numa live de 3 horas: quem só assiste ganha <b>180 Points</b>, quem conversa no chat ganha <b>216</b> e um sub que conversa ganha <b>270</b>.</p>
     <details class="ag-regras rev"><summary>Regras</summary><ul class="ext-regras">
       <li>Só conta com o BNH ao vivo e com você na live da Twitch, logado com a sua conta e com o chat aparecendo (não precisa falar).</li>
       <li>Abrir várias abas, o celular e o computador juntos não soma: conta uma vez só por conta.</li>
@@ -267,8 +267,8 @@
     <h3 class="ext-h3">Como upar mais rápido</h3>
     <div class="ext-ganhos">
       <div class="ext-ganho"><b>10 min</b><p>A cada 10 minutos de live assistida, cai a EXP e o Cash da sua hunt.</p></div>
-      <div class="ext-ganho"><b>x2</b><p>Quem é sub no canal ganha EXP e Cash em dobro.</p></div>
-      <div class="ext-ganho"><b>+25%</b><p>Bônus pra quem conversar no chat naqueles 10 minutos.</p></div>
+      <div class="ext-ganho"><b>+30%</b><p>Quem é sub no canal ganha +30% de EXP e Cash.</p></div>
+      <div class="ext-ganho"><b>+20%</b><p>Bônus pra quem conversar no chat naqueles 10 minutos.</p></div>
     </div>
   </div>
 </section>
@@ -495,6 +495,7 @@
           <label class="of-addon" id="of-a2-box"><input type="checkbox" id="of-a2"><span>Addon 2</span><em id="of-a2-trava">🔒</em></label>
         </div>
         <p class="of-dica" id="of-addon-dica">Addons trancados: em breve vai dar pra conquistar no site.</p>
+        <p class="of-dica of-bonus" id="of-bonus" hidden></p>
       </div>
       <div class="of-dir">
         <div class="of-partes" role="tablist" aria-label="Parte do corpo">

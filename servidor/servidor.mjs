@@ -9,7 +9,8 @@
 //    está no chat da live (mesmo calado) e soma os ganhos de quem tem conta no site
 //  - ainda aceita o aviso da extensão antiga (quem já tem instalada); as duas formas
 //    usam a mesma trava, então ninguém ganha em dobro
-//  - DROPS NO CHAT: durante a live, 7 drops por hora (3 baús, 3 chaves, 1 Boost de EXP)
+//  - DROPS NO CHAT: durante a live, 7 drops por hora (3 baús, 3 chaves, 1 Boost de EXP;
+//    raramente um baú/chave vira um addon do Jester, que só sai aqui)
 //    sorteados entre quem está no chat e tem conta no site. O aviso sai no chat pela conta
 //    do BNH; quem digitar !resgatar em 60 s recebe o item no Inventário (supabase/drops-twitch.sql)
 //
@@ -262,8 +263,16 @@ export const _live = live;
 const dropsDeps = { rest: (...a) => rest(...a), enviar: (m) => enviarChat(m), autorizou: () => { const a = lerAutorizacao(); return !!(a && (a.escopos || []).includes('user:write:chat')); } };
 export function _trocarDepsDrops(d) { Object.assign(dropsDeps, d); }
 
+// Addons do Jester (07/12): só saem nos drops, e bem raro. Em cada drop de baú ou chave há
+// CHANCE_JESTER % de virar um addon do Jester (metade Addon 1, metade Addon 2).
+// Com 6 drops de baú/chave por hora, dá mais ou menos 1 addon do Jester a cada 33 horas de live.
+export const CHANCE_JESTER = 0.5;
 export function sortearItem(tipo, rnd = Math.random) {
   if (tipo === 'boost') return { item: 'boost-exp', nome: 'Boost de EXP (1 hora)', artigo: 'um' };
+  if (rnd() * 100 < CHANCE_JESTER) {
+    const n = rnd() < 0.5 ? 1 : 2;
+    return { item: 'addon-' + n + '-jester', nome: 'Addon ' + n + ' Jester', artigo: 'um' };
+  }
   let r = rnd() * 100;
   let b = CHANCES_DROP[0];
   for (const x of CHANCES_DROP) { if (r < x[2]) { b = x; break; } r -= x[2]; }
