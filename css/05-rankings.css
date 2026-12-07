@@ -82,7 +82,7 @@
 .lv-hb-txt em{font-style:normal;color:#fff;font-weight:700}
 .lv-hb-seta{width:10px;height:10px;flex:none;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-6px 6px 0 0;transition:transform .2s}
 .lv-hb-btn[aria-expanded="true"] .lv-hb-seta{transform:rotate(-135deg);margin-top:6px}
-.lv-hb-pop{position:absolute;top:100%;left:0;right:0;z-index:40;max-height:calc(100vh - 140px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--roxo-profundo) transparent;padding:6px 20px 20px;background:#2a1836;border:1px solid var(--roxo);border-left:4px solid var(--roxo);border-top:0;box-shadow:0 18px 40px rgba(0,0,0,.55)}
+.lv-hb-pop{position:relative;z-index:40;padding:6px 20px 20px;background:#2a1836;border:1px solid var(--roxo);border-left:4px solid var(--roxo);border-top:0;box-shadow:0 18px 40px rgba(0,0,0,.55)}
 .lv-hb-btn[aria-expanded="true"]{border-bottom-color:#2a1836;box-shadow:none;position:relative;z-index:41}
 .lv-hb-pop::-webkit-scrollbar{width:6px}.lv-hb-pop::-webkit-scrollbar-track{background:transparent}.lv-hb-pop::-webkit-scrollbar-thumb{background:var(--roxo-profundo)}
 .lv-hb-pop[hidden]{display:none}
@@ -90,6 +90,6 @@
 .lv-hb-pop h3{font:400 28px var(--f-titulo);text-transform:uppercase;line-height:1.05;margin-top:2px}
 .lv-hb-pop>p{font-size:13px;color:var(--texto-suave);margin:8px 0 14px}
 .lv-hb-pop .hf:last-child{margin-bottom:0}
-@media (max-width:560px){.lv-hb-btn{padding:12px 14px;gap:10px}.lv-hb-ico{width:38px;height:38px}.lv-hb-txt b{font-size:22px}.lv-hb-pop{padding:14px;max-height:calc(100vh - 150px)}}
+@media (max-width:560px){.lv-hb-btn{padding:12px 14px;gap:10px}.lv-hb-ico{width:38px;height:38px}.lv-hb-txt b{font-size:22px}.lv-hb-pop{padding:14px}}
 @media (max-width:760px){.lv-topo{grid-template-columns:1fr}}
 :root{--boost-exp-azul:url(@embutir/img/boost-exp-azul.png);--boost-exp-dourada:url(@embutir/img/boost-exp-dourada.png);--boost-cash-azul:url(@embutir/img/boost-cash-azul.png);--boost-cash-dourada:url(@embutir/img/boost-cash-dourada.png)}
