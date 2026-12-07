@@ -69,10 +69,10 @@
   function carregarMeusOutfits(){
     sb.rpc('meus_outfits').then(function(r){
       var d=r.data;if(!d||!d.ok)return;ofSub=!!d.sub;ofGanhos={};(d.ganhos||[]).forEach(function(x){ofGanhos[x.outfit]=x});
-      ofMostrarMeu();if(ofJanela.open)ofDesenharJanela();
+      ofMostrarMeu();if(ofJanela.open)ofDesenharJanela();ivDesenhar();
     });
   }
-  function outfitSair(){ofMeu=Object.assign({},OF_PADRAO,{cores:OF_PADRAO.cores.slice()});ofSub=false;ofGanhos={};ofMostrarMeu()}
+  function outfitSair(){if(ivJanela&&ivJanela.open)ivFechar();ofMeu=Object.assign({},OF_PADRAO,{cores:OF_PADRAO.cores.slice()});ofSub=false;ofGanhos={};ofMostrarMeu()}
   var ofJanela=$('outfit-janela');
   // monta a paleta (19 colunas x 7 linhas, igual ao Tibia)
   (function(){var box=$('of-cores'),h='';for(var i=0;i<OF_CORES.length;i++){h+='<button type="button" data-cor="'+i+'" style="background:#'+('00000'+OF_CORES[i].toString(16)).slice(-6)+'" aria-label="Cor '+i+'"></button>'}box.innerHTML=h})();

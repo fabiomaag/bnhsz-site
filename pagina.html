@@ -86,7 +86,7 @@
       <button class="btn btn-roxo" type="button" data-entrar>Entrar com a Twitch</button>
     </div>
     <div id="mc-dentro" hidden>
-      <div class="mc-perfil"><div class="mc-id"><div class="mc-foto-box"><img id="mc-foto" alt="Sua foto de perfil" width="76" height="76" hidden><span class="mc-foto-vazia" id="mc-foto-vazia" aria-hidden="true">?</span></div><div><b id="mc-nome">viewer</b><small id="mc-login"></small><div class="mc-foto-acoes"><button class="mc-link" type="button" id="mc-trocar-foto">Trocar foto</button><button class="mc-link" type="button" id="mc-foto-twitch" hidden>Usar a foto da Twitch</button></div><input type="file" id="mc-arquivo" accept="image/jpeg,image/png,image/webp" hidden><p class="mc-msg" id="mc-foto-msg" role="status"></p></div></div><div class="of-card" id="of-card"><div class="of-palco of-palco-p"><canvas id="of-mini" width="96" height="96" aria-label="Seu outfit"></canvas></div><div class="of-card-txt"><small>Meu outfit</small><b id="of-mini-nome">Citizen</b><p id="of-mini-info">Male · sem addon</p></div><button class="btn btn-roxo" type="button" id="of-abrir">Set outfit</button></div><div class="mc-level" id="mc-level"><div class="mc-level-topo"><small>Level</small><b id="mc-lv">0</b></div><div class="mc-level-barra" aria-hidden="true"><i id="mc-lv-barra"></i></div><p id="mc-lv-txt">0 EXP</p><a class="mc-lv-ir" href="#leveling">Ver hunts no Leveling &rsaquo;</a></div><button class="mc-inv" type="button" disabled title="Em breve"><span class="mc-inv-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M11 9V7a5 5 0 0 1 10 0v2"/><rect x="6" y="9" width="20" height="19" rx="3"/><path d="M6 17h20M13 17v4h6v-4"/></svg></span><span class="mc-inv-txt"><small>Inventário</small><b>Abrir inventário</b></span><span class="mc-inv-breve">Em breve</span></button></div>
+      <div class="mc-perfil"><div class="mc-id"><div class="mc-foto-box"><img id="mc-foto" alt="Sua foto de perfil" width="76" height="76" hidden><span class="mc-foto-vazia" id="mc-foto-vazia" aria-hidden="true">?</span></div><div><b id="mc-nome">viewer</b><small id="mc-login"></small><div class="mc-foto-acoes"><button class="mc-link" type="button" id="mc-trocar-foto">Trocar foto</button><button class="mc-link" type="button" id="mc-foto-twitch" hidden>Usar a foto da Twitch</button></div><input type="file" id="mc-arquivo" accept="image/jpeg,image/png,image/webp" hidden><p class="mc-msg" id="mc-foto-msg" role="status"></p></div></div><div class="of-card" id="of-card"><div class="of-palco of-palco-p"><canvas id="of-mini" width="96" height="96" aria-label="Seu outfit"></canvas></div><div class="of-card-txt"><small>Meu outfit</small><b id="of-mini-nome">Citizen</b><p id="of-mini-info">Male · sem addon</p></div><button class="btn btn-roxo" type="button" id="of-abrir">Set outfit</button></div><div class="mc-level" id="mc-level"><div class="mc-level-topo"><small>Level</small><b id="mc-lv">0</b></div><div class="mc-level-barra" aria-hidden="true"><i id="mc-lv-barra"></i></div><p id="mc-lv-txt">0 EXP</p><a class="mc-lv-ir" href="#leveling">Ver hunts no Leveling &rsaquo;</a></div><button class="mc-inv" type="button" id="inv-abrir" title="Ver seus baús, chaves e outfits"><span class="mc-inv-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M11 9V7a5 5 0 0 1 10 0v2"/><rect x="6" y="9" width="20" height="19" rx="3"/><path d="M6 17h20M13 17v4h6v-4"/></svg></span><span class="mc-inv-txt"><small>Inventário</small><b>Abrir inventário</b></span><span class="mc-inv-seta" aria-hidden="true">&rsaquo;</span></button></div>
       <div class="mc-saldos">
         <article class="mc-saldo"><span class="rc rc-48 pc" aria-hidden="true"></span><div><small>Points</small><b id="mc-points">0</b><p>Ganhos assistindo as lives</p></div><a class="btn btn-roxo mc-loja" href="#loja">Loja</a></article>
         <article class="mc-saldo rubini"><span class="rc rc-48" aria-hidden="true"></span><div><small>Rubini Coins</small><b id="mc-rubini">0</b><p>Resgate quando quiser</p></div><button class="btn btn-verde mc-resgatar" type="button" id="mc-resgatar">Resgatar</button></article>
@@ -478,6 +478,27 @@
     <div class="botoes"><button class="btn btn-linha" type="button" id="of-cancelar">Cancelar</button><button class="btn btn-verde" type="button" id="of-salvar">Salvar outfit</button></div>
   </form>
 </dialog>
+<dialog class="janela of-janela iv-janela" id="inv-janela" aria-labelledby="iv-tit">
+  <form method="dialog" novalidate>
+    <h3 id="iv-tit">Inventário</h3>
+    <p class="rj-sub">Tudo o que você ganhou fica guardado aqui: baús, chaves e outfits.</p>
+    <div class="lj-abas iv-abas" role="group" aria-label="Escolher parte do inventário"><button type="button" class="on" data-iv-aba="baus" aria-pressed="true"><span class="rc bau bau-ouro lj-ab-ico" aria-hidden="true"></span>Baús <i id="iv-n-baus">0</i></button><button type="button" data-iv-aba="chaves" aria-pressed="false"><span class="chv bau-ouro lj-ab-ico" aria-hidden="true"></span>Chaves <i id="iv-n-chaves">0</i></button><button type="button" data-iv-aba="outfits" aria-pressed="false"><span class="iv-ab-of lj-ab-ico" aria-hidden="true"></span>Outfits <i id="iv-n-outfits">0</i></button></div>
+    <div class="of-grade iv-grade">
+      <div class="of-esq">
+        <div class="of-palco iv-palco" id="iv-palco"></div>
+        <b class="of-nome iv-nome" id="iv-nome"></b>
+        <p class="iv-info" id="iv-info"></p>
+        <div class="iv-acoes" id="iv-acoes"></div>
+        <p class="of-dica" id="iv-dica"></p>
+      </div>
+      <div class="of-dir">
+        <div class="iv-lista" id="iv-lista"></div>
+      </div>
+    </div>
+    <p class="mc-msg erro" id="iv-erro" role="alert"></p>
+    <div class="botoes"><button class="btn btn-linha" type="button" id="iv-fechar">Fechar</button></div>
+  </form>
+</dialog>
 <dialog class="janela" id="loja-janela" aria-labelledby="lj-j-tit">
   <form method="dialog" novalidate>
     <div id="lj-confirmar">
@@ -546,7 +567,7 @@
     <h3 id="ab-tit">Abrindo baú</h3>
     <div class="ab-palco" id="ab-palco" aria-live="polite"></div>
     <p class="mc-msg erro" id="ab-erro" role="alert"></p>
-    <div class="botoes"><button class="btn btn-linha" type="button" id="ab-fechar">Fechar</button><a class="btn btn-linha" href="#minha-conta" id="ab-outfit" hidden>Ver no Set outfit</a><button class="btn btn-roxo" type="button" id="ab-outro" hidden>Abrir outro</button></div>
+    <div class="botoes"><button class="btn btn-linha" type="button" id="ab-fechar">Fechar</button><a class="btn btn-linha" href="#minha-conta" id="ab-outfit" hidden>Ver no inventário</a><button class="btn btn-roxo" type="button" id="ab-outro" hidden>Abrir outro</button></div>
   </form>
 </dialog>
 <dialog class="janela pj" id="premio-janela" aria-labelledby="pj-tit">
