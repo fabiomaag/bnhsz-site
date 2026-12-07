@@ -14,7 +14,7 @@
   function ivIds(){var ids=IV_ESPECIAIS.concat(ivLoja().map(function(b){return b.id}));Object.keys(meuInventario).forEach(function(k){var m=/^(bau|chave)-(.+)$/.exec(k);if(m&&ids.indexOf(m[2])<0)ids.push(m[2])});return ids}
   function ivItens(tipo){
     var l=[];ivIds().forEach(function(id){
-      if(tipo==='baus'&&id==='diario'){var qd=meuInventario['chave-diario']||0;if(qd)l.push({item:'bau-diario',id:id,q:qd});return}
+      if(tipo==='baus'&&id==='diario')return; // o Baú Diário não é item: só a chave dele (aba Chaves) fica no Inventário
       var it=(tipo==='baus'?'bau-':'chave-')+id,q=meuInventario[it]||0;if(q>0)l.push({item:it,id:id,q:q});
     });return l;
   }
@@ -123,3 +123,5 @@
   });
   // depois de abrir um baú, "Ver no inventário" mostra os outfits
   $('ab-outfit').addEventListener('click',function(){ivAba='outfits';var ja=ivJanela.open;setTimeout(function(){if(ja)ivDesenhar();else abrirInventario('outfits')},ja?0:150)});
+  // links "Inventário" em outros lugares (ex.: aviso do presente diário) abrem a janela na aba certa
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-abrir-inv]');if(!a)return;var aba=a.getAttribute('data-abrir-inv');setTimeout(function(){abrirInventario(aba)},150)});

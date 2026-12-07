@@ -42,7 +42,7 @@
     if(season.estado==='acabou'){info('<b>Essa season acabou.</b>','A próxima chega em breve.','points');return}
     if(season.abriu_hoje){
       var g=presGanhou,amanha=pr[season.abertos];
-      info(g?'Você ganhou <b>'+presenteTxt(g.moeda,g.quantidade)+'</b>!'+(ITENS_SEASON[g.moeda]?(ITENS_SEASON[g.moeda].tipo==='boost'?' Já está ligada nas suas lives (<a href="#loja">ver na Loja</a>).':' Já está na sua página Baús.'):'')+(g.chave?' E mais <b>1 Chave do Baú Diário</b> (<a href="#baus">ver baús</a>).':''):'Presente de hoje já aberto.',amanha?'Amanhã: Dia '+amanha.dia+' ('+(ITENS_SEASON[amanha.moeda]?'':'+')+presenteTxt(amanha.moeda,amanha.quantidade)+'). Libera em '+tempoTxt(season.vira)+'.':'Você abriu todos os presentes da season!',g?g.moeda:'points',true);return;
+      info(g?'Você ganhou <b>'+presenteTxt(g.moeda,g.quantidade)+'</b>!'+(ITENS_SEASON[g.moeda]?(ITENS_SEASON[g.moeda].tipo==='boost'?' Já está ligada nas suas lives (<a href="#loja">ver na Loja</a>).':' Já está no seu <a href="#minha-conta" data-abrir-inv="'+(/^chave/.test(g.moeda)?'chaves':'baus')+'">Inventário</a>.'):'')+(g.chave?' E mais <b>1 Chave do Baú Diário</b>, que foi pro seu <a href="#minha-conta" data-abrir-inv="chaves">Inventário</a>.':''):'Presente de hoje já aberto.',amanha?'Amanhã: Dia '+amanha.dia+' ('+(ITENS_SEASON[amanha.moeda]?'':'+')+presenteTxt(amanha.moeda,amanha.quantidade)+'). Libera em '+tempoTxt(season.vira)+'.':'Você abriu todos os presentes da season!',g?g.moeda:'points',true);return;
     }
     if(prox>pr.length){info('<b>Você abriu todos os presentes!</b>','Aguarde a próxima season.','points',true);return}
     var px=pr[prox-1];
