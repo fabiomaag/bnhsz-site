@@ -53,5 +53,18 @@
       :!usuario?'Extensão instalada. Entre com a Twitch (passo 1) pra ela se conectar à sua conta.'
       :extConectando?'Conectando a extensão à sua conta…'
       :'Não deu pra conectar a extensão agora. Recarregue a página pra tentar de novo.';
+    desenharPaginaExt(ok);
+  }
+  // página Extensão (#extensao): mostra se já está instalada e ligada na conta
+  function desenharPaginaExt(ok){
+    var est=$('ex-estado'),bt=$('ex-loja'),topo=est&&est.closest('.ex-topo');if(!est)return;
+    if(topo)topo.classList.toggle('conectada',!!ok);
+    if(bt)bt.hidden=ext.instalada;
+    if(!ext.instalada){est.hidden=true;return}
+    est.hidden=false;est.className='ex-estado'+(ok?' ok':'');
+    est.textContent=ok?'✓ Instalada e ligada na sua conta. Está tudo certo!'
+      :!usuario?'Instalada! Agora entre com a Twitch aqui no site pra ela se ligar na sua conta.'
+      :extConectando?'Instalada. Ligando na sua conta…'
+      :'Instalada, mas não deu pra ligar na sua conta agora. Recarregue a página pra tentar de novo.';
   }
   function desenharExt(){desenharDica()}// chamada ao sair da conta
