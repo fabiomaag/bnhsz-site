@@ -85,3 +85,4 @@
   .menu-btn{display:inline-flex!important;margin-left:auto}
   .nav>.btn{display:none}
 }
+.lat-item .lat-ext{image-rendering:pixelated;filter:drop-shadow(0 0 6px rgba(193,60,255,.5))}
