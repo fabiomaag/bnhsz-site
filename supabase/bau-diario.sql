@@ -1,3 +1,5 @@
+-- ATENÇÃO (07/12/2026): as funções de abrir baú deste arquivo foram trocadas em inventario-outfits.sql
+-- (outfit e addon viram item do Inventário). Se rodar este arquivo de novo, rode inventario-outfits.sql depois.
 -- =====================================================================
 -- bnhsz.com.br: BAÚ DIÁRIO (abrir com a chave que vem todo dia) — pode rodar mais de uma vez sem problema.
 -- Precisa ter rodado antes: baus.sql (inventario), outfit.sql (outfits) e baus-loja.sql (bau_aberturas).

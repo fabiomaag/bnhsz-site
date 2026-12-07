@@ -23,7 +23,7 @@ juntando as partes abaixo com `node montar.mjs` (o Dockerfile faz isso sozinho n
   Os pedaços **não funcionam sozinhos**; são juntados em ordem. Variáveis de um pedaço valem nos outros.
   Pedaços: 01-login, 02-barra-de-cima, 03-level-e-hunts, 04-farm-pela-twitch, 05-status-farm (só atualiza os passos do Assista e ganhe;
   o botão Status do farm e o aviso "não está farmando" saíram em 05/12), 07-assista-passos, 08-loja-rubini-coins, 09-loja-premios, 10-loja-leveling, 11-pagina-baus, 12-baus-da-loja,
-  13-recompensas-diarias, 14-foto-de-perfil, 15-set-outfit, 15b-inventario (baús, chaves e outfits da pessoa; abre baú e usa outfit), 16-resgatar-rubini, 17-admin-resgates,
+  13-recompensas-diarias, 14-foto-de-perfil, 15-set-outfit, 15b-inventario (baús, chaves e itens de outfit/addon; abre baú, aplica item na conta, usa outfit; SQL supabase/inventario-outfits.sql), 16-resgatar-rubini, 17-admin-resgates,
   18-admin-premios, 19-rankings-e-inicio.
 - `js/*.js` (scripts separados, cada um em seu lugar no `pagina.html`): `player-twitch-e-animacoes`,
   `contato-parceiros`, `mapa-dos-monstros`, `painel-parcerias` (painel Parcerias que alterna), `personagem-guias`.
