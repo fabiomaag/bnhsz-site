@@ -3,7 +3,7 @@
   function desenharInventario(){
     document.querySelectorAll('[data-inv]').forEach(function(el){var q=meuInventario[el.getAttribute('data-inv')]||0,chave=/^chave/.test(el.getAttribute('data-inv'));
       el.classList.toggle('zero',!q);el.lastChild.innerHTML=usuario?(q?'Você tem <b>'+fmt(q)+'</b> '+(chave?(q===1?'chave':'chaves'):(q===1?'baú':'baús')):(chave?'Você não tem chave':'Você não tem baú')):'<b>?</b> '+(chave?'chaves':'baús')});
-    var f=$('bs-fora');if(f)f.hidden=!!usuario;desenharBausHoras();desenharBausLoja();ivDesenhar()}
+    var f=$('bs-fora');if(f)f.hidden=!!usuario;desenharBausHoras();desenharBausLoja();desenharBausRaridade();ivDesenhar()}
   function carregarInventario(){carregarBausHoras();if(!usuario){meuInventario={};desenharInventario();return}
     sb.from('inventario').select('item,quantidade').eq('perfil_id',usuario.id).then(function(r){if(r.error){desenharInventario();return}meuInventario={};(r.data||[]).forEach(function(x){meuInventario[x.item]=Number(x.quantidade)||0});desenharInventario()})}
   window.bnhInventario=carregarInventario;

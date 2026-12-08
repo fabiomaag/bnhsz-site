@@ -13,7 +13,9 @@
     return {nome:n+' Full',outfit:m[1],sexo:null,addons:3,desc:'Outfit + Addon 1 + Addon 2 (male e female)',lista:[[m[1],'male'],[m[1],'female']]};
   }
   // 08/12 (supabase/auras.sql): auras = moldura animada (css/18-auras.css). Item aura-<id> no Inventário; aplicada fica em perfil_auras; a escolhida em perfis.aura
-  var AURAS=[{id:'fogo',nome:'Aura de Fogo'},{id:'energia',nome:'Aura de Energia'},{id:'gelo',nome:'Aura de Gelo'},{id:'veneno',nome:'Aura de Veneno'}];
+  var AURAS=[{id:'fogo',nome:'Aura de Fogo'},{id:'energia',nome:'Aura de Energia'},{id:'gelo',nome:'Aura de Gelo'},{id:'veneno',nome:'Aura de Veneno'},
+    // 08/12 (supabase/baus-raridade-premios.sql): uma aura por Baú de Raridade, cada vez mais caprichada
+    {id:'comum',nome:'Aura de Prata'},{id:'incomum',nome:'Aura Esmeralda'},{id:'raro',nome:'Aura Safira'},{id:'epico',nome:'Aura Arcana'},{id:'lendario',nome:'Aura Celestial'},{id:'mitico',nome:'Aura Mítica'}];
   function auraDe(id){for(var i=0;i<AURAS.length;i++)if(AURAS[i].id===id)return AURAS[i];return null}
   function auraItem(item){var m=/^aura-(.+)$/.exec(item||'');return m&&auraDe(m[1])?m[1]:null}
   function auraCls(a,extra){return auraDe(a)?' aura aura-'+a+(extra?' '+extra:''):''}
@@ -41,7 +43,25 @@
   // ícone ao lado do prêmio na lista de prêmios (moedas, baús e chaves; outfit e addon ficam sem)
   function premioIco(p){if(p.tipo==='addon'&&/fhat/.test(addonHtml(p)))return '<span class="fhat pr-ico" title="Ferumbras\' Hat" aria-hidden="true"></span>';if(p.tipo==='item'&&BOOST_ITENS[p.item])return boostIcoHtml(p.item).replace('class="bs-ico"','class="bs-ico pr-ico"');if(p.tipo==='item'&&auraItem(p.item))return auraIcoHtml(p.item,'pr-ico');var c=p.tipo==='item'?(ITENS_ESPECIAIS.test(p.item||'')?'bs-ico':itemIco(p.item)):(p.tipo==='gold_coins'||p.tipo==='points'||p.tipo==='rubini_coins')?moedaIco(p.tipo):'';if(!c)return '';return '<span class="'+c+' pr-ico"'+(c==='bs-ico'?' style="background-image:var(--'+p.item+')"':'')+' aria-hidden="true"></span>'}
   var BAU_DIARIO={id:'diario',nome:'Baú Diário',diario:true,porHoras:true},diarioPremios=null,diarioDevolve=150000,periodoPremios=null;
-  function bauIco(b,treme){return b.porHoras?'<span class="bs-ico ab-diario'+(treme?' treme':'')+'" style="background-image:var(--bau-'+b.id+')" aria-hidden="true"></span>':'<span class="rc bau bau-'+b.id+(treme?' treme':'')+'" aria-hidden="true"></span>'}
+  // 08/12 Baús de Raridade (supabase/baus-raridade-premios.sql): abrem com 1 baú + 1 chave da mesma cor (abrir_bau_raridade)
+  var BAUS_RAR={comum:'Baú Comum',incomum:'Baú Incomum',raro:'Baú Raro',epico:'Baú Épico',lendario:'Baú Lendário',mitico:'Baú Mítico'},raridadePremios=null;
+  var RAR_DICA={comum:'Sai no Baú Diário.',incomum:'Sai no Baú Diário.',raro:'Sai no Baú Semanal.',epico:'Sai no Baú Semanal.',lendario:'Sai no Baú Mensal e nas recompensas diárias.',mitico:'Sai no Baú Mensal e nas recompensas diárias.'};
+  function bauRaridade(id){return BAUS_RAR[id]?{id:id,nome:BAUS_RAR[id],raridade:true}:null}
+  function carregarRaridadePremios(cb){
+    if(raridadePremios){if(cb)cb();return}
+    sb.from('bau_raridade_premios').select('bau,ordem,tipo,quantidade,outfit,addon,sexo,item,item_nome,chance').order('ordem').then(function(r){raridadePremios={};(r.data||[]).forEach(function(p){(raridadePremios[p.bau]=raridadePremios[p.bau]||[]).push(p)});if(cb)cb()},function(){raridadePremios={};if(cb)cb()});
+  }
+  // página Baús: botão Abrir nos Baús de Raridade (quando tem baú e chave)
+  function desenharBausRaridade(){
+    if(!BAUS_RAR)return;
+    Object.keys(BAUS_RAR).forEach(function(id){
+      var card=document.querySelector('#baus .bs-card[data-premios="'+id+'"]');if(!card)return;
+      var box=card.querySelector('.bs-acoes');if(!box){box=document.createElement('div');box.className='bs-acoes';card.insertBefore(box,card.querySelector('.bs-como'))}
+      var qb=meuInventario['bau-'+id]||0,qc=meuInventario['chave-'+id]||0;box.textContent='';
+      if(usuario&&qb&&qc){var bt=document.createElement('button');bt.type='button';bt.className='btn btn-roxo';bt.textContent=Math.min(qb,qc)>1?'Abrir baú ('+fmt(Math.min(qb,qc))+')':'Abrir baú';bt.onclick=function(){abrirBau(bauRaridade(id))};box.appendChild(bt)}
+    });
+  }
+  function bauIco(b,treme){return b.porHoras||b.raridade?'<span class="bs-ico ab-diario'+(treme?' treme':'')+'" style="background-image:var(--bau-'+b.id+')" aria-hidden="true"></span>':'<span class="rc bau bau-'+b.id+(treme?' treme':'')+'" aria-hidden="true"></span>'}
   var ITENS_ESPECIAIS=/^(bau|chave)-(twitch|comum|incomum|raro|epico|lendario|mitico|haha|diario)$/;
   function itemIcoHtml(item){if(BOOST_ITENS[item])return boostIcoHtml(item);if(auraItem(item))return auraIcoHtml(item);return ITENS_ESPECIAIS.test(item||'')?'<span class="bs-ico" style="background-image:var(--'+item+')" aria-hidden="true"></span>':'<span class="'+itemIco(item)+'" aria-hidden="true"></span>'}
   function itemIco(item){var m=/^(bau|chave)-(.+)$/.exec(item||'');return m?(m[1]==='bau'?'rc bau bau-'+m[2]:'chv bau-'+m[2]):'rc bau'}
@@ -141,8 +161,8 @@
   /* ===== Roleta ao abrir baú (estilo abertura de caixa): faixa de prêmios que corre pro lado e desacelera até o sorteado.
      Cor da moldura pela chance dentro do baú: mais raro (menor chance, empates também) = dourado brilhante;
      os 2 de maior chance = azul; abaixo de 5% de chance = vermelho; o resto = roxo. Quem sorteia é sempre o banco. ===== */
-  function rlLista(b){return b.id==='diario'?diarioPremios:(b.id==='semanal'||b.id==='mensal')?(periodoPremios&&periodoPremios[b.id]):bauPremios[b.id]}
-  function rlCarregar(b){if(b.id==='diario')carregarDiarioPremios();else if(b.porHoras)carregarPeriodoPremios()}
+  function rlLista(b){return b.raridade?(raridadePremios&&raridadePremios[b.id]):b.id==='diario'?diarioPremios:(b.id==='semanal'||b.id==='mensal')?(periodoPremios&&periodoPremios[b.id]):bauPremios[b.id]}
+  function rlCarregar(b){if(b.raridade)carregarRaridadePremios();else if(b.id==='diario')carregarDiarioPremios();else if(b.porHoras)carregarPeriodoPremios()}
   function rlCores(l){
     var cs=l.map(function(p){return Number(p.chance)||0}),min=Math.min.apply(null,cs),ord=l.slice().sort(function(a,c){return c.chance-a.chance}),azul=l.length>3?ord.slice(0,2):[];
     l.forEach(function(p){var c=Number(p.chance)||0;p._cor=c===min?'ouro':azul.indexOf(p)>=0?'azul':c<50?'verm':'roxo'});
@@ -180,7 +200,7 @@
   if($('ab-som')){rlBotaoSom();$('ab-som').addEventListener('click',function(){rlSom=!rlSom;try{localStorage.setItem('bnh-som-bau',rlSom?'1':'0')}catch(e){}rlBotaoSom();if(rlSom)rlTic()})}
   function rlGirar(b,d,fim,deNovo){
     var l=rlLista(b);
-    if(b.porHoras&&!l&&!deNovo){(b.id==='diario'?carregarDiarioPremios:carregarPeriodoPremios)(function(){rlGirar(b,d,fim,true)});return}
+    if((b.porHoras||b.raridade)&&!l&&!deNovo){(b.raridade?carregarRaridadePremios:b.id==='diario'?carregarDiarioPremios:carregarPeriodoPremios)(function(){rlGirar(b,d,fim,true)});return}
     if(!l||!l.length){fim();return}
     rlCores(l);
     var ganhou=rlAchar(l,d)||{tipo:d.tipo,quantidade:d.quantidade,outfit:d.outfit,addon:d.addon,sexo:d.sexo,item:d.item,item_nome:d.item_nome,_cor:'roxo'};
@@ -210,10 +230,10 @@
     if(abOcupado||!abBau)return;abOcupado=true;var b=abBau,inicio=Date.now();
     $('ab-palco').innerHTML=bauIco(b,true)+'<p>Abrindo…</p>';$('ab-outro').hidden=true;$('ab-outfit').hidden=true;$('ab-erro').textContent='';$('ab-fechar').disabled=true;
     rlCarregar(b);
-    (b.porHoras?sb.rpc('abrir_bau_horas',{p_bau:b.id}):sb.rpc('abrir_bau',{p_bau:b.id})).then(function(r){
+    (b.porHoras?sb.rpc('abrir_bau_horas',{p_bau:b.id}):b.raridade?sb.rpc('abrir_bau_raridade',{p_bau:b.id}):sb.rpc('abrir_bau',{p_bau:b.id})).then(function(r){
       setTimeout(function(){
         if(r.error){abOcupado=false;$('ab-fechar').disabled=false;var m=r.error.message||'';$('ab-palco').innerHTML=bauIco(b,false);
-          $('ab-erro').textContent=/Faltam horas/.test(m)?'Ainda faltam horas de live pra abrir esse baú.':/já abriu esse baú/.test(m)?'Você já abriu esse baú. Ele libera de novo no próximo período.':/abrir_bau_horas/.test(m)?'Esse baú ainda está sendo preparado. Tente mais tarde.':/não tem esse baú/.test(m)?'Você não tem mais esse baú.':/não tem a chave/.test(m)?'Você não tem mais a chave desse baú.':/Entre com/.test(m)?'Sua sessão acabou. Entre com a Twitch de novo.':/abrir_bau|function|schema/i.test(m)?'Os baús ainda estão sendo preparados. Tente mais tarde.':'Não deu pra abrir agora. Tente de novo em alguns minutos.';
+          $('ab-erro').textContent=/Faltam horas/.test(m)?'Ainda faltam horas de live pra abrir esse baú.':/já abriu esse baú/.test(m)?'Você já abriu esse baú. Ele libera de novo no próximo período.':/abrir_bau_horas|abrir_bau_raridade|ainda não foram cadastrados/.test(m)?'Esse baú ainda está sendo preparado. Tente mais tarde.':/não tem esse baú/.test(m)?'Você não tem mais esse baú.':/não tem a chave/.test(m)?'Você não tem mais a chave desse baú.':/Entre com/.test(m)?'Sua sessão acabou. Entre com a Twitch de novo.':/abrir_bau|function|schema/i.test(m)?'Os baús ainda estão sendo preparados. Tente mais tarde.':'Não deu pra abrir agora. Tente de novo em alguns minutos.';
           if(b.porHoras)carregarBausHoras();else carregarInventario();return}
         var d=r.data||{},raro=d.tipo==='addon'&&!d.repetido,html;abInvAba='outfits';
         // roleta: os prêmios passam pro lado e param no que o banco sorteou; só depois o resultado aparece
@@ -270,6 +290,14 @@
       if(prJanela.showModal)prJanela.showModal();else prJanela.setAttribute('open','');
       carregarPeriodoPremios(function(){var l=periodoPremios[id];
         prMostrar(l)});
+      return;
+    }
+    if(BAUS_RAR[id]){
+      $('pr-tit').textContent=BAUS_RAR[id];$('pr-ico').className='bs-ico';$('pr-ico').style.backgroundImage='var(--bau-'+id+')';
+      $('pr-dica').textContent='Abre com 1 '+BAUS_RAR[id]+' + 1 '+BAUS_RAR[id].replace('Baú','Chave do Baú')+'. '+RAR_DICA[id]+' Boosts, auras, baús, chaves e addons vão pro seu Inventário. A aura é uma moldura animada em volta do seu outfit e da sua foto.';
+      $('pr-lista').innerHTML='<li><span>Carregando…</span></li>';$('pr-outfits').innerHTML='';prJanela.classList.remove('pr-duas');
+      if(prJanela.showModal)prJanela.showModal();else prJanela.setAttribute('open','');
+      carregarRaridadePremios(function(){prMostrar(raridadePremios[id])});
       return;
     }
     $('pr-ico').style.backgroundImage='';$('pr-dica').textContent='Addon vai pro seu Inventário e libera o outfit junto ao aplicar. Se sair um que você já tem, ele fica guardado lá.';

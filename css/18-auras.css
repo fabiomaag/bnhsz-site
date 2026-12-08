@@ -90,3 +90,50 @@
 .ab-au{width:120px;height:120px;margin:8px auto 12px;--au-o:5px;--au-w:4px;--au-b:12px}
 .ab-au canvas{width:108px;height:108px;image-rendering:pixelated;display:block}
 @media (max-width:640px){.pr-au{width:56px;height:56px}.pr-au canvas{width:50px;height:50px}.rl-au{width:60px;height:60px}.rl-au canvas{width:54px;height:54px}}
+
+/* ===== 08/12 Auras dos Baús de Raridade (supabase/baus-raridade-premios.sql): uma por baú, cada vez mais caprichada =====
+   Comum/Incomum/Raro: anel + brilho. Épico/Lendário/Mítico: o brilho vira uma 2ª camada em volta do anel
+   (runas girando ao contrário, raios de luz, chamas). --au-f = largura dessa camada. */
+/* PRATA (Comum): prata e branco, gira devagar, brilho suave */
+.aura-comum{--au-anel:conic-gradient(from var(--au),#6b6b76,#d9d9e3,#ffffff,#9a9aa6,#5a5a64,#c8c8d4,#ffffff,#8a8a96,#6b6b76);--au-t:5s;--au-pulso:au-prata 4s ease-in-out infinite}
+.aura-comum::after{box-shadow:0 0 var(--au-b) 0 rgba(220,220,235,.35)}
+@keyframes au-prata{0%,100%{box-shadow:0 0 calc(var(--au-b) - 2px) 0 rgba(220,220,235,.3)}50%{box-shadow:0 0 calc(var(--au-b) + 2px) 0 rgba(240,240,255,.55)}}
+/* ESMERALDA (Incomum): verde-esmeralda com reflexos dourados, brilho que respira */
+.aura-incomum{--au-anel:conic-gradient(from var(--au),#0d5a2a,#26c95a,#b8ffcf,#1f9e4a,#f0e08a,#26c95a,#0a4a22,#5dff8f,#0d5a2a);--au-t:3.6s;--au-pulso:au-esmeralda 2.8s ease-in-out infinite}
+.aura-incomum::after{box-shadow:0 0 var(--au-b) 0 rgba(40,210,95,.55)}
+@keyframes au-esmeralda{0%,100%{box-shadow:0 0 calc(var(--au-b) - 1px) 0 rgba(40,200,90,.5)}50%{box-shadow:0 0 calc(var(--au-b) + 5px) 1px rgba(120,255,160,.75)}}
+/* SAFIRA (Raro): azul profundo com 2 cometas de luz correndo no anel e cintiladas */
+.aura-raro{--au-anel:conic-gradient(from var(--au),#0a1f6e 0%,#2f6aff 18%,#f2f7ff 24%,#2f6aff 30%,#0a1f6e 50%,#2f6aff 68%,#f2f7ff 74%,#2f6aff 80%,#0a1f6e 100%);--au-t:2.4s;--au-pulso:au-safira 3.2s linear infinite}
+.aura-raro::after{box-shadow:0 0 var(--au-b) 0 rgba(47,106,255,.65)}
+@keyframes au-safira{
+  0%,100%{box-shadow:0 0 var(--au-b) 0 rgba(47,106,255,.6)}
+  20%{box-shadow:0 0 calc(var(--au-b) + 5px) 1px rgba(150,190,255,.9)}
+  26%{box-shadow:0 0 var(--au-b) 0 rgba(47,106,255,.6)}
+  70%{box-shadow:0 0 calc(var(--au-b) + 3px) 0 rgba(110,160,255,.8)}}
+
+/* camada extra por fora do anel (Épico, Lendário, Mítico) */
+.aura-epico,.aura-lendario,.aura-mitico{--au-f:6px}
+.aura.aura-p.aura-epico,.aura.aura-p.aura-lendario,.aura.aura-p.aura-mitico{--au-f:4px}
+.aura-epico::after,.aura-lendario::after,.aura-mitico::after{inset:calc((var(--au-o) + var(--au-f)) * -1);padding:var(--au-f);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+/* ARCANA (Épico): roxo e magenta do BNH, anel girando e um 2º anel de runas girando ao contrário, piscando */
+.aura-epico{--au-anel:conic-gradient(from var(--au),#3a0070,#8700ff,#c13cff,#ffd6ff,#8700ff,#4a0090,#c13cff,#ffffff,#3a0070);--au-t:2.2s;--au-f:4px}
+.aura.aura-p.aura-epico{--au-f:3px}
+.aura-epico::after{background:repeating-conic-gradient(from calc(var(--au) * -1),rgba(255,215,255,.95) 0 3deg,rgba(193,60,255,.85) 3deg 6deg,transparent 6deg 11deg,rgba(135,0,255,.9) 11deg 13deg,transparent 13deg 22deg);animation:au-gira 5s linear infinite,au-runas 2.6s ease-in-out infinite}
+@keyframes au-runas{0%,100%{opacity:.55}50%{opacity:1}}
+/* CELESTIAL (Lendário): ouro com azul (cores do Baú Lendário), coroa de raios de luz girando e pulsando */
+.aura-lendario{--au-anel:conic-gradient(from var(--au),#7a5200,#ffcf3a,#fff6c8,#ffb800,#2f6aff,#ffcf3a,#ffffff,#d99a00,#7a5200);--au-t:2.6s;--au-f:7px}
+.aura-lendario::after{background:repeating-conic-gradient(from var(--au),rgba(255,248,200,.95) 0 1.5deg,rgba(255,205,60,.7) 1.5deg 4deg,rgba(255,190,40,0) 7deg 15deg),radial-gradient(closest-side,rgba(255,210,80,.35),rgba(255,210,80,.35));animation:au-gira 12s linear infinite,au-celeste 2.4s ease-in-out infinite}
+@keyframes au-celeste{0%,100%{opacity:.6}50%{opacity:1}}
+/* MÍTICA (Mítico): lava e ouro (cores do Baú Mítico), anel rápido que muda de tom e chamas dançando em volta */
+.aura-mitico{--au-anel:conic-gradient(from var(--au),#5a0a00,#ff3d00,#ffb000,#fff2a8,#ff6a00,#c40000,#ffd34a,#ffffff,#ff3d00,#5a0a00);--au-t:1.5s;--au-f:8px}
+.aura-mitico::before{animation:au-gira var(--au-t) linear infinite,au-lava 3s ease-in-out infinite}
+@keyframes au-lava{0%,100%{filter:hue-rotate(0deg) brightness(1)}50%{filter:hue-rotate(-18deg) brightness(1.35)}}
+.aura-mitico::after{background:repeating-conic-gradient(from calc(var(--au) * -1),rgba(255,245,170,.95) 0 1deg,rgba(255,150,0,.85) 1deg 3.5deg,rgba(220,30,0,.55) 3.5deg 6deg,transparent 6deg 9deg),repeating-conic-gradient(from var(--au),rgba(255,90,0,.45) 0 5deg,transparent 5deg 13deg);animation:au-gira 3.2s linear infinite,au-chama-m .7s ease-in-out infinite}
+@keyframes au-chama-m{0%,100%{opacity:.75}35%{opacity:1}60%{opacity:.6}80%{opacity:.95}}
+/* ícone do item (esfera da cor da aura) */
+.au-ico.aura-comum{--au-cor:#d9d9e3}.au-ico.aura-incomum{--au-cor:#26c95a}.au-ico.aura-raro{--au-cor:#4a86ff}
+.au-ico.aura-epico{--au-cor:#c13cff}.au-ico.aura-lendario{--au-cor:#ffcf3a}.au-ico.aura-mitico{--au-cor:#ff6a00}
+.au-ico.aura-epico,.au-ico.aura-lendario,.au-ico.aura-mitico{--au-f:0px}
+.au-ico.aura-epico::after,.au-ico.aura-lendario::after,.au-ico.aura-mitico::after{display:none}
+@media (prefers-reduced-motion:reduce){.aura-mitico::before{animation:none}}
