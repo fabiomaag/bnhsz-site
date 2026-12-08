@@ -1,7 +1,7 @@
   /* ===== Baús da Loja: comprar baú/chave e abrir (preços e prêmios de verdade ficam no banco: loja_baus e bau_premios) ===== */
   var BAUS_PADRAO=[['madeira','Baú de Madeira',15000,5000,'gold_coins'],['pedra','Baú de Pedra',30000,10000,'gold_coins'],['bronze','Baú de Bronze',60000,20000,'gold_coins'],['ferro','Baú de Ferro',120000,40000,'gold_coins'],['prata','Baú de Prata',240000,80000,'gold_coins'],['ouro','Baú de Ouro',480000,160000,'gold_coins'],['platina','Baú de Platina',700000,320000,'gold_coins'],['diamante','Baú de Diamante',1200000,640000,'gold_coins']].map(function(x,i){return {id:x[0],nome:x[1],preco_bau:x[2],preco_chave:x[3],moeda_chave:x[4],ordem:i+1}});
-  var bausLoja=null,bauPremios={},bcEscolha=null,bcJanela=$('bc-janela'),abJanela=$('ab-janela'),abBau=null,abOcupado=false;
-  var OUTFIT_NOMES={citizen:'Citizen',nobleman:'Nobleman',knight:'Knight',norseman:'Norseman',hunter:'Hunter',oriental:'Oriental',barbarian:'Barbarian',druid:'Druid',summoner:'Summoner',mage:'Mage',warrior:'Warrior',wizard:'Wizard',beggar:'Beggar',pirate:'Pirate',assassin:'Assassin',shaman:'Shaman',jester:'Jester','retro-knight':'Retro Knight','retro-citizen':'Retro Citizen','retro-warrior':'Retro Warrior','retro-summoner':'Retro Summoner','retro-hunter':'Retro Hunter','retro-mage':'Retro Mage','retro-nobleman':'Retro Nobleman',golden:'Golden Outfit',flamebringer:'Flamebringer',frostbringer:'Frostbringer',poisonbringer:'Poisonbringer',energybringer:'Energybringer'};
+  var abInvAba='outfits',bausLoja=null,bauPremios={},bcEscolha=null,bcJanela=$('bc-janela'),abJanela=$('ab-janela'),abBau=null,abOcupado=false;
+  var OUTFIT_NOMES={citizen:'Citizen',nobleman:'Nobleman',knight:'Knight',norseman:'Norseman',hunter:'Hunter',oriental:'Oriental',barbarian:'Barbarian',druid:'Druid',summoner:'Summoner',mage:'Mage',warrior:'Warrior',wizard:'Wizard',beggar:'Beggar',pirate:'Pirate',assassin:'Assassin',shaman:'Shaman',jester:'Jester','retro-knight':'Retro Knight','retro-citizen':'Retro Citizen','retro-warrior':'Retro Warrior','retro-summoner':'Retro Summoner','retro-hunter':'Retro Hunter','retro-mage':'Retro Mage','retro-nobleman':'Retro Nobleman',golden:'Golden Outfit'};
   // 08/12 (supabase/baus-premios-novos.sql): prêmios que viram item do Inventário: boosts (Ativar) e outfits Full / pacote Ferumbras Hat (Aplicar na conta)
   var BOOST_ITENS={'boost-exp':{nome:'Boost de EXP',tipo:'exp',pct:100,horas:1,boost:'drop-exp-100'}};
   ['exp','cash'].forEach(function(t){[[50,1],[100,1],[50,3],[100,3]].forEach(function(x){BOOST_ITENS['boost-'+t+'-'+x[0]+'-'+x[1]+'h']={nome:'Boost +'+x[0]+'% '+(t==='exp'?'EXP':'Cash')+' ('+x[1]+(x[1]>1?' horas':' hora')+')',tipo:t,pct:x[0],horas:x[1],boost:t+'-'+x[0]+'-'+x[1]+'h'}})});
@@ -12,7 +12,17 @@
     var m=/^full-(.+)$/.exec(item||'');if(!m)return null;var n=outfitNome(m[1]);
     return {nome:n+' Full',outfit:m[1],sexo:null,addons:3,desc:'Outfit + Addon 1 + Addon 2 (male e female)',lista:[[m[1],'male'],[m[1],'female']]};
   }
-  function itemNomePremio(item){return BOOST_ITENS[item]?BOOST_ITENS[item].nome:pacoteDe(item)?pacoteDe(item).nome:null}
+  // 08/12 (supabase/auras.sql): auras = moldura animada (css/18-auras.css). Item aura-<id> no Inventário; aplicada fica em perfil_auras; a escolhida em perfis.aura
+  var AURAS=[{id:'fogo',nome:'Aura de Fogo'},{id:'energia',nome:'Aura de Energia'},{id:'gelo',nome:'Aura de Gelo'},{id:'veneno',nome:'Aura de Veneno'}];
+  function auraDe(id){for(var i=0;i<AURAS.length;i++)if(AURAS[i].id===id)return AURAS[i];return null}
+  function auraItem(item){var m=/^aura-(.+)$/.exec(item||'');return m&&auraDe(m[1])?m[1]:null}
+  function auraCls(a,extra){return auraDe(a)?' aura aura-'+a+(extra?' '+extra:''):''}
+  // põe a aura num elemento que já existe (tira a anterior)
+  function auraPor(el,a,extra){if(!el)return;el.className=el.className.replace(/\s*\baura(-[a-z]+)?\b/g,'');if(auraDe(a))el.className+=auraCls(a,extra)}
+  // envolve um canvas/foto (que não aceita moldura própria) numa caixinha com a aura
+  function auraEnvolve(html,a,extra){return auraDe(a)?'<span class="aura-cx'+auraCls(a,extra)+'">'+html+'</span>':html}
+  function auraIcoHtml(item,extra){return '<span class="bs-ico au-ico'+auraCls(auraItem(item),extra)+'" aria-hidden="true"></span>'}
+  function itemNomePremio(item){return BOOST_ITENS[item]?BOOST_ITENS[item].nome:pacoteDe(item)?pacoteDe(item).nome:auraItem(item)?auraDe(auraItem(item)).nome:null}
   // prêmio que aparece com desenho do outfit (coluna da direita, roleta)
   function premioVisual(p){return p.tipo==='addon'||p.tipo==='outfit'||(p.tipo==='item'&&!!pacoteDe(p.item))}
   function premioDesenho(p,extra){var pc=p.tipo==='item'&&pacoteDe(p.item);
@@ -27,11 +37,11 @@
   function addonHtml(p){return addonTxt(p)+(p.addon===2&&((p.outfit==='mage'&&p.sexo==='male')||(p.outfit==='summoner'&&p.sexo==='female'))?'<span class="fhat" title="Ferumbras\' Hat" aria-hidden="true"></span>':'')}
   function premioTxt(p){return p.tipo==='addon'?addonTxt(p):p.tipo==='outfit'?(/Outfit$/.test(outfitNome(p.outfit))?'':'Outfit ')+outfitNome(p.outfit)+' (male e female)':p.tipo==='item'?(p.item_nome||p.item):fmt(Number(p.quantidade))+' '+moedaNome(p.tipo)}
   // ícone ao lado do prêmio na lista de prêmios (moedas, baús e chaves; outfit e addon ficam sem)
-  function premioIco(p){if(p.tipo==='addon'&&/fhat/.test(addonHtml(p)))return '<span class="fhat pr-ico" title="Ferumbras\' Hat" aria-hidden="true"></span>';if(p.tipo==='item'&&BOOST_ITENS[p.item])return boostIcoHtml(p.item).replace('class="bs-ico"','class="bs-ico pr-ico"');var c=p.tipo==='item'?(ITENS_ESPECIAIS.test(p.item||'')?'bs-ico':itemIco(p.item)):(p.tipo==='gold_coins'||p.tipo==='points'||p.tipo==='rubini_coins')?moedaIco(p.tipo):'';if(!c)return '';return '<span class="'+c+' pr-ico"'+(c==='bs-ico'?' style="background-image:var(--'+p.item+')"':'')+' aria-hidden="true"></span>'}
+  function premioIco(p){if(p.tipo==='addon'&&/fhat/.test(addonHtml(p)))return '<span class="fhat pr-ico" title="Ferumbras\' Hat" aria-hidden="true"></span>';if(p.tipo==='item'&&BOOST_ITENS[p.item])return boostIcoHtml(p.item).replace('class="bs-ico"','class="bs-ico pr-ico"');if(p.tipo==='item'&&auraItem(p.item))return auraIcoHtml(p.item,'pr-ico');var c=p.tipo==='item'?(ITENS_ESPECIAIS.test(p.item||'')?'bs-ico':itemIco(p.item)):(p.tipo==='gold_coins'||p.tipo==='points'||p.tipo==='rubini_coins')?moedaIco(p.tipo):'';if(!c)return '';return '<span class="'+c+' pr-ico"'+(c==='bs-ico'?' style="background-image:var(--'+p.item+')"':'')+' aria-hidden="true"></span>'}
   var BAU_DIARIO={id:'diario',nome:'Baú Diário',diario:true,porHoras:true},diarioPremios=null,diarioDevolve=150000,periodoPremios=null;
   function bauIco(b,treme){return b.porHoras?'<span class="bs-ico ab-diario'+(treme?' treme':'')+'" style="background-image:var(--bau-'+b.id+')" aria-hidden="true"></span>':'<span class="rc bau bau-'+b.id+(treme?' treme':'')+'" aria-hidden="true"></span>'}
   var ITENS_ESPECIAIS=/^(bau|chave)-(twitch|comum|incomum|raro|epico|lendario|mitico|haha|diario)$/;
-  function itemIcoHtml(item){if(BOOST_ITENS[item])return boostIcoHtml(item);return ITENS_ESPECIAIS.test(item||'')?'<span class="bs-ico" style="background-image:var(--'+item+')" aria-hidden="true"></span>':'<span class="'+itemIco(item)+'" aria-hidden="true"></span>'}
+  function itemIcoHtml(item){if(BOOST_ITENS[item])return boostIcoHtml(item);if(auraItem(item))return auraIcoHtml(item);return ITENS_ESPECIAIS.test(item||'')?'<span class="bs-ico" style="background-image:var(--'+item+')" aria-hidden="true"></span>':'<span class="'+itemIco(item)+'" aria-hidden="true"></span>'}
   function itemIco(item){var m=/^(bau|chave)-(.+)$/.exec(item||'');return m?(m[1]==='bau'?'rc bau bau-'+m[2]:'chv bau-'+m[2]):'rc bau'}
   function carregarDiarioPremios(cb){
     if(diarioPremios){if(cb)cb();return}
@@ -200,7 +210,7 @@
         if(r.error){abOcupado=false;$('ab-fechar').disabled=false;var m=r.error.message||'';$('ab-palco').innerHTML=bauIco(b,false);
           $('ab-erro').textContent=/Faltam horas/.test(m)?'Ainda faltam horas de live pra abrir esse baú.':/já abriu esse baú/.test(m)?'Você já abriu esse baú. Ele libera de novo no próximo período.':/abrir_bau_horas/.test(m)?'Esse baú ainda está sendo preparado. Tente mais tarde.':/não tem esse baú/.test(m)?'Você não tem mais esse baú.':/não tem a chave/.test(m)?'Você não tem mais a chave desse baú.':/Entre com/.test(m)?'Sua sessão acabou. Entre com a Twitch de novo.':/abrir_bau|function|schema/i.test(m)?'Os baús ainda estão sendo preparados. Tente mais tarde.':'Não deu pra abrir agora. Tente de novo em alguns minutos.';
           if(b.porHoras)carregarBausHoras();else carregarInventario();return}
-        var d=r.data||{},raro=d.tipo==='addon'&&!d.repetido,html;
+        var d=r.data||{},raro=d.tipo==='addon'&&!d.repetido,html;abInvAba='outfits';
         // roleta: os prêmios passam pro lado e param no que o banco sorteou; só depois o resultado aparece
         rlGirar(b,d,function(){abOcupado=false;$('ab-fechar').disabled=false;
         if(b.porHoras)carregarBausHoras();else{meuInventario['bau-'+b.id]=Math.max(0,(meuInventario['bau-'+b.id]||0)-1);meuInventario['chave-'+b.id]=Math.max(0,(meuInventario['chave-'+b.id]||0)-1)}
@@ -218,6 +228,7 @@
         else if(d.tipo==='outfit'&&!d.repetido){html='<div class="ab-premio raro"><canvas class="ab-of" id="ab-of" width="128" height="128" aria-hidden="true"></canvas><b>'+outfitNome(d.outfit)+'!</b><p>Outfit novo, male e female. Foi pro seu Inventário, na Minha conta: use quando quiser.</p></div>';$('ab-outfit').hidden=false;if(typeof carregarMeusOutfits==='function')carregarMeusOutfits()}
         else if(d.tipo==='outfit'){html='<div class="ab-premio"><span class="rc gc" aria-hidden="true"></span><b>+'+fmt(Number(d.quantidade))+' Cash</b><p>Saiu o '+outfitNome(d.outfit)+', que você já tem. Ganhou Cash no lugar.</p></div>'}
         else if(d.tipo==='item'&&pacoteDe(d.item)){var pc=pacoteDe(d.item);html='<div class="ab-premio raro"><canvas class="ab-of" id="ab-of-pc" width="128" height="128" aria-hidden="true"></canvas><b>'+(d.item_nome||pc.nome)+'!</b><p>'+pc.desc+'. Foi pro seu Inventário, na Minha conta: clique em Aplicar na conta quando quiser usar.</p></div>';$('ab-outfit').hidden=false}
+        else if(d.tipo==='item'&&auraItem(d.item)){html='<div class="ab-premio raro">'+auraIcoHtml(d.item)+'<b>'+(d.item_nome||auraDe(auraItem(d.item)).nome)+'!</b><p>Foi pro seu Inventário (aba Auras), na Minha conta. Clique em Aplicar na conta e depois escolha ela no Set outfit.</p></div>';abInvAba='auras';$('ab-outfit').hidden=false}
         else if(d.tipo==='item'&&BOOST_ITENS[d.item]){html='<div class="ab-premio raro">'+boostIcoHtml(d.item)+'<b>+1 '+(d.item_nome||BOOST_ITENS[d.item].nome)+'!</b><p>Está no seu Inventário (aba Boosts). Clique em Ativar quando for assistir a live: o tempo só conta com a live rolando.</p></div>'}
         else if(d.tipo==='item'){html='<div class="ab-premio raro">'+itemIcoHtml(d.item)+'<b>+1 '+(d.item_nome||'item')+'!</b><p>Prêmio raro! Já está no seu Inventário.</p></div>'}
         else{html='<div class="ab-premio'+(d.tipo==='rubini_coins'?' raro':'')+'"><span class="'+moedaIco(d.tipo)+'" aria-hidden="true"></span><b>+'+fmt(Number(d.quantidade))+' '+moedaNome(d.tipo)+'</b><p>'+(d.tipo==='rubini_coins'?'Prêmio raro! As Rubini Coins já estão no seu saldo.':'Já está no seu saldo.')+'</p></div>'}

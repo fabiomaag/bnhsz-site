@@ -5,14 +5,12 @@
     {id:'barbarian',nome:'Barbarian',m:143,f:147,g:'livre'},{id:'druid',nome:'Druid',m:144,f:148,g:'livre'},{id:'nobleman',nome:'Nobleman',m:132,f:140,g:'livre'},{id:'oriental',nome:'Oriental',m:146,f:150,g:'livre'},{id:'summoner',nome:'Summoner',m:133,f:141,g:'livre'},{id:'warrior',nome:'Warrior',m:134,f:142,g:'livre'},{id:'wizard',nome:'Wizard',m:145,f:149,g:'livre'},{id:'beggar',nome:'Beggar',m:153,f:157,g:'livre'},{id:'assassin',nome:'Assassin',m:152,f:156,g:'livre'},
     {id:'pirate',nome:'Pirate',m:151,f:155,g:'livre'},{id:'shaman',nome:'Shaman',m:154,f:158,g:'livre'},{id:'norseman',nome:'Norseman',m:251,f:252,g:'livre'},{id:'jester',nome:'Jester',m:273,f:270,g:'livre'},
     {id:'retro-knight',nome:'Retro Knight',m:970,f:971,g:'diario'},{id:'retro-citizen',nome:'Retro Citizen',m:974,f:975,g:'diario'},{id:'retro-warrior',nome:'Retro Warrior',m:962,f:963,g:'diario'},{id:'retro-summoner',nome:'Retro Summoner',m:964,f:965,g:'diario'},{id:'retro-hunter',nome:'Retro Hunter',m:972,f:973,g:'diario'},{id:'retro-mage',nome:'Retro Mage',m:968,f:969,g:'diario'},{id:'retro-nobleman',nome:'Retro Nobleman',m:966,f:967,g:'diario'},
-    {id:'golden',nome:'Golden Outfit',m:1210,f:1211,g:'twitch'},
-    // 08/12: saem Full no Baú Semanal. Outfits do RubinOT: ainda sem desenho (m/f = 0), aparece um desenho provisório na cor do elemento
-    {id:'flamebringer',nome:'Flamebringer',m:0,f:0,g:'twitch',cor:'#ff6a1f'},{id:'frostbringer',nome:'Frostbringer',m:0,f:0,g:'twitch',cor:'#5cd2ff'},
-    {id:'poisonbringer',nome:'Poisonbringer',m:0,f:0,g:'twitch',cor:'#5fd84a'},{id:'energybringer',nome:'Energybringer',m:0,f:0,g:'twitch',cor:'#c06bff'}
+    {id:'golden',nome:'Golden Outfit',m:1210,f:1211,g:'twitch'}
+    // 08/12: os 4 Bringers do Baú Semanal viraram as 4 auras (supabase/auras.sql)
   ];
   var OF_CORES=[0xFFFFFF,0xFFD4BF,0xFFE9BF,0xFFFFBF,0xE9FFBF,0xD4FFBF,0xBFFFBF,0xBFFFD4,0xBFFFE9,0xBFFFFF,0xBFE9FF,0xBFD4FF,0xBFBFFF,0xD4BFFF,0xE9BFFF,0xFFBFFF,0xFFBFE9,0xFFBFD4,0xFFBFBF,0xDADADA,0xBF9F8F,0xBFAF8F,0xBFBF8F,0xAFBF8F,0x9FBF8F,0x8FBF8F,0x8FBF9F,0x8FBFAF,0x8FBFBF,0x8FAFBF,0x8F9FBF,0x8F8FBF,0x9F8FBF,0xAF8FBF,0xBF8FBF,0xBF8FAF,0xBF8F9F,0xBF8F8F,0xB6B6B6,0xBF7F5F,0xBFAF8F,0xBFBF5F,0x9FBF5F,0x7FBF5F,0x5FBF5F,0x5FBF7F,0x5FBF9F,0x5FBFBF,0x5F9FBF,0x5F7FBF,0x5F5FBF,0x7F5FBF,0x9F5FBF,0xBF5FBF,0xBF5F9F,0xBF5F7F,0xBF5F5F,0x919191,0xBF6A3F,0xBF943F,0xBFBF3F,0x94BF3F,0x6ABF3F,0x3FBF3F,0x3FBF6A,0x3FBF94,0x3FBFBF,0x3F94BF,0x3F6ABF,0x3F3FBF,0x6A3FBF,0x943FBF,0xBF3FBF,0xBF3F94,0xBF3F6A,0xBF3F3F,0x6D6D6D,0xFF5500,0xFFAA00,0xFFFF00,0xAAFF00,0x54FF00,0x00FF00,0x00FF54,0x00FFAA,0x00FFFF,0x00A9FF,0x0055FF,0x0000FF,0x5500FF,0xA900FF,0xFE00FF,0xFF00AA,0xFF0055,0xFF0000,0x484848,0xBF3F00,0xBF7F00,0xBFBF00,0x7FBF00,0x3FBF00,0x00BF00,0x00BF3F,0x00BF7F,0x00BFBF,0x007FBF,0x003FBF,0x0000BF,0x3F00BF,0x7F00BF,0xBF00BF,0xBF007F,0xBF003F,0xBF0000,0x242424,0x7F2A00,0x7F5500,0x7F7F00,0x557F00,0x2A7F00,0x007F00,0x007F2A,0x007F55,0x007F7F,0x00547F,0x002A7F,0x00007F,0x2A007F,0x54007F,0x7F007F,0x7F0055,0x7F002A,0x7F0000];
-  var OF_PADRAO={outfit:'citizen',sexo:'male',cores:[78,69,58,76],addons:0};
-  var ofMeu=Object.assign({},OF_PADRAO),ofEdit=null,ofDir=2,ofParte=0,ofSub=false,ofGanhos={},ofImgs={};
+  var OF_PADRAO={outfit:'citizen',sexo:'male',cores:[78,69,58,76],addons:0,aura:null};
+  var ofMeu=Object.assign({},OF_PADRAO),ofEdit=null,ofDir=2,ofParte=0,ofSub=false,ofGanhos={},ofImgs={},ofAuras={},ofTab='outfits';
   function ofAchar(id){for(var i=0;i<OUTFITS.length;i++)if(OUTFITS[i].id===id)return OUTFITS[i];return OUTFITS[0]}
   function ofImg(lt,cb){
     var o=ofImgs[lt];
@@ -79,10 +77,12 @@
     var o=ofMeu;if(!ofPodeOutfit(o.outfit))o=Object.assign({},o,{outfit:'citizen',addons:0});
     o=Object.assign({},o,{addons:o.addons&ofAddonsDe(o.outfit,o.sexo)});
     ofDesenhar($('of-mini'),Object.assign({centrar:true},o));$('of-mini-nome').textContent=ofAchar(o.outfit).nome;
-    $('of-mini-info').textContent=(o.sexo==='female'?'Female':'Male')+' · '+ofTxtAddons(o.addons);
+    $('of-mini-info').textContent=(o.sexo==='female'?'Female':'Male')+' · '+ofTxtAddons(o.addons)+(auraDe(ofMeu.aura)?' · '+auraDe(ofMeu.aura).nome:'');
+    // aura escolhida: em volta do Meu outfit e da foto da Minha conta
+    auraPor($('of-mini').parentNode,ofMeu.aura);auraPor(document.querySelector('.mc-foto-box'),ofMeu.aura);
   }
   function outfitDoPerfil(p){
-    ofMeu={outfit:p.outfit||'citizen',sexo:p.outfit_sexo==='female'?'female':'male',cores:(p.outfit_cores&&p.outfit_cores.length===4)?p.outfit_cores.slice():OF_PADRAO.cores.slice(),addons:p.outfit_addons||0};
+    ofMeu={outfit:p.outfit||'citizen',sexo:p.outfit_sexo==='female'?'female':'male',cores:(p.outfit_cores&&p.outfit_cores.length===4)?p.outfit_cores.slice():OF_PADRAO.cores.slice(),addons:p.outfit_addons||0,aura:auraDe(p.aura)?p.aura:null};
     ofMostrarMeu();
   }
   // Bônus das outfits completas (Addon 1 + Addon 2), 07/12, supabase/bonus-outfits.sql: tabela outfit_bonus e meus_bonus_outfits()
@@ -127,16 +127,24 @@
       var d=r.data;if(!d||!d.ok)return;ofSub=!!d.sub;ofGanhos={};(d.ganhos||[]).forEach(function(x){ofGanhos[x.outfit]=x});
       ofMostrarMeu();if(ofJanela.open)ofDesenharJanela();ivDesenhar();
     });
-    carregarBonusOutfits();
+    carregarBonusOutfits();carregarMinhasAuras();
   }
-  function outfitSair(){if(ivJanela&&ivJanela.open)ivFechar();ofMeu=Object.assign({},OF_PADRAO,{cores:OF_PADRAO.cores.slice()});ofSub=false;ofGanhos={};ofBonusAtivos={};ofMostrarBonus();ofMostrarMeu()}
+  // auras que a pessoa já aplicou na conta (filtra pelo próprio id)
+  function carregarMinhasAuras(){
+    if(!usuario)return;
+    sb.from('perfil_auras').select('aura').eq('perfil_id',usuario.id).then(function(r){if(r.error||!r.data)return;ofAuras={};r.data.forEach(function(x){ofAuras[x.aura]=true});if(ofJanela.open)ofDesenharJanela();ivDesenhar()});
+  }
+  function outfitSair(){if(ivJanela&&ivJanela.open)ivFechar();ofMeu=Object.assign({},OF_PADRAO,{cores:OF_PADRAO.cores.slice()});ofSub=false;ofGanhos={};ofAuras={};ofBonusAtivos={};ofMostrarBonus();ofMostrarMeu()}
   var ofJanela=$('outfit-janela');
   // monta a paleta (19 colunas x 7 linhas, igual ao Tibia)
   (function(){var box=$('of-cores'),h='';for(var i=0;i<OF_CORES.length;i++){h+='<button type="button" data-cor="'+i+'" style="background:#'+('00000'+OF_CORES[i].toString(16)).slice(-6)+'" aria-label="Cor '+i+'"></button>'}box.innerHTML=h})();
   function ofHex(c){return '#'+('00000'+OF_CORES[c].toString(16)).slice(-6)}
   function ofDesenharJanela(){
     var e=ofEdit,pode=ofAddonsDe(e.outfit,e.sexo),outro=ofAddonsDe(e.outfit,e.sexo==='male'?'female':'male');
-    ofDesenhar($('of-tela'),Object.assign({dir:ofDir},e));$('of-nome').textContent=ofAchar(e.outfit).nome;
+    ofDesenhar($('of-tela'),Object.assign({dir:ofDir},e));$('of-nome').textContent=ofAchar(e.outfit).nome;auraPor($('of-tela').parentNode,e.aura);
+    [].forEach.call(ofJanela.querySelectorAll('[data-of-tab]'),function(b){var on=b.dataset.ofTab===ofTab;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')});
+    $('of-lista').hidden=ofTab!=='outfits';$('of-auras').hidden=ofTab!=='auras';$('of-n-auras').textContent=Object.keys(ofAuras).length;
+    if(ofTab==='auras')ofDesenharAuras();
     [].forEach.call(ofJanela.querySelectorAll('[data-sexo]'),function(b){b.classList.toggle('ativo',b.dataset.sexo===e.sexo)});
     [1,2].forEach(function(n){var bit=n,tem=!!(pode&bit),cx=$('of-a'+n);cx.disabled=!tem;cx.checked=tem&&!!(e.addons&bit);$('of-a'+n+'-box').classList.toggle('trava',!tem);$('of-a'+n+'-trava').hidden=tem;$('of-a'+n+'-box').title=tem?'':(outro&bit)?'Esse addon é só no '+(e.sexo==='male'?'Female':'Male'):'Você ainda não conquistou esse addon'});
     var bn=ofBonusTab[e.outfit+'|'+e.sexo]||ofBonusTab[e.outfit+'|'];$('of-bonus').hidden=!bn;if(bn)$('of-bonus').textContent='Com o Addon 1 e o Addon 2'+(bn.sexo?' no '+(bn.sexo==='male'?'Male':'Female'):'')+': '+ofTxtBonus(bn)+' a cada 10 min'+(ofBonusAtivos[e.outfit]?' (ativo ✓)':'');
@@ -155,9 +163,19 @@
     lista.innerHTML=h;
     [].forEach.call(lista.querySelectorAll('.of-item'),function(b){ofDesenhar(b.querySelector('canvas'),{outfit:b.dataset.outfit,sexo:e.sexo,cores:e.cores,addons:0})});
   }
+  // aba Auras: Nenhuma + as 4 (as que a pessoa não tem ficam com cadeado)
+  function ofDesenharAuras(){
+    var e=ofEdit,h='<div class="au-itens">';
+    h+='<button type="button" class="au-item'+(!e.aura?' ativo':'')+'" data-aura=""><span class="au-quadro au-nenhuma" aria-hidden="true">∅</span><span>Nenhuma</span></button>';
+    AURAS.forEach(function(a){var ok=!!ofAuras[a.id];
+      h+='<button type="button" class="au-item'+(e.aura===a.id?' ativo':'')+(ok?'':' trava')+'" data-aura="'+a.id+'"'+(ok?'':' aria-disabled="true" title="Sai no Baú Semanal (1% de chance)"')+'><span class="au-quadro'+auraCls(a.id)+'"><canvas width="64" height="64"></canvas></span><span>'+a.nome+'</span>'+(ok?'':'<b aria-hidden="true">🔒</b>')+'</button>'});
+    h+='</div><p class="au-dica">A aura fica em volta da sua foto e do seu outfit, aqui na Minha conta e nos Rankings. As auras saem no Baú Semanal: depois de ganhar, aplique pelo Inventário.</p>';
+    $('of-auras').innerHTML=h;
+    [].forEach.call($('of-auras').querySelectorAll('.au-quadro canvas'),function(cv){ofDesenhar(cv,{outfit:e.outfit,sexo:e.sexo,cores:e.cores,addons:e.addons,centrar:true})});
+  }
   function abrirOutfit(){
     if(!usuario)return login();
-    var o=ofMeu;ofEdit={outfit:ofPodeOutfit(o.outfit)?o.outfit:'citizen',sexo:o.sexo,cores:o.cores.slice(),addons:o.addons};
+    var o=ofMeu;ofEdit={outfit:ofPodeOutfit(o.outfit)?o.outfit:'citizen',sexo:o.sexo,cores:o.cores.slice(),addons:o.addons,aura:o.aura||null};
     ofEdit.addons&=ofAddonsDe(ofEdit.outfit,ofEdit.sexo);ofDir=2;ofParte=0;$('of-erro').textContent='';$('of-salvar').disabled=false;
     ofDesenharJanela();ofJanela.showModal();
   }
@@ -167,6 +185,10 @@
   $('of-girar-d').addEventListener('click',function(){ofDir=(ofDir+3)%4;ofDesenharJanela()});
   ofJanela.addEventListener('click',function(ev){
     var b=ev.target.closest('button');if(!b||!ofEdit)return;
+    if(b.dataset.ofTab){ofTab=b.dataset.ofTab;ofDesenharJanela();return}
+    if(b.dataset.aura!=null){var au=b.dataset.aura||null;
+      if(au&&!ofAuras[au]){$('of-erro').textContent='A '+auraDe(au).nome+' sai no Baú Semanal (1% de chance). Quando ganhar, ela vai pro Inventário: clique em Aplicar na conta e escolha aqui.';return}
+      $('of-erro').textContent='';ofEdit.aura=au;ofDesenharJanela();return}
     if(b.dataset.sexo){ofEdit.sexo=b.dataset.sexo;ofEdit.addons&=ofAddonsDe(ofEdit.outfit,ofEdit.sexo);ofDesenharJanela()}
     else if(b.dataset.parte!=null){ofParte=+b.dataset.parte;ofDesenharJanela()}
     else if(b.dataset.cor!=null){ofEdit.cores[ofParte]=+b.dataset.cor;ofDesenharJanela()}
@@ -180,7 +202,15 @@
     var e=ofEdit,bt=this;bt.disabled=true;$('of-erro').textContent='';
     sb.rpc('salvar_outfit',{p_outfit:e.outfit,p_sexo:e.sexo,p_cores:e.cores,p_addons:e.addons}).then(function(r){
       if(r.error)throw r.error;if(!r.data||!r.data.ok){$('of-erro').textContent=(r.data&&r.data.erro)||'Não deu pra salvar agora. Tente de novo.';return}
-      ofMeu={outfit:e.outfit,sexo:e.sexo,cores:e.cores.slice(),addons:e.addons};ofMostrarMeu();ofJanela.close();
+      ofMeu={outfit:e.outfit,sexo:e.sexo,cores:e.cores.slice(),addons:e.addons,aura:ofMeu.aura};
+      if((e.aura||null)===(ofMeu.aura||null)){ofMostrarMeu();ofJanela.close();return}
+      // a aura é salva separada (salvar_aura, supabase/auras.sql)
+      return sb.rpc('salvar_aura',{p_aura:e.aura||null}).then(function(r2){
+        ofMostrarMeu();
+        if(r2.error){$('of-erro').textContent=/salvar_aura|function|schema/i.test(r2.error.message||'')?'O outfit foi salvo. As auras ainda estão sendo preparadas: tente de novo mais tarde.':'O outfit foi salvo, mas a aura não. Tente de novo.';return}
+        if(!r2.data||!r2.data.ok){$('of-erro').textContent='O outfit foi salvo, mas a aura não: '+((r2.data&&r2.data.erro)||'tente de novo.');return}
+        ofMeu.aura=e.aura||null;ofMostrarMeu();rkRecarregar();ofJanela.close();
+      });
     }).catch(function(){$('of-erro').textContent='Não deu pra salvar agora. Tente de novo.'}).finally(function(){bt.disabled=false});
   });
   ofMostrarMeu();

@@ -1,0 +1,83 @@
+/* ===== Auras (08/12): moldura animada fina em volta da foto, do Meu outfit, dos outfits do Rankings e do Top 5 =====
+   Uso: class="aura aura-fogo" (ou energia, gelo, veneno) no quadrado/círculo. O anel fica do lado de FORA, colado na borda
+   (--au-o = distância, --au-w = grossura), e segue o formato (border-radius). "Pausar animações" (body.leve) deixa parado. */
+@property --au{syntax:'<angle>';inherits:false;initial-value:0deg}
+.aura{position:relative;--au-w:3px;--au-o:4px;--au-t:3s;--au-b:8px}
+.aura::before,.aura::after{content:'';position:absolute;inset:calc(var(--au-o) * -1);border-radius:inherit;pointer-events:none;z-index:3}
+/* anel colorido girando */
+.aura::before{padding:var(--au-w);background:var(--au-anel);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:au-gira var(--au-t) linear infinite}
+/* brilho em volta (só pra fora) */
+.aura::after{z-index:2;animation:var(--au-pulso)}
+@keyframes au-gira{to{--au:360deg}}
+
+/* tamanhos: pequeno (lista do Rankings e Top 5) e dentro (ícone do item) */
+.aura.aura-p{--au-w:2px;--au-o:3px;--au-b:5px}
+.aura-cx{display:inline-block;flex:none;line-height:0;vertical-align:middle}
+.aura-cx>canvas{display:block}
+.aura-cx.aura-redonda{border-radius:50%}
+.of-palco.aura{overflow:visible}
+.rk-av.aura{--au-o:5px;--au-w:3px}
+.rk-top.p1 .rk-av.aura{--au-o:6px;--au-w:4px}
+
+/* FOGO: laranja/amarelo, gira rápido, brilho tremendo como chama (mais forte em cima) */
+.aura-fogo{--au-anel:conic-gradient(from var(--au),#ff2a00,#ff8a00,#ffe27a,#ff5a00,#b3122a,#ff7a00,#fff1b0,#ff3b00,#ff2a00);--au-t:2.2s;--au-pulso:au-chama 1.1s ease-in-out infinite}
+.aura-fogo::after{box-shadow:0 0 var(--au-b) 0 rgba(255,90,0,.7),0 -2px calc(var(--au-b) + 2px) 0 rgba(255,170,0,.45)}
+@keyframes au-chama{
+  0%,100%{box-shadow:0 0 var(--au-b) 0 rgba(255,90,0,.7),0 -2px calc(var(--au-b) + 2px) 0 rgba(255,170,0,.45)}
+  30%{box-shadow:0 0 calc(var(--au-b) + 3px) 1px rgba(255,120,0,.85),0 -4px calc(var(--au-b) + 5px) 0 rgba(255,205,70,.55)}
+  55%{box-shadow:0 0 calc(var(--au-b) - 2px) 0 rgba(255,60,0,.6),0 -1px var(--au-b) 0 rgba(255,150,0,.4)}
+  80%{box-shadow:0 0 calc(var(--au-b) + 1px) 0 rgba(255,100,0,.8),0 -3px calc(var(--au-b) + 3px) 0 rgba(255,190,40,.5)}}
+
+/* ENERGIA: roxo elétrico (cor da energia no Tibia), faíscas em pedaços girando rápido e piscadas de raio */
+.aura-energia{--au-anel:repeating-conic-gradient(from var(--au),#fff 0 3deg,#e2b8ff 3deg 9deg,#a64dff 9deg 20deg,#5a00b8 20deg 27deg,#1d0040 27deg 30deg);--au-t:1.3s;--au-pulso:au-raio 2.2s linear infinite}
+.aura-energia::after{box-shadow:0 0 var(--au-b) 0 rgba(170,80,255,.75)}
+@keyframes au-raio{
+  0%,100%{box-shadow:0 0 var(--au-b) 0 rgba(170,80,255,.75)}
+  8%{box-shadow:0 0 calc(var(--au-b) + 5px) 2px rgba(230,190,255,.95)}
+  11%{box-shadow:0 0 calc(var(--au-b) - 2px) 0 rgba(135,0,255,.6)}
+  14%{box-shadow:0 0 calc(var(--au-b) + 3px) 1px rgba(215,160,255,.9)}
+  18%{box-shadow:0 0 var(--au-b) 0 rgba(170,80,255,.75)}
+  62%{box-shadow:0 0 var(--au-b) 0 rgba(170,80,255,.7)}
+  65%{box-shadow:0 0 calc(var(--au-b) + 4px) 1px rgba(240,210,255,.95)}
+  68%{box-shadow:0 0 var(--au-b) 0 rgba(150,40,255,.7)}}
+
+/* GELO: azul claro e branco, gira devagar, brilho frio que respira */
+.aura-gelo{--au-anel:conic-gradient(from var(--au),#ffffff,#9fe8ff,#3aa0ff,#d6f6ff,#ffffff,#5cd2ff,#1d6fd1,#bff3ff,#ffffff);--au-t:6s;--au-pulso:au-gelo 3s ease-in-out infinite}
+.aura-gelo::after{box-shadow:0 0 var(--au-b) 0 rgba(120,210,255,.6)}
+@keyframes au-gelo{
+  0%,100%{box-shadow:0 0 var(--au-b) 0 rgba(120,210,255,.55)}
+  50%{box-shadow:0 0 calc(var(--au-b) + 4px) 1px rgba(205,242,255,.8)}}
+
+/* VENENO: verde tóxico, gira médio, brilho que pulsa como bolha */
+.aura-veneno{--au-anel:conic-gradient(from var(--au),#c8ff4a,#4ee04e,#0e7a2e,#8dff6a,#2bbf45,#0a5c22,#b6ff3b,#5fd84a,#c8ff4a);--au-t:4s;--au-pulso:au-veneno 2.4s ease-in-out infinite}
+.aura-veneno::after{box-shadow:0 0 var(--au-b) 0 rgba(95,216,74,.6)}
+@keyframes au-veneno{
+  0%,100%{box-shadow:0 0 calc(var(--au-b) - 2px) 0 rgba(60,190,60,.55)}
+  45%{box-shadow:0 0 calc(var(--au-b) + 4px) 1px rgba(150,255,90,.75)}
+  60%{box-shadow:0 0 calc(var(--au-b) + 2px) 0 rgba(110,235,80,.7)}}
+
+/* ícone do item (Inventário, janela de prêmios, roleta): quadrado escuro com a esfera do elemento e o anel por dentro */
+.au-ico{position:relative;border-radius:6px;--au-o:0px;--au-w:max(2px,7%);--au-b:6px;background:radial-gradient(circle at 50% 50%,#fff 0 6%,var(--au-cor) 18%,color-mix(in srgb,var(--au-cor) 35%,transparent) 38%,transparent 62%),radial-gradient(circle at 50% 50%,#2a1534,#140c18 75%)!important;image-rendering:auto!important}
+.au-ico.aura-fogo{--au-cor:#ff7a1a}.au-ico.aura-energia{--au-cor:#b45cff}.au-ico.aura-gelo{--au-cor:#6fd6ff}.au-ico.aura-veneno{--au-cor:#5fd84a}
+.pr-lista .au-ico.pr-ico{border-radius:4px}
+
+/* Set outfit: abas Outfits / Auras e a lista de auras */
+.of-tabs{display:flex;gap:6px;margin:14px 0 8px}
+.of-tabs button{flex:1;background:var(--fundo);border:1px solid var(--roxo-sombra);color:var(--texto-suave);font:400 16px/1 var(--f-titulo);letter-spacing:.04em;text-transform:uppercase;padding:9px 10px;cursor:pointer}
+.of-tabs button.on{background:var(--roxo-profundo);border-color:var(--magenta);color:#fff;box-shadow:0 0 14px rgba(193,60,255,.35)}
+.of-tabs button i{font-style:normal;font:700 11px/1 var(--f-texto);margin-left:6px;padding:2px 6px;background:rgba(255,255,255,.08);border-radius:9px;vertical-align:2px}
+.au-itens{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px;padding:8px 6px 6px}
+.au-item{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--fundo);border:1px solid var(--roxo-sombra);padding:14px 6px 10px;cursor:pointer;color:#fff;font:700 12px var(--f-texto)}
+.au-item.ativo{border-color:var(--magenta);background:linear-gradient(180deg,rgba(193,60,255,.18),var(--fundo))}
+.au-item.trava{opacity:.55}
+.au-item .au-quadro{width:64px;height:64px;display:grid;place-items:center;background:radial-gradient(circle at 50% 60%,rgba(135,0,255,.3),transparent 65%),var(--fundo-elevado);border:1px solid var(--roxo-sombra)}
+.au-item .au-quadro canvas{width:56px;height:56px;image-rendering:pixelated;display:block}
+.au-item .au-quadro.au-nenhuma{font:400 26px/1 var(--f-titulo);color:var(--texto-suave)}
+.au-item b{position:absolute;top:4px;right:6px;font-size:13px}
+.au-dica{margin:4px 6px 0;font-size:12px;color:var(--texto-suave)}
+
+@media (prefers-reduced-motion:reduce){.aura::before,.aura::after{animation:none}}
+/* Inventário: o outfit da pessoa com a aura em volta */
+.iv-palco .of-palco.au-palco{width:64%;height:64%}
+.iv-palco .au-palco canvas{width:88%;height:88%}
+.au-ico.lj-ab-ico{--au-w:2px;border-radius:4px}

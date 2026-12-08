@@ -490,7 +490,7 @@
 <dialog class="janela of-janela" id="outfit-janela" aria-labelledby="of-tit">
   <form method="dialog" novalidate>
     <h3 id="of-tit">Set outfit</h3>
-    <p class="rj-sub">Monte o seu personagem: escolha o outfit, as cores e os addons que você já conquistou.</p>
+    <p class="rj-sub">Monte o seu personagem: escolha o outfit, as cores, os addons e a aura que você já conquistou.</p>
     <div class="of-grade">
       <div class="of-esq">
         <div class="of-palco"><canvas id="of-tela" width="64" height="64" aria-label="Como o seu outfit vai ficar"></canvas>
@@ -510,8 +510,9 @@
           <button type="button" data-parte="0"><i></i>Cabeça</button><button type="button" data-parte="1"><i></i>Corpo</button><button type="button" data-parte="2"><i></i>Pernas</button><button type="button" data-parte="3"><i></i>Pés</button>
         </div>
         <div class="of-cores" id="of-cores" aria-label="Cores"></div>
-        <h4 class="of-h4">Outfits</h4>
+        <div class="of-tabs" role="group" aria-label="Outfits ou auras"><button type="button" class="on" data-of-tab="outfits" aria-pressed="true">Outfits</button><button type="button" data-of-tab="auras" aria-pressed="false">Auras <i id="of-n-auras">0</i></button></div>
         <div class="of-lista" id="of-lista"></div>
+        <div class="of-lista" id="of-auras" hidden></div>
       </div>
     </div>
     <p class="mc-msg erro" id="of-erro" role="alert"></p>
@@ -531,8 +532,8 @@
 <dialog class="janela of-janela iv-janela" id="inv-janela" aria-labelledby="iv-tit">
   <form method="dialog" novalidate>
     <h3 id="iv-tit">Inventário</h3>
-    <p class="rj-sub">Tudo o que você ganhou fica guardado aqui: baús, chaves, outfits, addons e boosts.</p>
-    <div class="lj-abas iv-abas" role="group" aria-label="Escolher parte do inventário"><button type="button" class="on" data-iv-aba="baus" aria-pressed="true"><span class="rc bau bau-ouro lj-ab-ico" aria-hidden="true"></span>Baús <i id="iv-n-baus">0</i></button><button type="button" data-iv-aba="chaves" aria-pressed="false"><span class="chv bau-ouro lj-ab-ico" aria-hidden="true"></span>Chaves <i id="iv-n-chaves">0</i></button><button type="button" data-iv-aba="outfits" aria-pressed="false"><span class="iv-ab-of lj-ab-ico" aria-hidden="true"></span>Outfits <i id="iv-n-outfits">0</i></button><button type="button" data-iv-aba="boosts" aria-pressed="false"><span class="bs-ico lj-ab-ico" style="background:center/contain no-repeat var(--boost-exp-dourada)" aria-hidden="true"></span>Boosts <i id="iv-n-boosts">0</i></button></div>
+    <p class="rj-sub">Tudo o que você ganhou fica guardado aqui: baús, chaves, outfits, addons, boosts e auras.</p>
+    <div class="lj-abas iv-abas" role="group" aria-label="Escolher parte do inventário"><button type="button" class="on" data-iv-aba="baus" aria-pressed="true"><span class="rc bau bau-ouro lj-ab-ico" aria-hidden="true"></span>Baús <i id="iv-n-baus">0</i></button><button type="button" data-iv-aba="chaves" aria-pressed="false"><span class="chv bau-ouro lj-ab-ico" aria-hidden="true"></span>Chaves <i id="iv-n-chaves">0</i></button><button type="button" data-iv-aba="outfits" aria-pressed="false"><span class="iv-ab-of lj-ab-ico" aria-hidden="true"></span>Outfits <i id="iv-n-outfits">0</i></button><button type="button" data-iv-aba="boosts" aria-pressed="false"><span class="bs-ico lj-ab-ico" style="background:center/contain no-repeat var(--boost-exp-dourada)" aria-hidden="true"></span>Boosts <i id="iv-n-boosts">0</i></button><button type="button" data-iv-aba="auras" aria-pressed="false"><span class="bs-ico au-ico aura aura-energia aura-p lj-ab-ico" aria-hidden="true"></span>Auras <i id="iv-n-auras">0</i></button></div>
     <div class="of-grade iv-grade">
       <div class="of-esq">
         <div class="of-palco iv-palco" id="iv-palco"></div>
