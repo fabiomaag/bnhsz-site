@@ -1,7 +1,22 @@
   /* ===== Baús da Loja: comprar baú/chave e abrir (preços e prêmios de verdade ficam no banco: loja_baus e bau_premios) ===== */
   var BAUS_PADRAO=[['madeira','Baú de Madeira',15000,5000,'gold_coins'],['pedra','Baú de Pedra',30000,10000,'gold_coins'],['bronze','Baú de Bronze',60000,20000,'gold_coins'],['ferro','Baú de Ferro',120000,40000,'gold_coins'],['prata','Baú de Prata',240000,80000,'gold_coins'],['ouro','Baú de Ouro',480000,160000,'gold_coins'],['platina','Baú de Platina',700000,320000,'gold_coins'],['diamante','Baú de Diamante',1200000,640000,'gold_coins']].map(function(x,i){return {id:x[0],nome:x[1],preco_bau:x[2],preco_chave:x[3],moeda_chave:x[4],ordem:i+1}});
   var bausLoja=null,bauPremios={},bcEscolha=null,bcJanela=$('bc-janela'),abJanela=$('ab-janela'),abBau=null,abOcupado=false;
-  var OUTFIT_NOMES={citizen:'Citizen',nobleman:'Nobleman',knight:'Knight',norseman:'Norseman',hunter:'Hunter',oriental:'Oriental',barbarian:'Barbarian',druid:'Druid',summoner:'Summoner',mage:'Mage',warrior:'Warrior',wizard:'Wizard',beggar:'Beggar',pirate:'Pirate',assassin:'Assassin',shaman:'Shaman',jester:'Jester','retro-knight':'Retro Knight','retro-citizen':'Retro Citizen','retro-warrior':'Retro Warrior','retro-summoner':'Retro Summoner','retro-hunter':'Retro Hunter','retro-mage':'Retro Mage','retro-nobleman':'Retro Nobleman',golden:'Golden Outfit'};
+  var OUTFIT_NOMES={citizen:'Citizen',nobleman:'Nobleman',knight:'Knight',norseman:'Norseman',hunter:'Hunter',oriental:'Oriental',barbarian:'Barbarian',druid:'Druid',summoner:'Summoner',mage:'Mage',warrior:'Warrior',wizard:'Wizard',beggar:'Beggar',pirate:'Pirate',assassin:'Assassin',shaman:'Shaman',jester:'Jester','retro-knight':'Retro Knight','retro-citizen':'Retro Citizen','retro-warrior':'Retro Warrior','retro-summoner':'Retro Summoner','retro-hunter':'Retro Hunter','retro-mage':'Retro Mage','retro-nobleman':'Retro Nobleman',golden:'Golden Outfit',flamebringer:'Flamebringer',frostbringer:'Frostbringer',poisonbringer:'Poisonbringer',energybringer:'Energybringer'};
+  // 08/12 (supabase/baus-premios-novos.sql): prêmios que viram item do Inventário: boosts (Ativar) e outfits Full / pacote Ferumbras Hat (Aplicar na conta)
+  var BOOST_ITENS={'boost-exp':{nome:'Boost de EXP',tipo:'exp',pct:100,horas:1,boost:'drop-exp-100'}};
+  ['exp','cash'].forEach(function(t){[[50,1],[100,1],[50,3],[100,3]].forEach(function(x){BOOST_ITENS['boost-'+t+'-'+x[0]+'-'+x[1]+'h']={nome:'Boost +'+x[0]+'% '+(t==='exp'?'EXP':'Cash')+' ('+x[1]+(x[1]>1?' horas':' hora')+')',tipo:t,pct:x[0],horas:x[1],boost:t+'-'+x[0]+'-'+x[1]+'h'}})});
+  function boostIcoHtml(item){var b=BOOST_ITENS[item];return '<span class="bs-ico" style="background-image:var(--boost-'+b.tipo+'-'+(b.pct>=100?'dourada':'azul')+')" aria-hidden="true"></span>'}
+  // X Full = outfit + Addon 1 + Addon 2 (male e female); Ferumbras Hat = Addon 1+2 do Mage Male e do Summoner Female
+  function pacoteDe(item){
+    if(item==='pacote-ferumbras-hat')return {nome:'Ferumbras Hat',outfit:'mage',sexo:'male',addons:3,desc:'Addon 1 + 2 do Mage (Male) e do Summoner (Female)',lista:[['mage','male'],['summoner','female']]};
+    var m=/^full-(.+)$/.exec(item||'');if(!m)return null;var n=outfitNome(m[1]);
+    return {nome:n+' Full',outfit:m[1],sexo:null,addons:3,desc:'Outfit + Addon 1 + Addon 2 (male e female)',lista:[[m[1],'male'],[m[1],'female']]};
+  }
+  function itemNomePremio(item){return BOOST_ITENS[item]?BOOST_ITENS[item].nome:pacoteDe(item)?pacoteDe(item).nome:null}
+  // prêmio que aparece com desenho do outfit (coluna da direita, roleta)
+  function premioVisual(p){return p.tipo==='addon'||p.tipo==='outfit'||(p.tipo==='item'&&!!pacoteDe(p.item))}
+  function premioDesenho(p,extra){var pc=p.tipo==='item'&&pacoteDe(p.item);
+    return Object.assign({outfit:pc?pc.outfit:p.outfit,sexo:(pc?pc.sexo:prSexo(p))||ofMeu.sexo,cores:ofMeu.cores,addons:pc?3:p.tipo==='addon'?(Number(p.addon)===2?2:1):0},extra||{})}
   function moedaIco(m){return m==='gold_coins'?'rc gc':m==='points'?'rc pc':'rc'}
   function moedaNome(m){return m==='gold_coins'?'Cash':m==='points'?'Points':'Rubini Coins'}
   function moedaSaldo(m){return m==='gold_coins'?saldoGold:m==='points'?saldoPoints:saldoRubini}
@@ -12,11 +27,11 @@
   function addonHtml(p){return addonTxt(p)+(p.addon===2&&((p.outfit==='mage'&&p.sexo==='male')||(p.outfit==='summoner'&&p.sexo==='female'))?'<span class="fhat" title="Ferumbras\' Hat" aria-hidden="true"></span>':'')}
   function premioTxt(p){return p.tipo==='addon'?addonTxt(p):p.tipo==='outfit'?(/Outfit$/.test(outfitNome(p.outfit))?'':'Outfit ')+outfitNome(p.outfit)+' (male e female)':p.tipo==='item'?(p.item_nome||p.item):fmt(Number(p.quantidade))+' '+moedaNome(p.tipo)}
   // ícone ao lado do prêmio na lista de prêmios (moedas, baús e chaves; outfit e addon ficam sem)
-  function premioIco(p){if(p.tipo==='addon'&&/fhat/.test(addonHtml(p)))return '<span class="fhat pr-ico" title="Ferumbras\' Hat" aria-hidden="true"></span>';var c=p.tipo==='item'?(ITENS_ESPECIAIS.test(p.item||'')?'bs-ico':itemIco(p.item)):(p.tipo==='gold_coins'||p.tipo==='points'||p.tipo==='rubini_coins')?moedaIco(p.tipo):'';if(!c)return '';return '<span class="'+c+' pr-ico"'+(c==='bs-ico'?' style="background-image:var(--'+p.item+')"':'')+' aria-hidden="true"></span>'}
+  function premioIco(p){if(p.tipo==='addon'&&/fhat/.test(addonHtml(p)))return '<span class="fhat pr-ico" title="Ferumbras\' Hat" aria-hidden="true"></span>';if(p.tipo==='item'&&BOOST_ITENS[p.item])return boostIcoHtml(p.item).replace('class="bs-ico"','class="bs-ico pr-ico"');var c=p.tipo==='item'?(ITENS_ESPECIAIS.test(p.item||'')?'bs-ico':itemIco(p.item)):(p.tipo==='gold_coins'||p.tipo==='points'||p.tipo==='rubini_coins')?moedaIco(p.tipo):'';if(!c)return '';return '<span class="'+c+' pr-ico"'+(c==='bs-ico'?' style="background-image:var(--'+p.item+')"':'')+' aria-hidden="true"></span>'}
   var BAU_DIARIO={id:'diario',nome:'Baú Diário',diario:true,porHoras:true},diarioPremios=null,diarioDevolve=150000,periodoPremios=null;
   function bauIco(b,treme){return b.porHoras?'<span class="bs-ico ab-diario'+(treme?' treme':'')+'" style="background-image:var(--bau-'+b.id+')" aria-hidden="true"></span>':'<span class="rc bau bau-'+b.id+(treme?' treme':'')+'" aria-hidden="true"></span>'}
   var ITENS_ESPECIAIS=/^(bau|chave)-(twitch|comum|incomum|raro|epico|lendario|mitico|haha|diario)$/;
-  function itemIcoHtml(item){return ITENS_ESPECIAIS.test(item||'')?'<span class="bs-ico" style="background-image:var(--'+item+')" aria-hidden="true"></span>':'<span class="'+itemIco(item)+'" aria-hidden="true"></span>'}
+  function itemIcoHtml(item){if(BOOST_ITENS[item])return boostIcoHtml(item);return ITENS_ESPECIAIS.test(item||'')?'<span class="bs-ico" style="background-image:var(--'+item+')" aria-hidden="true"></span>':'<span class="'+itemIco(item)+'" aria-hidden="true"></span>'}
   function itemIco(item){var m=/^(bau|chave)-(.+)$/.exec(item||'');return m?(m[1]==='bau'?'rc bau bau-'+m[2]:'chv bau-'+m[2]):'rc bau'}
   function carregarDiarioPremios(cb){
     if(diarioPremios){if(cb)cb();return}
@@ -32,13 +47,17 @@
   // janela de prêmios em 2 colunas: esquerda = prêmios pequenos (moedas, baús, chaves, boost); direita = outfit/addon com o desenho
   function prSexo(p){return p.sexo||(p.tipo==='addon'&&p.outfit==='summoner'?'male':p.tipo==='addon'&&p.outfit==='mage'?'female':'')}
   function prMostrar(l){
-    var pq=[],of=[];(l||[]).forEach(function(p){(p.tipo==='addon'||p.tipo==='outfit'?of:pq).push(p)});
+    // 08/12: da maior chance pra menor (Points, depois Cash, depois Rubini Coins, depois itens; cada grupo da maior chance pra menor)
+    var GR={points:0,gold_coins:1,rubini_coins:2,item:3};
+    l=(l||[]).slice().sort(function(a,b){var ga=GR[a.tipo]!=null?GR[a.tipo]:4,gb=GR[b.tipo]!=null?GR[b.tipo]:4;return ga-gb||b.chance-a.chance||a.ordem-b.ordem});
+    var pq=[],of=[];l.forEach(function(p){(premioVisual(p)?of:pq).push(p)});
     if(!l||!l.length){$('pr-lista').innerHTML='<li><span>Os prêmios ainda estão sendo preparados.</span></li>';$('pr-outfits').innerHTML='';prJanela.classList.remove('pr-duas');return}
     $('pr-lista').innerHTML=pq.map(function(p){return '<li class="'+(p.tipo==='item'?'raro':p.tipo==='rubini_coins'?'rubi':'')+'"><b>'+premioIco(p)+premioTxt(p)+'</b><span>'+chanceTxt(p.chance)+'</span></li>'}).join('')||'<li><span>Só outfits e addons.</span></li>';
     prJanela.classList.toggle('pr-duas',of.length>0);
-    $('pr-outfits').innerHTML=of.map(function(p,i){var sx=prSexo(p),ad=p.tipo==='addon';
+    $('pr-outfits').innerHTML=of.map(function(p,i){var sx=prSexo(p),ad=p.tipo==='addon',pc=p.tipo==='item'&&pacoteDe(p.item);
+      if(pc)return '<li><canvas class="pr-of" data-pr-of="'+i+'" width="96" height="96" aria-hidden="true"></canvas><div class="pr-of-txt"><b>'+(p.item_nome||pc.nome)+(p.item==='pacote-ferumbras-hat'?'<span class="fhat" title="Ferumbras\' Hat" aria-hidden="true"></span>':'')+'</b><small>'+pc.desc+'</small></div><span class="pr-of-ch">'+chanceTxt(p.chance)+'</span></li>';
       return '<li><canvas class="pr-of" data-pr-of="'+i+'" width="96" height="96" aria-hidden="true"></canvas><div class="pr-of-txt"><b>'+(ad?'Addon '+p.addon+' '+outfitNome(p.outfit):(/Outfit$/.test(outfitNome(p.outfit))?'':'Outfit ')+outfitNome(p.outfit))+(ad&&/fhat/.test(addonHtml(p))?'<span class="fhat" title="Ferumbras\' Hat" aria-hidden="true"></span>':'')+'</b><small>'+(sx?'Só no '+(sx==='female'?'Female':'Male'):'Vale male e female')+'</small></div><span class="pr-of-ch">'+chanceTxt(p.chance)+'</span></li>'}).join('');
-    of.forEach(function(p,i){var cv=$('pr-outfits').querySelector('[data-pr-of="'+i+'"]');if(cv&&typeof ofDesenhar==='function')ofDesenhar(cv,{outfit:p.outfit,sexo:prSexo(p)||ofMeu.sexo,cores:ofMeu.cores,addons:p.tipo==='addon'?(p.addon===2?2:1):0,pe:2})});
+    of.forEach(function(p,i){var cv=$('pr-outfits').querySelector('[data-pr-of="'+i+'"]');if(cv&&typeof ofDesenhar==='function')ofDesenhar(cv,premioDesenho(p,{pe:2}))});
   }
   function carregarBausLoja(){
     sb.from('loja_baus').select('id,nome,ordem,preco_bau,preco_chave,moeda_chave').eq('ativo',true).order('ordem').then(function(r){bausLoja=(r.data&&r.data.length)?r.data:BAUS_PADRAO;desenharBausLoja()},function(){bausLoja=BAUS_PADRAO;desenharBausLoja()});
@@ -120,9 +139,9 @@
     return null;
   }
   function rlCurto(n){n=Number(n)||0;return n>=1e6?String(+(n/1e6).toFixed(2)).replace('.',',')+'M':n>=1e4?String(+(n/1e3).toFixed(1)).replace('.',',')+'k':fmt(n)}
-  function rlNome(p){return p.tipo==='addon'?'Addon '+p.addon+' '+outfitNome(p.outfit):p.tipo==='outfit'?outfitNome(p.outfit):p.tipo==='item'?(p.item_nome||p.item):rlCurto(p.quantidade)+' '+moedaNome(p.tipo)}
+  function rlNome(p){if(p.tipo==='item'&&itemNomePremio(p.item))return p.item_nome||itemNomePremio(p.item);return p.tipo==='addon'?'Addon '+p.addon+' '+outfitNome(p.outfit):p.tipo==='outfit'?outfitNome(p.outfit):p.tipo==='item'?(p.item_nome||p.item):rlCurto(p.quantidade)+' '+moedaNome(p.tipo)}
   function rlIco(p){
-    if(p.tipo==='addon'||p.tipo==='outfit')return '<canvas class="rl-of" width="96" height="96" aria-hidden="true"></canvas>';
+    if(premioVisual(p))return '<canvas class="rl-of" width="96" height="96" aria-hidden="true"></canvas>';
     if(p.tipo==='item')return itemIcoHtml(p.item);
     return '<span class="'+moedaIco(p.tipo)+'" aria-hidden="true"></span>';
   }
@@ -155,7 +174,7 @@
     var ouros=l.filter(function(p){return p._cor==='ouro'});if(ouros.length&&ganhou._cor!=='ouro'&&Math.random()<.35)tiles[W+1]=ouros[Math.floor(Math.random()*ouros.length)];
     $('ab-palco').innerHTML='<div class="rl" id="rl" title="Clique pra pular"><div class="rl-faixa" id="rl-faixa">'+tiles.map(function(p,i){return '<div class="rl-item rl-'+p._cor+'" data-i="'+i+'">'+rlIco(p)+'<span>'+rlNome(p)+'</span></div>'}).join('')+'</div><i class="rl-seta" aria-hidden="true"></i></div><div class="rl-res" id="rl-res" hidden></div>';
     var faixa=$('rl-faixa'),itens=faixa.children;
-    [].forEach.call(itens,function(el,i){var p=tiles[i],cv=el.querySelector('canvas');if(cv&&typeof ofDesenhar==='function')ofDesenhar(cv,{outfit:p.outfit,sexo:prSexo(p)||ofMeu.sexo,cores:ofMeu.cores,addons:p.tipo==='addon'?(Number(p.addon)===2?2:1):0,pe:2})});
+    [].forEach.call(itens,function(el,i){var p=tiles[i],cv=el.querySelector('canvas');if(cv&&typeof ofDesenhar==='function')ofDesenhar(cv,premioDesenho(p,{pe:2}))});
     var passo=itens[1].offsetLeft-itens[0].offsetLeft,largura=itens[0].offsetWidth,vis=$('rl').clientWidth;
     var alvo=itens[W].offsetLeft+largura/2-vis/2+(Math.random()-.5)*largura*.7,dur=rlLeve()?0:7750,t0=null,acabou=false,ultimo=-1;
     function pos(x){faixa.style.transform='translate3d('+(-x)+'px,0,0)';var c=Math.floor((x+vis/2)/passo);if(c!==ultimo){if(itens[ultimo])itens[ultimo].classList.remove('rl-meio');if(ultimo>=0&&!acabou)rlTic();ultimo=c;if(itens[c])itens[c].classList.add('rl-meio')}}
@@ -198,9 +217,12 @@
         else if(d.tipo==='addon'){html='<div class="ab-premio"><span class="rc gc" aria-hidden="true"></span><b>+'+fmt(Number(d.quantidade))+' Cash</b><p>Saiu o '+addonTxt(d)+', que você já tem. '+'O preço do baú e da chave voltou em Cash.'+'</p></div>'}
         else if(d.tipo==='outfit'&&!d.repetido){html='<div class="ab-premio raro"><canvas class="ab-of" id="ab-of" width="128" height="128" aria-hidden="true"></canvas><b>'+outfitNome(d.outfit)+'!</b><p>Outfit novo, male e female. Foi pro seu Inventário, na Minha conta: use quando quiser.</p></div>';$('ab-outfit').hidden=false;if(typeof carregarMeusOutfits==='function')carregarMeusOutfits()}
         else if(d.tipo==='outfit'){html='<div class="ab-premio"><span class="rc gc" aria-hidden="true"></span><b>+'+fmt(Number(d.quantidade))+' Cash</b><p>Saiu o '+outfitNome(d.outfit)+', que você já tem. Ganhou Cash no lugar.</p></div>'}
+        else if(d.tipo==='item'&&pacoteDe(d.item)){var pc=pacoteDe(d.item);html='<div class="ab-premio raro"><canvas class="ab-of" id="ab-of-pc" width="128" height="128" aria-hidden="true"></canvas><b>'+(d.item_nome||pc.nome)+'!</b><p>'+pc.desc+'. Foi pro seu Inventário, na Minha conta: clique em Aplicar na conta quando quiser usar.</p></div>';$('ab-outfit').hidden=false}
+        else if(d.tipo==='item'&&BOOST_ITENS[d.item]){html='<div class="ab-premio raro">'+boostIcoHtml(d.item)+'<b>+1 '+(d.item_nome||BOOST_ITENS[d.item].nome)+'!</b><p>Está no seu Inventário (aba Boosts). Clique em Ativar quando for assistir a live: o tempo só conta com a live rolando.</p></div>'}
         else if(d.tipo==='item'){html='<div class="ab-premio raro">'+itemIcoHtml(d.item)+'<b>+1 '+(d.item_nome||'item')+'!</b><p>Prêmio raro! Já está no seu Inventário.</p></div>'}
         else{html='<div class="ab-premio'+(d.tipo==='rubini_coins'?' raro':'')+'"><span class="'+moedaIco(d.tipo)+'" aria-hidden="true"></span><b>+'+fmt(Number(d.quantidade))+' '+moedaNome(d.tipo)+'</b><p>'+(d.tipo==='rubini_coins'?'Prêmio raro! As Rubini Coins já estão no seu saldo.':'Já está no seu saldo.')+'</p></div>'}
         var rlRes=$('rl-res');if(rlRes){rlRes.innerHTML=html;rlRes.hidden=false}else $('ab-palco').innerHTML=html;
+        if($('ab-of-pc'))ofDesenhar($('ab-of-pc'),premioDesenho(d,{centrar:true}));
         if($('ab-of'))ofDesenhar($('ab-of'),{outfit:d.outfit,sexo:d.sexo||ofMeu.sexo,cores:ofMeu.cores,addons:d.tipo==='addon'?(d.addon||0):0,centrar:true});
         var qb=meuInventario['bau-'+b.id]||0,qc=meuInventario['chave-'+b.id]||0,da=b.porHoras?0:Math.min(qb,qc);
         if(da){$('ab-outro').hidden=false;$('ab-outro').textContent='Abrir outro ('+da+')'}
@@ -217,7 +239,7 @@
   function verPremios(id){
     if(id==='diario'){
       $('pr-tit').textContent='Baú Diário';$('pr-ico').className='bs-ico';$('pr-ico').style.backgroundImage='var(--bau-diario)';
-      $('pr-dica').textContent='Abre 1 vez por dia, sem chave, com 3 horas de live assistidas no dia. Outfit Retro vai pro seu Inventário e libera male e female ao aplicar. Se sair um que você já tem, ele fica guardado lá.';
+      $('pr-dica').textContent='Abre 1 vez por dia, sem chave, com 3 horas de live assistidas no dia. Baús, chaves, boosts e outfits Retro vão pro seu Inventário. Boost você liga quando quiser; outfit libera male e female ao aplicar.';
       $('pr-lista').innerHTML='<li><span>Carregando…</span></li>';$('pr-outfits').innerHTML='';prJanela.classList.remove('pr-duas');
       if(prJanela.showModal)prJanela.showModal();else prJanela.setAttribute('open','');
       carregarDiarioPremios(function(){var l=diarioPremios;
@@ -227,7 +249,7 @@
     if(id==='semanal'||id==='mensal'){
       var sem=id==='semanal';
       $('pr-tit').textContent=sem?'Baú Semanal':'Baú Mensal';$('pr-ico').className='bs-ico';$('pr-ico').style.backgroundImage='var(--bau-'+id+')';
-      $('pr-dica').textContent=(sem?'Abre 1 vez por semana (segunda a domingo), sem chave, com 30 horas de live assistidas na semana.':'Abre 1 vez por mês, sem chave, com 100 horas de live assistidas no mês.')+' Baús, chaves e addons vão pro seu Inventário. Addon do Mage é só no Male e do Summoner só no Female, e libera o outfit junto ao aplicar.';
+      $('pr-dica').textContent=(sem?'Abre 1 vez por semana (segunda a domingo), sem chave, com 30 horas de live assistidas na semana.':'Abre 1 vez por mês, sem chave, com 100 horas de live assistidas no mês.')+' Baús, chaves, boosts e outfits vão pro seu Inventário. '+(sem?'Os outfits Full vêm com o Addon 1 e o Addon 2, male e female, e cada um completo dá +1% de EXP e +1% de Cash.':'Ferumbras Hat libera o Addon 1 e 2 do Mage (Male) e do Summoner (Female). Golden Outfit Full vem com os 2 addons, male e female.');
       $('pr-lista').innerHTML='<li><span>Carregando…</span></li>';$('pr-outfits').innerHTML='';prJanela.classList.remove('pr-duas');
       if(prJanela.showModal)prJanela.showModal();else prJanela.setAttribute('open','');
       carregarPeriodoPremios(function(){var l=periodoPremios[id];

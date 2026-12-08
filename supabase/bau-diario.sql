@@ -1,3 +1,4 @@
+-- ATENÇÃO (08/12/2026): os prêmios do Baú Diário foram trocados em baus-premios-novos.sql. Se rodar este arquivo de novo, rode baus-premios-novos.sql depois.
 -- ATENÇÃO (07/12/2026): o Baú Diário NÃO usa mais chave: abre com 3 horas de live no dia (baus-por-horas.sql).
 --   Os prêmios continuam vindo da tabela bau_diario_premios daqui. Se rodar este arquivo de novo, rode
 --   inventario-outfits.sql e baus-por-horas.sql depois.

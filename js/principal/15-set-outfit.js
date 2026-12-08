@@ -5,7 +5,10 @@
     {id:'barbarian',nome:'Barbarian',m:143,f:147,g:'livre'},{id:'druid',nome:'Druid',m:144,f:148,g:'livre'},{id:'nobleman',nome:'Nobleman',m:132,f:140,g:'livre'},{id:'oriental',nome:'Oriental',m:146,f:150,g:'livre'},{id:'summoner',nome:'Summoner',m:133,f:141,g:'livre'},{id:'warrior',nome:'Warrior',m:134,f:142,g:'livre'},{id:'wizard',nome:'Wizard',m:145,f:149,g:'livre'},{id:'beggar',nome:'Beggar',m:153,f:157,g:'livre'},{id:'assassin',nome:'Assassin',m:152,f:156,g:'livre'},
     {id:'pirate',nome:'Pirate',m:151,f:155,g:'livre'},{id:'shaman',nome:'Shaman',m:154,f:158,g:'livre'},{id:'norseman',nome:'Norseman',m:251,f:252,g:'livre'},{id:'jester',nome:'Jester',m:273,f:270,g:'livre'},
     {id:'retro-knight',nome:'Retro Knight',m:970,f:971,g:'diario'},{id:'retro-citizen',nome:'Retro Citizen',m:974,f:975,g:'diario'},{id:'retro-warrior',nome:'Retro Warrior',m:962,f:963,g:'diario'},{id:'retro-summoner',nome:'Retro Summoner',m:964,f:965,g:'diario'},{id:'retro-hunter',nome:'Retro Hunter',m:972,f:973,g:'diario'},{id:'retro-mage',nome:'Retro Mage',m:968,f:969,g:'diario'},{id:'retro-nobleman',nome:'Retro Nobleman',m:966,f:967,g:'diario'},
-    {id:'golden',nome:'Golden Outfit',m:1210,f:1211,g:'twitch'}
+    {id:'golden',nome:'Golden Outfit',m:1210,f:1211,g:'twitch'},
+    // 08/12: saem Full no Baú Semanal. Outfits do RubinOT: ainda sem desenho (m/f = 0), aparece um desenho provisório na cor do elemento
+    {id:'flamebringer',nome:'Flamebringer',m:0,f:0,g:'twitch',cor:'#ff6a1f'},{id:'frostbringer',nome:'Frostbringer',m:0,f:0,g:'twitch',cor:'#5cd2ff'},
+    {id:'poisonbringer',nome:'Poisonbringer',m:0,f:0,g:'twitch',cor:'#5fd84a'},{id:'energybringer',nome:'Energybringer',m:0,f:0,g:'twitch',cor:'#c06bff'}
   ];
   var OF_CORES=[0xFFFFFF,0xFFD4BF,0xFFE9BF,0xFFFFBF,0xE9FFBF,0xD4FFBF,0xBFFFBF,0xBFFFD4,0xBFFFE9,0xBFFFFF,0xBFE9FF,0xBFD4FF,0xBFBFFF,0xD4BFFF,0xE9BFFF,0xFFBFFF,0xFFBFE9,0xFFBFD4,0xFFBFBF,0xDADADA,0xBF9F8F,0xBFAF8F,0xBFBF8F,0xAFBF8F,0x9FBF8F,0x8FBF8F,0x8FBF9F,0x8FBFAF,0x8FBFBF,0x8FAFBF,0x8F9FBF,0x8F8FBF,0x9F8FBF,0xAF8FBF,0xBF8FBF,0xBF8FAF,0xBF8F9F,0xBF8F8F,0xB6B6B6,0xBF7F5F,0xBFAF8F,0xBFBF5F,0x9FBF5F,0x7FBF5F,0x5FBF5F,0x5FBF7F,0x5FBF9F,0x5FBFBF,0x5F9FBF,0x5F7FBF,0x5F5FBF,0x7F5FBF,0x9F5FBF,0xBF5FBF,0xBF5F9F,0xBF5F7F,0xBF5F5F,0x919191,0xBF6A3F,0xBF943F,0xBFBF3F,0x94BF3F,0x6ABF3F,0x3FBF3F,0x3FBF6A,0x3FBF94,0x3FBFBF,0x3F94BF,0x3F6ABF,0x3F3FBF,0x6A3FBF,0x943FBF,0xBF3FBF,0xBF3F94,0xBF3F6A,0xBF3F3F,0x6D6D6D,0xFF5500,0xFFAA00,0xFFFF00,0xAAFF00,0x54FF00,0x00FF00,0x00FF54,0x00FFAA,0x00FFFF,0x00A9FF,0x0055FF,0x0000FF,0x5500FF,0xA900FF,0xFE00FF,0xFF00AA,0xFF0055,0xFF0000,0x484848,0xBF3F00,0xBF7F00,0xBFBF00,0x7FBF00,0x3FBF00,0x00BF00,0x00BF3F,0x00BF7F,0x00BFBF,0x007FBF,0x003FBF,0x0000BF,0x3F00BF,0x7F00BF,0xBF00BF,0xBF007F,0xBF003F,0xBF0000,0x242424,0x7F2A00,0x7F5500,0x7F7F00,0x557F00,0x2A7F00,0x007F00,0x007F2A,0x007F55,0x007F7F,0x00547F,0x002A7F,0x00007F,0x2A007F,0x54007F,0x7F007F,0x7F0055,0x7F002A,0x7F0000];
   var OF_PADRAO={outfit:'citizen',sexo:'male',cores:[78,69,58,76],addons:0};
@@ -27,6 +30,7 @@
   // desenha o outfit no canvas (64x64): camada base + addons, depois pinta pela máscara (amarelo=cabeça, vermelho=corpo, verde=pernas, azul=pés)
   function ofDesenhar(canvas,o){
     var info=ofAchar(o.outfit),lt=o.sexo==='female'?info.f:info.m,dir=o.dir==null?2:o.dir;
+    if(!lt)return ofSemDesenho(canvas,info);
     ofImg(lt,function(img,cx){
       var cam=[0];if(o.addons&1)cam.push(1);if(o.addons&2)cam.push(2);
       // cada camada (corpo, addon 1, addon 2) é pintada só pela própria máscara e depois empilhada:
@@ -60,6 +64,13 @@
       }
       ctx.putImageData(base,cx.dx,cx.dy);
     });
+  }
+  // outfit que ainda não tem desenho: esfera brilhante na cor do elemento
+  function ofSemDesenho(canvas,info){
+    var ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height,r=Math.min(W,H)*.3,cx=W/2,cy=H/2,c=info.cor||'#c13cff';
+    ctx.clearRect(0,0,W,H);var g=ctx.createRadialGradient(cx-r*.3,cy-r*.35,r*.1,cx,cy,r*1.5);g.addColorStop(0,'#fff');g.addColorStop(.25,c);g.addColorStop(.7,c+'55');g.addColorStop(1,c+'00');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r*1.5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.9)';ctx.font='bold '+Math.round(r*.9)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('✦',cx,cy+1);
   }
   function ofPodeOutfit(id){var i=ofAchar(id);return i.g==='livre'||(i.g==='sub'&&ofSub)||!!(ofGanhos[id]&&ofGanhos[id].tem)}
   function ofAddonsDe(id,sexo){var a=(ofGanhos[id]&&ofGanhos[id].addons)||0;return (a&3)|((a>>(sexo==='female'?4:2))&3)} // 1/2 valem nos dois sexos; 4/8 só male; 16/32 só female (Ferumbras' Hat)
@@ -135,9 +146,9 @@
     var lista=$('of-lista'),h='',grupos=[['livre','Liberados',''],['diario','Saem no Baú Diário',''],['twitch','Especiais','']];
     grupos.forEach(function(g){
       // 07/12: o Golden Outfit não sai mais em baú nenhum (Baú da Twitch acabou); só aparece pra quem já tem
-      if(g[0]==='twitch'&&!OUTFITS.some(function(o){return o.g==='twitch'&&ofPodeOutfit(o.id)}))return;
+      if(g[0]==='twitch'&&!OUTFITS.some(function(o){return o.g==='twitch'&&o.m&&ofPodeOutfit(o.id)}))return;
       h+='<p class="of-grupo">'+g[1]+' <span>'+g[2]+'</span></p><div class="of-itens">';
-      OUTFITS.forEach(function(o){if(o.g!==g[0])return;var ok=ofPodeOutfit(o.id);if(o.g==='twitch'&&!ok)return;
+      OUTFITS.forEach(function(o){if(o.g!==g[0]||!o.m)return;var ok=ofPodeOutfit(o.id);if(o.g==='twitch'&&!ok)return;
         h+='<button type="button" class="of-item'+(o.id===e.outfit?' ativo':'')+(ok?'':' trava')+'" data-outfit="'+o.id+'"'+(ok?'':' aria-disabled="true" title="'+(o.g==='sub'?'Só para subs do canal':o.g==='diario'?'Sai no Baú Diário (1% de chance)':o.g==='twitch'?'Sai no Baú da Twitch (1% de chance)':'Em breve: conquiste no site')+'"')+'><canvas width="64" height="64"></canvas><span>'+o.nome+'</span>'+(ok?'':'<b aria-hidden="true">🔒</b>')+'</button>'});
       h+='</div>';
     });

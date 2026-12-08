@@ -13,8 +13,9 @@
   // ordem: baús especiais, depois os da loja, depois qualquer outro que apareça no banco
   function ivIds(){var ids=IV_ESPECIAIS.concat(ivLoja().map(function(b){return b.id}));Object.keys(meuInventario).forEach(function(k){var m=/^(bau|chave)-(.+)$/.exec(k);if(m&&ids.indexOf(m[2])<0)ids.push(m[2])});return ids}
   // Boost de EXP (vem dos drops do chat da Twitch, 07/12, supabase/drops-twitch.sql): ativar = +100% de EXP por 1 hora de live assistida
-  var IV_BOOSTS={'boost-exp':{nome:'Boost de EXP',boost:'drop-exp-100',ico:'--boost-exp-dourada'}};
-  function ivBoostIco(item){return '<span class="bs-ico" style="background-image:var('+IV_BOOSTS[item].ico+')" aria-hidden="true"></span>'}
+  // 08/12: também as boosts que saem nos Baús Diário/Semanal/Mensal (BOOST_ITENS, 12-baus-da-loja.js)
+  var IV_BOOSTS=BOOST_ITENS;
+  function ivBoostIco(item){return boostIcoHtml(item)}
   function ivItens(tipo){
     if(tipo==='boosts')return Object.keys(IV_BOOSTS).filter(function(k){return meuInventario[k]>0}).map(function(k){return {item:k,q:meuInventario[k]}});
     var l=[];ivIds().forEach(function(id){
@@ -22,12 +23,12 @@
       var it=(tipo==='baus'?'bau-':'chave-')+id,q=meuInventario[it]||0;if(q>0)l.push({item:it,id:id,q:q});
     });return l;
   }
-  function ivParse(item){var m=/^outfit-(.+)$/.exec(item||'');if(m)return {tipo:'outfit',outfit:m[1]};m=/^addon-([12])-(.+?)(?:-(male|female))?$/.exec(item||'');return m?{tipo:'addon',addon:+m[1],outfit:m[2],sexo:m[3]||null}:null}
+  function ivParse(item){var pc=pacoteDe(item);if(pc)return {tipo:'pacote',outfit:pc.outfit,sexo:pc.sexo,pc:pc};var m=/^outfit-(.+)$/.exec(item||'');if(m)return {tipo:'outfit',outfit:m[1]};m=/^addon-([12])-(.+?)(?:-(male|female))?$/.exec(item||'');return m?{tipo:'addon',addon:+m[1],outfit:m[2],sexo:m[3]||null}:null}
   function ivOutfits(){return Object.keys(meuInventario).filter(function(k){return meuInventario[k]>0&&ivParse(k)}).sort().map(function(k){return Object.assign({item:k,q:meuInventario[k]},ivParse(k))})}
   // já está aplicado na conta? (aí o item fica só guardado)
-  function ivJaTem(x){var g=ofGanhos[x.outfit];if(!g)return false;if(x.tipo==='outfit')return !!g.tem;return x.sexo?!!(ofAddonsDe(x.outfit,x.sexo)&x.addon):!!(ofAddonsDe(x.outfit,'male')&ofAddonsDe(x.outfit,'female')&x.addon)}
-  function ivNomeOutfit(x){return x.tipo==='outfit'?ofAchar(x.outfit).nome:addonTxt(x)}
-  function ivDesenhoOutfit(x){var s=x.sexo||ofMeu.sexo;return {outfit:x.outfit,sexo:s,cores:ofMeu.cores,addons:x.tipo==='addon'?x.addon:0,centrar:true}}
+  function ivJaTem(x){if(x.tipo==='pacote')return x.pc.lista.every(function(o){var g=ofGanhos[o[0]];return !!(g&&g.tem)&&ofAddonsDe(o[0],o[1])===3});var g=ofGanhos[x.outfit];if(!g)return false;if(x.tipo==='outfit')return !!g.tem;return x.sexo?!!(ofAddonsDe(x.outfit,x.sexo)&x.addon):!!(ofAddonsDe(x.outfit,'male')&ofAddonsDe(x.outfit,'female')&x.addon)}
+  function ivNomeOutfit(x){if(x.tipo==='pacote')return x.pc.nome;return x.tipo==='outfit'?ofAchar(x.outfit).nome:addonTxt(x)}
+  function ivDesenhoOutfit(x){if(x.tipo==='pacote')return {outfit:x.outfit,sexo:x.sexo||ofMeu.sexo,cores:ofMeu.cores,addons:3,centrar:true};var s=x.sexo||ofMeu.sexo;return {outfit:x.outfit,sexo:s,cores:ofMeu.cores,addons:x.tipo==='addon'?x.addon:0,centrar:true}}
   // dá pra abrir o baú agora? devolve {ok, falta}
   function ivPodeAbrir(id){
     if(/^(comum|incomum|raro|epico|lendario|mitico|haha|twitch)$/.test(id))return {ok:false,breve:true,falta:'Esse baú ainda não abre. Em breve!'};
@@ -47,7 +48,7 @@
     [].forEach.call(ivJanela.querySelectorAll('[data-iv-aba]'),function(x){var on=x.dataset.ivAba===ivAba;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')});
     var lista=ivAba==='baus'?nb:ivAba==='chaves'?nc:ivAba==='boosts'?nbo:no,box=$('iv-lista');
     if(!lista.length){
-      box.innerHTML='<p class="iv-vazio">'+(ivAba==='baus'?'Você ainda não tem baús. Eles vêm nas recompensas diárias, na Loja e nos drops do chat da Twitch.':ivAba==='chaves'?'Você ainda não tem chaves. Elas vêm nas recompensas diárias, na Loja e nos drops do chat da Twitch.':ivAba==='boosts'?'Nenhuma boost guardada. O Boost de EXP cai nos drops do chat da Twitch durante a live: quando o seu nome aparecer, digite !resgatar.':'Nenhum outfit ou addon guardado. Eles saem nos baús (Baú Diário, Baú da Twitch e baús da Loja) e os addons do Jester nos drops do chat da Twitch, e vêm pra cá.')+'</p>';
+      box.innerHTML='<p class="iv-vazio">'+(ivAba==='baus'?'Você ainda não tem baús. Eles vêm nas recompensas diárias, na Loja e nos drops do chat da Twitch.':ivAba==='chaves'?'Você ainda não tem chaves. Elas vêm nas recompensas diárias, na Loja e nos drops do chat da Twitch.':ivAba==='boosts'?'Nenhuma boost guardada. Elas saem nos Baús Diário, Semanal e Mensal e nos drops do chat da Twitch (quando o seu nome aparecer, digite !resgatar).':'Nenhum outfit ou addon guardado. Eles saem nos baús (Diário, Semanal, Mensal e baús da Loja) e os addons do Jester nos drops do chat da Twitch, e vêm pra cá.')+'</p>';
       ivDetalhe(null);return;
     }
     if(!lista.some(function(x){return x.item===ivSel[ivAba]}))ivSel[ivAba]=lista[0].item;
@@ -69,7 +70,7 @@
       palco.innerHTML='<canvas id="iv-tela" width="128" height="128" aria-label="Como fica"></canvas>';
       ofDesenhar($('iv-tela'),ivDesenhoOutfit(x));
       $('iv-nome').textContent=ivNomeOutfit(x);
-      $('iv-info').innerHTML=(x.tipo==='outfit'?'Outfit (male e female)':'Addon'+(x.sexo?' (só '+(x.sexo==='female'?'Female':'Male')+')':'')+(ofAchar(x.outfit).g==='livre'?'':': libera o outfit junto'))+'<br>Você tem <b>'+fmt(x.q)+'</b>'+'<br><small>'+(ja?'Você já tem isso na conta: fica guardado aqui':'Ainda não está na sua conta')+'</small>';
+      $('iv-info').innerHTML=(x.tipo==='pacote'?x.pc.desc:x.tipo==='outfit'?'Outfit (male e female)':'Addon'+(x.sexo?' (só '+(x.sexo==='female'?'Female':'Male')+')':'')+(ofAchar(x.outfit).g==='livre'?'':': libera o outfit junto'))+'<br>Você tem <b>'+fmt(x.q)+'</b>'+'<br><small>'+(ja?'Você já tem isso na conta: fica guardado aqui':'Ainda não está na sua conta')+'</small>';
       if(ja)acoes.appendChild(ivBotao('Já está na sua conta','btn-verde iv-em-uso',null,true));
       else acoes.appendChild(ivBotao('Aplicar na conta','btn-roxo',function(){ivAplicar(x,this)}));
       var fut=document.createElement('div');fut.className='iv-futuro';
@@ -78,12 +79,12 @@
       return;
     }
     if(ivAba==='boosts'){
-      var bi=IV_BOOSTS[x.item],resta=bstTem(bi.boost);
+      var bi=IV_BOOSTS[x.item],resta=bstTem(bi.boost),ht=bi.horas+(bi.horas>1?' horas':' hora');
       palco.innerHTML='<span class="iv-ico iv-ico-g">'+ivBoostIco(x.item)+'</span>';
       $('iv-nome').textContent=bi.nome;
-      $('iv-info').innerHTML='<b>+100% de EXP</b> (EXP em dobro) por <b>1 hora</b> de live assistida<br>Você tem <b>'+fmt(x.q)+'</b>'+(resta>0?'<br><small>Ligado agora: faltam '+horasMin(resta)+' de live assistida</small>':'');
-      acoes.appendChild(ivBotao(resta>0?'Ativar mais 1 hora':'Ativar','btn-roxo',function(){ivAtivarBoost(x,this)}));
-      $('iv-dica').textContent='O tempo só conta enquanto você assiste a live. Ativar outro soma mais 1 hora.';
+      $('iv-info').innerHTML='<b>+'+bi.pct+'% de '+(bi.tipo==='exp'?'EXP':'Cash')+'</b> por <b>'+ht+'</b> de live assistida<br>Você tem <b>'+fmt(x.q)+'</b>'+(resta>0?'<br><small>Ligado agora: faltam '+horasMin(resta)+' de live assistida</small>':'');
+      acoes.appendChild(ivBotao(resta>0?'Ativar mais '+ht:'Ativar','btn-roxo',function(){ivAtivarBoost(x,this)}));
+      $('iv-dica').textContent='O tempo só conta enquanto você assiste a live. Se já tiver uma igual ligada, o tempo soma.';
       return;
     }
     palco.innerHTML='<span class="iv-ico iv-ico-g">'+itemIcoHtml(x.item)+'</span>';
@@ -105,9 +106,10 @@
       if(r.error){var m=r.error.message||'';$('iv-erro').textContent=/aplicar_item|function|schema/i.test(m)?'Aplicar outfits ainda está sendo preparado. Tente mais tarde.':'Não deu pra aplicar agora. Tente de novo.';return}
       var d=r.data||{};if(!d.ok){$('iv-erro').textContent=d.erro||'Não deu pra aplicar agora. Tente de novo.';return}
       meuInventario[x.item]=Number(d.item_tem)||0;
+      if(x.tipo==='pacote')x.pc.lista.forEach(function(o){var gg=ofGanhos[o[0]]=ofGanhos[o[0]]||{outfit:o[0],tem:false,addons:0};gg.tem=true;gg.addons|=x.pc.sexo?(o[1]==='male'?12:48):3});
       var g=ofGanhos[x.outfit]=ofGanhos[x.outfit]||{outfit:x.outfit,tem:false,addons:0};g.tem=true;if(x.tipo==='addon')g.addons|=x.sexo==='male'?x.addon<<2:x.sexo==='female'?x.addon<<4:x.addon;
       ofMostrarMeu();ivDesenhar();carregarMeusOutfits();
-      $('iv-ok-txt').textContent='Pronto! '+ivNomeOutfit(x)+' já está liberado no Set outfit.';$('iv-ok').hidden=false;$('iv-usar').hidden=false;
+      $('iv-ok-txt').textContent='Pronto! '+ivNomeOutfit(x)+' já está liberado no Set outfit.';$('iv-ok').hidden=false;$('iv-usar').hidden=!ofAchar(x.outfit).m||ofAchar(x.outfit).id!==x.outfit;
       $('iv-usar').onclick=function(){$('iv-ok').hidden=true;ivUsar(x.outfit,this)};
     }).catch(function(){$('iv-erro').textContent='Não deu pra aplicar agora. Tente de novo.'}).finally(function(){ivOcupado=false;bt.disabled=false});
   }
@@ -118,7 +120,7 @@
       var d=r.data||{};if(!d.ok){$('iv-erro').textContent=d.erro||'Não deu pra ativar agora. Tente de novo.';return}
       meuInventario[x.item]=Number(d.item_tem)||0;meusBoosts[bstSlot(IV_BOOSTS[x.item].boost)]=Number(d.minutos_restantes)||60;
       desenharBoosts();ivDesenhar();carregarMeusBoosts();
-      $('iv-ok-txt').textContent='Pronto! Boost de EXP ligado: faltam '+horasMin(Number(d.minutos_restantes)||60)+' de live assistida com EXP em dobro.';$('iv-ok').hidden=false;$('iv-usar').hidden=true;
+      var bx=IV_BOOSTS[x.item];$('iv-ok-txt').textContent='Pronto! Boost de +'+bx.pct+'% de '+(bx.tipo==='exp'?'EXP':'Cash')+' ligado: faltam '+horasMin(Number(d.minutos_restantes)||60)+' de live assistida.';$('iv-ok').hidden=false;$('iv-usar').hidden=true;
     }).catch(function(){$('iv-erro').textContent='Não deu pra ativar agora. Tente de novo.'}).finally(function(){ivOcupado=false;bt.disabled=false});
   }
   function ivUsar(o,bt){
