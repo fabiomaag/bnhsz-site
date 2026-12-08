@@ -1,7 +1,7 @@
   /* ===== Perfil público (08/12): janela no estilo do Inventário que qualquer um abre =====
      Abre pela busca "Perfis" do menu lateral, clicando no nome no Rankings / Top 5, ou "Ver meu perfil público" na Minha conta.
      Dados: perfil_publico(login) e buscar_perfis(texto) em supabase/perfil-publico.sql (só o que é público; saldo some se a pessoa esconder). */
-  var ppJanela=$('pp-janela'),ppDados=null,ppAba='resumo',ppPedido=0,ppMeuLogin=null,ppExt={tipo:'moedas',pag:0,total:0,n:0},PP_EXT_POR=15;
+  var ppJanela=$('pp-janela'),ppDados=null,ppAba='resumo',ppPedido=0,ppMeuLogin=null,ppSaldoVer=false,ppExt={tipo:'moedas',pag:0,total:0,n:0},PP_EXT_POR=15;
   var PP_RK=[['nivel','Nível da conta'],['horas','Horas assistidas'],['points','Points dropados']];
   function ppEsc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function ppFotoUrl(f){return f&&/^https:\/\//.test(f)?f:''}
@@ -16,9 +16,15 @@
       return {outfit:x.outfit,tem:!!x.tem||ofAchar(x.outfit).g==='livre',addons:a,sexo:s};
     });
   }
+  // boosts ligadas (boosts_ativos: ids ativo-exp-50, ativo-cash-100...): ícone igual ao do Inventário, com o tempo que falta
+  function ppBoostsHtml(l){
+    var h='';(l||[]).forEach(function(b){var m=/(exp|cash)-(\d+)/.exec(b.boost||'');if(!m)return;var pct=+m[2],t=m[1]==='exp'?'EXP':'Cash',txt='+'+pct+'% de '+t+': faltam '+horasMin(Number(b.minutos)||0)+' de live';
+      h+='<span class="pp-boost" title="'+txt+'" aria-label="'+txt+'"><span class="bs-ico" style="background-image:var(--boost-'+m[1]+'-'+(pct>=100?'dourada':'azul')+')" aria-hidden="true"></span><em>+'+pct+'%</em></span>'});
+    return h?'<div class="pp-boosts" aria-label="Boosts ligadas">'+h+'</div>':'';
+  }
   function ppAbrir(login){
     if(!login)return;
-    ppAba='resumo';ppDados=null;ppExt.tipo='moedas';ppExt.pag=0;var n=++ppPedido;
+    ppAba='resumo';ppDados=null;ppSaldoVer=false;ppExt.tipo='moedas';ppExt.pag=0;var n=++ppPedido;
     if(!ppJanela.open){if(ppJanela.showModal)ppJanela.showModal();else ppJanela.setAttribute('open','')}
     $('pp-cab').innerHTML='<p class="pp-carregando">Carregando o perfil...</p>';$('pp-corpo').hidden=true;$('pp-erro').textContent='';
     sb.rpc('perfil_publico',{p_login:login}).then(function(r){
@@ -34,7 +40,7 @@
     var of=ppOutfit(d.outfit)||Object.assign({},OF_PADRAO),aura=d.outfit&&auraDe(d.outfit.aura)?d.outfit.aura:null,url=ppFotoUrl(d.foto);
     var foto=url?'<img src="'+ppEsc(url)+'" alt="" referrerpolicy="no-referrer">':'<span aria-hidden="true">'+ppEsc((d.nome||'?').charAt(0).toUpperCase())+'</span>';
     $('pp-cab').innerHTML='<div class="pp-foto'+auraCls(aura)+'">'+foto+'</div><div class="pp-quem"><h3 id="pp-tit">'+ppEsc(d.nome)+'</h3><p>'+(d.login?'twitch.tv/'+ppEsc(d.login):'')+(d.desde?' · no site desde '+ppEsc(ppDesde(d.desde)):'')+'</p></div>'+
-      (d.eu?'<span class="pp-voce">Você</span>':'')+'<div class="pp-lv"><small>Level</small><b>'+fmt(d.level)+'</b></div>';
+      (d.eu?'<span class="pp-voce">Você</span>':'')+ppBoostsHtml(d.boosts)+'<div class="pp-lv"><small>Level</small><b>'+fmt(d.level)+'</b></div>';
     // lado esquerdo: outfit atual com a aura + horas de live
     $('pp-palco').innerHTML='<span class="of-palco au-palco'+auraCls(aura)+'"><canvas id="pp-tela" width="128" height="128" role="img" aria-label="Outfit de '+ppEsc(d.nome)+'"></canvas></span>';
     ofDesenhar($('pp-tela'),Object.assign({centrar:true},of));
@@ -54,8 +60,11 @@
         h+='<button type="button" class="pp-rk'+(x&&x.posicao<=3?' pp-top p'+x.posicao:'')+'" data-pp-rk="'+k[0]+'"><small>'+k[1]+'</small>'+(x?'<b>#'+fmt(x.posicao)+'</b><span>de '+fmt(x.total)+(x.total===1?' pessoa':' pessoas')+'</span><em>'+(k[0]==='nivel'?fmt(x.valor)+' EXP':k[0]==='horas'?rkHoras(x.valor):fmt(x.valor)+' Points')+'</em>':'<b class="pp-fora">—</b><span>Ainda não entrou</span>')+'</button>'});
         h+='</div>'}
       h+='<h4 class="pp-h4">Saldo</h4>';
-      if(d.saldo&&d.saldo_escondido)h+='<p class="pp-adm-nota">Essa pessoa escondeu o saldo: só você (admin) está vendo.</p>';
-      if(d.saldo){var s=d.saldo;h+='<div class="pp-saldos"><div class="pp-saldo"><span class="rc pc" aria-hidden="true"></span><small>Points</small><b>'+fmt(s.points)+'</b></div><div class="pp-saldo rubini"><span class="rc" aria-hidden="true"></span><small>Rubini Coins</small><b>'+fmt(s.rubini_coins)+'</b></div><div class="pp-saldo gold"><span class="rc gc" aria-hidden="true"></span><small>Cash</small><b>'+fmt(s.gold_coins)+'</b></div></div>'}
+      // admin: saldo escondido pela pessoa abre oculto, com botão Mostrar/Ocultar (só o admin recebe o saldo nesse caso)
+      var adm=d.saldo&&d.saldo_escondido;
+      if(adm)h=h.replace(/<h4 class="pp-h4">Saldo<\/h4>$/,'<h4 class="pp-h4 pp-h4-bt">Saldo <button type="button" class="pp-ver-saldo" id="pp-ver-saldo">'+(ppSaldoVer?'Ocultar':'Mostrar')+'</button><span class="pp-so-adm">Só admin</span></h4>');
+      if(adm&&!ppSaldoVer)h+='<p class="pp-escondido"><span class="pp-cadeado" aria-hidden="true"></span>Essa pessoa escondeu o saldo. Clique em Mostrar pra ver (só você, admin).</p>';
+      else if(d.saldo){var s=d.saldo;h+='<div class="pp-saldos"><div class="pp-saldo"><span class="rc pc" aria-hidden="true"></span><small>Points</small><b>'+fmt(s.points)+'</b></div><div class="pp-saldo rubini"><span class="rc" aria-hidden="true"></span><small>Rubini Coins</small><b>'+fmt(s.rubini_coins)+'</b></div><div class="pp-saldo gold"><span class="rc gc" aria-hidden="true"></span><small>Cash</small><b>'+fmt(s.gold_coins)+'</b></div></div>'}
       else h+='<p class="pp-escondido"><span class="pp-cadeado" aria-hidden="true"></span>'+(d.eu?'Você escondeu o seu saldo. Pra mostrar, desmarque a caixinha na Minha conta.':'Essa pessoa escondeu o saldo.')+'</p>';
     }else if(ppAba==='outfits'){
       if(!outs.length)h='<p class="iv-vazio">'+(d.eu?'Você':'Essa pessoa')+' ainda não conquistou outfits nem addons. Eles saem nos baús e nos drops do chat da Twitch. Os outfits básicos, que todo mundo tem, não aparecem aqui.</p>';
@@ -94,6 +103,7 @@
     var t=e.target.closest('[data-pp-aba]');if(t){ppAba=t.dataset.ppAba;ppExt.pag=0;ppDesenhar();return}
     var x=e.target.closest('[data-pp-ext]');if(x){ppExt.tipo=x.dataset.ppExt;ppExt.pag=0;ppDesenhar();return}
     var pg=e.target.closest('[data-pp-pag]');if(pg){ppExt.pag=Math.max(0,ppExt.pag+(+pg.dataset.ppPag));ppCarregarExtrato();return}
+    if(e.target.closest('#pp-ver-saldo')){ppSaldoVer=!ppSaldoVer;ppDesenhar();return}
     var r=e.target.closest('[data-pp-rk]');if(r){ppFechar();location.hash='#rankings';var b=document.querySelector('[data-rk="'+r.dataset.ppRk+'"]');if(b)b.click()}
   });
   $('pp-fechar').addEventListener('click',ppFechar);

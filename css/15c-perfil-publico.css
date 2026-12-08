@@ -133,3 +133,12 @@
 .mc-coment small{display:block;text-align:right;color:var(--texto-suave);font-size:11.5px;margin-top:4px}
 .mc-pp .mc-coment-linha .btn{padding:10px 18px}
 @media (max-width:560px){.mc-coment-linha{flex-direction:column}}
+/* boosts ligadas, ao lado do level */
+.pp-boosts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:220px}
+.pp-boost{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 6px 4px;border:1px solid var(--roxo-sombra);background:var(--fundo-elevado);cursor:help}
+.pp-boost .bs-ico{display:block;width:30px;height:30px;background:center/contain no-repeat;image-rendering:pixelated}
+.pp-boost em{font:800 10px var(--f-texto);font-style:normal;color:#fff}
+/* admin: botão Mostrar/Ocultar do saldo escondido */
+.pp-h4-bt{display:flex;align-items:center;gap:10px}
+.pp-ver-saldo{padding:5px 12px;background:var(--roxo);border:0;color:#fff;font:800 10.5px var(--f-texto);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.pp-ver-saldo:hover{background:var(--magenta)}

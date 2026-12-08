@@ -9,12 +9,14 @@
 --    foto, outfit atual com a aura, outfits e addons conquistados, auras, horas de live assistidas,
 --    level, posição em cada ranking e o saldo (Points, Rubini Coins e Cash).
 --  * O saldo pode ser escondido: caixinha "Esconder meu saldo" na Minha conta (coluna perfis.esconder_saldo).
+--  * Ao lado do level aparecem os ícones das boosts que a pessoa tem ligadas.
 --  * Comentário do perfil: a pessoa escreve na Minha conta (até 150 letras) e ele aparece no perfil público.
 --  * Busca de perfis pelo nome (menu lateral) e o ranking passa a mandar o login de cada um
 --    (pra abrir o perfil clicando no nome).
 --  * Nunca mostra e-mail, extrato, inventário ou qualquer outra coisa da conta.
 --  * Só para o admin (o BNH): o saldo aparece sempre (mesmo escondido) e o perfil ganha a aba Extrato
 --    (o site lê o extrato direto, porque o admin já pode ver o extrato de todo mundo).
+--    Saldo escondido abre oculto para o admin, com botão Mostrar/Ocultar.
 -- =====================================================================
 
 -- 1) Caixinha "Esconder meu saldo" (começa desmarcada: saldo aparece)
@@ -120,6 +122,7 @@ declare
   v_min bigint;
   v_outfits jsonb;
   v_auras jsonb;
+  v_boosts jsonb;
   v_admin boolean := coalesce(public.sou_admin(), false);
 begin
   p_login := lower(trim(coalesce(p_login, '')));
@@ -141,8 +144,15 @@ begin
     from public.perfil_auras pa join public.auras au on au.id = pa.aura
    where pa.perfil_id = p.id;
 
+  -- boosts ligadas agora (aparecem ao lado do level)
+  select coalesce(jsonb_agg(jsonb_build_object('boost', ba.boost_id, 'minutos', ba.minutos_restantes) order by ba.boost_id), '[]'::jsonb)
+    into v_boosts
+    from public.boosts_ativos ba
+   where ba.perfil_id = p.id and ba.minutos_restantes > 0;
+
   return jsonb_build_object(
     'ok', true,
+    'boosts', v_boosts,
     'login', p.twitch_login,
     'nome', coalesce(nullif(p.nome, ''), p.twitch_login, 'Sem nome'),
     'foto', p.foto_url,
