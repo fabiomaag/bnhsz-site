@@ -92,7 +92,6 @@
         return '<div class="gh-preset" data-preset="'+h.id+'-'+v[0]+'-'+t[0]+'"><h4 class="gh-preset-tit">'+t[1]+'</h4>'+janela(pv[t[0]])+'</div>';
       }).join('')+'</div>';
     }).join('');
-    var imb=h.imb.map(function(k){return '<li><b>'+IMB[k][0]+'</b><span>'+IMB[k][1]+'</span></li>'}).join('');
     var batem=h.batem.map(function(e){return '<span class="gh-chip bate">'+esc(e[0])+(e[1]?' <b>'+esc(e[1])+'</b>':'')+'</span>'}).join('');
     function chips(a,c){return a.map(function(e){return '<span class="gh-chip '+c+'">'+esc(e[0])+' <b>'+e[1]+'%</b></span>'}).join('')}
     var mon=h.monstros.map(function(m,i){return '<li'+(i?'':' class="gh-principal"')+'>'+(i?'':'<img src="mapa/'+h.gif+'.gif" alt="" loading="lazy">')+'<b>'+esc(m[0])+'</b><span class="gh-life">'+fmt(m[1])+' <small>de Life</small></span></li>'}).join('');
@@ -100,9 +99,8 @@
       '<nav class="gh-nav"><a class="voltar" href="#pvp-presets">Voltar para Presets</a></nav>'+
       '<div class="gh-topo"><img class="gh-topo-gif" src="mapa/'+h.gif+'.gif" alt="'+esc(h.monstro)+'" loading="lazy"><div class="cabeca"><span class="script">Guia PvP</span><h2 class="titulo" id="gh-tit-'+h.id+'">'+esc(h.nome)+'</h2><p class="gh-subtit">'+esc(h.sub?h.sub+' · '+h.grupo:h.grupo)+'</p></div></div>'+
       '<div class="gh-seletor"><span class="gh-rot">Escolha a sua vocação</span><div class="gh-vocs" role="tablist">'+tabs+'</div></div>'+
-      '<div class="gh-sec"><h3 class="gh-h3">Presets</h3>'+presets+'<div class="gh-card gh-imb"><h4>Imbuements para focar</h4><ul>'+imb+'</ul></div></div>'+
+      '<div class="gh-sec"><h3 class="gh-h3">Presets</h3>'+presets+'</div>'+
       '<div class="gh-sec"><h3 class="gh-h3">Eles batem:</h3><div class="gh-card"><div class="gh-chips">'+batem+'</div><p class="gh-obs">'+esc(h.batemObs)+'</p></div></div>'+
-      '<div class="gh-sec"><h3 class="gh-h3">Eles apanham para:</h3><div class="gh-elems"><div><h4>Toma mais dano de</h4><div class="gh-chips">'+chips(h.fraco,'fraco')+'</div></div><div><h4>Resiste a</h4><div class="gh-chips">'+chips(h.forte,'forte')+'</div></div></div><p class="gh-obs">100% = dano normal. Acima de 100% o bicho toma mais dano; abaixo, toma menos.</p></div>'+
       '<div class="gh-sec"><h3 class="gh-h3">Monstros</h3><ul class="gh-mons">'+mon+'</ul></div>'+
       '</div></section>';
   }
