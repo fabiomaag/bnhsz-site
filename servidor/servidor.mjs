@@ -9,10 +9,11 @@
 //    está no chat da live (mesmo calado) e soma os ganhos de quem tem conta no site
 //  - ainda aceita o aviso da extensão antiga (quem já tem instalada); as duas formas
 //    usam a mesma trava, então ninguém ganha em dobro
-//  - DROPS NO CHAT: durante a live, 7 drops por hora (3 baús, 3 chaves, 1 Boost de EXP;
-//    raramente um baú/chave vira um addon do Jester, que só sai aqui)
-//    sorteados entre quem está no chat e tem conta no site. O aviso sai no chat pela conta
-//    do BNH; quem digitar !resgatar em 60 s recebe o item no Inventário (supabase/drops-twitch.sql)
+//  - DROPS NO CHAT (08/12): durante a live, 6 drops por hora em horários aleatórios
+//    (baús e chaves Madeira..Diamante, baús e chaves de raridade Comum..Mítico, addons do Jester).
+//    3 são sorteados entre quem está no chat e tem conta no site (60 s pra digitar !resgatar);
+//    3 são anunciados 30 s antes e o primeiro !resgatar depois que cai leva.
+//    Os avisos saem no chat pela conta do BNH; o item cai no Inventário (supabase/drops-twitch.sql)
 //
 // Variáveis (ficam nos "Secrets" da Fly, nunca no código):
 //  SUPABASE_SECRET       chave secreta do Supabase (sb_secret_...)
@@ -250,42 +251,52 @@ export async function farmarPeloChat(lerLista = listaDoChat) {
 }
 
 // ---------- DROPS no chat da Twitch ----------
-// Chances de cada baú/chave (somam 100): os comuns caem mais, diamante é raro.
+// 08/12: tabela nova. Cada drop sorteia um TIPO abaixo (somam 100%) e depois, meio a meio,
+// se cai o baú ou a chave daquele tipo (no Jester: Addon 1 ou Addon 2).
+// Ex.: Madeira 15% = Baú de Madeira 7,5% + Chave de Madeira 7,5%.
 export const CHANCES_DROP = [
-  ['madeira', 'Madeira', 30], ['pedra', 'Pedra', 22], ['bronze', 'Bronze', 16], ['ferro', 'Ferro', 12],
-  ['prata', 'Prata', 9], ['ouro', 'Ouro', 6], ['platina', 'Platina', 3.5], ['diamante', 'Diamante', 1.5],
+  ['madeira', 'Madeira', 15], ['pedra', 'Pedra', 12.5], ['bronze', 'Bronze', 11], ['ferro', 'Ferro', 10],
+  ['prata', 'Prata', 8.5], ['ouro', 'Ouro', 7.5], ['platina', 'Platina', 5], ['diamante', 'Diamante', 2.5],
+  ['comum', 'Comum', 6, 'r'], ['incomum', 'Incomum', 4.5, 'r'], ['raro', 'Raro', 3.5, 'r'], ['epico', 'Épico', 2.5, 'r'],
+  ['lendario', 'Lendário', 1, 'r'], ['mitico', 'Mítico', 0.5, 'r'],
+  ['jester', 'Jester', 10, 'jester'],
 ];
-const DROP_SEGUNDOS = 60;
-const DROPS_POR_HORA = ['bau', 'bau', 'bau', 'chave', 'chave', 'chave', 'boost'];
-const drops = { plano: null, pendentes: new Map(), ganhouEm: new Map(), feitos: 0, resgatados: 0, ultimo: null, erro: '' };
+const DROP_SEGUNDOS = 60;        // drop sorteado: a pessoa tem 60 s pra digitar !resgatar
+const CORRIDA_AVISO_SEG = 30;    // drop "primeiro que digitar": aviso 30 s antes
+const CORRIDA_ABERTA_SEG = 60;   // depois que cai, fica 60 s esperando alguém digitar !resgatar
+// 6 drops por hora em horários aleatórios: 3 sorteados (como antes) e 3 "o primeiro que digitar leva"
+const DROPS_POR_HORA = ['sorteio', 'sorteio', 'sorteio', 'corrida', 'corrida', 'corrida'];
+const drops = { plano: null, pendentes: new Map(), ganhouEm: new Map(), corrida: null, feitos: 0, resgatados: 0, ultimo: null, erro: '' };
 export const _drops = drops;
 export const _live = live;
-const dropsDeps = { rest: (...a) => rest(...a), enviar: (m) => enviarChat(m), autorizou: () => { const a = lerAutorizacao(); return !!(a && (a.escopos || []).includes('user:write:chat')); } };
+const dropsDeps = {
+  rest: (...a) => rest(...a), enviar: (m) => enviarChat(m),
+  autorizou: () => { const a = lerAutorizacao(); return !!(a && (a.escopos || []).includes('user:write:chat')); },
+  agendar: (f, ms) => setTimeout(f, ms), agora: () => Date.now(),
+};
 export function _trocarDepsDrops(d) { Object.assign(dropsDeps, d); }
 
-// Addons do Jester (07/12): só saem nos drops, e bem raro. Em cada drop de baú ou chave há
-// CHANCE_JESTER % de virar um addon do Jester (metade Addon 1, metade Addon 2).
-// Com 6 drops de baú/chave por hora, dá mais ou menos 1 addon do Jester a cada 33 horas de live.
-export const CHANCE_JESTER = 0.5;
-export function sortearItem(tipo, rnd = Math.random) {
-  if (tipo === 'boost') return { item: 'boost-exp', nome: 'Boost de EXP (1 hora)', artigo: 'um' };
-  if (rnd() * 100 < CHANCE_JESTER) {
-    const n = rnd() < 0.5 ? 1 : 2;
-    return { item: 'addon-' + n + '-jester', nome: 'Addon ' + n + ' Jester', artigo: 'um' };
-  }
+export function sortearItem(rnd = Math.random) {
   let r = rnd() * 100;
   let b = CHANCES_DROP[0];
   for (const x of CHANCES_DROP) { if (r < x[2]) { b = x; break; } r -= x[2]; }
-  return tipo === 'chave'
-    ? { item: 'chave-' + b[0], nome: 'Chave de ' + b[1], artigo: 'uma' }
-    : { item: 'bau-' + b[0], nome: 'Baú de ' + b[1], artigo: 'um' };
+  const chave = rnd() < 0.5;
+  if (b[3] === 'jester') { const n = chave ? 2 : 1; return { item: 'addon-' + n + '-jester', nome: 'Addon ' + n + ' Jester', artigo: 'um' }; }
+  if (b[3] === 'r') return chave ? { item: 'chave-' + b[0], nome: 'Chave do Baú ' + b[1], artigo: 'uma' } : { item: 'bau-' + b[0], nome: 'Baú ' + b[1], artigo: 'um' };
+  return chave ? { item: 'chave-' + b[0], nome: 'Chave de ' + b[1], artigo: 'uma' } : { item: 'bau-' + b[0], nome: 'Baú de ' + b[1], artigo: 'um' };
 }
-// plano da hora: os 7 drops embaralhados, um em cada pedaço de ~8,5 min da hora
+// plano da hora: 6 horários aleatórios (com pelo menos 4 min entre um e outro), tipos embaralhados
 export function planoDaHora(inicio, rnd = Math.random) {
   const tipos = DROPS_POR_HORA.slice();
   for (let i = tipos.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [tipos[i], tipos[j]] = [tipos[j], tipos[i]]; }
-  const pedaco = 3600000 / tipos.length;
-  return { inicio, fim: inicio + 3600000, itens: tipos.map((tipo, i) => ({ tipo, em: Math.round(inicio + i * pedaco + 60000 + rnd() * (pedaco - 150000)), feito: false })) };
+  const MIN = 60000, GAP = 4 * 60000, ULT = 57 * 60000;
+  let tempos = null;
+  for (let t = 0; t < 300 && !tempos; t++) {
+    const x = tipos.map(() => MIN + rnd() * (ULT - MIN)).sort((a, b) => a - b);
+    if (x.every((v, i) => i === 0 || v - x[i - 1] >= GAP)) tempos = x;
+  }
+  if (!tempos) tempos = tipos.map((_, i) => MIN + i * (ULT - MIN) / (tipos.length - 1));
+  return { inicio, fim: inicio + 3600000, itens: tipos.map((tipo, i) => ({ tipo, em: Math.round(inicio + tempos[i]), feito: false })) };
 }
 async function enviarChat(mensagem) {
   const a = await chaveBnh();
@@ -312,42 +323,100 @@ async function candidatosDrop() {
   const a = lerAutorizacao();
   return contas.filter((c) => c.twitch_login && c.twitch_login.toLowerCase() !== CANAL && (!a || c.twitch_id !== a.user_id) && !drops.pendentes.has(c.twitch_id));
 }
-async function fazerDrop(tipo) {
+function avisoInventario(quem, it) {
+  return quem + ', ' + (it.artigo === 'uma' ? 'a ' : 'o ') + '"' + it.nome + '" foi para o seu Inventário em bnhsz.com.br!';
+}
+// drop sorteado: escolhe alguém do chat (com conta no site) e espera o !resgatar dele
+async function fazerSorteio() {
   const lista = await candidatosDrop();
   if (!lista.length) return false;
   // quem já ganhou na última hora só entra se não tiver mais ninguém
-  const novos = lista.filter((c) => Date.now() - (drops.ganhouEm.get(c.twitch_id) || 0) > 3600000);
+  const novos = lista.filter((c) => dropsDeps.agora() - (drops.ganhouEm.get(c.twitch_id) || 0) > 3600000);
   const pool = novos.length ? novos : lista;
   const c = pool[Math.floor(Math.random() * pool.length)];
-  const it = sortearItem(tipo);
+  const it = sortearItem();
   const id = await dropsDeps.rest('rpc/criar_drop', { method: 'POST', body: JSON.stringify({ p_perfil: c.id, p_item: it.item, p_live_id: live.id, p_login: c.twitch_login, p_segundos: DROP_SEGUNDOS }) });
-  const p = { id, item: it.item, nome: it.nome, login: c.twitch_login, expira: Date.now() + DROP_SEGUNDOS * 1000 };
+  const p = { id, item: it.item, nome: it.nome, artigo: it.artigo, login: c.twitch_login, expira: dropsDeps.agora() + DROP_SEGUNDOS * 1000 };
   drops.pendentes.set(c.twitch_id, p);
-  drops.ganhouEm.set(c.twitch_id, Date.now());
+  drops.ganhouEm.set(c.twitch_id, dropsDeps.agora());
   try {
     await dropsDeps.enviar('@' + c.twitch_login + ', você acabou de dropar ' + it.artigo + ' "' + it.nome + '", você tem ' + DROP_SEGUNDOS + ' segundos para resgatar. Digite !resgatar');
   } catch (e) { drops.pendentes.delete(c.twitch_id); throw e; }
-  drops.feitos++; drops.ultimo = { item: it.item, login: c.twitch_login, em: Date.now() };
+  drops.feitos++; drops.ultimo = { item: it.item, login: c.twitch_login, em: dropsDeps.agora() };
   log('DROP:', it.item, 'para', c.twitch_login);
   return true;
 }
+// drop "o primeiro que digitar leva": avisa 30 s antes; quando cai, o primeiro !resgatar (de quem tem conta) ganha
+async function fazerCorrida() {
+  const it = sortearItem();
+  const agora = dropsDeps.agora();
+  const c = { ...it, abre: agora + CORRIDA_AVISO_SEG * 1000, fecha: agora + (CORRIDA_AVISO_SEG + CORRIDA_ABERTA_SEG) * 1000, aberta: false, fila: [], vistos: new Set(), acabou: false, rodando: false };
+  await dropsDeps.enviar('Atenção, chat! Em ' + CORRIDA_AVISO_SEG + ' segundos vai dropar ' + it.artigo + ' "' + it.nome + '". Quem digitar !resgatar primeiro depois que cair leva!');
+  drops.corrida = c;
+  drops.feitos++;
+  log('DROP corrida anunciado:', it.item);
+  dropsDeps.agendar(() => abrirCorrida(c).catch((e) => log('erro ao abrir drop:', e.message)), CORRIDA_AVISO_SEG * 1000);
+  return true;
+}
+async function abrirCorrida(c) {
+  if (drops.corrida !== c || c.aberta) return;
+  c.aberta = true;
+  c.abre = dropsDeps.agora(); c.fecha = c.abre + CORRIDA_ABERTA_SEG * 1000;
+  await dropsDeps.enviar('DROPOU! ' + (it2(c)) + ' está no chão. Digite !resgatar agora, o primeiro leva!');
+}
+function it2(c) { return (c.artigo === 'uma' ? 'A ' : 'O ') + '"' + c.nome + '"'; }
+async function processarCorrida(c) {
+  if (c.rodando) return;
+  c.rodando = true;
+  try {
+    while (c.fila.length && !c.acabou) {
+      const { twitchId, nome } = c.fila.shift();
+      const a = lerAutorizacao();
+      if (a && twitchId === a.user_id) continue; // o BNH não participa
+      const r = await dropsDeps.rest('perfis?select=id,twitch_id,twitch_login&twitch_id=eq.' + encodeURIComponent(twitchId));
+      const conta = r && r[0];
+      if (!conta || (conta.twitch_login || '').toLowerCase() === CANAL) {
+        if (!conta) await dropsDeps.enviar('@' + nome + ', você precisa entrar em bnhsz.com.br com a sua Twitch para ganhar os drops.').catch(() => {});
+        continue;
+      }
+      c.acabou = true;
+      if (drops.corrida === c) drops.corrida = null;
+      const id = await dropsDeps.rest('rpc/criar_drop', { method: 'POST', body: JSON.stringify({ p_perfil: conta.id, p_item: c.item, p_live_id: live.id || null, p_login: conta.twitch_login, p_segundos: 60 }) });
+      const g = await dropsDeps.rest('rpc/resgatar_drop', { method: 'POST', body: JSON.stringify({ p_id: id }) });
+      if (g && g.ok) {
+        drops.resgatados++;
+        drops.ganhouEm.set(twitchId, dropsDeps.agora());
+        drops.ultimo = { item: c.item, login: conta.twitch_login, em: dropsDeps.agora() };
+        log('DROP corrida ganho:', c.item, 'por', conta.twitch_login);
+        await dropsDeps.enviar('@' + (nome || conta.twitch_login) + ' ganhou o drop! ' + it2(c) + ' foi para o seu Inventário em bnhsz.com.br!').catch((e) => log('erro ao avisar resgate:', e.message));
+      } else log('DROP corrida: resgate recusado', JSON.stringify(g));
+    }
+  } finally { c.rodando = false; }
+}
 export async function resgatarDoChat(twitchId, nome) {
   const p = drops.pendentes.get(twitchId);
-  if (!p) return;
-  drops.pendentes.delete(twitchId);
-  const quem = '@' + (nome || p.login);
-  if (Date.now() > p.expira + 5000) { await dropsDeps.enviar(quem + ', o tempo acabou e o "' + p.nome + '" se foi. Fica pro próximo drop!').catch(() => {}); return; }
-  const r = await dropsDeps.rest('rpc/resgatar_drop', { method: 'POST', body: JSON.stringify({ p_id: p.id }) });
-  if (r && r.ok) {
-    drops.resgatados++;
-    log('DROP resgatado:', p.item, 'por', p.login);
-    await dropsDeps.enviar(quem + ' resgatou "' + p.nome + '"! Já está no seu Inventário em bnhsz.com.br').catch((e) => log('erro ao avisar resgate:', e.message));
-  } else if (r && r.erro === 'expirou') {
-    await dropsDeps.enviar(quem + ', o tempo acabou e o "' + p.nome + '" se foi. Fica pro próximo drop!').catch(() => {});
+  if (p) {
+    drops.pendentes.delete(twitchId);
+    const quem = '@' + (nome || p.login);
+    if (dropsDeps.agora() > p.expira + 5000) { await dropsDeps.enviar(quem + ', o tempo acabou e o "' + p.nome + '" se foi. Fica pro próximo drop!').catch(() => {}); return; }
+    const r = await dropsDeps.rest('rpc/resgatar_drop', { method: 'POST', body: JSON.stringify({ p_id: p.id }) });
+    if (r && r.ok) {
+      drops.resgatados++;
+      log('DROP resgatado:', p.item, 'por', p.login);
+      await dropsDeps.enviar(avisoInventario(quem, p)).catch((e) => log('erro ao avisar resgate:', e.message));
+    } else if (r && r.erro === 'expirou') {
+      await dropsDeps.enviar(quem + ', o tempo acabou e o "' + p.nome + '" se foi. Fica pro próximo drop!').catch(() => {});
+    }
+    return;
   }
+  const c = drops.corrida;
+  if (!c || !c.aberta || c.acabou || c.vistos.has(twitchId) || dropsDeps.agora() > c.fecha + 5000) return; // antes de cair (ou depois de fechar) não vale
+  c.vistos.add(twitchId);
+  c.fila.push({ twitchId, nome });
+  await processarCorrida(c);
 }
 let dropRodando = false;
-export async function cuidarDosDrops(agora = Date.now()) {
+export async function cuidarDosDrops(agora = dropsDeps.agora()) {
   if (dropRodando) return;
   dropRodando = true;
   try {
@@ -358,14 +427,20 @@ export async function cuidarDosDrops(agora = Date.now()) {
       log('DROP perdido:', p.item, 'de', p.login);
       await dropsDeps.enviar('@' + p.login + ', o tempo acabou! Você não resgatou o "' + p.nome + '" e perdeu o drop.').catch((e) => log('erro ao avisar drop perdido:', e.message));
     }
+    const c = drops.corrida;
+    if (c && !c.rodando && !c.fila.length && agora > c.fecha + 3000) {
+      drops.corrida = null; c.acabou = true;
+      log('DROP corrida sem ganhador:', c.item);
+      await dropsDeps.enviar('Ninguém resgatou ' + it2(c).replace(/^./, (x) => x.toLowerCase()) + ' a tempo. Fica pro próximo drop!').catch(() => {});
+    }
     if (!DROPS_LIGADOS || !live.aoVivo || !live.id) { drops.plano = null; return; }
     if (!dropsDeps.autorizou()) { drops.erro = 'o BNH precisa autorizar de novo em /api/twitch/autorizar (permissão de escrever no chat)'; return; }
     if (!drops.plano || agora >= drops.plano.fim) drops.plano = planoDaHora(agora);
-    if (drops.pendentes.size) return; // um drop por vez
+    if (drops.pendentes.size || drops.corrida) return; // um drop por vez
     const prox = drops.plano.itens.find((x) => !x.feito && x.em <= agora);
     if (!prox) return;
     try {
-      if (await fazerDrop(prox.tipo)) { prox.feito = true; drops.erro = ''; }
+      if (await (prox.tipo === 'corrida' ? fazerCorrida() : fazerSorteio())) { prox.feito = true; drops.erro = ''; }
       else if (agora > prox.em + 5 * 60000) prox.feito = true; // ninguém com conta no chat: perde esse drop
     } catch (e) {
       drops.erro = e.message; log('erro no drop:', e.message);
@@ -558,7 +633,7 @@ async function rotear(req, res) {
       bnh_autorizou_subs: !!a, bnh_autorizou_lista_do_chat: !!(a && (a.escopos || []).includes('moderator:read:chatters')),
       lista_do_chat: { ok: leituraChat.ok, ha_seg: leituraChat.em ? Math.round((Date.now() - leituraChat.em) / 1000) : null, no_chat: leituraChat.total, com_conta: leituraChat.comConta, contaram: leituraChat.contaram, erro: leituraChat.erro || undefined },
       chat_conectado: !!ws && ws.readyState === 1, ao_vivo: live.aoVivo,
-      drops: { ligados: DROPS_LIGADOS, bnh_autorizou_escrever_no_chat: !!(a && (a.escopos || []).includes('user:write:chat')), feitos: drops.feitos, resgatados: drops.resgatados, esperando_resgate: drops.pendentes.size,
+      drops: { ligados: DROPS_LIGADOS, bnh_autorizou_escrever_no_chat: !!(a && (a.escopos || []).includes('user:write:chat')), feitos: drops.feitos, resgatados: drops.resgatados, esperando_resgate: drops.pendentes.size, corrida: drops.corrida ? { item: drops.corrida.item, caiu: drops.corrida.aberta } : null,
         faltam_nesta_hora: drops.plano ? drops.plano.itens.filter((x) => !x.feito).length : null, ultimo: drops.ultimo ? { item: drops.ultimo.item, para: drops.ultimo.login, ha_seg: Math.round((Date.now() - drops.ultimo.em) / 1000) } : null, erro: drops.erro || undefined },
       subs_na_lista: subs.size, extensoes_ativas: [...extAtivaEm.values()].filter((t) => Date.now() - t < EXT_JANELA).length, conferido_ha_seg: live.conferidoEm ? Math.round((Date.now() - live.conferidoEm) / 1000) : null,
     });
