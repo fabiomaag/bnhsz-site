@@ -1,0 +1,76 @@
+/* Guias "Presets para correr hunt": 7 botões (mesmo estilo do botão principal) e páginas de cada hunt */
+.gh-intro{color:var(--texto-suave);margin:-6px 0 26px;max-width:620px}
+.gh-grade{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:30px 22px}
+.gh-sub{display:block;margin-top:4px;text-align:center;font:600 12px var(--f-texto);letter-spacing:.06em;text-transform:uppercase;color:var(--texto-suave)}
+.gh-botao .pvp-nome{font-size:22px}
+
+.gh-pagina .wrap{max-width:920px}
+.gh-topo{display:flex;align-items:center;gap:22px;margin-bottom:26px}
+.gh-topo-gif{width:128px;height:128px;flex:none;image-rendering:pixelated;filter:drop-shadow(0 0 18px rgba(135,0,255,.55)) drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+.gh-topo .cabeca{margin:0}
+.gh-subtit{font:700 14px var(--f-texto);letter-spacing:.1em;text-transform:uppercase;color:var(--magenta-brilho);margin-top:2px}
+
+.gh-seletor{padding:12px 0 14px;margin-bottom:22px;border-bottom:1px solid var(--roxo-sombra)}
+.gh-rot{display:block;font:700 11.5px var(--f-texto);letter-spacing:.12em;text-transform:uppercase;color:var(--texto-suave);margin-bottom:8px}
+.gh-vocs{display:flex;flex-wrap:wrap;gap:8px}
+.gh-voc{flex:1 1 0;min-width:96px;padding:10px 12px;background:var(--fundo-elevado);border:2px solid var(--roxo-sombra);color:var(--branco);font:400 18px var(--f-titulo);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s}
+.gh-voc:hover{border-color:var(--roxo-claro)}
+.gh-voc[aria-selected="true"]{background:var(--roxo);border-color:var(--magenta);box-shadow:0 0 18px rgba(135,0,255,.45)}
+
+.gh-sec{margin-top:34px}
+.gh-h3{font:400 28px/1.05 var(--f-titulo);text-transform:uppercase;margin:0 0 14px;padding-left:12px;border-left:4px solid var(--roxo)}
+.gh-card h4,.gh-elems h4{font:400 18px var(--f-titulo);text-transform:uppercase;letter-spacing:.03em;color:var(--magenta-brilho);margin:0 0 10px}
+.gh-card{background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);padding:18px 18px 16px}
+.gh-lista{margin:0;padding:0;list-style:none}
+.gh-lista li{position:relative;padding-left:20px;margin:0 0 9px;color:#e9dff0}
+.gh-lista li:last-child{margin-bottom:0}
+.gh-lista li::before{content:"";position:absolute;left:2px;top:.62em;width:7px;height:7px;background:var(--roxo);transform:rotate(45deg)}
+.gh-obs{font-size:13px;color:var(--texto-suave);margin-top:10px}
+.gh-elem{background:rgba(135,0,255,.12);border-left:3px solid var(--magenta);padding:10px 14px;margin:0 0 14px}
+
+/* espaço do preset: janela de equipamento vazia, pronta para receber a imagem do set */
+.gh-presets{display:flex;justify-content:center}
+.gh-preset{text-align:center}
+.gh-preset img{max-width:260px;width:100%;image-rendering:pixelated}
+.gh-equip{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(4,58px);gap:8px;padding:12px;background:#4a4a4a;border:2px solid #1e1e1e;box-shadow:inset 1px 1px 0 #6e6e6e,0 0 26px rgba(135,0,255,.35)}
+.gh-slot{background:#2e2e2e;border:1px solid #1c1c1c;box-shadow:inset -1px -1px 0 #606060}
+.gh-s-capacete{grid-area:1/2}.gh-s-armadura{grid-area:2/2}.gh-s-calca{grid-area:3/2}.gh-s-bota{grid-area:4/2}
+.gh-s-colar{grid-area:1/1;margin-top:30px;margin-bottom:-30px}.gh-s-arma{grid-area:2/1;margin-top:30px;margin-bottom:-30px}.gh-s-anel{grid-area:3/1;margin-top:30px;margin-bottom:-30px}
+.gh-s-mochila{grid-area:1/3;margin-top:30px;margin-bottom:-30px}.gh-s-escudo{grid-area:2/3;margin-top:30px;margin-bottom:-30px}.gh-s-extra{grid-area:3/3;margin-top:30px;margin-bottom:-30px}
+.gh-preset-nome{margin-top:12px;font:600 14px var(--f-texto);color:var(--texto-suave)}
+.gh-preset-nome b{color:var(--branco);font-family:var(--f-titulo);font-weight:400;font-size:18px;text-transform:uppercase;letter-spacing:.03em}
+.gh-sec-preset .gh-obs{text-align:center}
+
+.gh-mons{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gh-mons li{display:flex;gap:12px;align-items:center;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);padding:12px 14px}
+.gh-mons li b{display:block;font:400 18px var(--f-titulo);text-transform:uppercase;letter-spacing:.03em}
+.gh-mons li span{font-size:13.5px;color:var(--texto-suave)}
+.gh-mons .gh-principal{grid-column:1/-1;border-color:var(--roxo)}
+.gh-mons .gh-principal img{width:64px;height:64px;flex:none;image-rendering:pixelated}
+
+.gh-elems{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.gh-elems>div{background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);padding:16px}
+.gh-chips{display:flex;flex-wrap:wrap;gap:8px}
+.gh-chip{padding:6px 11px;font-size:13.5px;border:1px solid}
+.gh-chip.fraco{border-color:#3fbf6a;background:rgba(63,191,106,.12)}
+.gh-chip.forte{border-color:#e0525e;background:rgba(224,82,94,.12)}
+
+.gh-duas{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.gh-perigo{border-color:rgba(224,82,94,.55)}
+.gh-pvp{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.gh-geral{margin-top:14px;border-color:var(--roxo)}
+.gh-rodape{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:38px;padding-top:18px;border-top:1px solid var(--roxo-sombra)}
+.gh-rodape .voltar{margin:0}
+.gh-fonte{font-size:13px;color:var(--texto-suave);text-decoration:underline}
+.gh-fonte:hover{color:var(--magenta-brilho)}
+
+@media (max-width:640px){
+  .gh-topo{gap:12px}.gh-topo-gif{width:84px;height:84px}
+  .gh-voc{min-width:0;flex:1 1 30%;font-size:16px;padding:9px 6px}
+  .gh-mons,.gh-elems,.gh-duas,.gh-pvp{grid-template-columns:1fr}
+  .gh-equip{grid-template-columns:repeat(3,50px);grid-template-rows:repeat(4,50px)}
+  .gh-s-colar,.gh-s-arma,.gh-s-anel,.gh-s-mochila,.gh-s-escudo,.gh-s-extra{margin-top:26px;margin-bottom:-26px}
+  .gh-h3{font-size:24px}
+  .gh-grade{grid-template-columns:1fr 1fr;gap:22px 14px}
+  .gh-botao .pvp-nome{font-size:18px}
+}
