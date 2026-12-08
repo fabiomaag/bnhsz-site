@@ -10,8 +10,8 @@
 --  * Função emblemas_do_perfil(login): qualquer pessoa vê os emblemas de um perfil (aba Emblemas
 --    do perfil público e Minha conta).
 --  * Cria os emblemas "Eu estava lá quando tudo era mato..." e entrega pelo ranking de Horas assistidas
---    (mesma regra do Rankings: o BNH/admin fica fora): troféu de ouro (100) do 1º ao 100º,
---    prata (500) do 1º ao 500º e bronze (1000) do 1º ao 1.000º. Quem está no top 100 ganha os três.
+--    (mesma regra do Rankings: o BNH/admin fica fora): troféu de ouro (100) do 1º ao 100º agora;
+--    prata (500) e bronze (1000) saem sozinhos quando o ranking chegar a 500 e 1.000 pessoas.
 --    Cada emblema só é entregue UMA vez: rodar de novo não dá pra mais ninguém
 --    (assim ele continua sendo só dos primeiros, mesmo que o ranking mude depois).
 -- =====================================================================
@@ -82,19 +82,32 @@ insert into public.emblemas (id, nome, descricao, numero, ordem) values
 on conflict (id) do update set nome = excluded.nome, descricao = excluded.descricao,
                                numero = excluded.numero, ordem = excluded.ordem;
 
--- 5) Entrega pelo ranking de Horas assistidas (quem está mais em cima ganha os de baixo também):
---    1º ao 100º = ouro (100) + prata (500) + bronze (1000); 101º ao 500º = prata + bronze; 501º ao 1.000º = bronze.
---    Cada um só é entregue uma vez: se já foi entregue antes, rodar de novo não dá pra mais ninguém.
-do $$
+-- 5) Entrega pelo ranking de Horas assistidas (o BNH/admin fica fora):
+--    ouro (100) vai para o 1º ao 100º agora.
+--    prata (500) e bronze (1000) só saem SOZINHOS quando o ranking tiver 500 e 1.000 pessoas:
+--    nessa hora, o 1º ao 500º (ou ao 1.000º) recebe. Quem está mais em cima ganha os de baixo também.
+--    Cada emblema só é entregue UMA vez.
+create or replace function public.entregar_emblemas_mato()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
 declare
   faixa record;
-  n integer;
+  total integer;
 begin
-  for faixa in select * from (values ('mato', 1, 100), ('mato-500', 1, 500), ('mato-1000', 1, 1000)) as f(emblema, de, ate) loop
-    if exists (select 1 from public.perfil_emblemas where emblema = faixa.emblema) then
-      raise notice 'Emblema % já tinha sido entregue antes: ninguém novo recebeu.', faixa.emblema;
-      continue;
-    end if;
+  if exists (select 1 from public.perfil_emblemas where emblema = 'mato-500')
+     and exists (select 1 from public.perfil_emblemas where emblema = 'mato-1000') then
+    return;  -- os três já foram entregues
+  end if;
+  select count(*) into total from (
+    select a.perfil_id from public.assistido a
+     where not exists (select 1 from public.admins ad where ad.perfil_id = a.perfil_id)
+     group by a.perfil_id having sum(a.minutos) > 0) x;
+  for faixa in select * from (values ('mato', 100, 1), ('mato-500', 500, 500), ('mato-1000', 1000, 1000)) as f(emblema, ate, precisa) loop
+    if total < faixa.precisa then continue; end if;
+    if exists (select 1 from public.perfil_emblemas where emblema = faixa.emblema) then continue; end if;
     with base as (
       select p.id, sum(a.minutos)::bigint as valor, p.criado_em
         from public.assistido a
@@ -106,19 +119,37 @@ begin
       select id, row_number() over (order by valor desc, criado_em asc) as posicao from base
     )
     insert into public.perfil_emblemas (perfil_id, emblema, motivo)
-    select id, faixa.emblema, 'Top ' || posicao || ' de Horas assistidas (08/12)'
-      from pos where posicao between faixa.de and faixa.ate
+    select id, faixa.emblema, 'Top ' || posicao || ' de Horas assistidas'
+      from pos where posicao <= faixa.ate
     on conflict (perfil_id, emblema) do nothing;
-    get diagnostics n = row_count;
-    raise notice 'Emblema % entregue para % pessoas.', faixa.emblema, n;
   end loop;
 end;
 $$;
+revoke execute on function public.entregar_emblemas_mato() from public, anon, authenticated;
+
+-- confere sozinho sempre que o tempo assistido muda (para assim que os três forem entregues)
+create or replace function public.gatilho_emblemas_mato()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform public.entregar_emblemas_mato();
+  return null;
+end;
+$$;
+revoke execute on function public.gatilho_emblemas_mato() from public, anon, authenticated;
+drop trigger if exists conferir_emblemas_mato on public.assistido;
+create trigger conferir_emblemas_mato after insert or update of minutos on public.assistido
+  for each statement execute function public.gatilho_emblemas_mato();
+
+select public.entregar_emblemas_mato();
 
 notify pgrst, 'reload schema';
 
 -- Conferência: quantas pessoas têm cada emblema
--- (ouro 100, prata 500, bronze 1.000; menos se ainda não houver tanta gente no ranking)
+-- (ouro 100; prata e bronze ficam 0 até o ranking ter 500 e 1.000 pessoas)
 select e.numero as emblema, count(pe.perfil_id) as pessoas, min(pe.recebido_em) as entregue_em
   from public.emblemas e left join public.perfil_emblemas pe on pe.emblema = e.id
  where e.id like 'mato%' group by e.numero, e.ordem order by e.ordem;
