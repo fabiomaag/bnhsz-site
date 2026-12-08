@@ -313,7 +313,7 @@
       <button class="btn btn-roxo" type="button" data-entrar id="lj-entrar">Entrar com a Twitch</button>
       <button class="btn btn-verde" type="button" id="lj-resgatar" hidden>Resgatar no jogo</button>
     </div>
-    <div class="lj-abas" aria-label="Categorias"><button type="button" class="on" data-aba="rc" aria-pressed="true"><span class="rc lj-ab-ico" aria-hidden="true"></span>Rubini Coins</button><button type="button" data-aba="baus" aria-pressed="false"><span class="rc bau bau-diamante lj-ab-ico" aria-hidden="true"></span>Baús</button><button type="button" data-aba="premios" aria-pressed="false"><img class="lj-ab-ico lj-ab-trofeu" alt="" aria-hidden="true">Prêmios</button><button type="button" data-aba="leveling" aria-pressed="false"><span class="ico-xp lj-ab-ico lj-ab-xp" aria-hidden="true"></span>Leveling</button></div>
+    <div class="lj-abas" aria-label="Categorias"><button type="button" class="on" data-aba="rc" aria-pressed="true"><span class="rc lj-ab-ico" aria-hidden="true"></span>Rubini Coins</button><button type="button" data-aba="baus" aria-pressed="false"><span class="rc bau bau-diamante lj-ab-ico" aria-hidden="true"></span>Baús</button><button type="button" data-aba="premios" aria-pressed="false"><img class="lj-ab-ico lj-ab-trofeu" alt="" aria-hidden="true">Prêmios</button><button type="button" data-aba="leveling" aria-pressed="false"><span class="ico-xp lj-ab-ico lj-ab-xp" aria-hidden="true"></span>BOOSTS</button></div>
     <script>(function(){var t=document.querySelector('.lat-trofeu'),a=document.querySelector('.lj-ab-trofeu');if(t&&a)a.src=t.src})()</script>
     <div class="lj-aba" id="lj-aba-rc">
     <div class="lj-grade" id="lj-grade"><p class="lj-msg">Carregando a loja…</p></div>
@@ -332,9 +332,15 @@
     <p class="lj-aviso">Prêmios de verdade, entregues na sua casa. Depois da troca o BNH chama você pela Twitch pra combinar o endereço e envia o prêmio. <b>A entrega é feita pelo BNH e pode levar alguns dias.</b></p>
     </div>
     <div class="lj-aba" id="lj-aba-leveling" hidden>
-    <h3 class="ext-h3">Boosts</h3>
-    <p class="lj-aviso lj-aviso-topo">Cada boost vale por <b>10 horas de live assistida</b>: o tempo só corre enquanto você está assistindo a live e ganhando EXP. Dá pra ter as 4 ligadas ao mesmo tempo, e as porcentagens somam. Comprar de novo uma boost ativa soma mais 10 horas.</p>
-    <div class="lj-grade lj-grade-boosts" id="lj-boosts"><p class="lj-msg">Carregando as boosts…</p></div>
+    <p class="lj-aviso lj-aviso-topo">Cada boost vale pelo tempo comprado <b>de live assistida</b>: o tempo só corre enquanto você está assistindo a live e ganhando EXP e Cash. Boost de EXP aumenta só a EXP; boost de Cash aumenta só o Cash. Se ligar mais de uma do mesmo tipo, as porcentagens somam. Comprar de novo uma boost ativa soma mais tempo nela.</p>
+    <div class="bst-fileira bst-fileira-exp">
+      <h3 class="ext-h3 bst-tit"><span class="ico-xp bst-tit-ico" aria-hidden="true"></span>Boosts de Experiência <small>Só aumenta a EXP</small></h3>
+      <div class="lj-grade lj-grade-boosts" id="lj-boosts-exp"><p class="lj-msg">Carregando as boosts…</p></div>
+    </div>
+    <div class="bst-fileira bst-fileira-cash">
+      <h3 class="ext-h3 bst-tit"><span class="rc gc bst-tit-ico" aria-hidden="true"></span>Boosts de Cash <small>Só aumenta o Cash</small></h3>
+      <div class="lj-grade lj-grade-boosts" id="lj-boosts-cash"></div>
+    </div>
     </div>
     <h3 class="ext-h3">Como funciona</h3>
     <div class="passos lj-passos">
