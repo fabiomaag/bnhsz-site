@@ -100,3 +100,18 @@
 .ab-premio b{font-family:var(--f-titulo);font-weight:400;font-size:34px;line-height:1.05;text-transform:uppercase;color:#fff}
 .ab-premio.raro b{color:var(--magenta-brilho)}
 .ab-premio p{color:var(--texto-suave);font-size:14px;margin:0}
+/* janela de prêmios em 2 colunas (08/12): esquerda moedas/itens, direita outfit com o addon que dropa */
+.pr-col-of,.pr-col-tit{display:none}
+#pr-janela.pr-duas{width:min(860px,calc(100vw - 32px))}
+.pr-duas .pr-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start}
+.pr-duas .pr-col-of,.pr-duas .pr-col-tit{display:block}
+.pr-col-tit{font:800 11px var(--f-texto);letter-spacing:.14em;text-transform:uppercase;color:var(--magenta-brilho);margin:12px 0 0}
+.pr-duas .pr-lista{margin-top:6px}
+.pr-outfits{list-style:none;margin:6px 0 0;padding:0;border-top:1px dashed var(--roxo-sombra)}
+.pr-outfits li{display:flex;align-items:center;gap:14px;padding:6px 10px 6px 4px;border-bottom:1px solid rgba(255,255,255,.06)}
+.pr-outfits .pr-of{width:88px;height:88px;flex:none;image-rendering:pixelated;background:radial-gradient(circle at 50% 60%,rgba(135,0,255,.35),rgba(135,0,255,0) 70%);filter:drop-shadow(0 0 8px rgba(193,60,255,.45))}
+.pr-of-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pr-of-txt b{color:var(--magenta-brilho);font-weight:700;font-size:15px;display:inline-flex;align-items:center}
+.pr-of-txt small{color:var(--texto-suave);font-size:12px}
+.pr-of-ch{color:var(--texto-suave);font-size:14px;white-space:nowrap}
+@media (max-width:640px){.pr-duas .pr-cols{grid-template-columns:1fr;gap:6px}.pr-outfits .pr-of{width:60px;height:60px}}
