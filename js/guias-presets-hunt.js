@@ -12,18 +12,36 @@
   var VOC=[['knight','Knight'],['paladin','Paladin'],['druid','Druid'],['sorcerer','Sorcerer'],['monk','Monk']];
   var TIPOS=[['full','Full Set'],['custo','Custo Benefício'],['mendigo','Mendigo']];
   var SLOTS=['colar','capacete','mochila','arma','armadura','escudo','anel','calca','extra','bota'];
-  var PRESETS={}; // vazio por enquanto: os espaços aparecem sem item
+  // Itens (imagem em mapa/itens/<id>.png). Imbuements: energy, ice (ícones em mapa/elementos/imbue-*.png)
+  var IMBU={energy:'Proteção contra Energy',ice:'Proteção contra Ice'};
+  function I(nome,imb){return {nome:nome,img:'mapa/itens/'+nome.toLowerCase().replace(/ /g,'-').replace(/'/g,'')+'.png',imbuements:imb||[]}}
+  var PRESETS={
+    'darklight-core':{
+      knight:{
+        full:{capacete:I('Spiritthorn Helmet'),armadura:I('Spiritthorn Armor',['energy','ice']),calca:I('Sanguine Legs'),bota:I('Void Boots'),escudo:I('Soulbastion',['energy']),arma:I('Sanguine Blade'),extra:I('Conch Shell Horn'),
+          opcoes:[I('Grand Sanguine Blade'),I('Sanguine Hatchet'),I('Moonsilver Axe'),I('Moonsilver Crusher'),I('Stellar Moonsilver Crusher')]},
+        custo:{capacete:I('Antler-Horn Helmet'),armadura:I('Falcon Plate',['energy','ice']),calca:I('Falcon Greaves'),bota:I('Void Boots'),escudo:I('Stag Shield',['energy']),arma:I('Inferniarch Blade'),extra:I('Conch Shell Horn'),
+          opcoes:[I('Crest of the Deep Seas'),I('Lion Longsword'),I('Inferniarch Battleaxe'),I('Lion Axe'),I('Cobra Club'),I('Lion Hammer')]},
+        mendigo:{capacete:I('Crest of the Deep Seas'),armadura:I('Elite Draken Mail',['energy','ice']),calca:I('Stoic Iks Culet'),bota:I('Void Boots'),escudo:I('Gnome Shield',['ice']),arma:I('Inferniarch Blade'),extra:I('Conch Shell Horn'),
+          opcoes:[I('Lion Longsword'),I('Inferniarch Battleaxe'),I('Lion Axe'),I('Cobra Club'),I('Lion Hammer')]},
+        utilitarios:[I('Stone Skin Amulet'),I('Shockwave Amulet'),I('Might Ring'),I('Prismatic Ring'),I('Prismatic Necklace'),
+          {nome:'Energy Resilience',img:'mapa/elementos/energy.png'},{nome:'Ice Resilience',img:'mapa/elementos/ice.png'},{nome:'Physical Resilience',img:'mapa/elementos/physical.png'}]
+      }
+    }
+  };
 
   // Imbuements de proteção que combinam com o dano de cada hunt
   var IMB={energia:['Cloud Fabric','Proteção contra energia'],fogo:['Dragon Hide','Proteção contra fogo'],terra:['Snake Skin','Proteção contra terra'],morte:['Lich Shroud','Proteção contra morte']};
 
   var H=[
   {id:'darklight-core',nome:'Darklight Core',gif:'darklight-source',monstro:'Darklight Source',grupo:'Rotten Blood',
+   protecoes:[['physical','Physical',50],['energy','Energy',30],['ice','Ice',20]],
+   avisos:['Você vai tomar a maior parte de dano de physical, se proteja com o máximo de proteção a physical possível.','O Darkfield dá Agony: 2% da sua vida máxima por segundo, por 11 segundos, e não tem defesa. Tome cuidado pra não pisar nos fields.'],
    batem:[['Físico','50%'],['Energia','50%'],['Agony','Darkfield']],
    batemObs:'O Darkfield (campo escuro) dá Agony: 2% da sua vida máxima por segundo, por 11 segundos, e não tem defesa. Só sai com Destroy Field.',
    imb:['energia'],
    fraco:[['Fogo',115],['Terra',113],['Físico',105]],forte:[['Energia',53],['Gelo',66],['Morte',98],['Sagrado',98]],
-   monstros:[['Darklight Source',31550],['Darklight Matter',30150],['Darklight Striker',29700],['Walking Pillar',38000]]},
+   monstros:[['Darklight Source',31550,'darklight-source'],['Darklight Matter',30150,'darklight-matter',1],['Darklight Striker',29700,'darklight-striker',1],['Walking Pillar',38000,'walking-pillar',1]]},
 
   {id:'gloom-pillars',nome:'Gloom Pillars',gif:'wandering-pillar',monstro:'Wandering Pillar',grupo:'Rotten Blood',
    batem:[['Físico',''],['Energia','']],
@@ -71,13 +89,18 @@
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
 
+  function dica(it){
+    return '<span class="gh-dica" role="tooltip"><b>'+esc(it.nome)+'</b>'+((it.imbuements||[]).length?'<em>'+it.imbuements.map(function(k){return '<i><img src="mapa/elementos/imbue-'+k+'.png" alt="">'+esc(IMBU[k]||k)+'</i>'}).join('')+'</em>':'')+'</span>';
+  }
+  function item(it,cls){
+    if(!it)return '<span class="gh-slot '+(cls||'')+'"></span>';
+    return '<span class="gh-slot '+(cls||'')+' tem" tabindex="0"><img src="'+esc(it.img)+'" alt="'+esc(it.nome)+'" loading="lazy">'+dica(it)+'</span>';
+  }
   function janela(p){ // janela de equipamento; espaço sem item fica vazio
     p=p||{};
-    return '<div class="gh-equip">'+SLOTS.map(function(n){
-      var it=p[n];if(!it)return '<span class="gh-slot gh-s-'+n+'"></span>';
-      var dica='<b>'+esc(it.nome)+'</b>'+((it.imbuements||[]).length?'<em>'+it.imbuements.map(esc).join('<br>')+'</em>':'');
-      return '<span class="gh-slot gh-s-'+n+' tem" tabindex="0">'+(it.img?'<img src="'+esc(it.img)+'" alt="'+esc(it.nome)+'">':'')+'<span class="gh-dica" role="tooltip">'+dica+'</span></span>';
-    }).join('')+'</div>';
+    var h='<div class="gh-equip">'+SLOTS.map(function(n){return item(p[n],'gh-s-'+n)}).join('')+'</div>';
+    if(p.opcoes&&p.opcoes.length)h+='<div class="gh-opcoes"><span class="gh-opc-tit">Ou use</span><div class="gh-opc-slots">'+p.opcoes.map(function(it){return item(it)}).join('')+'</div></div>';
+    return h;
   }
 
   function botao(h){
@@ -90,17 +113,17 @@
       var pv=(PRESETS[h.id]||{})[v[0]]||{};
       return '<div class="gh-presets" data-voc="'+v[0]+'"'+(v[0]==='knight'?'':' hidden')+'>'+TIPOS.map(function(t){
         return '<div class="gh-preset" data-preset="'+h.id+'-'+v[0]+'-'+t[0]+'"><h4 class="gh-preset-tit">'+t[1]+'</h4>'+janela(pv[t[0]])+'</div>';
-      }).join('')+'</div>';
+      }).join('')+(pv.utilitarios?'<div class="gh-util"><h4 class="gh-preset-tit">Itens úteis</h4><div class="gh-opc-slots">'+pv.utilitarios.map(function(it){return item(it)}).join('')+'</div></div>':'')+'</div>';
     }).join('');
     var batem=h.batem.map(function(e){return '<span class="gh-chip bate">'+esc(e[0])+(e[1]?' <b>'+esc(e[1])+'</b>':'')+'</span>'}).join('');
     function chips(a,c){return a.map(function(e){return '<span class="gh-chip '+c+'">'+esc(e[0])+' <b>'+e[1]+'%</b></span>'}).join('')}
-    var mon=h.monstros.map(function(m,i){return '<li'+(i?'':' class="gh-principal"')+'>'+(i?'':'<img src="mapa/'+h.gif+'.gif" alt="" loading="lazy">')+'<b>'+esc(m[0])+'</b><span class="gh-life">'+fmt(m[1])+' <small>de Life</small></span></li>'}).join('');
+    var mon=h.monstros.map(function(m,i){var g=m[2]||(i?'':h.gif),def=m[3];return '<li class="'+(i?'':'gh-principal ')+(g?'com-gif':'')+'">'+(g?'<img src="mapa/'+g+'.gif" alt="" loading="lazy">':'')+'<b>'+esc(m[0])+(def?'<span class="gh-prey" title="Coloque a Prey de defesa neste monstro">Prey de DEF</span>':'')+'</b><span class="gh-life">'+fmt(m[1])+' <small>de Life</small></span></li>'}).join('');
     return '<section class="bloco pagina gh-pagina" id="pvp-h-'+h.id+'" aria-labelledby="gh-tit-'+h.id+'"><div class="wrap">'+
       '<nav class="gh-nav"><a class="voltar" href="#pvp-presets">Voltar para Presets</a></nav>'+
       '<div class="gh-topo"><img class="gh-topo-gif" src="mapa/'+h.gif+'.gif" alt="'+esc(h.monstro)+'" loading="lazy"><div class="cabeca"><span class="script">Guia PvP</span><h2 class="titulo" id="gh-tit-'+h.id+'">'+esc(h.nome)+'</h2><p class="gh-subtit">'+esc(h.sub?h.sub+' · '+h.grupo:h.grupo)+'</p></div></div>'+
       '<div class="gh-seletor"><span class="gh-rot">Escolha a sua vocação</span><div class="gh-vocs" role="tablist">'+tabs+'</div></div>'+
       '<div class="gh-sec"><h3 class="gh-h3">Presets</h3>'+presets+'</div>'+
-      '<div class="gh-sec"><h3 class="gh-h3">Eles batem:</h3><div class="gh-card"><div class="gh-chips">'+batem+'</div><p class="gh-obs">'+esc(h.batemObs)+'</p></div></div>'+
+      '<div class="gh-sec"><h3 class="gh-h3">Proteções:</h3><div class="gh-card">'+(h.protecoes?'<div class="gh-prots">'+h.protecoes.map(function(e){return '<div class="gh-prot"><img src="mapa/elementos/'+e[0]+'.png" alt=""><b>'+e[2]+'%</b><span>'+esc(e[1])+'</span></div>'}).join('')+'</div><ul class="gh-avisos">'+h.avisos.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul>':'<div class="gh-chips">'+batem+'</div><p class="gh-obs">'+esc(h.batemObs)+'</p>')+'</div></div>'+
       '<div class="gh-sec"><h3 class="gh-h3">Monstros</h3><ul class="gh-mons">'+mon+'</ul></div>'+
       '</div></section>';
   }
