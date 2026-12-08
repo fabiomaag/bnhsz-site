@@ -32,7 +32,7 @@
   function ivDesenhoOutfit(x){if(x.tipo==='pacote')return {outfit:x.outfit,sexo:x.sexo||ofMeu.sexo,cores:ofMeu.cores,addons:3,centrar:true};var s=x.sexo||ofMeu.sexo;return {outfit:x.outfit,sexo:s,cores:ofMeu.cores,addons:x.tipo==='addon'?x.addon:0,centrar:true}}
   // dá pra abrir o baú agora? devolve {ok, falta}
   function ivPodeAbrir(id){
-    if(/^(comum|incomum|raro|epico|lendario|mitico|haha|twitch)$/.test(id))return {ok:false,breve:true,falta:'Esse baú ainda não abre. Em breve!'};
+    if(/^(haha|twitch)$/.test(id))return {ok:false,breve:true,falta:'Esse baú ainda não abre. Em breve!'};
     var qc=meuInventario['chave-'+id]||0;
     if(id==='diario')return qc?{ok:true,n:qc}:{ok:false,falta:'Sem chave: a Chave do Baú Diário vem 1 por dia nas recompensas diárias.'};
     var qb=meuInventario['bau-'+id]||0;
@@ -111,7 +111,7 @@
     acoes.appendChild(ivBotao('Ver prêmios','btn-linha',function(){verPremios(x.id)},p.breve));
   }
   function ivAbrir(id){
-    if(id==='diario')return abrirBau(BAU_DIARIO);
+    if(id==='diario')return abrirBau(BAU_DIARIO);if(bauRaridade(id))return abrirBau(bauRaridade(id));
     var b=ivBauLoja(id);if(b)abrirBau(b);
   }
   function ivAplicar(x,bt){

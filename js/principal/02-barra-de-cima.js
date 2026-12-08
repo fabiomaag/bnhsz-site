@@ -182,7 +182,7 @@
   }
   // nome do baú e do que veio dentro (usa os nomes da página Baús)
   function extNomeBau(id){
-    if(id==='diario')return 'Baú Diário';if(id==='semanal')return 'Baú Semanal';if(id==='mensal')return 'Baú Mensal';if(id==='twitch')return 'Baú da Twitch';
+    if(id==='diario')return 'Baú Diário';if(id==='semanal')return 'Baú Semanal';if(id==='mensal')return 'Baú Mensal';if(id==='twitch')return 'Baú da Twitch';if(typeof BAUS_RAR!=='undefined'&&BAUS_RAR[id])return BAUS_RAR[id];
     var l=(bausLoja&&bausLoja.length?bausLoja:BAUS_PADRAO);for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i].nome;
     return 'Baú '+id;
   }
