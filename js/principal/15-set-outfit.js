@@ -85,7 +85,7 @@
     el.textContent='Bônus das outfits: '+ofTxtBonus({cash:c,exp:x})+' a cada 10 min';el.title='Outfits completos: '+nomes.join(', ');el.hidden=false;
   }
   function carregarBonusOutfits(){
-    sb.from('outfit_bonus').select('outfit,sexo,cash_pct,exp_pct').then(function(r){if(r.error||!r.data)return;ofBonusTab={};r.data.forEach(function(b){ofBonusTab[b.outfit]={sexo:b.sexo,cash:b.cash_pct,exp:b.exp_pct}});if(ofJanela.open)ofDesenharJanela()});
+    sb.from('outfit_bonus').select('outfit,sexo,cash_pct,exp_pct').then(function(r){if(r.error||!r.data)return;ofBonusTab={};r.data.forEach(function(b){ofBonusTab[b.outfit+'|'+(b.sexo||'')]={sexo:b.sexo,cash:b.cash_pct,exp:b.exp_pct}});if(ofJanela.open)ofDesenharJanela()});
     sb.rpc('meus_bonus_outfits').then(function(r){var d=r.data;if(!d||!d.ok)return;ofBonusAtivos={};(d.lista||[]).forEach(function(b){ofBonusAtivos[b.outfit]=b});ofMostrarBonus();if(ofJanela.open)ofDesenharJanela();bnDesenhar()});
   }
   // Janela "Ver meus bônus" (Set outfit): só os outfits completos que a pessoa tem aplicados na conta (mesma conta do banco: meus_bonus_outfits)
@@ -128,7 +128,7 @@
     ofDesenhar($('of-tela'),Object.assign({dir:ofDir},e));$('of-nome').textContent=ofAchar(e.outfit).nome;
     [].forEach.call(ofJanela.querySelectorAll('[data-sexo]'),function(b){b.classList.toggle('ativo',b.dataset.sexo===e.sexo)});
     [1,2].forEach(function(n){var bit=n,tem=!!(pode&bit),cx=$('of-a'+n);cx.disabled=!tem;cx.checked=tem&&!!(e.addons&bit);$('of-a'+n+'-box').classList.toggle('trava',!tem);$('of-a'+n+'-trava').hidden=tem;$('of-a'+n+'-box').title=tem?'':(outro&bit)?'Esse addon é só no '+(e.sexo==='male'?'Female':'Male'):'Você ainda não conquistou esse addon'});
-    var bn=ofBonusTab[e.outfit];$('of-bonus').hidden=!bn;if(bn)$('of-bonus').textContent='Com o Addon 1 e o Addon 2'+(bn.sexo?' no '+(bn.sexo==='male'?'Male':'Female'):'')+': '+ofTxtBonus(bn)+' a cada 10 min'+(ofBonusAtivos[e.outfit]?' (ativo ✓)':'');
+    var bn=ofBonusTab[e.outfit+'|'+e.sexo]||ofBonusTab[e.outfit+'|'];$('of-bonus').hidden=!bn;if(bn)$('of-bonus').textContent='Com o Addon 1 e o Addon 2'+(bn.sexo?' no '+(bn.sexo==='male'?'Male':'Female'):'')+': '+ofTxtBonus(bn)+' a cada 10 min'+(ofBonusAtivos[e.outfit]?' (ativo ✓)':'');
     $('of-addon-dica').hidden=!(outro&~pode);$('of-addon-dica').textContent=(outro&~pode)?'O addon '+((outro&~pode)&2?2:1)+' do '+ofAchar(e.outfit).nome+' que você ganhou é só no '+(e.sexo==='male'?'Female':'Male')+'. Troque pra '+(e.sexo==='male'?'Female':'Male')+' pra usar.':'';
     [].forEach.call(ofJanela.querySelectorAll('[data-parte]'),function(b){var p=+b.dataset.parte;b.classList.toggle('ativo',p===ofParte);b.querySelector('i').style.background=ofHex(e.cores[p])});
     [].forEach.call($('of-cores').children,function(b){b.classList.toggle('ativo',+b.dataset.cor===e.cores[ofParte])});
