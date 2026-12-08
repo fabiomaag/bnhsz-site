@@ -38,7 +38,7 @@
     prJanela.classList.toggle('pr-duas',of.length>0);
     $('pr-outfits').innerHTML=of.map(function(p,i){var sx=prSexo(p),ad=p.tipo==='addon';
       return '<li><canvas class="pr-of" data-pr-of="'+i+'" width="96" height="96" aria-hidden="true"></canvas><div class="pr-of-txt"><b>'+(ad?'Addon '+p.addon+' '+outfitNome(p.outfit):(/Outfit$/.test(outfitNome(p.outfit))?'':'Outfit ')+outfitNome(p.outfit))+(ad&&/fhat/.test(addonHtml(p))?'<span class="fhat" title="Ferumbras\' Hat" aria-hidden="true"></span>':'')+'</b><small>'+(sx?'Só no '+(sx==='female'?'Female':'Male'):'Vale male e female')+'</small></div><span class="pr-of-ch">'+chanceTxt(p.chance)+'</span></li>'}).join('');
-    of.forEach(function(p,i){var cv=$('pr-outfits').querySelector('[data-pr-of="'+i+'"]');if(cv&&typeof ofDesenhar==='function')ofDesenhar(cv,{outfit:p.outfit,sexo:prSexo(p)||ofMeu.sexo,cores:ofMeu.cores,addons:p.tipo==='addon'?(p.addon===2?2:1):0,centrar:true})});
+    of.forEach(function(p,i){var cv=$('pr-outfits').querySelector('[data-pr-of="'+i+'"]');if(cv&&typeof ofDesenhar==='function')ofDesenhar(cv,{outfit:p.outfit,sexo:prSexo(p)||ofMeu.sexo,cores:ofMeu.cores,addons:p.tipo==='addon'?(p.addon===2?2:1):0,pe:2})});
   }
   function carregarBausLoja(){
     sb.from('loja_baus').select('id,nome,ordem,preco_bau,preco_chave,moeda_chave').eq('ativo',true).order('ordem').then(function(r){bausLoja=(r.data&&r.data.length)?r.data:BAUS_PADRAO;desenharBausLoja()},function(){bausLoja=BAUS_PADRAO;desenharBausLoja()});
