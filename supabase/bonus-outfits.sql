@@ -22,7 +22,7 @@ alter table public.assista_config add column if not exists chat_pct integer not 
 
 -- 2) Bônus de cada outfit completo
 --    sexo vazio = vale com os 2 addons em qualquer sexo; 'female'/'male' = só com os 2 addons naquele sexo
---    (Mage só Female e Summoner só Male: Mage Male e Summoner Female têm o Ferumbras' Hat e vão ter bônus próprio depois)
+--    (Mage Female +1% Cash; Mage Male com o Ferumbras' Hat: +10% Cash e +5% EXP (08/12). Summoner só Male por enquanto)
 create table if not exists public.outfit_bonus (
   outfit text primary key references public.outfits(id) on delete cascade,
   sexo text check (sexo in ('male', 'female')),
@@ -33,6 +33,10 @@ create table if not exists public.outfit_bonus (
 alter table public.outfit_bonus enable row level security;
 revoke insert, update, delete on public.outfit_bonus from anon, authenticated;
 grant select on public.outfit_bonus to anon, authenticated;
+-- 08/12: o mesmo outfit pode ter um bônus por sexo (Mage Male com o Ferumbras' Hat tem bônus próprio).
+--        Troca a chave "um por outfit" por "um por outfit + sexo".
+alter table public.outfit_bonus drop constraint if exists outfit_bonus_pkey;
+create unique index if not exists outfit_bonus_outfit_sexo on public.outfit_bonus (outfit, (coalesce(sexo, '')));
 drop policy if exists "Ver os bonus dos outfits" on public.outfit_bonus;
 create policy "Ver os bonus dos outfits" on public.outfit_bonus for select to anon, authenticated using (true);
 
@@ -45,6 +49,7 @@ insert into public.outfit_bonus (outfit, sexo, cash_pct, exp_pct, ordem) values
   ('beggar',    null,     1, 0,    6),
   ('druid',     null,     1, 0,    7),
   ('mage',      'female', 1, 0,    8),
+  ('mage',      'male',  10, 5,   17),  -- 08/12: Mage Male full (Ferumbras' Hat): +10% Cash e +5% EXP
   ('summoner',  'male',   1, 0,    9),
   ('wizard',    null,     1, 0.5, 10),
   ('shaman',    null,     1, 0.5, 11),
@@ -53,9 +58,9 @@ insert into public.outfit_bonus (outfit, sexo, cash_pct, exp_pct, ordem) values
   ('assassin',  null,     2, 2,   14),
   ('warrior',   null,     2, 2,   15),
   ('jester',    null,     1, 0,   16)   -- Jester: +1% de Cash a cada 10 min (só Cash)
-on conflict (outfit) do update set sexo = excluded.sexo, cash_pct = excluded.cash_pct, exp_pct = excluded.exp_pct, ordem = excluded.ordem;
+on conflict (outfit, (coalesce(sexo, ''))) do update set sexo = excluded.sexo, cash_pct = excluded.cash_pct, exp_pct = excluded.exp_pct, ordem = excluded.ordem;
 
--- 3) Quais outfits completos a pessoa tem e quanto dá (cada outfit conta UMA vez só)
+-- 3) Quais outfits completos a pessoa tem e quanto dá (cada outfit conta UMA vez só: se tiver os 2 sexos completos, vale o maior)
 --    Vale o que está APLICADO na conta (perfil_outfits). Perdeu um addon = o bônus some sozinho.
 create or replace function public.bonus_outfits(p_perfil uuid)
 returns jsonb
@@ -69,14 +74,18 @@ as $$
     'exp',  coalesce(sum(b.exp_pct), 0),
     'lista', coalesce(jsonb_agg(jsonb_build_object('outfit', b.outfit, 'nome', o.nome, 'sexo', b.sexo,
                                                    'cash', b.cash_pct, 'exp', b.exp_pct) order by b.ordem), '[]'::jsonb))
-  from public.outfit_bonus b
-  join public.perfil_outfits po on po.outfit = b.outfit and po.perfil_id = p_perfil
-  join public.outfits o on o.id = b.outfit
-  where case b.sexo
-          when 'male'   then public.addons_do_sexo(po.addons, 'male') = 3
-          when 'female' then public.addons_do_sexo(po.addons, 'female') = 3
-          else public.addons_do_sexo(po.addons, 'male') = 3 or public.addons_do_sexo(po.addons, 'female') = 3
-        end;
+  from (
+    select distinct on (b.outfit) b.*
+    from public.outfit_bonus b
+    join public.perfil_outfits po on po.outfit = b.outfit and po.perfil_id = p_perfil
+    where case b.sexo
+            when 'male'   then public.addons_do_sexo(po.addons, 'male') = 3
+            when 'female' then public.addons_do_sexo(po.addons, 'female') = 3
+            else public.addons_do_sexo(po.addons, 'male') = 3 or public.addons_do_sexo(po.addons, 'female') = 3
+          end
+    order by b.outfit, b.cash_pct + b.exp_pct desc
+  ) b
+  join public.outfits o on o.id = b.outfit;
 $$;
 revoke execute on function public.bonus_outfits(uuid) from public, anon, authenticated;
 
