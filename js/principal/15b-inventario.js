@@ -78,7 +78,7 @@
       return;
     }
     if(ivAba==='boosts'){
-      var bi=IV_BOOSTS[x.item],resta=meusBoosts[bi.boost]||0;
+      var bi=IV_BOOSTS[x.item],resta=bstTem(bi.boost);
       palco.innerHTML='<span class="iv-ico iv-ico-g">'+ivBoostIco(x.item)+'</span>';
       $('iv-nome').textContent=bi.nome;
       $('iv-info').innerHTML='<b>+100% de EXP</b> (EXP em dobro) por <b>1 hora</b> de live assistida<br>Você tem <b>'+fmt(x.q)+'</b>'+(resta>0?'<br><small>Ligado agora: faltam '+horasMin(resta)+' de live assistida</small>':'');
@@ -116,7 +116,7 @@
     sb.rpc('ativar_boost_item',{p_item:x.item}).then(function(r){
       if(r.error){var m=r.error.message||'';$('iv-erro').textContent=/ativar_boost_item|function|schema/i.test(m)?'Ativar boosts ainda está sendo preparado. Tente mais tarde.':'Não deu pra ativar agora. Tente de novo.';return}
       var d=r.data||{};if(!d.ok){$('iv-erro').textContent=d.erro||'Não deu pra ativar agora. Tente de novo.';return}
-      meuInventario[x.item]=Number(d.item_tem)||0;meusBoosts[IV_BOOSTS[x.item].boost]=Number(d.minutos_restantes)||60;
+      meuInventario[x.item]=Number(d.item_tem)||0;meusBoosts[bstSlot(IV_BOOSTS[x.item].boost)]=Number(d.minutos_restantes)||60;
       desenharBoosts();ivDesenhar();carregarMeusBoosts();
       $('iv-ok-txt').textContent='Pronto! Boost de EXP ligado: faltam '+horasMin(Number(d.minutos_restantes)||60)+' de live assistida com EXP em dobro.';$('iv-ok').hidden=false;$('iv-usar').hidden=true;
     }).catch(function(){$('iv-erro').textContent='Não deu pra ativar agora. Tente de novo.'}).finally(function(){ivOcupado=false;bt.disabled=false});
