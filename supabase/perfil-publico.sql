@@ -9,6 +9,7 @@
 --    foto, outfit atual com a aura, outfits e addons conquistados, auras, horas de live assistidas,
 --    level, posição em cada ranking e o saldo (Points, Rubini Coins e Cash).
 --  * O saldo pode ser escondido: caixinha "Esconder meu saldo" na Minha conta (coluna perfis.esconder_saldo).
+--  * Comentário do perfil: a pessoa escreve na Minha conta (até 150 letras) e ele aparece no perfil público.
 --  * Busca de perfis pelo nome (menu lateral) e o ranking passa a mandar o login de cada um
 --    (pra abrir o perfil clicando no nome).
 --  * Nunca mostra e-mail, extrato, inventário ou qualquer outra coisa da conta.
@@ -35,6 +36,28 @@ end;
 $$;
 revoke execute on function public.salvar_esconder_saldo(boolean) from public, anon;
 grant execute on function public.salvar_esconder_saldo(boolean) to authenticated;
+
+-- 1b) Comentário do perfil (a pessoa escreve na Minha conta; até 150 letras, aparece no perfil público)
+alter table public.perfis add column if not exists comentario text;
+
+create or replace function public.salvar_comentario(p_texto text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  eu uuid := (select auth.uid());
+  t text := nullif(btrim(regexp_replace(coalesce(p_texto, ''), '\s+', ' ', 'g')), '');
+begin
+  if eu is null then return jsonb_build_object('ok', false, 'erro', 'Entre com a sua conta da Twitch.'); end if;
+  if length(t) > 150 then return jsonb_build_object('ok', false, 'erro', 'O comentário pode ter no máximo 150 letras.'); end if;
+  update public.perfis set comentario = t where id = eu;
+  return jsonb_build_object('ok', true, 'comentario', t);
+end;
+$$;
+revoke execute on function public.salvar_comentario(text) from public, anon;
+grant execute on function public.salvar_comentario(text) to authenticated;
 
 -- 2) Posição de uma pessoa em cada ranking (mesmas regras do rankings.sql; o BNH/admin fica fora)
 create or replace function public.posicoes_no_ranking(p_id uuid)
@@ -124,6 +147,7 @@ begin
     'nome', coalesce(nullif(p.nome, ''), p.twitch_login, 'Sem nome'),
     'foto', p.foto_url,
     'desde', p.criado_em,
+    'comentario', p.comentario,
     'eu', p.id = eu,
     'outfit', public.outfit_do_ranking(p.id),
     'exp', p.exp,

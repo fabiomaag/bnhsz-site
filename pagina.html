@@ -97,7 +97,7 @@
         <article class="mc-saldo rubini"><span class="rc rc-48" aria-hidden="true"></span><div><small>Rubini Coins</small><b id="mc-rubini">0</b><p>Resgate quando quiser</p></div><button class="btn btn-verde mc-resgatar" type="button" id="mc-resgatar">Resgatar</button></article>
         <article class="mc-saldo gold"><span class="rc rc-48 gc" aria-hidden="true"></span><div><small>Cash</small><b id="mc-gold">0</b><p>Ganhos nas recompensas diárias e nas hunts</p></div></article>
       </div>
-      <div class="mc-pp" id="mc-pp" hidden><label class="mc-esconder"><input type="checkbox" id="mc-esconder"><span class="mc-caixinha" aria-hidden="true"></span><span>Esconder meu saldo no perfil público<small>Points, Rubini Coins e Cash deixam de aparecer pra quem abrir o seu perfil.</small></span></label><button class="btn btn-linha" type="button" id="mc-ver-perfil">Ver meu perfil público</button><p class="mc-msg" id="mc-pp-msg" role="status"></p></div>
+      <div class="mc-pp" id="mc-pp" hidden><div class="mc-coment"><label for="mc-coment-txt">Comentário do seu perfil público</label><div class="mc-coment-linha"><textarea id="mc-coment-txt" maxlength="150" rows="2" placeholder="Escreva algo pra quem abrir o seu perfil (até 150 letras)"></textarea><button class="btn btn-roxo" type="button" id="mc-coment-salvar">Salvar</button></div><small id="mc-coment-n">0/150</small></div><label class="mc-esconder"><input type="checkbox" id="mc-esconder"><span class="mc-caixinha" aria-hidden="true"></span><span>Esconder meu saldo no perfil público<small>Points, Rubini Coins e Cash deixam de aparecer pra quem abrir o seu perfil.</small></span></label><button class="btn btn-linha" type="button" id="mc-ver-perfil">Ver meu perfil público</button><p class="mc-msg" id="mc-pp-msg" role="status"></p></div>
       <p class="mc-tempo" id="mc-tempo" hidden></p>
       <h3 class="mc-sub">Extrato</h3>
       <div class="lj-abas mc-ext-abas" role="group" aria-label="Escolher extrato"><button type="button" class="on" data-ext="ganhos" aria-pressed="true"><span class="rc pc lj-ab-ico" aria-hidden="true"></span>Recompensas</button><button type="button" data-ext="gastos" aria-pressed="false"><span class="rc lj-ab-ico" aria-hidden="true"></span>Resgates</button><button type="button" data-ext="baus" aria-pressed="false"><span class="rc bau bau-ouro lj-ab-ico" aria-hidden="true"></span>Baús</button></div>
@@ -563,8 +563,7 @@
     <div class="of-grade iv-grade" id="pp-corpo" hidden>
       <div class="of-esq">
         <div class="of-palco iv-palco" id="pp-palco"></div>
-        <b class="of-nome iv-nome" id="pp-of-nome"></b>
-        <p class="iv-info" id="pp-of-info"></p>
+        <div class="pp-coment" id="pp-coment"></div>
         <div class="pp-horas-cx"><small>Horas de live assistidas</small><b id="pp-horas">0min</b></div>
       </div>
       <div class="of-dir">

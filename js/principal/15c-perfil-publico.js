@@ -38,8 +38,8 @@
     // lado esquerdo: outfit atual com a aura + horas de live
     $('pp-palco').innerHTML='<span class="of-palco au-palco'+auraCls(aura)+'"><canvas id="pp-tela" width="128" height="128" role="img" aria-label="Outfit de '+ppEsc(d.nome)+'"></canvas></span>';
     ofDesenhar($('pp-tela'),Object.assign({centrar:true},of));
-    $('pp-of-nome').textContent=ofAchar(of.outfit).nome;
-    $('pp-of-info').innerHTML=(of.sexo==='female'?'Female':'Male')+' · '+ppAddonsTxt(of.addons)+(aura?'<br><small>'+ppEsc(auraDe(aura).nome)+'</small>':'');
+    // comentário que a pessoa escreveu na Minha conta (texto puro, até 150 letras)
+    $('pp-coment').innerHTML=d.comentario?'<p>'+ppEsc(d.comentario)+'</p>':'<p class="pp-coment-vazio">'+(d.eu?'Você ainda não escreveu um comentário. Escreva na Minha conta.':'Sem comentário ainda.')+'</p>';
     $('pp-horas').textContent=rkHoras(d.minutos);
     var outs=ppOutfits(d,of.sexo),auras=(d.auras||[]).filter(auraDe);
     $('pp-ab-extrato').hidden=!(d.admin_ve&&d.id);if(ppAba==='extrato'&&!(d.admin_ve&&d.id))ppAba='resumo';
@@ -124,7 +124,16 @@
   ppRes.addEventListener('click',function(e){if(e.target.closest('[data-perfil]')){var l=document.querySelector('.lateral.aberta,.lateral.aberto');if(l){var f=l.querySelector('.lat-fechar');if(f)f.click()}}});
 
   // ===== Minha conta: "Esconder meu saldo" e "Ver meu perfil público" =====
-  function ppMinhaConta(p){ppMeuLogin=p&&p.twitch_login||null;$('mc-esconder').checked=!!(p&&p.esconder_saldo);$('mc-pp').hidden=!ppMeuLogin}
+  function ppMinhaConta(p){ppMeuLogin=p&&p.twitch_login||null;$('mc-coment-txt').value=p&&p.comentario||'';ppContar();$('mc-esconder').checked=!!(p&&p.esconder_saldo);$('mc-pp').hidden=!ppMeuLogin}
+  function ppContar(){$('mc-coment-n').textContent=$('mc-coment-txt').value.length+'/150'}
+  $('mc-coment-txt').addEventListener('input',ppContar);
+  $('mc-coment-salvar').addEventListener('click',function(){
+    var bt=this,msg=$('mc-pp-msg'),t=$('mc-coment-txt').value;bt.disabled=true;msg.className='mc-msg';msg.textContent='';
+    sb.rpc('salvar_comentario',{p_texto:t}).then(function(r){
+      if(r.error||!r.data||!r.data.ok){msg.className='mc-msg erro';msg.textContent=r.error&&/salvar_comentario|function|schema/i.test(r.error.message||'')?'O comentário ainda está sendo preparado. Tente mais tarde.':((r.data&&r.data.erro)||'Não deu pra salvar agora. Tente de novo.');return}
+      $('mc-coment-txt').value=r.data.comentario||'';ppContar();msg.textContent=r.data.comentario?'Pronto: o comentário já aparece no seu perfil público.':'Pronto: o comentário foi apagado.';
+    },function(){msg.className='mc-msg erro';msg.textContent='Não deu pra salvar agora. Tente de novo.'}).then(function(){bt.disabled=false});
+  });
   $('mc-ver-perfil').addEventListener('click',function(){if(ppMeuLogin)ppAbrir(ppMeuLogin)});
   $('mc-esconder').addEventListener('change',function(){
     var cx=this,v=cx.checked,msg=$('mc-pp-msg');cx.disabled=true;msg.textContent='';msg.className='mc-msg';
