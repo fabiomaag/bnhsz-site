@@ -70,3 +70,7 @@
 .bs-fora-aviso button{background:none;border:0;color:var(--roxo-claro);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
 @media (max-width:900px){.bs-raridade,.bs-loja{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.bs-grade{grid-template-columns:1fr 1fr;gap:12px}.bs-card{padding:30px 10px 14px}.bs-card .bs-ico{width:72px;height:72px}.bs-card .rc.bau{width:64px;height:64px}.bs-nome{font-size:19px}.bs-pilula{font-size:12px}.bs-card .bs-pilula .bs-ico,.bs-card .bs-pilula .rc.bau,.bs-pilula .bs-ico,.bs-pilula .rc,.bs-pilula .chv{width:28px;height:28px}}
+/* Baús da Loja: nome sempre em uma linha (letra diminui um pouco só quando o cartão é estreito) */
+.bs-loja .bs-card{container-type:inline-size}
+.bs-loja .bs-nome{white-space:nowrap;font-size:min(24px,14.6cqi)}
+@media (max-width:560px){.bs-loja .bs-nome{font-size:min(19px,14.6cqi)}}
