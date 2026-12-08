@@ -9,6 +9,9 @@
   // troféu do pódio: 1º = o mesmo troféu dourado do menu (Rankings); 2º prata e 3º bronze (mesmo desenho recolorido)
   var RK_TROFEU={2:'@embutir/img/trofeu-prata.png',3:'@embutir/img/trofeu-bronze.png'};
   function rkTrofeu(p){if(p===1){var t=document.querySelector('.lat-trofeu');return t?t.src:''}return RK_TROFEU[p]}
+  // aura escolhida pela pessoa (vem junto do outfit, outfit_do_ranking em supabase/auras.sql)
+  function rkAura(x){var a=x.outfit&&x.outfit.aura;return auraDe(a)?a:null}
+  function rkRecarregar(){rk.dados=null;bxrk.dados=null;rkCarregar();bxrkCarregar()}
   function rkValor(x,aba){
     if(aba==='nivel')return{v:'Level '+rkFmt(x.level),s:rkFmt(x.valor)+' EXP'};
     if(aba==='horas')return{v:rkHoras(x.valor),s:'assistidas'};
@@ -27,9 +30,9 @@
       if(x.posicao<=3){
         var fim='<span class="rk-nome">'+rkEsc(x.nome)+'</span><span class="rk-valor">'+v.v+'</span><span class="rk-sub">'+v.s+'</span>'+(x.eu?'<span class="rk-tag">Você</span>':'');
         var av=of?'<canvas width="192" height="192" data-rk-of="'+(desenhar.push([0,of])-1)+'" role="img" aria-label="Outfit de '+rkEsc(x.nome)+'"></canvas>':rkFoto(x);
-        top+='<div class="rk-top p'+x.posicao+(x.eu?' rk-voce':'')+'"><div class="rk-av"><div class="rk-av-in">'+av+'</div></div>'+fim+'<div class="rk-bloco"><img class="rk-trofeu" src="'+rkTrofeu(x.posicao)+'" alt=""><span class="rk-num">'+x.posicao+'</span></div></div>';
+        top+='<div class="rk-top p'+x.posicao+(x.eu?' rk-voce':'')+'"><div class="rk-av'+auraCls(rkAura(x))+'"><div class="rk-av-in">'+av+'</div></div>'+fim+'<div class="rk-bloco"><img class="rk-trofeu" src="'+rkTrofeu(x.posicao)+'" alt=""><span class="rk-num">'+x.posicao+'</span></div></div>';
       }
-      else{resto+='<li'+(x.eu?' class="rk-voce"':'')+'><span class="rk-n">'+x.posicao+'</span>'+(of?'<canvas class="rk-boneco-mini" width="40" height="40" data-rk-of="'+(desenhar.push([0,of])-1)+'" role="img" aria-label="Outfit de '+rkEsc(x.nome)+'"></canvas>':rkFoto(x))+'<span class="rk-nome">'+rkEsc(x.nome)+'</span>'+voce+'<span class="rk-valor">'+v.v+'<span class="rk-sub">'+v.s+'</span></span></li>'}
+      else{resto+='<li'+(x.eu?' class="rk-voce"':'')+'><span class="rk-n">'+x.posicao+'</span>'+auraEnvolve(of?'<canvas class="rk-boneco-mini" width="40" height="40" data-rk-of="'+(desenhar.push([0,of])-1)+'" role="img" aria-label="Outfit de '+rkEsc(x.nome)+'"></canvas>':rkFoto(x),rkAura(x),of?'aura-p':'aura-p aura-redonda')+'<span class="rk-nome">'+rkEsc(x.nome)+'</span>'+voce+'<span class="rk-valor">'+v.v+'<span class="rk-sub">'+v.s+'</span></span></li>'}
     });
     podio.innerHTML=top;lista.innerHTML=resto;
     [].forEach.call(document.querySelectorAll('[data-rk-of]'),function(cv){var it=desenhar[+cv.dataset.rkOf],o=it[1];ofDesenhar(cv,Object.assign({centrar:true},o))});
@@ -68,7 +71,7 @@
       else val='<span class="rc pc" aria-hidden="true"></span>'+rkFmt(x.valor);
       var url=x.foto&&/^https:\/\//.test(x.foto)?x.foto:'';
       var av=of?'<canvas class="bx-rank-av" width="40" height="40" data-bxrk-of="'+(desenhar.push(of)-1)+'" role="img" aria-label="Outfit de '+rkEsc(x.nome)+'"></canvas>':(url?'<img class="bx-rank-av" src="'+rkEsc(url)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<span class="bx-rank-av" aria-hidden="true">'+rkEsc((x.nome||'?').charAt(0).toUpperCase())+'</span>');
-      h+='<li class="p'+x.posicao+(x.eu?' eu':'')+'"><span class="bx-rank-n">'+x.posicao+'</span>'+av+'<span class="bx-rank-nome">'+rkEsc(x.nome)+'</span><span class="bx-rank-val">'+val+'</span></li>';
+      h+='<li class="p'+x.posicao+(x.eu?' eu':'')+'"><span class="bx-rank-n">'+x.posicao+'</span>'+auraEnvolve(av,rkAura(x),'aura-p aura-redonda')+'<span class="bx-rank-nome">'+rkEsc(x.nome)+'</span><span class="bx-rank-val">'+val+'</span></li>';
     });
     lista.innerHTML=h;
     msg.textContent=l.length?'':'Ninguém entrou nesse ranking ainda. Assista a próxima live pra ser o primeiro!';
