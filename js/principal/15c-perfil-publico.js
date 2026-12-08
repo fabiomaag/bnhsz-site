@@ -22,6 +22,10 @@
       h+='<span class="pp-boost" title="'+txt+'" aria-label="'+txt+'"><span class="bs-ico" style="background-image:var(--boost-'+m[1]+'-'+(pct>=100?'dourada':'azul')+')" aria-hidden="true"></span><em>+'+pct+'%</em></span>'});
     return h?'<div class="pp-boosts" aria-label="Boosts ligadas">'+h+'</div>':'';
   }
+  // ===== Emblemas (08/12): desenho em pixel art (img/emblema-<id>.png, no css 15c) + título, descrição e data =====
+  function embImg(id,cls){id=String(id||'').replace(/[^a-z0-9-]/g,'');return '<span class="emb-img '+(cls||'')+'" style="background-image:var(--emblema-'+id+')" aria-hidden="true"></span>'}
+  function embData(d){var t=new Date(d);return isNaN(t)?'':t.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'})}
+  function embCartao(e){return '<div class="emb-cartao">'+embImg(e.id)+'<div class="emb-txt"><b>'+ppEsc(e.nome)+'</b><p>'+ppEsc(e.descricao)+'</p><small>Recebido em '+ppEsc(embData(e.recebido_em))+'</small></div></div>'}
   function ppAbrir(login){
     if(!login)return;
     ppAba='resumo';ppDados=null;ppSaldoVer=false;ppExt.tipo='moedas';ppExt.pag=0;var n=++ppPedido;
@@ -31,7 +35,9 @@
       if(n!==ppPedido)return;
       if(r.error||!r.data){$('pp-cab').innerHTML='<p class="pp-carregando">'+(/perfil_publico|function|schema/i.test((r.error&&r.error.message)||'')?'Os perfis públicos ainda estão sendo preparados. Volte daqui a pouco!':'Não deu pra abrir o perfil agora. Tente de novo.')+'</p>';return}
       if(!r.data.ok){$('pp-cab').innerHTML='<p class="pp-carregando">'+ppEsc(r.data.erro||'Perfil não encontrado.')+'</p>';return}
-      ppDados=r.data;ppDesenhar();
+      ppDados=r.data;ppDados.emblemas=null;ppDesenhar();
+      // emblemas vêm à parte (emblemas_do_perfil em supabase/emblemas.sql)
+      sb.rpc('emblemas_do_perfil',{p_login:login}).then(function(e){if(n!==ppPedido||!ppDados)return;ppDados.emblemas=e.error?false:(e.data||[]);ppDesenhar()},function(){if(n===ppPedido&&ppDados){ppDados.emblemas=false;ppDesenhar()}});
     },function(){if(n===ppPedido)$('pp-cab').innerHTML='<p class="pp-carregando">Não deu pra abrir o perfil agora. Tente de novo.</p>'});
   }
   function ppFechar(){ppPedido++;if(ppJanela.close)ppJanela.close();else ppJanela.removeAttribute('open')}
@@ -49,7 +55,7 @@
     $('pp-horas').textContent=rkHoras(d.minutos);
     var outs=ppOutfits(d,of.sexo),auras=(d.auras||[]).filter(auraDe);
     $('pp-ab-extrato').hidden=!(d.admin_ve&&d.id);if(ppAba==='extrato'&&!(d.admin_ve&&d.id))ppAba='resumo';
-    $('pp-n-outfits').textContent=outs.length;$('pp-n-auras').textContent=auras.length;
+    $('pp-n-outfits').textContent=outs.length;$('pp-n-emb').textContent=(d.emblemas||[]).length;$('pp-n-auras').textContent=auras.length;
     [].forEach.call(ppJanela.querySelectorAll('[data-pp-aba]'),function(x){var on=x.dataset.ppAba===ppAba;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')});
     var box=$('pp-lista'),h='';
     if(ppAba==='resumo'){
@@ -75,8 +81,10 @@
     }else if(ppAba==='extrato'){
       h='<p class="pp-adm-nota">Só você (admin) vê esta aba: tudo o que entrou e saiu da conta dessa pessoa.</p><div class="pp-ext-tipos" role="group" aria-label="Escolher extrato"><button type="button" data-pp-ext="moedas" aria-pressed="'+(ppExt.tipo==='moedas')+'"'+(ppExt.tipo==='moedas'?' class="on"':'')+'>Moedas, EXP e itens</button><button type="button" data-pp-ext="baus" aria-pressed="'+(ppExt.tipo==='baus')+'"'+(ppExt.tipo==='baus'?' class="on"':'')+'>Baús abertos</button></div><ul class="mc-extrato pp-extrato" id="pp-extrato"><li class="vazio">Carregando o extrato...</li></ul><div class="mc-ext-pags" id="pp-ext-pags" hidden><button type="button" class="mc-ext-btn" data-pp-pag="-1">&lsaquo; Anterior</button><span id="pp-ext-pag"></span><button type="button" class="mc-ext-btn" data-pp-pag="1">Próxima &rsaquo;</button></div>';
     }else{
-      h='<div class="pp-emblemas">';for(var i=0;i<8;i++)h+='<span class="pp-emb" aria-hidden="true"></span>';
-      h+='</div><p class="pp-breve-txt"><span class="iv-breve">Em breve</span> Emblemas: conquistas que você desbloqueia aqui no site e que aparecem no seu perfil.</p>';
+      if(d.emblemas===null)h='<p class="iv-vazio">Carregando os emblemas...</p>';
+      else if(d.emblemas===false)h='<p class="iv-vazio">Os emblemas ainda estão sendo preparados. Volte daqui a pouco!</p>';
+      else if(!d.emblemas.length)h='<p class="iv-vazio">'+(d.eu?'Você':'Essa pessoa')+' ainda não tem emblemas. Emblemas são conquistas especiais do site e aparecem aqui no perfil.</p>';
+      else{h='<div class="emb-lista">';d.emblemas.forEach(function(e){h+=embCartao(e)});h+='</div>'}
     }
     box.innerHTML=h;
     [].forEach.call(box.querySelectorAll('[data-pp-of]'),function(cv){var x=outs[+cv.dataset.ppOf];ofDesenhar(cv,{outfit:x.outfit,sexo:x.sexo,cores:of.cores,addons:x.addons,centrar:true})});
@@ -134,7 +142,16 @@
   ppRes.addEventListener('click',function(e){if(e.target.closest('[data-perfil]')){var l=document.querySelector('.lateral.aberta,.lateral.aberto');if(l){var f=l.querySelector('.lat-fechar');if(f)f.click()}}});
 
   // ===== Minha conta: "Esconder meu saldo" e "Ver meu perfil público" =====
-  function ppMinhaConta(p){ppMeuLogin=p&&p.twitch_login||null;$('mc-coment-txt').value=p&&p.comentario||'';ppContar();$('mc-esconder').checked=!!(p&&p.esconder_saldo);$('mc-pp').hidden=!ppMeuLogin}
+  function ppMinhaConta(p){ppMeuLogin=p&&p.twitch_login||null;$('mc-coment-txt').value=p&&p.comentario||'';ppContar();$('mc-esconder').checked=!!(p&&p.esconder_saldo);$('mc-pp').hidden=!ppMeuLogin;mcEmblemas()}
+  // Minha conta: "Meus emblemas"
+  function mcEmblemas(){
+    var cx=$('mc-emb'),l=$('mc-emb-lista');if(!ppMeuLogin){cx.hidden=true;return}
+    sb.rpc('emblemas_do_perfil',{p_login:ppMeuLogin}).then(function(r){
+      cx.hidden=false;var e=r.error?null:(r.data||[]);
+      if(!e){cx.hidden=true;return}
+      l.innerHTML=e.length?e.map(embCartao).join(''):'<p class="mc-emb-vazio">Você ainda não tem emblemas. Eles são conquistas especiais do site e aparecem no seu perfil público.</p>';
+    },function(){cx.hidden=true});
+  }
   function ppContar(){$('mc-coment-n').textContent=$('mc-coment-txt').value.length+'/150'}
   $('mc-coment-txt').addEventListener('input',ppContar);
   $('mc-coment-salvar').addEventListener('click',function(){
