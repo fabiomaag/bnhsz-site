@@ -5,6 +5,9 @@
   function corBoost(b){return b.pct>=100?'dourada':'azul'}
   function icoBoost(b){return 'var(--boost-'+b.tipo+'-'+corBoost(b)+')'}
   function bstHoras(h){return h+(h>1?' horas':' hora')}
+  // boosts do mesmo tipo e porcentagem dividem uma "vaga" só (08/12): comprar outra soma o tempo; máximo +50% e +100% de cada (150%)
+  function bstSlot(id){var m=/(exp|cash)-(\d+)/.exec(id||'');return m?m[1]+'-'+m[2]:id}
+  function bstTem(id){return meusBoosts[bstSlot(id)]||0}
   function horasMin(m){var h=Math.floor(m/60),r=m%60;return h?h+'h'+(r?String(r).padStart(2,'0'):''):r+' min'}
   function saldoDe(moeda){return moeda==='gold_coins'?saldoGold:saldoRubini}
   function nomeMoeda(moeda){return moeda==='gold_coins'?'Cash':'Rubini Coins'}
@@ -16,14 +19,14 @@
   function carregarMeusBoosts(){
     if(!usuario){meusBoosts={};desenharBoosts();return}
     sb.rpc('minhas_boosts').then(function(r){
-      meusBoosts={};(r.data||[]).forEach(function(x){meusBoosts[x.boost_id]=x.minutos_restantes});desenharBoosts();ivDesenhar();
+      meusBoosts={};(r.data||[]).forEach(function(x){var k=bstSlot(x.boost_id);meusBoosts[k]=(meusBoosts[k]||0)+(Number(x.minutos_restantes)||0)});desenharBoosts();ivDesenhar();
     });
   }
   function desenharBoostsLeveling(){
-    var box=$('lv-boosts-lista');if(!box||!boosts)return;var lista=boosts.filter(function(b){return meusBoosts[b.id]>0});
+    var box=$('lv-boosts-lista');if(!box||!boosts)return;var lista=['exp-50','exp-100','cash-50','cash-100'].filter(function(k){return meusBoosts[k]>0}).map(function(k){var x=k.split('-');return{id:k,tipo:x[0],pct:Number(x[1])}});
     if(!lista.length){box.innerHTML='<p>Nenhuma boost ligada. <a class="mc-link" href="#loja" data-loja-aba="leveling">Ver boosts na Loja</a></p>';return}
     box.textContent='';var te=0,tc=0;
-    lista.forEach(function(b){if(b.tipo==='exp')te+=b.pct;else tc+=b.pct;var d=document.createElement('span');d.className='lv-bst';d.innerHTML='<i style="background-image:'+icoBoost(b)+'"></i><span><b>+'+b.pct+'% '+(b.tipo==='exp'?'EXP':'Cash')+(/^drop-/.test(b.id)?' (drop do chat)':'')+'</b> · faltam '+horasMin(meusBoosts[b.id])+' de live assistida</span>';box.appendChild(d)});
+    lista.forEach(function(b){if(b.tipo==='exp')te+=b.pct;else tc+=b.pct;var d=document.createElement('span');d.className='lv-bst';d.innerHTML='<i style="background-image:'+icoBoost(b)+'"></i><span><b>+'+b.pct+'% '+(b.tipo==='exp'?'EXP':'Cash')+'</b> · faltam '+horasMin(bstTem(b.id))+' de live assistida</span>';box.appendChild(d)});
     var t=document.createElement('p');t.className='lv-bst-total';t.style.cssText='flex-basis:100%;font-size:13px;color:var(--texto-suave)';t.textContent='Somando tudo: '+(te?'+'+te+'% de EXP':'')+(te&&tc?' e ':'')+(tc?'+'+tc+'% de Cash':'')+' em cada 10 minutos de live.';box.appendChild(t);
   }
   function desenharBoosts(){
@@ -32,9 +35,9 @@
     boosts.forEach(function(b){
       if(/^drop-/.test(b.id)||b.ativo===false)return; // boost dos drops do chat e boosts antigas: não são vendidas
       var grade=grades[b.tipo];if(!grade)return;
-      var cor=corBoost(b),ativa=meusBoosts[b.id]>0,c=document.createElement('article');
+      var cor=corBoost(b),ativa=bstTem(b.id)>0,c=document.createElement('article');
       c.className='lj-card lj-boost bst-cat-'+b.tipo+' '+cor+(ativa?' ligada':'');
-      c.innerHTML='<span class="bst-selo">'+(b.tipo==='exp'?'EXP':'CASH')+'</span><span class="bst-ico bst-'+b.tipo+' '+cor+'" aria-hidden="true"></span><div class="lj-qtd"><b>+'+b.pct+'%</b><span>'+(b.tipo==='exp'?'Experiência':'Cash')+'</span></div><p class="bst-dura"><b>'+bstHoras(b.horas)+'</b> de live assistida</p><div class="lj-preco"><span class="'+(b.moeda==='gold_coins'?'rc gc':'rc')+'" aria-hidden="true"></span>'+fmt(b.preco)+' <small>'+nomeMoeda(b.moeda)+'</small></div><span class="bst-ativa">'+(ativa?'Ativa · faltam '+horasMin(meusBoosts[b.id]):'')+'</span>';
+      c.innerHTML='<span class="bst-selo">'+(b.tipo==='exp'?'EXP':'CASH')+'</span><span class="bst-ico bst-'+b.tipo+' '+cor+'" aria-hidden="true"></span><div class="lj-qtd"><b>+'+b.pct+'%</b><span>'+(b.tipo==='exp'?'Experiência':'Cash')+'</span></div><p class="bst-dura"><b>'+bstHoras(b.horas)+'</b> de live assistida</p><div class="lj-preco"><span class="'+(b.moeda==='gold_coins'?'rc gc':'rc')+'" aria-hidden="true"></span>'+fmt(b.preco)+' <small>'+nomeMoeda(b.moeda)+'</small></div><span class="bst-ativa">'+(ativa?'Ativa · faltam '+horasMin(bstTem(b.id)):'')+'</span>';
       c.setAttribute('aria-label',b.nome);
       var bt=document.createElement('button');bt.type='button';bt.className='btn btn-roxo';var saldo=saldoDe(b.moeda);
       if(!usuario){bt.textContent='Entrar pra comprar';bt.onclick=login;c.appendChild(bt)}
@@ -67,8 +70,8 @@
         bt.disabled=false;bt.textContent='Confirmar compra';return;
       }
       var d=r.data||{};mostrarGold(d.gold_coins);saldoRubini=Number(d.rubini_coins)||0;$('mc-rubini').textContent=fmt(saldoRubini);$('br-rubini').textContent=fmt(saldoRubini);
-      meusBoosts[b.id]=Number(d.minutos_restantes)||0;
-      $('bj-feito-txt').textContent=b.nome+' ligada! Faltam '+horasMin(meusBoosts[b.id])+' de live assistida nela. O tempo só corre enquanto você assiste.';
+      meusBoosts[bstSlot(b.id)]=Number(d.minutos_restantes)||0;
+      $('bj-feito-txt').textContent=b.nome+' ligada! Faltam '+horasMin(bstTem(b.id))+' de live assistida de +'+b.pct+'% '+(b.tipo==='exp'?'EXP':'Cash')+'. O tempo só corre enquanto você assiste.';
       $('bj-passo1').hidden=true;$('bj-feito').hidden=false;desenharLoja();carregarExtrato(0);
     });
   });
