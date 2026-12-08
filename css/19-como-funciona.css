@@ -1,0 +1,52 @@
+/* Página inicial: "Como funciona" (resumo do site embaixo do player da Twitch) */
+.cf{margin-top:56px}
+.cf-cabeca{text-align:center;margin-bottom:28px}
+.cf-cabeca .script{margin-left:0}
+.cf-cabeca h2{font-size:clamp(44px,6vw,72px)}
+.cf-cabeca p{margin:12px auto 0}
+
+/* 3 passos */
+.cf-passos{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 22px;padding:0;counter-reset:none}
+.cf-passos li{display:flex;gap:12px;align-items:flex-start;padding:16px;background:linear-gradient(180deg,rgba(135,0,255,.16),rgba(135,0,255,.05));border:1px solid rgba(193,60,255,.32);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.cf-passos li>b{flex:none;width:36px;height:36px;display:grid;place-items:center;background:var(--roxo);font:400 22px var(--f-titulo);color:#fff;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.cf-passos h3{font:400 18px var(--f-titulo);text-transform:uppercase;letter-spacing:.02em;line-height:1.1}
+.cf-passos p{color:var(--texto-suave);font-size:13px;margin-top:4px;line-height:1.4}
+
+/* cartões */
+.cf-grade{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.cf-card{position:relative;display:flex;flex-direction:column;gap:10px;padding:20px 20px 18px;background:rgba(20,12,24,.78);border:1px solid rgba(193,60,255,.22);border-top:3px solid var(--roxo);transition:border-color .2s,transform .2s}
+.cf-card:hover{border-color:rgba(193,60,255,.55);transform:translateY(-2px)}
+.cf-card h3{font:400 26px var(--f-titulo);text-transform:uppercase;letter-spacing:.02em;line-height:1;padding-right:64px}
+.cf-card>p{color:var(--texto-suave);font-size:14px;line-height:1.5}
+.cf-card b{color:#fff}
+.cf-ico{position:absolute;top:12px;right:14px;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,rgba(193,60,255,.28),transparent 70%)}
+.cf-bau{width:44px;height:44px;background:center/contain no-repeat;image-rendering:pixelated}
+.cf-xp-g{width:40px;height:40px}
+.cf-outfit{width:64px;height:70px;background:url(@embutir/img/como-funciona-outfit.png) center/contain no-repeat;image-rendering:pixelated;margin:-14px -6px 0 0}
+
+.cf-lista{list-style:none;display:flex;flex-direction:column;gap:8px;margin:2px 0;padding:0}
+.cf-lista li{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--texto-suave);line-height:1.4}
+.cf-lista li>.rc,.cf-lista li>.ico-xp{flex:none;width:22px;height:22px}
+.cf-bau-p{flex:none;width:28px;height:28px;background:center/contain no-repeat;image-rendering:pixelated}
+.cf-num li{align-items:flex-start}
+.cf-num li>b{flex:none;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:rgba(135,0,255,.35);border:1px solid var(--magenta);font-size:12px;margin-top:1px}
+
+.cf-selos{display:flex;flex-wrap:wrap;gap:8px}
+.cf-selos span{padding:6px 10px;font-size:13px;color:var(--texto-suave);background:rgba(193,60,255,.12);box-shadow:inset 0 0 0 1px rgba(193,60,255,.45)}
+.cf-selos b{color:var(--magenta)}
+.cf-mini{font-size:13px!important;color:var(--texto-suave);opacity:.9}
+.cf-comando{align-self:flex-start;padding:8px 12px;font-size:14px;color:#fff;background:rgba(135,0,255,.22);border-left:3px solid var(--magenta)}
+.cf-comando code{font:700 15px ui-monospace,Consolas,monospace;color:var(--magenta)}
+.cf-link{margin-top:auto;align-self:flex-start;font:800 12px var(--f-texto);text-transform:uppercase;letter-spacing:.08em;color:var(--magenta);padding-top:4px}
+.cf-link::after{content:" →"}
+.cf-link:hover{color:#fff}
+
+.cf-final{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin-top:26px;padding:22px;text-align:center;background:linear-gradient(90deg,rgba(135,0,255,.05),rgba(135,0,255,.2),rgba(135,0,255,.05));border:1px solid rgba(193,60,255,.3)}
+.cf-final p{width:100%;font:400 26px var(--f-titulo);text-transform:uppercase}
+.cf-final [data-entrar][hidden]{display:none}
+
+@media (max-width:760px){
+  .cf-passos{grid-template-columns:1fr}
+  .cf-grade{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.cf-card{transition:none}.cf-card:hover{transform:none}}
