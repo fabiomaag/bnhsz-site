@@ -57,7 +57,7 @@
       h+='<h4 class="pp-h4">Rankings</h4>';
       if(rk.admin)h+='<p class="iv-vazio">O BNH não participa dos rankings.</p>';
       else{h+='<div class="pp-rks">';PP_RK.forEach(function(k){var x=rk[k[0]];
-        h+='<button type="button" class="pp-rk'+(x&&x.posicao<=3?' pp-top p'+x.posicao:'')+'" data-pp-rk="'+k[0]+'"><small>'+k[1]+'</small>'+(x?'<b>#'+fmt(x.posicao)+'</b><span>de '+fmt(x.total)+(x.total===1?' pessoa':' pessoas')+'</span><em>'+(k[0]==='nivel'?fmt(x.valor)+' EXP':k[0]==='horas'?rkHoras(x.valor):fmt(x.valor)+' Points')+'</em>':'<b class="pp-fora">—</b><span>Ainda não entrou</span>')+'</button>'});
+        h+='<button type="button" class="pp-rk'+(x&&x.posicao<=3?' pp-top p'+x.posicao:'')+'" data-pp-rk="'+k[0]+'"><small>'+k[1]+'</small>'+(x?'<b>#'+fmt(x.posicao)+'</b><em>'+(k[0]==='nivel'?fmt(x.valor)+' EXP':k[0]==='horas'?rkHoras(x.valor):fmt(x.valor)+' Points')+'</em>':'<b class="pp-fora">—</b><span>Ainda não entrou</span>')+'</button>'});
         h+='</div>'}
       h+='<h4 class="pp-h4">Saldo</h4>';
       // admin: saldo escondido pela pessoa abre oculto, com botão Mostrar/Ocultar (só o admin recebe o saldo nesse caso)
