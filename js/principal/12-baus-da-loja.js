@@ -55,7 +55,6 @@
       var box=card.querySelector('.bs-acoes');if(!box){box=document.createElement('div');box.className='bs-acoes';card.insertBefore(box,card.querySelector('.bs-como'))}
       var qb=meuInventario['bau-'+b.id]||0,qc=meuInventario['chave-'+b.id]||0;box.textContent='';
       if(usuario&&qb&&qc){var bt=document.createElement('button');bt.type='button';bt.className='btn btn-roxo';bt.textContent='Abrir baú';bt.onclick=function(){abrirBau(b)};box.appendChild(bt)}
-      else if(usuario&&(qb||qc)){var p=document.createElement('p');p.textContent=qb?'Falta a '+nomeChave(b)+' pra abrir.':'Falta o '+b.nome+' pra usar a chave.';box.appendChild(p)}
       if(!card.dataset.premios){card.dataset.premios=b.id;card.classList.add('bs-clica');card.setAttribute('tabindex','0');card.title='Clique pra ver os prêmios do '+b.nome}
     });
   }
