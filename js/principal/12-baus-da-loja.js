@@ -132,6 +132,18 @@
     for(var i=0;i<l.length;i++){x-=pesos[i];if(x<=0)return l[i]}return l[l.length-1];
   }
   function rlLeve(){return document.body.classList.contains('leve')||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)}
+  // som da roleta (feito aqui mesmo no navegador, sem arquivo): "tic" a cada prêmio que passa e um toque no fim pela raridade
+  var rlAud=null,rlSom=true,rlUltTic=0;try{rlSom=localStorage.getItem('bnh-som-bau')!=='0'}catch(e){}
+  function rlAudio(){if(!rlSom)return null;try{if(!rlAud){var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;rlAud=new A()}if(rlAud.state==='suspended')rlAud.resume()}catch(e){return null}return rlAud}
+  function rlNota(f,ini,dur,vol,forma){var a=rlAudio();if(!a)return;var t=a.currentTime+ini,o=a.createOscillator(),g=a.createGain();o.type=forma||'triangle';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.005);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+0.02)}
+  function rlTic(){var a=rlAudio();if(!a)return;var n=performance.now();if(n-rlUltTic<28)return;rlUltTic=n;rlNota(1900+Math.random()*120,0,0.035,0.12,'square');rlNota(950,0,0.03,0.08,'triangle')}
+  function rlFimSom(cor){
+    var seq=cor==='ouro'?[[784,0],[988,.08],[1175,.16],[1568,.24],[1976,.34],[2349,.44]]:cor==='verm'?[[659,0],[880,.1],[1319,.2]]:cor==='roxo'?[[587,0],[880,.12]]:[[523,0],[659,.12]];
+    seq.forEach(function(x){rlNota(x[0],x[1],cor==='ouro'?.9:.5,cor==='ouro'?.16:.12,'triangle')});
+    if(cor==='ouro')for(var i=0;i<8;i++)rlNota(2600+Math.random()*1600,.5+i*.06,.18,.05,'sine');
+  }
+  function rlBotaoSom(){var bt=$('ab-som');if(!bt)return;bt.textContent=rlSom?'🔊':'🔇';bt.title=rlSom?'Som ligado (clique pra desligar)':'Som desligado (clique pra ligar)';bt.setAttribute('aria-label',bt.title);bt.setAttribute('aria-pressed',rlSom?'true':'false')}
+  if($('ab-som')){rlBotaoSom();$('ab-som').addEventListener('click',function(){rlSom=!rlSom;try{localStorage.setItem('bnh-som-bau',rlSom?'1':'0')}catch(e){}rlBotaoSom();if(rlSom)rlTic()})}
   function rlGirar(b,d,fim,deNovo){
     var l=rlLista(b);
     if(b.porHoras&&!l&&!deNovo){(b.id==='diario'?carregarDiarioPremios:carregarPeriodoPremios)(function(){rlGirar(b,d,fim,true)});return}
@@ -146,8 +158,8 @@
     [].forEach.call(itens,function(el,i){var p=tiles[i],cv=el.querySelector('canvas');if(cv&&typeof ofDesenhar==='function')ofDesenhar(cv,{outfit:p.outfit,sexo:prSexo(p)||ofMeu.sexo,cores:ofMeu.cores,addons:p.tipo==='addon'?(Number(p.addon)===2?2:1):0,pe:2})});
     var passo=itens[1].offsetLeft-itens[0].offsetLeft,largura=itens[0].offsetWidth,vis=$('rl').clientWidth;
     var alvo=itens[W].offsetLeft+largura/2-vis/2+(Math.random()-.5)*largura*.7,dur=rlLeve()?0:6200,t0=null,acabou=false,ultimo=-1;
-    function pos(x){faixa.style.transform='translate3d('+(-x)+'px,0,0)';var c=Math.floor((x+vis/2)/passo);if(c!==ultimo){if(itens[ultimo])itens[ultimo].classList.remove('rl-meio');ultimo=c;if(itens[c])itens[c].classList.add('rl-meio')}}
-    function terminar(){if(acabou)return;acabou=true;pos(alvo);itens[W].classList.add('rl-ganhou');$('rl').title='';setTimeout(fim,dur?450:0)}
+    function pos(x){faixa.style.transform='translate3d('+(-x)+'px,0,0)';var c=Math.floor((x+vis/2)/passo);if(c!==ultimo){if(itens[ultimo])itens[ultimo].classList.remove('rl-meio');if(ultimo>=0&&!acabou)rlTic();ultimo=c;if(itens[c])itens[c].classList.add('rl-meio')}}
+    function terminar(){if(acabou)return;acabou=true;pos(alvo);itens[W].classList.add('rl-ganhou');rlFimSom(ganhou._cor);$('rl').title='';setTimeout(fim,dur?450:0)}
     $('rl').addEventListener('click',terminar);
     if(!dur){terminar();return}
     // começa rápido e vai freando até parar (curva de desaceleração)
@@ -156,7 +168,7 @@
   }
   // abrir
   function abrirBau(b){
-    abBau=b;$('ab-erro').textContent='';$('ab-outro').hidden=true;$('ab-outfit').hidden=true;$('ab-tit').textContent=b.nome;
+    abBau=b;rlAudio();$('ab-erro').textContent='';$('ab-outro').hidden=true;$('ab-outfit').hidden=true;$('ab-tit').textContent=b.nome;
     if(!abJanela.open){if(abJanela.showModal)abJanela.showModal();else abJanela.setAttribute('open','')}
     abrirBauAgora();
   }
