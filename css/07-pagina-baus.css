@@ -74,3 +74,6 @@
 .bs-loja .bs-card{container-type:inline-size}
 .bs-loja .bs-nome{white-space:nowrap;font-size:min(24px,14.6cqi)}
 @media (max-width:560px){.bs-loja .bs-nome{font-size:min(19px,14.6cqi)}}
+/* aviso "pode vir nos drops do chat" nos Baús de Raridade (08/12) */
+.bs-drop{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 10px;border:1px solid var(--roxo-sombra);background:rgba(135,0,255,.14);color:#e4ccff;font:700 11.5px var(--f-texto);line-height:1.3}
+.bs-drop::before{content:"";width:8px;height:8px;flex:none;border-radius:50%;background:var(--magenta);box-shadow:0 0 8px var(--magenta)}
