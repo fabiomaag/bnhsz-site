@@ -153,3 +153,7 @@
 .rl-item .chv{width:64px;height:64px;margin:auto 0 0}
 .rl-meio{filter:brightness(1.18)}
 @media (max-width:640px){.rl-item .chv{width:52px;height:52px}}
+#ab-janela form{position:relative}
+.ab-som{position:absolute;top:14px;right:14px;width:38px;height:38px;padding:0;border:1px solid var(--roxo-sombra);background:var(--fundo);font-size:18px;line-height:1;cursor:pointer;color:#fff}
+.ab-som:hover,.ab-som:focus-visible{border-color:var(--roxo);box-shadow:0 0 10px rgba(135,0,255,.5)}
+.ab-som[aria-pressed="false"]{opacity:.6}
