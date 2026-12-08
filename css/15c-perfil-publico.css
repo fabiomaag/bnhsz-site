@@ -139,7 +139,7 @@
 .pp-ver-saldo{padding:5px 12px;background:var(--roxo);border:0;color:#fff;font:800 10.5px var(--f-texto);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
 .pp-ver-saldo:hover{background:var(--magenta)}
 /* ===== Emblemas (08/12): pixel art 40x40 aumentada sem borrar ===== */
-:root{--emblema-mato:url(@embutir/img/emblema-mato.png);--emblema-mato-500:url(@embutir/img/emblema-mato-500.png);--emblema-mato-1000:url(@embutir/img/emblema-mato-1000.png)}
+:root{--emblema-mato:url(@embutir/img/emblema-mato.png);--emblema-mato-500:url(@embutir/img/emblema-mato-500.png);--emblema-mato-1000:url(@embutir/img/emblema-mato-1000.png);--emblema-horas-1:url(@embutir/img/emblema-horas-1.png);--emblema-horas-2:url(@embutir/img/emblema-horas-2.png);--emblema-horas-3:url(@embutir/img/emblema-horas-3.png);--emblema-horas-4:url(@embutir/img/emblema-horas-4.png);--emblema-horas-5:url(@embutir/img/emblema-horas-5.png);--emblema-horas-6:url(@embutir/img/emblema-horas-6.png);--emblema-horas-7:url(@embutir/img/emblema-horas-7.png);--emblema-horas-8:url(@embutir/img/emblema-horas-8.png);--emblema-horas-9:url(@embutir/img/emblema-horas-9.png);--emblema-horas-10:url(@embutir/img/emblema-horas-10.png)}
 .emb-img{display:block;flex:none;width:104px;height:104px;background:center/contain no-repeat;image-rendering:pixelated}
 .pp-abas .emb-img.lj-ab-ico{width:26px;height:26px;margin:-4px 0}
 .emb-lista{display:grid;gap:10px}
