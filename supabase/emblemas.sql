@@ -9,10 +9,11 @@
 --    com a data em que a pessoa recebeu.
 --  * Função emblemas_do_perfil(login): qualquer pessoa vê os emblemas de um perfil (aba Emblemas
 --    do perfil público e Minha conta).
---  * Cria o primeiro emblema, "Eu estava lá quando tudo era mato..." (I), e dá para as 100 primeiras
---    pessoas do ranking de Horas assistidas (mesma regra do Rankings: o BNH/admin fica fora).
---    Ele só é entregue UMA vez: se alguém já tiver esse emblema, rodar de novo não dá pra mais ninguém
---    (assim ele continua sendo só dos 100 primeiros, mesmo que o ranking mude depois).
+--  * Cria os emblemas "Eu estava lá quando tudo era mato..." e entrega pelo ranking de Horas assistidas
+--    (mesma regra do Rankings: o BNH/admin fica fora): troféu de ouro (100) do 1º ao 100º,
+--    prata (500) do 101º ao 500º e bronze (1000) do 501º ao 1.000º. Cada pessoa fica com o melhor.
+--    Cada emblema só é entregue UMA vez: rodar de novo não dá pra mais ninguém
+--    (assim ele continua sendo só dos primeiros, mesmo que o ranking mude depois).
 -- =====================================================================
 
 -- 1) Lista de emblemas
@@ -70,42 +71,54 @@ $$;
 revoke execute on function public.emblemas_do_perfil(text) from public;
 grant execute on function public.emblemas_do_perfil(text) to anon, authenticated;
 
--- 4) O primeiro emblema
+-- 4) Os emblemas "Eu estava lá quando tudo era mato..." (troféu de ouro 100, prata 500, bronze 1000)
 insert into public.emblemas (id, nome, descricao, numero, ordem) values
   ('mato', 'Eu estava lá quando tudo era mato...',
-   'Fui uma das 100 primeiras pessoas a participar do site na primeira semana após a criação.', '100', 1)
+   'Fui uma das 100 primeiras pessoas a participar do site na primeira semana após a criação.', '100', 1),
+  ('mato-500', 'Eu estava lá quando tudo era mato...',
+   'Fui uma das 500 primeiras pessoas a participar do site na primeira semana após a criação.', '500', 2),
+  ('mato-1000', 'Eu estava lá quando tudo era mato...',
+   'Fui uma das 1.000 primeiras pessoas a participar do site na primeira semana após a criação.', '1000', 3)
 on conflict (id) do update set nome = excluded.nome, descricao = excluded.descricao,
                                numero = excluded.numero, ordem = excluded.ordem;
 
--- 5) Entrega para os 100 primeiros do ranking de Horas assistidas (só na primeira vez que rodar)
+-- 5) Entrega pelo ranking de Horas assistidas (cada pessoa recebe só o MELHOR que alcançou):
+--    1º ao 100º = ouro (100), 101º ao 500º = prata (500), 501º ao 1.000º = bronze (1000).
+--    Cada um só é entregue uma vez: se já foi entregue antes, rodar de novo não dá pra mais ninguém.
 do $$
 declare
+  faixa record;
   n integer;
 begin
-  if exists (select 1 from public.perfil_emblemas where emblema = 'mato') then
-    raise notice 'O emblema já tinha sido entregue antes: ninguém novo recebeu.';
-    return;
-  end if;
-  with base as (
-    select p.id, sum(a.minutos)::bigint as valor, p.criado_em
-      from public.assistido a
-      join public.perfis p on p.id = a.perfil_id
-     where not exists (select 1 from public.admins ad where ad.perfil_id = p.id)
-     group by p.id
-    having sum(a.minutos) > 0
-  ), pos as (
-    select id, row_number() over (order by valor desc, criado_em asc) as posicao from base
-  )
-  insert into public.perfil_emblemas (perfil_id, emblema, motivo)
-  select id, 'mato', 'Top ' || posicao || ' de Horas assistidas (08/12)' from pos where posicao <= 100
-  on conflict (perfil_id, emblema) do nothing;
-  get diagnostics n = row_count;
-  raise notice 'Emblema entregue para % pessoas.', n;
+  for faixa in select * from (values ('mato', 1, 100), ('mato-500', 101, 500), ('mato-1000', 501, 1000)) as f(emblema, de, ate) loop
+    if exists (select 1 from public.perfil_emblemas where emblema = faixa.emblema) then
+      raise notice 'Emblema % já tinha sido entregue antes: ninguém novo recebeu.', faixa.emblema;
+      continue;
+    end if;
+    with base as (
+      select p.id, sum(a.minutos)::bigint as valor, p.criado_em
+        from public.assistido a
+        join public.perfis p on p.id = a.perfil_id
+       where not exists (select 1 from public.admins ad where ad.perfil_id = p.id)
+       group by p.id
+      having sum(a.minutos) > 0
+    ), pos as (
+      select id, row_number() over (order by valor desc, criado_em asc) as posicao from base
+    )
+    insert into public.perfil_emblemas (perfil_id, emblema, motivo)
+    select id, faixa.emblema, 'Top ' || posicao || ' de Horas assistidas (08/12)'
+      from pos where posicao between faixa.de and faixa.ate
+    on conflict (perfil_id, emblema) do nothing;
+    get diagnostics n = row_count;
+    raise notice 'Emblema % entregue para % pessoas.', faixa.emblema, n;
+  end loop;
 end;
 $$;
 
 notify pgrst, 'reload schema';
 
--- Conferência: quantas pessoas têm o emblema (tem que dar 100, ou menos se ainda não houver 100 no ranking)
-select count(*) as pessoas_com_o_emblema, min(recebido_em) as entregue_em
-  from public.perfil_emblemas where emblema = 'mato';
+-- Conferência: quantas pessoas têm cada emblema
+-- (ouro 100, prata até 400, bronze até 500; menos se ainda não houver tanta gente no ranking)
+select e.numero as emblema, count(pe.perfil_id) as pessoas, min(pe.recebido_em) as entregue_em
+  from public.emblemas e left join public.perfil_emblemas pe on pe.emblema = e.id
+ where e.id like 'mato%' group by e.numero, e.ordem order by e.ordem;

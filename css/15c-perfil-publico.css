@@ -139,7 +139,7 @@
 .pp-ver-saldo{padding:5px 12px;background:var(--roxo);border:0;color:#fff;font:800 10.5px var(--f-texto);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
 .pp-ver-saldo:hover{background:var(--magenta)}
 /* ===== Emblemas (08/12): pixel art 40x40 aumentada sem borrar ===== */
-:root{--emblema-mato:url(@embutir/img/emblema-mato.png)}
+:root{--emblema-mato:url(@embutir/img/emblema-mato.png);--emblema-mato-500:url(@embutir/img/emblema-mato-500.png);--emblema-mato-1000:url(@embutir/img/emblema-mato-1000.png)}
 .emb-img{display:block;flex:none;width:104px;height:104px;background:center/contain no-repeat;image-rendering:pixelated}
 .pp-abas .emb-img.lj-ab-ico{width:26px;height:26px;margin:-4px 0}
 .emb-lista{display:grid;gap:10px}
