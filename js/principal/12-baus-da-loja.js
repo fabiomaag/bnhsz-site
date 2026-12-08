@@ -24,8 +24,10 @@
   function auraIcoHtml(item,extra){return '<span class="bs-ico au-ico'+auraCls(auraItem(item),extra)+'" aria-hidden="true"></span>'}
   function itemNomePremio(item){return BOOST_ITENS[item]?BOOST_ITENS[item].nome:pacoteDe(item)?pacoteDe(item).nome:auraItem(item)?auraDe(auraItem(item)).nome:null}
   // prêmio que aparece com desenho do outfit (coluna da direita, roleta)
-  function premioVisual(p){return p.tipo==='addon'||p.tipo==='outfit'||(p.tipo==='item'&&!!pacoteDe(p.item))}
+  function premioVisual(p){return p.tipo==='addon'||p.tipo==='outfit'||(p.tipo==='item'&&(!!pacoteDe(p.item)||!!auraItem(p.item)))}
   function premioDesenho(p,extra){var pc=p.tipo==='item'&&pacoteDe(p.item);
+    // aura: o outfit que a pessoa está usando, no meio da moldura (como se estivesse equipada)
+    if(p.tipo==='item'&&auraItem(p.item))return {outfit:ofMeu.outfit,sexo:ofMeu.sexo,cores:ofMeu.cores,addons:ofMeu.addons&ofAddonsDe(ofMeu.outfit,ofMeu.sexo),centrar:true};
     return Object.assign({outfit:pc?pc.outfit:p.outfit,sexo:(pc?pc.sexo:prSexo(p))||ofMeu.sexo,cores:ofMeu.cores,addons:pc?3:p.tipo==='addon'?(Number(p.addon)===2?2:1):0},extra||{})}
   function moedaIco(m){return m==='gold_coins'?'rc gc':m==='points'?'rc pc':'rc'}
   function moedaNome(m){return m==='gold_coins'?'Cash':m==='points'?'Points':'Rubini Coins'}
@@ -64,7 +66,9 @@
     if(!l||!l.length){$('pr-lista').innerHTML='<li><span>Os prêmios ainda estão sendo preparados.</span></li>';$('pr-outfits').innerHTML='';prJanela.classList.remove('pr-duas');return}
     $('pr-lista').innerHTML=pq.map(function(p){return '<li class="'+(p.tipo==='item'?'raro':p.tipo==='rubini_coins'?'rubi':'')+'"><b>'+premioIco(p)+premioTxt(p)+'</b><span>'+chanceTxt(p.chance)+'</span></li>'}).join('')||'<li><span>Só outfits e addons.</span></li>';
     prJanela.classList.toggle('pr-duas',of.length>0);
+    var tAu=of.some(function(p){return p.tipo==='item'&&auraItem(p.item)}),tOf=of.some(function(p){return !(p.tipo==='item'&&auraItem(p.item))});$('pr-col-of-tit').textContent=tAu&&!tOf?'Auras':tAu?'Outfits, addons e auras':'Outfits e addons';
     $('pr-outfits').innerHTML=of.map(function(p,i){var sx=prSexo(p),ad=p.tipo==='addon',pc=p.tipo==='item'&&pacoteDe(p.item);
+      if(p.tipo==='item'&&auraItem(p.item))return '<li><span class="pr-au'+auraCls(auraItem(p.item))+'"><canvas data-pr-of="'+i+'" width="96" height="96" aria-hidden="true"></canvas></span><div class="pr-of-txt"><b>'+(p.item_nome||auraDe(auraItem(p.item)).nome)+'</b><small>Moldura animada em volta do seu outfit e da sua foto</small></div><span class="pr-of-ch">'+chanceTxt(p.chance)+'</span></li>';
       if(pc)return '<li><canvas class="pr-of" data-pr-of="'+i+'" width="96" height="96" aria-hidden="true"></canvas><div class="pr-of-txt"><b>'+(p.item_nome||pc.nome)+(p.item==='pacote-ferumbras-hat'?'<span class="fhat" title="Ferumbras\' Hat" aria-hidden="true"></span>':'')+'</b><small>'+pc.desc+'</small></div><span class="pr-of-ch">'+chanceTxt(p.chance)+'</span></li>';
       return '<li><canvas class="pr-of" data-pr-of="'+i+'" width="96" height="96" aria-hidden="true"></canvas><div class="pr-of-txt"><b>'+(ad?'Addon '+p.addon+' '+outfitNome(p.outfit):(/Outfit$/.test(outfitNome(p.outfit))?'':'Outfit ')+outfitNome(p.outfit))+(ad&&/fhat/.test(addonHtml(p))?'<span class="fhat" title="Ferumbras\' Hat" aria-hidden="true"></span>':'')+'</b><small>'+(sx?'Só no '+(sx==='female'?'Female':'Male'):'Vale male e female')+'</small></div><span class="pr-of-ch">'+chanceTxt(p.chance)+'</span></li>'}).join('');
     of.forEach(function(p,i){var cv=$('pr-outfits').querySelector('[data-pr-of="'+i+'"]');if(cv&&typeof ofDesenhar==='function')ofDesenhar(cv,premioDesenho(p,{pe:2}))});
@@ -151,6 +155,7 @@
   function rlCurto(n){n=Number(n)||0;return n>=1e6?String(+(n/1e6).toFixed(2)).replace('.',',')+'M':n>=1e4?String(+(n/1e3).toFixed(1)).replace('.',',')+'k':fmt(n)}
   function rlNome(p){if(p.tipo==='item'&&itemNomePremio(p.item))return p.item_nome||itemNomePremio(p.item);return p.tipo==='addon'?'Addon '+p.addon+' '+outfitNome(p.outfit):p.tipo==='outfit'?outfitNome(p.outfit):p.tipo==='item'?(p.item_nome||p.item):rlCurto(p.quantidade)+' '+moedaNome(p.tipo)}
   function rlIco(p){
+    if(p.tipo==='item'&&auraItem(p.item))return '<span class="rl-au'+auraCls(auraItem(p.item))+'"><canvas width="96" height="96" aria-hidden="true"></canvas></span>';
     if(premioVisual(p))return '<canvas class="rl-of" width="96" height="96" aria-hidden="true"></canvas>';
     if(p.tipo==='item')return itemIcoHtml(p.item);
     return '<span class="'+moedaIco(p.tipo)+'" aria-hidden="true"></span>';
@@ -228,7 +233,7 @@
         else if(d.tipo==='outfit'&&!d.repetido){html='<div class="ab-premio raro"><canvas class="ab-of" id="ab-of" width="128" height="128" aria-hidden="true"></canvas><b>'+outfitNome(d.outfit)+'!</b><p>Outfit novo, male e female. Foi pro seu Inventário, na Minha conta: use quando quiser.</p></div>';$('ab-outfit').hidden=false;if(typeof carregarMeusOutfits==='function')carregarMeusOutfits()}
         else if(d.tipo==='outfit'){html='<div class="ab-premio"><span class="rc gc" aria-hidden="true"></span><b>+'+fmt(Number(d.quantidade))+' Cash</b><p>Saiu o '+outfitNome(d.outfit)+', que você já tem. Ganhou Cash no lugar.</p></div>'}
         else if(d.tipo==='item'&&pacoteDe(d.item)){var pc=pacoteDe(d.item);html='<div class="ab-premio raro"><canvas class="ab-of" id="ab-of-pc" width="128" height="128" aria-hidden="true"></canvas><b>'+(d.item_nome||pc.nome)+'!</b><p>'+pc.desc+'. Foi pro seu Inventário, na Minha conta: clique em Aplicar na conta quando quiser usar.</p></div>';$('ab-outfit').hidden=false}
-        else if(d.tipo==='item'&&auraItem(d.item)){html='<div class="ab-premio raro">'+auraIcoHtml(d.item)+'<b>'+(d.item_nome||auraDe(auraItem(d.item)).nome)+'!</b><p>Foi pro seu Inventário (aba Auras), na Minha conta. Clique em Aplicar na conta e depois escolha ela no Set outfit.</p></div>';abInvAba='auras';$('ab-outfit').hidden=false}
+        else if(d.tipo==='item'&&auraItem(d.item)){html='<div class="ab-premio raro"><span class="ab-au'+auraCls(auraItem(d.item))+'"><canvas id="ab-of-pc" width="128" height="128" aria-hidden="true"></canvas></span><b>'+(d.item_nome||auraDe(auraItem(d.item)).nome)+'!</b><p>Foi pro seu Inventário (aba Auras), na Minha conta. Clique em Aplicar na conta e depois escolha ela no Set outfit.</p></div>';abInvAba='auras';$('ab-outfit').hidden=false}
         else if(d.tipo==='item'&&BOOST_ITENS[d.item]){html='<div class="ab-premio raro">'+boostIcoHtml(d.item)+'<b>+1 '+(d.item_nome||BOOST_ITENS[d.item].nome)+'!</b><p>Está no seu Inventário (aba Boosts). Clique em Ativar quando for assistir a live: o tempo só conta com a live rolando.</p></div>'}
         else if(d.tipo==='item'){html='<div class="ab-premio raro">'+itemIcoHtml(d.item)+'<b>+1 '+(d.item_nome||'item')+'!</b><p>Prêmio raro! Já está no seu Inventário.</p></div>'}
         else{html='<div class="ab-premio'+(d.tipo==='rubini_coins'?' raro':'')+'"><span class="'+moedaIco(d.tipo)+'" aria-hidden="true"></span><b>+'+fmt(Number(d.quantidade))+' '+moedaNome(d.tipo)+'</b><p>'+(d.tipo==='rubini_coins'?'Prêmio raro! As Rubini Coins já estão no seu saldo.':'Já está no seu saldo.')+'</p></div>'}
@@ -260,7 +265,7 @@
     if(id==='semanal'||id==='mensal'){
       var sem=id==='semanal';
       $('pr-tit').textContent=sem?'Baú Semanal':'Baú Mensal';$('pr-ico').className='bs-ico';$('pr-ico').style.backgroundImage='var(--bau-'+id+')';
-      $('pr-dica').textContent=(sem?'Abre 1 vez por semana (segunda a domingo), sem chave, com 30 horas de live assistidas na semana.':'Abre 1 vez por mês, sem chave, com 100 horas de live assistidas no mês.')+' Baús, chaves, boosts e outfits vão pro seu Inventário. '+(sem?'Os outfits Full vêm com o Addon 1 e o Addon 2, male e female, e cada um completo dá +1% de EXP e +1% de Cash.':'Ferumbras Hat libera o Addon 1 e 2 do Mage (Male) e do Summoner (Female). Golden Outfit Full vem com os 2 addons, male e female.');
+      $('pr-dica').textContent=(sem?'Abre 1 vez por semana (segunda a domingo), sem chave, com 30 horas de live assistidas na semana.':'Abre 1 vez por mês, sem chave, com 100 horas de live assistidas no mês.')+' Baús, chaves, boosts, outfits e auras vão pro seu Inventário. '+(sem?'As auras são uma moldura animada em volta do seu outfit e da sua foto: aplique pelo Inventário e escolha no Set outfit.':'Ferumbras Hat libera o Addon 1 e 2 do Mage (Male) e do Summoner (Female). Golden Outfit Full vem com os 2 addons, male e female.');
       $('pr-lista').innerHTML='<li><span>Carregando…</span></li>';$('pr-outfits').innerHTML='';prJanela.classList.remove('pr-duas');
       if(prJanela.showModal)prJanela.showModal();else prJanela.setAttribute('open','');
       carregarPeriodoPremios(function(){var l=periodoPremios[id];
