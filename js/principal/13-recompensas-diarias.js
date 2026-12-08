@@ -1,6 +1,6 @@
   // ===== Recompensas diárias: season mensal (calendário da barra) =====
   // Os prêmios e as regras de verdade ficam no banco (seasons, season_premios, minha_season, abrir_presente).
-  var SEASON_PADRAO=(function(){var m=[['points',75],['gold_coins',50000],['points',100],['gold_coins',60000],['boost-exp-50',1],['points',100],['bau-prata',1],['gold_coins',70000],['points',125],['gold_coins',80000],['rubini_coins',3],['points',125],['gold_coins',90000],['chave-prata',1],['points',125],['gold_coins',90000],['boost-exp-100',1],['points',150],['gold_coins',100000],['points',150],['rubini_coins',3],['gold_coins',100000],['points',150],['gold_coins',110000],['points',175],['gold_coins',120000],['points',225],['bau-mitico',1],['gold_coins',130000],['rubini_coins',7],['chave-mitico',1]];return m.map(function(x,i){return{dia:i+1,horas:i<7?0:i<14?7:i<21?14:21,moeda:x[0],quantidade:x[1]}})})();
+  var SEASON_PADRAO=(function(){var m=[['points',75],['gold_coins',50000],['points',100],['gold_coins',60000],['boost-exp-50',1],['points',100],['bau-prata',1],['gold_coins',70000],['points',125],['gold_coins',80000],['bau-lendario',1],['points',125],['gold_coins',90000],['chave-prata',1],['chave-lendario',1],['gold_coins',90000],['boost-exp-100',1],['points',150],['gold_coins',100000],['points',150],['rubini_coins',3],['gold_coins',100000],['points',150],['gold_coins',110000],['points',175],['gold_coins',120000],['points',225],['bau-mitico',1],['gold_coins',130000],['rubini_coins',7],['chave-mitico',1]];return m.map(function(x,i){return{dia:i+1,horas:i<7?0:i<14?7:i<21?14:21,moeda:x[0],quantidade:x[1]}})})();
   var CLASSE_MOEDA={points:'rc pc',rubini_coins:'rc',gold_coins:'rc gc'};
   var season={nome:'Season de Dezembro',inicio:'2026-12-01',fim:'2026-12-31',estado:'antes',premios:SEASON_PADRAO,abertos:0,abriu_hoje:false,vira:0,ok:false,carregou:false},presAbrindo=false,presGanhou=null,presErro='';
   function curto(n){n=Number(n)||0;if(n>=1e6)return (Math.round(n/1e5)/10).toLocaleString('pt-BR')+'kk';if(n>=1e3)return (Math.round(n/100)/10).toLocaleString('pt-BR')+'k';return String(n)}
@@ -10,6 +10,8 @@
   var ITENS_SEASON={
     'bau-twitch':{nome:'Baú da Twitch',curto:'Baú',cls:'rc br-it',img:'--bau-twitch',tipo:'twitch'},
     'chave-twitch':{nome:'Chave do Baú da Twitch',curto:'Chave',cls:'rc br-ch',img:'--chave-twitch',tipo:'twitch'},
+    'bau-lendario':{nome:'Baú Lendário',curto:'Baú',cls:'rc br-it',img:'--bau-lendario',tipo:'lendario'},
+    'chave-lendario':{nome:'Chave do Baú Lendário',curto:'Chave',cls:'rc br-ch',img:'--chave-lendario',tipo:'lendario'},
     'bau-mitico':{nome:'Baú Mítico',curto:'Baú',cls:'rc br-it',img:'--bau-mitico',tipo:'mitico'},
     'chave-mitico':{nome:'Chave do Baú Mítico',curto:'Chave',cls:'rc br-ch',img:'--chave-mitico',tipo:'mitico'},
     'bau-prata':{nome:'Baú de Prata',curto:'Baú',cls:'rc bau bau-prata br-it',tipo:'prata'},

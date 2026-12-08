@@ -183,7 +183,7 @@ grant execute on function public.abrir_bau_horas(text) to authenticated;
 alter table public.season_premios drop constraint if exists season_premios_moeda_check;
 alter table public.season_premios add constraint season_premios_moeda_check check (moeda in (
   'points','rubini_coins','gold_coins',
-  'bau-twitch','chave-twitch','bau-mitico','chave-mitico','bau-prata','chave-prata','boost-exp-50','boost-exp-100'));
+  'bau-twitch','chave-twitch','bau-lendario','chave-lendario','bau-mitico','chave-mitico','bau-prata','chave-prata','boost-exp-50','boost-exp-100'));
 update public.season_premios set moeda = 'bau-mitico'   where season_id = '2026-12' and dia = 28;
 update public.season_premios set moeda = 'chave-mitico' where season_id = '2026-12' and dia = 31;
 
@@ -203,6 +203,7 @@ declare
   v_dia integer;
   v_horas integer;
   v_nomes jsonb := '{"points":"Points","rubini_coins":"Rubini Coins","gold_coins":"Cash",
+    "bau-lendario":"Baú Lendário","chave-lendario":"Chave do Baú Lendário",
     "bau-mitico":"Baú Mítico","chave-mitico":"Chave do Baú Mítico","bau-prata":"Baú de Prata",
     "chave-prata":"Chave do Baú de Prata","boost-exp-50":"Boost de 50% de EXP","boost-exp-100":"Boost de 100% de EXP"}';
 begin
