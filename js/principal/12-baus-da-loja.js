@@ -29,6 +29,17 @@
     sb.from('bau_periodo_premios').select('bau,ordem,tipo,quantidade,outfit,addon,sexo,item,item_nome,chance').order('ordem').then(function(r){periodoPremios={};(r.data||[]).forEach(function(p){(periodoPremios[p.bau]=periodoPremios[p.bau]||[]).push(p)});if(cb)cb()},function(){periodoPremios={};if(cb)cb()});
   }
   function chanceTxt(c){return String(c/10).replace('.',',')+'%'}
+  // janela de prêmios em 2 colunas: esquerda = prêmios pequenos (moedas, baús, chaves, boost); direita = outfit/addon com o desenho
+  function prSexo(p){return p.sexo||(p.tipo==='addon'&&p.outfit==='summoner'?'male':p.tipo==='addon'&&p.outfit==='mage'?'female':'')}
+  function prMostrar(l){
+    var pq=[],of=[];(l||[]).forEach(function(p){(p.tipo==='addon'||p.tipo==='outfit'?of:pq).push(p)});
+    if(!l||!l.length){$('pr-lista').innerHTML='<li><span>Os prêmios ainda estão sendo preparados.</span></li>';$('pr-outfits').innerHTML='';prJanela.classList.remove('pr-duas');return}
+    $('pr-lista').innerHTML=pq.map(function(p){return '<li class="'+(p.tipo==='item'?'raro':p.tipo==='rubini_coins'?'rubi':'')+'"><b>'+premioIco(p)+premioTxt(p)+'</b><span>'+chanceTxt(p.chance)+'</span></li>'}).join('')||'<li><span>Só outfits e addons.</span></li>';
+    prJanela.classList.toggle('pr-duas',of.length>0);
+    $('pr-outfits').innerHTML=of.map(function(p,i){var sx=prSexo(p),ad=p.tipo==='addon';
+      return '<li><canvas class="pr-of" data-pr-of="'+i+'" width="96" height="96" aria-hidden="true"></canvas><div class="pr-of-txt"><b>'+(ad?'Addon '+p.addon+' '+outfitNome(p.outfit):(/Outfit$/.test(outfitNome(p.outfit))?'':'Outfit ')+outfitNome(p.outfit))+(ad&&/fhat/.test(addonHtml(p))?'<span class="fhat" title="Ferumbras\' Hat" aria-hidden="true"></span>':'')+'</b><small>'+(sx?'Só no '+(sx==='female'?'Female':'Male'):'Vale male e female')+'</small></div><span class="pr-of-ch">'+chanceTxt(p.chance)+'</span></li>'}).join('');
+    of.forEach(function(p,i){var cv=$('pr-outfits').querySelector('[data-pr-of="'+i+'"]');if(cv&&typeof ofDesenhar==='function')ofDesenhar(cv,{outfit:p.outfit,sexo:prSexo(p)||ofMeu.sexo,cores:ofMeu.cores,addons:p.tipo==='addon'?(p.addon===2?2:1):0,centrar:true})});
+  }
   function carregarBausLoja(){
     sb.from('loja_baus').select('id,nome,ordem,preco_bau,preco_chave,moeda_chave').eq('ativo',true).order('ordem').then(function(r){bausLoja=(r.data&&r.data.length)?r.data:BAUS_PADRAO;desenharBausLoja()},function(){bausLoja=BAUS_PADRAO;desenharBausLoja()});
     sb.from('bau_premios').select('bau_id,ordem,tipo,quantidade,outfit,addon,chance').order('ordem').then(function(r){bauPremios={};(r.data||[]).forEach(function(p){(bauPremios[p.bau_id]=bauPremios[p.bau_id]||[]).push(p)});desenharBausLoja()});
@@ -143,27 +154,26 @@
     if(id==='diario'){
       $('pr-tit').textContent='Baú Diário';$('pr-ico').className='bs-ico';$('pr-ico').style.backgroundImage='var(--bau-diario)';
       $('pr-dica').textContent='Abre 1 vez por dia, sem chave, com 3 horas de live assistidas no dia. Outfit Retro vai pro seu Inventário e libera male e female ao aplicar. Se sair um que você já tem, ele fica guardado lá.';
-      $('pr-lista').innerHTML='<li><span>Carregando…</span></li>';
+      $('pr-lista').innerHTML='<li><span>Carregando…</span></li>';$('pr-outfits').innerHTML='';prJanela.classList.remove('pr-duas');
       if(prJanela.showModal)prJanela.showModal();else prJanela.setAttribute('open','');
       carregarDiarioPremios(function(){var l=diarioPremios;
-        $('pr-lista').innerHTML=l&&l.length?l.map(function(p){return '<li class="'+(p.tipo==='outfit'||p.tipo==='item'?'raro':p.tipo==='rubini_coins'?'rubi':'')+'"><b>'+premioIco(p)+premioTxt(p)+'</b><span>'+chanceTxt(p.chance)+'</span></li>'}).join(''):'<li><span>Os prêmios ainda estão sendo preparados.</span></li>';
-});
+        prMostrar(l)});
       return;
     }
     if(id==='semanal'||id==='mensal'){
       var sem=id==='semanal';
       $('pr-tit').textContent=sem?'Baú Semanal':'Baú Mensal';$('pr-ico').className='bs-ico';$('pr-ico').style.backgroundImage='var(--bau-'+id+')';
       $('pr-dica').textContent=(sem?'Abre 1 vez por semana (segunda a domingo), sem chave, com 30 horas de live assistidas na semana.':'Abre 1 vez por mês, sem chave, com 100 horas de live assistidas no mês.')+' Baús, chaves e addons vão pro seu Inventário. Addon do Mage é só no Male e do Summoner só no Female, e libera o outfit junto ao aplicar.';
-      $('pr-lista').innerHTML='<li><span>Carregando…</span></li>';
+      $('pr-lista').innerHTML='<li><span>Carregando…</span></li>';$('pr-outfits').innerHTML='';prJanela.classList.remove('pr-duas');
       if(prJanela.showModal)prJanela.showModal();else prJanela.setAttribute('open','');
       carregarPeriodoPremios(function(){var l=periodoPremios[id];
-        $('pr-lista').innerHTML=l&&l.length?l.map(function(p){return '<li class="'+(p.tipo==='addon'||p.tipo==='outfit'||p.tipo==='item'?'raro':p.tipo==='rubini_coins'?'rubi':'')+'"><b>'+premioIco(p)+premioTxt(p)+'</b><span>'+chanceTxt(p.chance)+'</span></li>'}).join(''):'<li><span>Os prêmios ainda estão sendo preparados.</span></li>'});
+        prMostrar(l)});
       return;
     }
     $('pr-ico').style.backgroundImage='';$('pr-dica').textContent='Addon vai pro seu Inventário e libera o outfit junto ao aplicar. Se sair um que você já tem, ele fica guardado lá.';
     var b=(bausLoja||[]).filter(function(x){return x.id===id})[0],lista=bauPremios[id];if(!b)return;
     $('pr-tit').textContent=b.nome;$('pr-ico').className='rc bau bau-'+id;
-    $('pr-lista').innerHTML=lista&&lista.length?lista.map(function(p){return '<li class="'+(p.tipo==='addon'?'raro':p.tipo==='rubini_coins'?'rubi':'')+'"><b>'+premioIco(p)+premioTxt(p)+'</b><span>'+chanceTxt(p.chance)+'</span></li>'}).join(''):'<li><span>Os prêmios ainda estão sendo preparados.</span></li>';
+    prMostrar(lista);
     if(prJanela.showModal)prJanela.showModal();else prJanela.setAttribute('open','');
   }
   function fecharPremios(){if(prJanela.close)prJanela.close();else prJanela.removeAttribute('open')}
