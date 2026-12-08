@@ -81,3 +81,12 @@
 .iv-palco .of-palco.au-palco{width:64%;height:64%}
 .iv-palco .au-palco canvas{width:88%;height:88%}
 .au-ico.lj-ab-ico{--au-w:2px;border-radius:4px}
+/* Janela de prêmios (coluna da direita), roleta e resultado: a aura grande com o outfit da pessoa no meio */
+.pr-au,.rl-au,.ab-au{display:grid;place-items:center;flex:none;background:radial-gradient(circle at 50% 60%,rgba(135,0,255,.3),transparent 70%),#1a0e1f;border:1px solid var(--roxo-sombra)}
+.pr-au{width:80px;height:80px;margin:6px 4px 6px 6px}
+.pr-au canvas{width:72px;height:72px;image-rendering:pixelated;display:block}
+.rl-au{width:70px;height:70px;margin:auto auto 6px}
+.rl-au canvas{width:62px;height:62px;image-rendering:pixelated;display:block}
+.ab-au{width:120px;height:120px;margin:8px auto 12px;--au-o:5px;--au-w:4px;--au-b:12px}
+.ab-au canvas{width:108px;height:108px;image-rendering:pixelated;display:block}
+@media (max-width:640px){.pr-au{width:56px;height:56px}.pr-au canvas{width:50px;height:50px}.rl-au{width:60px;height:60px}.rl-au canvas{width:54px;height:54px}}
