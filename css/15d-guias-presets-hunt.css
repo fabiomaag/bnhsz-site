@@ -28,23 +28,33 @@
 .gh-obs{font-size:13px;color:var(--texto-suave);margin-top:10px}
 .gh-elem{background:rgba(135,0,255,.12);border-left:3px solid var(--magenta);padding:10px 14px;margin:0 0 14px}
 
-/* espaço do preset: janela de equipamento vazia, pronta para receber a imagem do set */
-.gh-presets{display:flex;justify-content:center}
-.gh-preset{text-align:center}
-.gh-preset img{max-width:260px;width:100%;image-rendering:pixelated}
-.gh-equip{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(4,58px);gap:8px;padding:12px;background:#4a4a4a;border:2px solid #1e1e1e;box-shadow:inset 1px 1px 0 #6e6e6e,0 0 26px rgba(135,0,255,.35)}
-.gh-slot{background:#2e2e2e;border:1px solid #1c1c1c;box-shadow:inset -1px -1px 0 #606060}
+/* presets: 3 janelas de equipamento (Full Set, Custo Benefício, Mendigo) */
+.gh-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.gh-presets[hidden]{display:none}
+@media (max-width:1100px) and (min-width:641px){.gh-presets{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}}
+.gh-preset{display:flex;flex-direction:column;align-items:center;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);padding:16px 10px 18px}
+.gh-preset-tit{font:400 20px var(--f-titulo);text-transform:uppercase;letter-spacing:.04em;margin:0 0 12px;color:var(--magenta-brilho)}
+.gh-equip{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(4,48px);gap:6px;padding:10px;background:#4a4a4a;border:2px solid #1e1e1e;box-shadow:inset 1px 1px 0 #6e6e6e,0 0 22px rgba(135,0,255,.3)}
+.gh-slot{position:relative;display:flex;align-items:center;justify-content:center;background:#2e2e2e;border:1px solid #1c1c1c;box-shadow:inset -1px -1px 0 #606060}
+.gh-slot img{width:32px;height:32px;image-rendering:pixelated}
 .gh-s-capacete{grid-area:1/2}.gh-s-armadura{grid-area:2/2}.gh-s-calca{grid-area:3/2}.gh-s-bota{grid-area:4/2}
-.gh-s-colar{grid-area:1/1;margin-top:30px;margin-bottom:-30px}.gh-s-arma{grid-area:2/1;margin-top:30px;margin-bottom:-30px}.gh-s-anel{grid-area:3/1;margin-top:30px;margin-bottom:-30px}
-.gh-s-mochila{grid-area:1/3;margin-top:30px;margin-bottom:-30px}.gh-s-escudo{grid-area:2/3;margin-top:30px;margin-bottom:-30px}.gh-s-extra{grid-area:3/3;margin-top:30px;margin-bottom:-30px}
-.gh-preset-nome{margin-top:12px;font:600 14px var(--f-texto);color:var(--texto-suave)}
-.gh-preset-nome b{color:var(--branco);font-family:var(--f-titulo);font-weight:400;font-size:18px;text-transform:uppercase;letter-spacing:.03em}
-.gh-sec-preset .gh-obs{text-align:center}
+.gh-s-colar,.gh-s-arma,.gh-s-anel,.gh-s-mochila,.gh-s-escudo,.gh-s-extra{margin-top:26px;margin-bottom:-26px}
+.gh-s-colar{grid-area:1/1}.gh-s-arma{grid-area:2/1}.gh-s-anel{grid-area:3/1}.gh-s-mochila{grid-area:1/3}.gh-s-escudo{grid-area:2/3}.gh-s-extra{grid-area:3/3}
+.gh-slot.tem{cursor:help}
+.gh-dica{display:none;position:absolute;z-index:20;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);min-width:170px;max-width:240px;padding:9px 12px;background:#0d0710;border:1px solid var(--roxo);box-shadow:0 6px 18px rgba(0,0,0,.6);text-align:left;font-size:13px;line-height:1.35}
+.gh-dica b{display:block;color:var(--branco)}.gh-dica em{display:block;margin-top:4px;font-style:normal;color:var(--magenta-brilho)}
+.gh-slot.tem:hover .gh-dica,.gh-slot.tem:focus .gh-dica{display:block}
+.gh-imb{margin-top:16px;border-color:var(--roxo)}
+.gh-imb ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.gh-imb li{display:flex;flex-direction:column;padding:8px 14px;background:rgba(135,0,255,.12);border-left:3px solid var(--magenta)}
+.gh-imb li b{font:400 18px var(--f-titulo);text-transform:uppercase;letter-spacing:.03em}
+.gh-imb li span{font-size:12.5px;color:var(--texto-suave)}
+.gh-chip.bate{border-color:var(--magenta);background:rgba(193,60,255,.14);font-size:15px;padding:8px 14px}
 
-.gh-mons{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.gh-mons li{display:flex;gap:12px;align-items:center;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);padding:12px 14px}
-.gh-mons li b{display:block;font:400 18px var(--f-titulo);text-transform:uppercase;letter-spacing:.03em}
-.gh-mons li span{font-size:13.5px;color:var(--texto-suave)}
+.gh-mons{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gh-mons li{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);padding:12px 16px}
+.gh-mons li b{font:400 19px var(--f-titulo);text-transform:uppercase;letter-spacing:.03em;flex:1}
+.gh-life{font:700 16px var(--f-texto);color:#ff6b7a;white-space:nowrap}.gh-life small{font-weight:600;font-size:11px;color:var(--texto-suave);text-transform:uppercase}
 .gh-mons .gh-principal{grid-column:1/-1;border-color:var(--roxo)}
 .gh-mons .gh-principal img{width:64px;height:64px;flex:none;image-rendering:pixelated}
 
@@ -68,8 +78,7 @@
   .gh-topo{gap:12px}.gh-topo-gif{width:84px;height:84px}
   .gh-voc{min-width:0;flex:1 1 30%;font-size:16px;padding:9px 6px}
   .gh-mons,.gh-elems,.gh-duas,.gh-pvp{grid-template-columns:1fr}
-  .gh-equip{grid-template-columns:repeat(3,50px);grid-template-rows:repeat(4,50px)}
-  .gh-s-colar,.gh-s-arma,.gh-s-anel,.gh-s-mochila,.gh-s-escudo,.gh-s-extra{margin-top:26px;margin-bottom:-26px}
+  .gh-presets{grid-template-columns:1fr}
   .gh-h3{font-size:24px}
   .gh-grade{grid-template-columns:1fr 1fr;gap:22px 14px}
   .gh-botao .pvp-nome{font-size:18px}
