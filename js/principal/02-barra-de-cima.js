@@ -189,7 +189,7 @@
   function extNomeItem(item){
     if(ITENS_SEASON[item])return ITENS_SEASON[item].nome;
     var m=/^(bau|chave)-(.+)$/.exec(item||'');if(!m)return item;
-    var nb=m[2]==='lendario'?'Baú Lendário':m[2]==='mitico'?'Baú Mítico':m[2]==='haha'?'Baú Haha':extNomeBau(m[2]);
+    var RAR={comum:'Baú Comum',incomum:'Baú Incomum',raro:'Baú Raro',epico:'Baú Épico'},nb=RAR[m[2]]?RAR[m[2]]:m[2]==='lendario'?'Baú Lendário':m[2]==='mitico'?'Baú Mítico':m[2]==='haha'?'Baú Haha':extNomeBau(m[2]);
     return m[1]==='bau'?nb:'Chave do '+nb;
   }
   function extratoBaus(lista){
@@ -198,7 +198,7 @@
       var dir=linhaExtrato('Abriu '+extNomeBau(a.bau_id),a.aberto_em),q=Number(a.quantidade)||0,t=a.tipo;
       if(t==='gold_coins'||t==='points'||t==='rubini_coins'){dir.appendChild(pedacoMoeda(q,t));return}
       var b=document.createElement('b');b.className='mais';
-      if(t==='addon'){var sx=a.bau_id==='twitch'&&a.addon===2?(a.outfit==='mage'?'male':a.outfit==='summoner'?'female':null):null;b.textContent=addonTxt({addon:a.addon,outfit:a.outfit,sexo:sx})}
+      if(t==='addon'){var sx=(a.bau_id==='twitch'&&a.addon===2)||a.bau_id==='semanal'||a.bau_id==='mensal'?(a.outfit==='mage'?'male':a.outfit==='summoner'?'female':null):null;b.textContent=addonTxt({addon:a.addon,outfit:a.outfit,sexo:sx})}
       else if(t==='outfit')b.textContent=(/Outfit$/.test(outfitNome(a.outfit))?'':'Outfit ')+outfitNome(a.outfit);
       else b.textContent='+'+(q>1?q:1)+' '+extNomeItem(t);
       if(a.repetido){b.className='mc-ext-rep';b.textContent+=' (repetido)';dir.appendChild(b);if(q)dir.appendChild(pedacoMoeda(q,'gold_coins'));return}

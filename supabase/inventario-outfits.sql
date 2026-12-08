@@ -1,3 +1,4 @@
+-- ATENÇÃO (07/12/2026): abrir_bau_horas foi trocada em baus-raridade.sql. Se rodar este arquivo de novo, rode baus-por-horas.sql e baus-raridade.sql depois.
 -- ATENÇÃO (07/12/2026): abrir_bau_diario deste arquivo foi trocada em baus-por-horas.sql (Baú Diário por horas, sem chave).
 --   Se rodar este arquivo de novo, rode baus-por-horas.sql depois.
 -- =====================================================================
@@ -266,79 +267,7 @@ $$;
 revoke execute on function public.abrir_bau_diario() from public, anon;
 grant execute on function public.abrir_bau_diario() to authenticated;
 
--- 7) Baú da Twitch
-create or replace function public.abrir_bau_twitch()
-returns jsonb
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  eu uuid := (select auth.uid());
-  pr public.bau_twitch_premios;
-  q_bau integer;
-  q_chave integer;
-  sorteio integer;
-  acumulado integer := 0;
-  repetido boolean := false;
-  tipo_final text;
-  qtd_final bigint;
-  tem_item integer;
-  item_novo text;
-  tem_inv integer;
-  pf record;
-  nome_outfit text;
-  motivo text := 'Abriu o Baú da Twitch';
-begin
-  if eu is null then raise exception 'Entre com a Twitch primeiro'; end if;
-
-  select quantidade into q_bau from public.inventario where perfil_id = eu and item = 'bau-twitch' for update;
-  if coalesce(q_bau, 0) < 1 then raise exception 'Você não tem esse baú'; end if;
-  select quantidade into q_chave from public.inventario where perfil_id = eu and item = 'chave-twitch' for update;
-  if coalesce(q_chave, 0) < 1 then raise exception 'Você não tem a chave desse baú'; end if;
-  update public.inventario set quantidade = quantidade - 1, atualizado_em = now()
-    where perfil_id = eu and item in ('bau-twitch', 'chave-twitch');
-
-  sorteio := 1 + floor(random() * 10000)::integer;
-  for pr in select * from public.bau_twitch_premios order by ordem loop
-    acumulado := acumulado + pr.chance;
-    exit when sorteio <= acumulado;
-  end loop;
-
-  tipo_final := pr.tipo;
-  qtd_final := pr.quantidade;
-
-  if pr.tipo in ('addon', 'outfit') then
-    select o.nome into nome_outfit from public.outfits o where o.id = pr.outfit;
-    repetido := public.ja_tem_outfit(eu, pr.tipo, pr.outfit, pr.addon, pr.sexo);
-    item_novo := public.item_outfit(pr.tipo, pr.outfit, pr.addon, pr.sexo);
-    tem_inv := public.dar_item(eu, item_novo, 1);
-    qtd_final := 1;
-  elsif pr.tipo = 'item' then
-    tem_item := public.dar_item(eu, pr.item, pr.quantidade::integer);
-  end if;
-
-  if tipo_final in ('gold_coins', 'rubini_coins') then
-    if tipo_final = 'gold_coins' then update public.perfis set gold_coins = gold_coins + qtd_final where id = eu;
-    else update public.perfis set rubini_coins = rubini_coins + qtd_final where id = eu; end if;
-    insert into public.extrato (perfil_id, moeda, quantidade, motivo) values (eu, tipo_final, qtd_final, motivo);
-  end if;
-
-  insert into public.bau_aberturas (perfil_id, bau_id, tipo, quantidade, outfit, addon, repetido)
-    values (eu, 'twitch', case when pr.tipo = 'item' then pr.item else pr.tipo end, case when pr.tipo in ('addon', 'outfit') then 0 else qtd_final end, pr.outfit, pr.addon, false);
-
-  select gold_coins, points, rubini_coins into pf from public.perfis where id = eu;
-  return jsonb_build_object(
-    'bau', 'twitch', 'tipo', pr.tipo, 'quantidade', qtd_final, 'moeda', tipo_final,
-    'outfit', pr.outfit, 'outfit_nome', nome_outfit, 'addon', pr.addon, 'sexo', pr.sexo, 'repetido', repetido,
-    'item', pr.item, 'item_nome', pr.item_nome, 'item_tem', tem_item,
-    'inventario', item_novo is not null, 'item_inv', item_novo, 'item_inv_tem', tem_inv,
-    'baus', q_bau - 1, 'chaves', q_chave - 1,
-    'gold_coins', pf.gold_coins, 'points', pf.points, 'rubini_coins', pf.rubini_coins);
-end;
-$$;
-revoke execute on function public.abrir_bau_twitch() from public, anon;
-grant execute on function public.abrir_bau_twitch() to authenticated;
+-- 7) Baú da Twitch: APAGADO em 07/12/2026 (baus-raridade.sql). Os prêmios dele foram pro Baú Mensal.
 
 notify pgrst, 'reload schema';
 
