@@ -101,3 +101,11 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 .ex-passos .passo b{color:#fff}
 .ex-passos .passo .btn{margin-top:14px}
 @media(max-width:900px){.ex-beneficios,.ex-passos{grid-template-columns:1fr}.ex-topo{flex-wrap:wrap}.ex-topo .btn{margin-left:0;width:100%;justify-content:center}}
+/* Botão "Presets para correr hunt": GIF do Darklight Source + preset sobre o ombro direito, sem quadro */
+.pvp-cena{display:block;position:relative;aspect-ratio:1/1}
+.pvp-cena img{position:absolute;image-rendering:pixelated;pointer-events:none}
+.pvp-monstro{left:-4%;bottom:0;width:96%;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6));transition:filter .2s,transform .2s}
+.pvp-preset{right:-2%;top:0;width:40%;height:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.7)) drop-shadow(0 0 10px rgba(135,0,255,.45));transform:rotate(4deg);transition:transform .2s,filter .2s}
+.pvp-dl:hover .pvp-monstro,.pvp-dl:focus-visible .pvp-monstro{transform:translateY(-4px);filter:drop-shadow(0 0 18px rgba(135,0,255,.7)) drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+.pvp-dl:hover .pvp-preset,.pvp-dl:focus-visible .pvp-preset{transform:translateY(-6px) rotate(0deg) scale(1.05);filter:drop-shadow(0 4px 8px rgba(0,0,0,.7)) drop-shadow(0 0 16px rgba(193,60,255,.8))}
+.pvp-dl .pvp-nome{margin-top:6px}
