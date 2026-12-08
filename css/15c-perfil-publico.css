@@ -140,8 +140,8 @@
 .pp-ver-saldo:hover{background:var(--magenta)}
 /* ===== Emblemas (08/12): pixel art 40x40 aumentada sem borrar ===== */
 :root{--emblema-mato:url(@embutir/img/emblema-mato.png)}
-.emb-img{display:block;flex:none;width:80px;height:80px;background:center/contain no-repeat;image-rendering:pixelated}
-.pp-abas .emb-img.lj-ab-ico{width:20px;height:20px}
+.emb-img{display:block;flex:none;width:104px;height:104px;background:center/contain no-repeat;image-rendering:pixelated}
+.pp-abas .emb-img.lj-ab-ico{width:26px;height:26px;margin:-4px 0}
 .emb-lista{display:grid;gap:10px}
 .emb-cartao{display:flex;align-items:center;gap:16px;padding:14px 16px;background:linear-gradient(160deg,rgba(135,0,255,.18),rgba(20,12,24,.7));border:1px solid var(--roxo-sombra);border-left:3px solid var(--magenta)}
 .emb-cartao .emb-img{filter:drop-shadow(0 0 10px rgba(193,60,255,.45))}
@@ -153,4 +153,4 @@
 .mc-emb[hidden]{display:none}
 .mc-emb-tit{display:block;font:800 11px var(--f-texto);letter-spacing:.14em;text-transform:uppercase;color:var(--magenta-brilho);margin-bottom:8px}
 .mc-emb-vazio{margin:0;color:var(--texto-suave);font-size:13.5px}
-@media (max-width:560px){.emb-img{width:64px;height:64px}.emb-txt b{font-size:17px}.emb-cartao{gap:12px;padding:12px}}
+@media (max-width:560px){.emb-img{width:78px;height:78px}.emb-txt b{font-size:17px}.emb-cartao{gap:12px;padding:12px}}

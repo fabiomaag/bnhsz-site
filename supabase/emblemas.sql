@@ -20,7 +20,7 @@ create table if not exists public.emblemas (
   id         text primary key,
   nome       text not null,
   descricao  text not null,
-  numero     text not null default 'I',   -- número romano da faixa
+  numero     text not null default 'I',   -- o que vai escrito na faixa (número romano ou número)
   ordem      integer not null default 0,
   criado_em  timestamptz not null default now()
 );
@@ -73,7 +73,7 @@ grant execute on function public.emblemas_do_perfil(text) to anon, authenticated
 -- 4) O primeiro emblema
 insert into public.emblemas (id, nome, descricao, numero, ordem) values
   ('mato', 'Eu estava lá quando tudo era mato...',
-   'Fui uma das 100 primeiras pessoas a participar do site na primeira semana após a criação.', 'I', 1)
+   'Fui uma das 100 primeiras pessoas a participar do site na primeira semana após a criação.', '100', 1)
 on conflict (id) do update set nome = excluded.nome, descricao = excluded.descricao,
                                numero = excluded.numero, ordem = excluded.ordem;
 

@@ -15,7 +15,7 @@ juntando as partes abaixo com `node montar.mjs` (o Dockerfile faz isso sozinho n
   `02-menu-lateral`, `03-login-minha-conta`, `04-level-hunts-leveling`, `05-rankings`, `06-loja-leveling-e-baus-da-loja`
   (+ imagens dos baús/chaves), `07-pagina-baus`, `09-foto-resgate-admin`,
   `10-moedas` (Points, Rubini, Cash, ícones dos cartões), `11-extensao-assista-e-ganhe`, `12-mapa-dos-monstros`,
-  `13-barra-de-cima-e-calendario`, `14-loja`, `15-set-outfit`, `15b-inventario` (janela Inventário da Minha conta), `15c-perfil-publico` (perfil público + emblemas: imagens `img/emblema-<id>.png` 40x40, variável `--emblema-<id>`), `16-logo-animada`,
+  `13-barra-de-cima-e-calendario`, `14-loja`, `15-set-outfit`, `15b-inventario` (janela Inventário da Minha conta), `15c-perfil-publico` (perfil público + emblemas: imagens `img/emblema-<id>.png` 52x52, variável `--emblema-<id>`), `16-logo-animada`,
   `17-layout-tres-colunas` (layout de 05/12: fundo com a arte, logo centralizado, coluna do meio com painel de cima + página; "Últimas atualizações" foi tirada em 05/12,
   3 colunas: menu | caixa do meio | 4 painéis da direita; vale sobre os anteriores), `18-auras` (auras: moldura animada em volta da foto, Meu outfit, Rankings e Top 5; classes `aura aura-fogo|energia|gelo|veneno`).
 - `js/principal/`: o script principal (login Supabase e quase tudo que depende da conta). É **uma função só**
