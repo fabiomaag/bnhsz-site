@@ -159,26 +159,26 @@
     sp.className=q<0?'menos':'mais';return sp;
   }
   function dataExtrato(d){return new Date(d).toLocaleString('pt-BR',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}
-  function linhaExtrato(titulo,quando){
+  function linhaExtrato(titulo,quando,ul){
     var li=document.createElement('li'),sp=document.createElement('span'),sm=document.createElement('small'),dir=document.createElement('div');
     sp.textContent=titulo;sm.textContent=dataExtrato(quando);sp.appendChild(sm);dir.className='mc-ext-valores';
-    li.appendChild(sp);li.appendChild(dir);$('mc-extrato').appendChild(li);return dir;
+    li.appendChild(sp);li.appendChild(dir);(ul||$('mc-extrato')).appendChild(li);return dir;
   }
   function paginasExtrato(){
     var nav=$('mc-extrato-pags'),tot=Math.max(1,Math.ceil(extratoTotal/POR_PAGINA));
     nav.hidden=tot<2;$('mc-ext-pag').textContent='Página '+(extratoPag+1)+' de '+tot;
     $('mc-ext-ant').disabled=extratoPag<=0;$('mc-ext-prox').disabled=extratoPag>=tot-1;
   }
-  function extrato(lista){
-    $('mc-extrato').textContent='';
+  function extrato(lista,ul){
+    var alvo=ul||$('mc-extrato');alvo.textContent='';
     lista.forEach(function(m){
-      var dir=linhaExtrato(m.motivo,m.criado_em);
+      var dir=linhaExtrato(m.motivo,m.criado_em,alvo);
       var q=Number(m.quantidade)||0;
       if(q||!(m.cash||m.exp))dir.appendChild(pedacoMoeda(q,m.moeda));
       if(Number(m.cash))dir.appendChild(pedacoMoeda(Number(m.cash),'gold_coins'));
       if(Number(m.exp)){var e=document.createElement('b');e.className='mais mc-ext-exp';e.innerHTML='<i class="ico-xp" title="EXP"></i>';e.appendChild(document.createTextNode('+'+fmt(Number(m.exp))));dir.appendChild(e)}
     });
-    paginasExtrato();
+    if(!ul)paginasExtrato();
   }
   // nome do baú e do que veio dentro (usa os nomes da página Baús)
   function extNomeBau(id){
@@ -193,10 +193,10 @@
     var RAR={comum:'Baú Comum',incomum:'Baú Incomum',raro:'Baú Raro',epico:'Baú Épico'},nb=RAR[m[2]]?RAR[m[2]]:m[2]==='lendario'?'Baú Lendário':m[2]==='mitico'?'Baú Mítico':m[2]==='haha'?'Baú Haha':extNomeBau(m[2]);
     return m[1]==='bau'?nb:'Chave do '+nb;
   }
-  function extratoBaus(lista){
-    $('mc-extrato').textContent='';
+  function extratoBaus(lista,ul){
+    var alvo=ul||$('mc-extrato');alvo.textContent='';
     lista.forEach(function(a){
-      var dir=linhaExtrato('Abriu '+extNomeBau(a.bau_id),a.aberto_em),q=Number(a.quantidade)||0,t=a.tipo;
+      var dir=linhaExtrato('Abriu '+extNomeBau(a.bau_id),a.aberto_em,alvo),q=Number(a.quantidade)||0,t=a.tipo;
       if(t==='gold_coins'||t==='points'||t==='rubini_coins'){dir.appendChild(pedacoMoeda(q,t));return}
       var b=document.createElement('b');b.className='mais';
       if(t==='addon'){var sx=(a.bau_id==='twitch'&&a.addon===2)||a.bau_id==='semanal'||a.bau_id==='mensal'?(a.outfit==='mage'?'male':a.outfit==='summoner'?'female':null):null;b.textContent=addonTxt({addon:a.addon,outfit:a.outfit,sexo:sx})}
@@ -205,7 +205,7 @@
       if(a.repetido){b.className='mc-ext-rep';b.textContent+=' (repetido)';dir.appendChild(b);if(q)dir.appendChild(pedacoMoeda(q,'gold_coins'));return}
       dir.appendChild(b);
     });
-    paginasExtrato();
+    if(!ul)paginasExtrato();
   }
   document.querySelectorAll('[data-ext]').forEach(function(bt){bt.addEventListener('click',function(){
     if(extratoAba===bt.getAttribute('data-ext'))return;extratoAba=bt.getAttribute('data-ext');

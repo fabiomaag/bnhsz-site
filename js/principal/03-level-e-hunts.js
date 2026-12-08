@@ -58,7 +58,7 @@
     preencher(md.nickname||md.slug||md.name||'viewer',md.name||'',md.avatar_url||md.picture||'',0,0);
     fora.hidden=true;dentro.hidden=false;barra.querySelector('.br-fora').hidden=true;barra.querySelector('.br-dentro').hidden=false;mcFora.hidden=true;mcDentro.hidden=false;$('lv-fora').hidden=true;$('lv-dentro').hidden=false;$('br-lv').hidden=false;
     sb.from('perfis').select('*').eq('id',u.id).maybeSingle().then(function(r){
-      if(r.data){var p=r.data;preencher(p.nome||$('mc-nome').textContent,p.twitch_login||md.name||'',p.foto_url||md.avatar_url||'',p.points,p.rubini_coins);mostrarGold(p.gold_coins);mostrarLevel(p);outfitDoPerfil(p)}
+      if(r.data){var p=r.data;preencher(p.nome||$('mc-nome').textContent,p.twitch_login||md.name||'',p.foto_url||md.avatar_url||'',p.points,p.rubini_coins);mostrarGold(p.gold_coins);mostrarLevel(p);outfitDoPerfil(p);ppMinhaConta(p)}
     });
     sb.rpc('sou_admin').then(function(r){
       admin=r.data===true;$('lat-admin').hidden=!admin;
