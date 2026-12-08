@@ -157,7 +157,7 @@
     var faixa=$('rl-faixa'),itens=faixa.children;
     [].forEach.call(itens,function(el,i){var p=tiles[i],cv=el.querySelector('canvas');if(cv&&typeof ofDesenhar==='function')ofDesenhar(cv,{outfit:p.outfit,sexo:prSexo(p)||ofMeu.sexo,cores:ofMeu.cores,addons:p.tipo==='addon'?(Number(p.addon)===2?2:1):0,pe:2})});
     var passo=itens[1].offsetLeft-itens[0].offsetLeft,largura=itens[0].offsetWidth,vis=$('rl').clientWidth;
-    var alvo=itens[W].offsetLeft+largura/2-vis/2+(Math.random()-.5)*largura*.7,dur=rlLeve()?0:6200,t0=null,acabou=false,ultimo=-1;
+    var alvo=itens[W].offsetLeft+largura/2-vis/2+(Math.random()-.5)*largura*.7,dur=rlLeve()?0:7750,t0=null,acabou=false,ultimo=-1;
     function pos(x){faixa.style.transform='translate3d('+(-x)+'px,0,0)';var c=Math.floor((x+vis/2)/passo);if(c!==ultimo){if(itens[ultimo])itens[ultimo].classList.remove('rl-meio');if(ultimo>=0&&!acabou)rlTic();ultimo=c;if(itens[c])itens[c].classList.add('rl-meio')}}
     function terminar(){if(acabou)return;acabou=true;pos(alvo);itens[W].classList.add('rl-ganhou');rlFimSom(ganhou._cor);$('rl').title='';setTimeout(fim,dur?450:0)}
     $('rl').addEventListener('click',terminar);
