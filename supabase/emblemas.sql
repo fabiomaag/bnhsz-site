@@ -11,7 +11,7 @@
 --    do perfil público e Minha conta).
 --  * Cria os emblemas "Eu estava lá quando tudo era mato..." e entrega pelo ranking de Horas assistidas
 --    (mesma regra do Rankings: o BNH/admin fica fora): troféu de ouro (100) do 1º ao 100º,
---    prata (500) do 101º ao 500º e bronze (1000) do 501º ao 1.000º. Cada pessoa fica com o melhor.
+--    prata (500) do 1º ao 500º e bronze (1000) do 1º ao 1.000º. Quem está no top 100 ganha os três.
 --    Cada emblema só é entregue UMA vez: rodar de novo não dá pra mais ninguém
 --    (assim ele continua sendo só dos primeiros, mesmo que o ranking mude depois).
 -- =====================================================================
@@ -82,15 +82,15 @@ insert into public.emblemas (id, nome, descricao, numero, ordem) values
 on conflict (id) do update set nome = excluded.nome, descricao = excluded.descricao,
                                numero = excluded.numero, ordem = excluded.ordem;
 
--- 5) Entrega pelo ranking de Horas assistidas (cada pessoa recebe só o MELHOR que alcançou):
---    1º ao 100º = ouro (100), 101º ao 500º = prata (500), 501º ao 1.000º = bronze (1000).
+-- 5) Entrega pelo ranking de Horas assistidas (quem está mais em cima ganha os de baixo também):
+--    1º ao 100º = ouro (100) + prata (500) + bronze (1000); 101º ao 500º = prata + bronze; 501º ao 1.000º = bronze.
 --    Cada um só é entregue uma vez: se já foi entregue antes, rodar de novo não dá pra mais ninguém.
 do $$
 declare
   faixa record;
   n integer;
 begin
-  for faixa in select * from (values ('mato', 1, 100), ('mato-500', 101, 500), ('mato-1000', 501, 1000)) as f(emblema, de, ate) loop
+  for faixa in select * from (values ('mato', 1, 100), ('mato-500', 1, 500), ('mato-1000', 1, 1000)) as f(emblema, de, ate) loop
     if exists (select 1 from public.perfil_emblemas where emblema = faixa.emblema) then
       raise notice 'Emblema % já tinha sido entregue antes: ninguém novo recebeu.', faixa.emblema;
       continue;
@@ -118,7 +118,7 @@ $$;
 notify pgrst, 'reload schema';
 
 -- Conferência: quantas pessoas têm cada emblema
--- (ouro 100, prata até 400, bronze até 500; menos se ainda não houver tanta gente no ranking)
+-- (ouro 100, prata 500, bronze 1.000; menos se ainda não houver tanta gente no ranking)
 select e.numero as emblema, count(pe.perfil_id) as pessoas, min(pe.recebido_em) as entregue_em
   from public.emblemas e left join public.perfil_emblemas pe on pe.emblema = e.id
  where e.id like 'mato%' group by e.numero, e.ordem order by e.ordem;
