@@ -115,3 +115,12 @@
 .pr-of-txt small{color:var(--texto-suave);font-size:12px}
 .pr-of-ch{color:var(--texto-suave);font-size:14px;white-space:nowrap}
 @media (max-width:640px){.pr-duas .pr-cols{grid-template-columns:1fr;gap:6px}.pr-outfits .pr-of{width:60px;height:60px}}
+/* aba BOOSTS (08/12): uma fileira de EXP (magenta) e uma de Cash (verde) */
+.bst-fileira{--bst-cat:var(--magenta);--bst-cat-fundo:rgba(193,60,255,.08);padding:14px 14px 2px;margin:0 0 18px;border:1px solid var(--roxo-sombra);border-left:4px solid var(--bst-cat);background:linear-gradient(90deg,var(--bst-cat-fundo),transparent 65%)}
+.bst-fileira-cash{--bst-cat:#3fd17a;--bst-cat-fundo:rgba(63,209,122,.08)}
+.bst-tit{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.bst-tit small{font:800 11px var(--f-texto);letter-spacing:.1em;text-transform:uppercase;color:var(--bst-cat)}
+.bst-tit .bst-tit-ico{width:28px;height:28px;flex:none;margin:0}
+.lj-boost{border-top:3px solid var(--bst-cat)}
+.bst-selo{position:absolute;top:10px;left:10px;z-index:1;font:800 10px var(--f-texto);letter-spacing:.12em;padding:3px 8px;background:var(--bst-cat);color:var(--fundo)}
+.bst-dura b{color:var(--branco)}

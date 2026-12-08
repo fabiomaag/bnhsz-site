@@ -1,14 +1,15 @@
-  // ===== Loja > Leveling: boosts de EXP e Cash (10 horas de live assistida) =====
+  // ===== Loja > BOOSTS: boosts de EXP e de Cash (1 ou 3 horas de live assistida), pagas em Rubini Coins =====
   // Preço e porcentagem de verdade ficam no banco (tabela loja_boosts). Esta lista só aparece se o banco não responder.
-  var BOOSTS_PADRAO=[{id:'exp-50',nome:'Boost Experiência 50%',tipo:'exp',pct:50,moeda:'gold_coins',preco:1000000,horas:10},{id:'exp-100',nome:'Boost Experiência 100%',tipo:'exp',pct:100,moeda:'gold_coins',preco:2000000,horas:10},{id:'cash-50',nome:'Boost Cash 50%',tipo:'cash',pct:50,moeda:'rubini_coins',preco:5,horas:10},{id:'cash-100',nome:'Boost Cash 100%',tipo:'cash',pct:100,moeda:'rubini_coins',preco:10,horas:10}];
+  var BOOSTS_PADRAO=[['exp',50,1,10],['exp',50,3,25],['exp',100,1,20],['exp',100,3,50],['cash',50,1,6],['cash',50,3,15],['cash',100,1,12],['cash',100,3,30]].map(function(x,i){return{id:x[0]+'-'+x[1]+'-'+x[2]+'h',nome:'+'+x[1]+'% '+(x[0]==='exp'?'EXP':'Cash')+' ('+x[2]+(x[2]>1?' horas':' hora')+')',tipo:x[0],pct:x[1],moeda:'rubini_coins',preco:x[3],horas:x[2],ordem:i+1,ativo:true}});
   var boosts=null,meusBoosts={},boostEscolhido=null,bjJanela=$('boost-janela');
   function corBoost(b){return b.pct>=100?'dourada':'azul'}
   function icoBoost(b){return 'var(--boost-'+b.tipo+'-'+corBoost(b)+')'}
+  function bstHoras(h){return h+(h>1?' horas':' hora')}
   function horasMin(m){var h=Math.floor(m/60),r=m%60;return h?h+'h'+(r?String(r).padStart(2,'0'):''):r+' min'}
   function saldoDe(moeda){return moeda==='gold_coins'?saldoGold:saldoRubini}
   function nomeMoeda(moeda){return moeda==='gold_coins'?'Cash':'Rubini Coins'}
   function carregarBoosts(){
-    sb.from('loja_boosts').select('id,nome,tipo,pct,moeda,preco,horas,ordem').eq('ativo',true).order('ordem').then(function(r){
+    sb.from('loja_boosts').select('id,nome,tipo,pct,moeda,preco,horas,ordem,ativo').order('ordem').then(function(r){
       boosts=(r.data&&r.data.length)?r.data:BOOSTS_PADRAO;desenharBoosts();
     },function(){boosts=BOOSTS_PADRAO;desenharBoosts()});
   }
@@ -27,16 +28,17 @@
   }
   function desenharBoosts(){
     desenharBoostsLeveling();
-    var grade=$('lj-boosts');if(!grade||!boosts)return;grade.textContent='';
+    var grades={exp:$('lj-boosts-exp'),cash:$('lj-boosts-cash')};if(!grades.exp||!grades.cash||!boosts)return;grades.exp.textContent='';grades.cash.textContent='';
     boosts.forEach(function(b){
-      if(/^drop-/.test(b.id))return; // boost que vem dos drops do chat: não é vendida
+      if(/^drop-/.test(b.id)||b.ativo===false)return; // boost dos drops do chat e boosts antigas: não são vendidas
+      var grade=grades[b.tipo];if(!grade)return;
       var cor=corBoost(b),ativa=meusBoosts[b.id]>0,c=document.createElement('article');
-      c.className='lj-card lj-boost '+cor+(ativa?' ligada':'');
-      c.innerHTML='<span class="bst-ico bst-'+b.tipo+' '+cor+'" aria-hidden="true"></span><div class="lj-qtd"><b>+'+b.pct+'%</b><span>'+(b.tipo==='exp'?'Experiência':'Cash')+'</span></div><p class="bst-dura">'+b.horas+' horas de live assistida</p><div class="lj-preco"><span class="'+(b.moeda==='gold_coins'?'rc gc':'rc')+'" aria-hidden="true"></span>'+fmt(b.preco)+' <small>'+nomeMoeda(b.moeda)+'</small></div><span class="bst-ativa">'+(ativa?'Ativa · faltam '+horasMin(meusBoosts[b.id]):'')+'</span>';
+      c.className='lj-card lj-boost bst-cat-'+b.tipo+' '+cor+(ativa?' ligada':'');
+      c.innerHTML='<span class="bst-selo">'+(b.tipo==='exp'?'EXP':'CASH')+'</span><span class="bst-ico bst-'+b.tipo+' '+cor+'" aria-hidden="true"></span><div class="lj-qtd"><b>+'+b.pct+'%</b><span>'+(b.tipo==='exp'?'Experiência':'Cash')+'</span></div><p class="bst-dura"><b>'+bstHoras(b.horas)+'</b> de live assistida</p><div class="lj-preco"><span class="'+(b.moeda==='gold_coins'?'rc gc':'rc')+'" aria-hidden="true"></span>'+fmt(b.preco)+' <small>'+nomeMoeda(b.moeda)+'</small></div><span class="bst-ativa">'+(ativa?'Ativa · faltam '+horasMin(meusBoosts[b.id]):'')+'</span>';
       c.setAttribute('aria-label',b.nome);
       var bt=document.createElement('button');bt.type='button';bt.className='btn btn-roxo';var saldo=saldoDe(b.moeda);
       if(!usuario){bt.textContent='Entrar pra comprar';bt.onclick=login;c.appendChild(bt)}
-      else if(saldo>=b.preco){bt.textContent=ativa?'Somar mais 10h':'Comprar';bt.onclick=function(){abrirBoost(b)};c.appendChild(bt)}
+      else if(saldo>=b.preco){bt.textContent=ativa?'Somar mais '+b.horas+'h':'Comprar';bt.onclick=function(){abrirBoost(b)};c.appendChild(bt)}
       else{
         var f=document.createElement('div');f.className='lj-falta';
         f.innerHTML='<div class="lj-barra"><i style="width:'+Math.max(2,Math.floor(saldo/b.preco*100))+'%"></i></div><p>Faltam <b>'+fmt(b.preco-saldo)+'</b> '+nomeMoeda(b.moeda)+'</p>';
@@ -70,6 +72,6 @@
       $('bj-passo1').hidden=true;$('bj-feito').hidden=false;desenharLoja();carregarExtrato(0);
     });
   });
-  // links "Ver boosts na Loja" abrem a Loja já na aba Leveling
+  // links "Ver boosts na Loja" abrem a Loja já na aba BOOSTS
   document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-loja-aba]');if(!a)return;var b=document.querySelector('.lj-abas [data-aba="'+a.getAttribute('data-loja-aba')+'"]');if(b)setTimeout(function(){b.click()},0)});
   carregarBoosts();setInterval(function(){if(usuario)carregarMeusBoosts()},5*60000);

@@ -230,3 +230,5 @@ footer .foot :is(nav,.copy){text-shadow:0 1px 3px rgba(0,0,0,.8)}
 @media (max-width:760px){
   .mc-perfil{grid-template-columns:minmax(0,1fr);grid-template-areas:"id" "level" "outfit" "inv"}
 }
+/* aba BOOSTS: 4 cartões por fileira; em telas menores, 2 por linha (nunca 3+1) */
+@media (max-width:760px){#loja .lj-grade.lj-grade-boosts{grid-template-columns:repeat(2,minmax(0,1fr))}#loja .bst-fileira{padding:12px 10px 2px}}
