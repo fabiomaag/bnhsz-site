@@ -188,6 +188,7 @@
   }
   function extNomeItem(item){
     if(ITENS_SEASON[item])return ITENS_SEASON[item].nome;
+    if(typeof itemNomePremio==='function'&&itemNomePremio(item))return itemNomePremio(item);
     var m=/^(bau|chave)-(.+)$/.exec(item||'');if(!m)return item;
     var RAR={comum:'Baú Comum',incomum:'Baú Incomum',raro:'Baú Raro',epico:'Baú Épico'},nb=RAR[m[2]]?RAR[m[2]]:m[2]==='lendario'?'Baú Lendário':m[2]==='mitico'?'Baú Mítico':m[2]==='haha'?'Baú Haha':extNomeBau(m[2]);
     return m[1]==='bau'?nb:'Chave do '+nb;

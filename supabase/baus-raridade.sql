@@ -1,3 +1,4 @@
+-- ATENÇÃO (08/12/2026): os prêmios do Semanal/Mensal foram trocados em baus-premios-novos.sql. Se rodar este arquivo de novo, rode baus-premios-novos.sql depois.
 -- =====================================================================
 -- BAÚS DE RARIDADE + fim do Baú da Twitch (07/12/2026)
 -- Rode este arquivo UMA vez no Supabase (SQL Editor > New query > colar > Run).
