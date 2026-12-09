@@ -30,7 +30,7 @@
         full:BASE({capacete:I('Spiritthorn Helmet',['epifania','void'],{st:'Arm: 12, Skill +4, Damage Reflection +13',prot:[['physical',6],['energy',10]]}),
           armadura:I('Spiritthorn Armor',['energy','ice'],{st:'Arm: 20, Skill +4, Damage Reflection +19',prot:[['physical',13]]}),
           calca:I('Sanguine Legs',0,{st:'Arm: 12, Sword Fighting +4, Axe Fighting +4, Club Fighting +4',prot:[['physical',9],['death',6]],aug:['Avatar of Steel → -900s cooldown','Fierce Berserk → +8% critical extra damage']}),
-          escudo:I('Soulbastion',['energy'])}),
+          escudo:I('Soulbastion',['energy'],{st:'Def: 55',prot:[['physical',10],['death',10]]})}),
         custo:BASE({capacete:I('Antler-Horn Helmet',['epifania','void'],{st:'Arm: 9, Sword Fighting +1, Axe Fighting +1, Club Fighting +1',prot:[['physical',3],['ice',7]]}),
           armadura:I('Falcon Plate',['energy','ice'],{st:'Arm: 18, Shielding +4',prot:[['physical',12]]}),
           calca:I('Falcon Greaves',0,{st:'Arm: 10, Skill +3',prot:[['physical',7],['ice',7]]}),
