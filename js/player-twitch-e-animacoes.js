@@ -2,7 +2,7 @@
 (function(){
   // Twitch player (a Twitch exige o domínio do site no parâmetro "parent")
   var host=location.hostname;
-  if(host && host.indexOf('.')>-1 && document.getElementById('twitch')){
+  if(host && host.indexOf('.')>-1 && document.getElementById('twitch') && !/[?&]overlay=/.test(location.search)){
     var f=document.createElement('iframe');
     f.src='https://player.twitch.tv/?channel=bnhsz&muted=true&parent='+encodeURIComponent(host);
     f.title='Live do bnhsz na Twitch';f.allowFullscreen=true;

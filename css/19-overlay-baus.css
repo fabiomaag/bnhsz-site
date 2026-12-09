@@ -1,0 +1,28 @@
+/* ===== Overlay da live (bnhsz.com.br/?overlay=baus no OBS): fundo transparente, só o cartão do baú aberto ===== */
+.ov-baus{display:none}
+html.modo-overlay,html.modo-overlay body{background:transparent!important;background-image:none!important;overflow:hidden!important;min-height:0!important}
+html.modo-overlay body::before,html.modo-overlay body::after{display:none!important}
+html.modo-overlay body>*:not(.ov-baus){display:none!important}
+html.modo-overlay .ov-baus{display:block;position:fixed;top:0;left:0;right:0;padding:16px 20px;pointer-events:none}
+.ov-card{position:relative;max-width:980px;margin:0 auto;padding:18px 0 16px;background:linear-gradient(180deg,rgba(34,20,43,.96),rgba(20,12,24,.96));border:2px solid var(--roxo);border-radius:16px;box-shadow:0 0 12px rgba(193,60,255,.7),0 0 26px rgba(135,0,255,.35),inset 0 0 30px rgba(135,0,255,.18);overflow:hidden;
+  opacity:0;transform:translateY(-36px) scale(.96);transition:opacity .5s ease,transform .6s cubic-bezier(.2,1.4,.4,1)}
+.ov-on .ov-card{opacity:1;transform:none}
+.ov-card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--roxo),var(--magenta),var(--roxo));box-shadow:0 0 14px var(--magenta)}
+.ov-topo{display:flex;align-items:center;gap:16px;padding:0 24px 14px}
+.ov-of{width:84px;height:84px;flex:none;image-rendering:pixelated}
+.ov-of-aura{flex:none;display:inline-flex}
+.ov-txt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1}
+.ov-nome{font:400 44px/1.05 var(--f-titulo);text-transform:uppercase;color:#fff;letter-spacing:.5px;text-shadow:0 0 12px rgba(193,60,255,.9),0 0 28px rgba(135,0,255,.6);white-space:nowrap}
+.ov-acao{font:400 26px/1.2 var(--f-script);color:var(--magenta-brilho);margin-top:4px}
+.ov-bau{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:170px}
+.ov-bau .rc.bau,.ov-bau .bs-ico{width:76px;height:76px;margin:0;background-size:contain;background-repeat:no-repeat;background-position:center;image-rendering:pixelated;filter:drop-shadow(0 0 10px rgba(193,60,255,.7))}
+.ov-bau strong{font:400 26px/1 var(--f-titulo);text-transform:uppercase;color:#ffd970;letter-spacing:.5px;text-shadow:0 0 10px rgba(255,200,61,.55)}
+.ov-palco .rl{border-radius:0}
+.ov-palco .rl-res{display:none}
+.ov-ganhou{text-align:center;margin-top:12px;font:400 30px/1.1 var(--f-titulo);text-transform:uppercase;color:#fff;letter-spacing:.5px;animation:ov-sobe .45s ease-out}
+.ov-ganhou b{font-weight:400}
+.ov-cor-ouro{color:#ffc83d;text-shadow:0 0 14px rgba(255,200,61,.8)}
+.ov-cor-azul{color:#7aa2ff;text-shadow:0 0 12px rgba(47,106,255,.7)}
+.ov-cor-verm{color:#ff5a70;text-shadow:0 0 12px rgba(255,45,75,.7)}
+.ov-cor-roxo{color:var(--magenta-brilho);text-shadow:0 0 12px rgba(193,60,255,.8)}
+@keyframes ov-sobe{from{opacity:0;transform:translateY(10px) scale(.9)}to{opacity:1;transform:none}}

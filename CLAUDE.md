@@ -17,14 +17,14 @@ juntando as partes abaixo com `node montar.mjs` (o Dockerfile faz isso sozinho n
   `10-moedas` (Points, Rubini, Cash, ícones dos cartões), `11-extensao-assista-e-ganhe`, `12-mapa-dos-monstros`,
   `13-barra-de-cima-e-calendario`, `14-loja`, `15-set-outfit`, `15b-inventario` (janela Inventário da Minha conta), `15c-perfil-publico` (perfil público + emblemas: imagens `img/emblema-<id>.png` 52x52, variável `--emblema-<id>`), `15d-guias-presets-hunt` (7 guias de hunt do PvP), `16-logo-animada`,
   `17-layout-tres-colunas` (layout de 05/12: fundo com a arte, logo centralizado, coluna do meio com painel de cima + página; "Últimas atualizações" foi tirada em 05/12,
-  3 colunas: menu | caixa do meio | 4 painéis da direita; vale sobre os anteriores), `18-auras` (auras: moldura animada em volta da foto, Meu outfit, Rankings e Top 5; classes `aura aura-fogo|energia|gelo|veneno`).
+  3 colunas: menu | caixa do meio | 4 painéis da direita; vale sobre os anteriores), `18-auras` (auras: moldura animada em volta da foto, Meu outfit, Rankings e Top 5; classes `aura aura-fogo|energia|gelo|veneno`), `19-overlay-baus` (overlay da live no OBS: `bnhsz.com.br/?overlay=baus`, fundo transparente).
 - `js/principal/`: o script principal (login Supabase e quase tudo que depende da conta). É **uma função só**
   `(function(){ ... })();` cortada em pedaços: `01-login` abre a função e `19-rankings-e-inicio` fecha.
   Os pedaços **não funcionam sozinhos**; são juntados em ordem. Variáveis de um pedaço valem nos outros.
   Pedaços: 01-login, 02-barra-de-cima, 03-level-e-hunts, 04-farm-pela-twitch, 05-status-farm (só atualiza os passos do Assista e ganhe;
   o botão Status do farm e o aviso "não está farmando" saíram em 05/12), 07-assista-passos, 08-loja-rubini-coins, 09-loja-premios, 10-loja-leveling, 11-pagina-baus, 12-baus-da-loja,
   13-recompensas-diarias, 14-foto-de-perfil, 15-set-outfit (+ aba Auras; SQL supabase/auras.sql), 15b-inventario (baús, chaves e itens de outfit/addon; abre baú, aplica item na conta, usa outfit; SQL supabase/inventario-outfits.sql), 16-resgatar-rubini, 17-admin-resgates,
-  18-admin-premios, 19-rankings-e-inicio. 11-pagina-baus tem também os Baús Diário/Semanal/Mensal por horas de live (SQL supabase/baus-por-horas.sql, tabela assistido_dia preenchida por gatilho na assistido).
+  18-admin-premios, 19-rankings-e-inicio. 12b-overlay-baus: overlay da live (`?overlay=baus`, `&teste=1` mostra aberturas de mentira): "<nome> acabou de abrir um Baú X" + a roleta do 12 (rlGirar com palco próprio), lendo a função overlay_baus a cada 4 s (SQL supabase/overlay-baus.sql). 11-pagina-baus tem também os Baús Diário/Semanal/Mensal por horas de live (SQL supabase/baus-por-horas.sql, tabela assistido_dia preenchida por gatilho na assistido).
 - `js/*.js` (scripts separados, cada um em seu lugar no `pagina.html`): `player-twitch-e-animacoes`,
   `contato-parceiros`, `mapa-dos-monstros`, `painel-parcerias` (painel Parcerias que alterna), `personagem-guias`, `guias-presets-hunt` (Guias > PvP > Presets para correr hunt: os 7 botões e as 7 páginas `#pvp-h-<hunt>` com seletor de vocação; textos e imagens dos presets ficam dentro dele, em `PRESETS`).
 - `img/` e `fontes/`: imagens e fontes **embutidas** na página. No código aparecem como
