@@ -37,7 +37,7 @@
           I('Ice Resilience',0,{ext:'gif',prot:[['ice',8]]}),
           I('Grasshopper Legs',0,{desc:VEL}),
           I('Crest of the Deep Seas',0,{desc:VEL}),
-          I('Tropical Marinated Tiger',0,{img:null,desc:'+3 de Magic Level. Aumente seu Healing. Cuidado pois exausta outras foods.'})]
+          I('Tropical Marinated Tiger',0,{ext:'gif',desc:'+3 de Magic Level. Aumente seu Healing. Cuidado pois exausta outras foods.'})]
       }
     }
   };
