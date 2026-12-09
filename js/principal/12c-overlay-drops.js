@@ -24,16 +24,21 @@
       card.className='od-card od-'+d.fase;
       var t=caixa.querySelector('.od-titulo');
       if(d.fase==='preparando')t.textContent='Drop em 60 segundos';
-      else if(d.fase==='aberto'){t.textContent='Dropou! Digite no chat';somAbriu()}
-      else if(d.fase==='ganhou'){t.innerHTML='<b>'+esc(d.ganhador)+'</b> pegou!';somFim(true)}
-      else if(d.fase==='ninguem'){t.textContent='Ninguém pegou';somFim(false)}
+      else if(d.fase==='aberto')t.textContent='Dropou! Digite no chat';
+      else if(d.fase==='ganhou'){
+        t.textContent='Resgatado!';
+        var cmd=caixa.querySelector('.od-cmd');if(cmd)cmd.innerHTML='<b>'+esc(d.ganhador)+'</b> Resgatou';
+        var ico=caixa.querySelector('.od-ico');if(ico&&!ico.querySelector('.od-selo'))ico.insertAdjacentHTML('beforeend','<span class="od-selo" aria-hidden="true">✓</span>');
+        somResgate();
+      }
+      else if(d.fase==='ninguem')t.textContent='Ninguém pegou';
       if(d.fase==='ganhou'||d.fase==='ninguem')escondeT=setTimeout(esconder,d.fase==='ganhou'?7000:4500);
     }
     function esconder(){caixa.classList.remove('od-on');setTimeout(function(){if(!caixa.classList.contains('od-on')){caixa.innerHTML='';atual=null}},700)}
     // alerta quando o cartão aparece: duas subidas rápidas + brilho no fim (chama a atenção de quem assiste)
     function somAlerta(){if(typeof rlNota!=='function')return;[[523,0],[784,.08],[1047,.16],[523,.34],[784,.42],[1047,.5],[1568,.6]].forEach(function(x,i){rlNota(x[0],x[1],i===6?.55:.14,.17,i===6?'triangle':'square')});rlNota(2093,.6,.5,.06,'sine')}
-    function somAbriu(){if(typeof rlNota==='function')[[784,0],[1047,.09],[1319,.18],[1568,.28]].forEach(function(x){rlNota(x[0],x[1],.3,.16)})}
-    function somFim(ok){if(typeof rlNota==='function')(ok?[[1047,0],[1568,.12]]:[[440,0],[330,.14]]).forEach(function(x){rlNota(x[0],x[1],.25,.12)})}
+    // som de resgate (só quando alguém resgata): moedinha + acorde subindo
+    function somResgate(){if(typeof rlNota!=='function')return;rlNota(988,0,.08,.16,'square');rlNota(1319,.08,.35,.16,'square');[[784,.22],[988,.3],[1175,.38],[1568,.48]].forEach(function(x){rlNota(x[0],x[1],.4,.13,'triangle')});rlNota(2349,.5,.6,.05,'sine')}
     function receber(d){
       if(!d||d.fase==='nada'){if(atual&&(atual.fase==='preparando'||atual.fase==='aberto'))esconder();return}
       var novo=!atual||atual.n!==d.n;
@@ -49,7 +54,7 @@
           var e=Date.now()-t0;
           if(e<PREP*1000)receber({n:id,fase:'preparando',item:it[0],nome:it[1],falta_ms:PREP*1000-e,total_ms:PREP*1000});
           else if(e<PREP*1000+6000)receber({n:id,fase:'aberto',item:it[0],nome:it[1],falta_ms:PREP*1000+60000-e,total_ms:60000});
-          else{receber({n:id,fase:'ganhou',item:it[0],nome:it[1],ganhador:'Fulano'});setTimeout(ciclo,10000);return}
+          else{receber({n:id,fase:'ganhou',item:it[0],nome:it[1],ganhador:'Fulano'});setTimeout(ciclo,12000);return}
           setTimeout(passo,500);
         };passo();
       };
