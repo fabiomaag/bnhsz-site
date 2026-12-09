@@ -428,6 +428,52 @@ export async function cuidarDosDrops(agora = dropsDeps.agora()) {
   } finally { dropRodando = false; }
 }
 
+// ---------- anúncio do site no chat (09/12) ----------
+// De 30 em 30 min, só com a live no ar, um anúncio ROXO falando do site. Os textos se revezam.
+// Nunca sai perto de um drop (a Twitch recusa anúncios seguidos): se tiver drop acontecendo,
+// drop nos últimos 3 min ou drop marcado pros próximos 3 min, espera e tenta de novo.
+// ANUNCIO_SITE=0 nos Secrets da Fly desliga.
+const ANUNCIO_LIGADO = process.env.ANUNCIO_SITE !== '0';
+const ANUNCIO_A_CADA = 30 * 60000, ANUNCIO_PRIMEIRO = 10 * 60000, ANUNCIO_FOLGA = 3 * 60000;
+export const TEXTOS_ANUNCIO = [
+  '💜 Sabia que assistir a live dá prêmio? Entre em bnhsz.com.br com a sua Twitch e ganhe Points só por estar aqui no chat, nem precisa falar! Depois é só trocar por Rubini Coins na Loja. 👉 bnhsz.com.br',
+  '🎁 Já abriu seus baús hoje? No bnhsz.com.br tem Baú Diário, Semanal e Mensal que abrem com as suas horas de live, e os drops aqui do chat (!resgatar) vão direto pro seu Inventário. Entre com a Twitch: bnhsz.com.br',
+  '🏆 Quer aparecer no Ranking? No bnhsz.com.br você ganha Points assistindo, monta seu outfit (outfit completo dá bônus nos Points) e sobe no Top. Entre com a sua Twitch e confira: bnhsz.com.br',
+];
+const anuncio = { liveId: null, proximo: 0, vez: 0, feitos: 0, ultimoEm: 0, erro: '' };
+export const _anuncio = anuncio;
+export function pertoDeDrop(agora = dropsDeps.agora()) {
+  if (drops.corrida) return true;
+  if (drops.fim && agora - drops.fim.em < ANUNCIO_FOLGA) return true;
+  const p = drops.plano;
+  if (DROPS_LIGADOS && p && p.itens.some((x) => !x.feito && x.em - agora < ANUNCIO_FOLGA)) return true;
+  return false;
+}
+let anuncioRodando = false;
+export async function cuidarDoAnuncio(agora = dropsDeps.agora()) {
+  if (anuncioRodando) return;
+  if (!ANUNCIO_LIGADO || !live.aoVivo || !live.id) { anuncio.liveId = null; return; }
+  if (anuncio.liveId !== live.id) {
+    // live nova: o primeiro sai 10 min depois de começar (ou de o servidor ligar)
+    const comecou = Date.parse(live.inicio) || agora;
+    anuncio.liveId = live.id;
+    anuncio.proximo = Math.max(agora, comecou + ANUNCIO_PRIMEIRO);
+  }
+  if (agora < anuncio.proximo || pertoDeDrop(agora)) return;
+  if (!dropsDeps.autorizou()) return;
+  anuncioRodando = true;
+  try {
+    const texto = TEXTOS_ANUNCIO[anuncio.vez % TEXTOS_ANUNCIO.length];
+    await dropsDeps.anunciar(texto, 'purple');
+    anuncio.vez++; anuncio.feitos++; anuncio.ultimoEm = agora; anuncio.erro = '';
+    anuncio.proximo = agora + ANUNCIO_A_CADA;
+    log('anúncio do site no chat (' + anuncio.feitos + ')');
+  } catch (e) {
+    anuncio.erro = e.message; log('erro no anúncio do site:', e.message);
+    anuncio.proximo = agora + 2 * 60000; // tenta de novo em 2 min
+  } finally { anuncioRodando = false; }
+}
+
 // ---------- crachá da extensão ----------
 function b64u(buf) { return Buffer.from(buf).toString('base64url'); }
 export function assinar(dados) {
@@ -620,6 +666,7 @@ async function rotear(req, res) {
       chat_conectado: !!ws && ws.readyState === 1, ao_vivo: live.aoVivo,
       drops: { ligados: DROPS_LIGADOS, bnh_autorizou_escrever_no_chat: !!(a && (a.escopos || []).includes('user:write:chat')), bnh_autorizou_anuncios: !!(a && (a.escopos || []).includes('moderator:manage:announcements')), feitos: drops.feitos, resgatados: drops.resgatados, corrida: drops.corrida ? { item: drops.corrida.item, caiu: drops.corrida.aberta } : null,
         faltam_nesta_hora: drops.plano ? drops.plano.itens.filter((x) => !x.feito).length : null, ultimo: drops.ultimo ? { item: drops.ultimo.item, para: drops.ultimo.login, ha_seg: Math.round((Date.now() - drops.ultimo.em) / 1000) } : null, erro: drops.erro || undefined },
+      anuncio_site: { ligado: ANUNCIO_LIGADO, feitos: anuncio.feitos, ultimo_ha_min: anuncio.ultimoEm ? Math.round((Date.now() - anuncio.ultimoEm) / 60000) : null, proximo_em_min: live.aoVivo && anuncio.proximo ? Math.max(0, Math.round((anuncio.proximo - Date.now()) / 60000)) : null, erro: anuncio.erro || undefined },
       subs_na_lista: subs.size, extensoes_ativas: [...extAtivaEm.values()].filter((t) => Date.now() - t < EXT_JANELA).length, conferido_ha_seg: live.conferidoEm ? Math.round((Date.now() - live.conferidoEm) / 1000) : null,
     });
   }
@@ -639,6 +686,7 @@ export function iniciar() {
   const pedido = Number(process.env.DROP_AGORA || 0);
   if (pedido && Date.now() - pedido < 10 * 60000) drops.forcar = pedido + 10 * 60000;
   setInterval(() => cuidarDosDrops().catch((e) => log('erro nos drops:', e.message)), 5000);
+  setInterval(() => cuidarDoAnuncio().catch((e) => log('erro no anúncio:', e.message)), 30000);
   // limpa a memória de vez em quando
   setInterval(() => {
     const limite = Date.now() - 24 * 3600 * 1000;
