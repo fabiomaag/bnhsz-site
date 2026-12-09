@@ -47,7 +47,7 @@
     if(h&&!pg&&!on&&!ad){alvo=document.querySelector(h);pg=alvo&&alvo.closest?alvo.closest('main>section.pagina'):null;if(!pg)alvo=null}
     document.querySelectorAll('main>section.pagina.ativa').forEach(function(x){x.classList.remove('ativa')});if(pg)pg.classList.add('ativa');
     document.body.classList.toggle('pagina-extra',!!pg);document.body.classList.toggle('pagina-conta',on);document.body.classList.toggle('pagina-admin',ad);
-    // marca no menu da esquerda a aba aberta (os guias de PvP e PvE ficam dentro de Guias)
+    // marca no menu da esquerda a aba aberta (as páginas do Como correr hunt? ficam dentro de Guias)
     var aba=pg?pg.id:'';if(/^pv[pe]/.test(aba))aba='guias';
     document.querySelectorAll('.lat-nav [data-sec]').forEach(function(i){i.classList.toggle('ativo',i.getAttribute('data-sec')===aba)});
     if(ad&&window.bnhAbrirAdmin)window.bnhAbrirAdmin();

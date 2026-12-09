@@ -150,7 +150,6 @@ body.leve .rev{opacity:1;transform:none}
 #guias .card.guia-cena::before{content:"";position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center;transition:transform .5s ease}
 #guias .card.guia-cena:hover::before{transform:scale(1.04)}
 #guias .card.guia-pvp::before{background-image:linear-gradient(0deg,rgba(20,12,24,.97) 18%,rgba(20,12,24,.62) 55%,rgba(20,12,24,.35)),url("guias-fundos/pvp.webp")}
-#guias .card.guia-pve::before{background-image:linear-gradient(0deg,rgba(20,12,24,.97) 18%,rgba(20,12,24,.62) 55%,rgba(20,12,24,.35)),url("guias-fundos/pve.webp")}
 #guias .card.guia-cena p{color:#d9cbe3}
 #guias .card.guia-cena .ico{margin-bottom:auto}
 #guias .card.guia-cena h3{margin-top:24px}
