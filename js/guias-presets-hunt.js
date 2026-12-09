@@ -1,20 +1,22 @@
-// Guias "Presets para correr hunt" (Guias > PvP > Presets para correr hunt).
+// Guia "Como correr hunt?" (Guias > Como correr hunt?). Só Knight e Druid por enquanto;
+// hunt sem preset pronto (sem PRESETS[id]) mostra só "Em breve".
 // Monta os 7 botões da página #pvp-presets e as 7 páginas de guia (#pvp-h-<hunt>).
 // Cada página: seletor de vocação, 3 presets (Full Set, Custo Benefício, Mendigo) + Imbuements para focar,
 // "Eles batem:", "Eles apanham para:" e "Monstros" (com a vida de cada um).
 //
 // COMO MONTAR UM PRESET: preencha PRESETS['<hunt>']['<vocacao>']['<preset>'] assim:
 //   PRESETS['darklight-core']={knight:{full:{capacete:{nome:'Nome do item',img:'mapa/itens/x.gif',imbuements:['Imbuement 1','Imbuement 2']}, ...}}}
-// Vocações: knight, paladin, druid, sorcerer, monk. Presets: full, custo, mendigo.
+// Vocações: knight, druid (as outras saíram em 09/12). Presets: full, custo, mendigo.
 // Espaços: capacete, colar, mochila, arma, armadura, escudo, anel, calca, extra, bota.
 // Ao passar o mouse no item aparece o nome e os imbuements dele.
 (function(){
-  var VOC=[['knight','Knight'],['paladin','Paladin'],['druid','Druid'],['sorcerer','Sorcerer'],['monk','Monk']];
+  var VOC=[['knight','Knight'],['druid','Druid']];
   var TIPOS=[['full','Full Set'],['custo','Custo Benefício'],['mendigo','Mendigo']];
   var SLOTS=['colar','capacete','mochila','arma','armadura','escudo','anel','calca','extra','bota'];
   // Itens (imagem em mapa/itens/<id>.png).
   // imbuements: 'energy'/'ice' (ícone mapa/elementos/imbue-*.png) ou texto. prot: [[elemento,%]] com o ícone do elemento. desc: texto.
-  var IMBU={energy:'Proteção contra Energy',ice:'Proteção contra Ice',epifania:'Intricate Epiphany (Magic Level)',strike:'Powerful Strike (critical)',void:'Powerful Void (mana leech)'};
+  var IMBU={energy:'Proteção contra Energy',ice:'Proteção contra Ice',death:'Proteção contra Death',epifania:'Intricate Epiphany (Magic Level)',epifaniaP:'Powerful Epiphany (Magic Level)',strike:'Powerful Strike (critical)',void:'Powerful Void (mana leech)'};
+  var IMBU_IMG={death:'mapa/elementos/death.png',epifaniaP:'mapa/elementos/imbue-epifania.png'}; // os outros: mapa/elementos/imbue-<chave>.png
   function I(nome,imb,o){o=o||{};return {nome:nome,img:o.img===null?'':'mapa/itens/'+nome.toLowerCase().replace(/ /g,'-').replace(/'/g,'')+'.'+(o.ext||'png'),imbuements:imb||[],prot:o.prot,desc:o.desc,st:o.st,aug:o.aug}}
   // st: atributos (Arm, Skill...), prot: proteções com ícone, aug: augments, desc: texto embaixo (pode ser lista)
   var VEL='+10 de Speed, equipe caso tiver muitos druids te paralisando.';
@@ -23,6 +25,12 @@
   var PRING=function(){return I('Prismatic Ring',0,{prot:[['physical',10],['energy',8]]})};
   var VOID_BOOTS=function(){return I('Void Boots',0,{st:'Arm: 2, Speed +30, faster Regeneration',prot:[['energy',10]]})};
   var CONCH=function(){return I('Conch Shell Horn',0,{st:'Arm: 0',prot:[['ice',2]]})};
+  // druid: Tiara of Power, Mutant Bone Kilt e Lion Spellbook se repetem nos sets
+  var TIARA=function(d){return I('Tiara of Power',0,{st:'Arm: 7, Speed +20, faster Regeneration',prot:[['energy',8]],desc:d})};
+  var KILT=function(){return I('Mutant Bone Kilt',0,{st:'Arm: 8, Magic Level +2',prot:[['physical',3]]})};
+  var LION=function(){return I('Lion Spellbook',['energy'],{st:'Def: 32, Magic Level +4',prot:[['physical',3],['ice',7]]})};
+  var DBASE=function(o){o.colar=PNECK();o.anel=PRING();o.mochila=I('Moon Backpack');o.bota=VOID_BOOTS();o.extra=CONCH();return o};
+  var UTEIS;
   var BASE=function(o){o.colar=PNECK();o.anel=PRING();o.mochila=I('Moon Backpack');o.arma=SANGUINE();o.bota=VOID_BOOTS();o.extra=CONCH();return o};
   var PRESETS={
     'darklight-core':{
@@ -39,7 +47,7 @@
           armadura:I('Elite Draken Mail',['energy','ice'],{st:'Arm: 15, Speed +10'}),
           calca:I('Stoic Iks Culet',0,{st:'Arm: 9, Skill +2',prot:[['physical',4],['energy',2]],aug:['Intense Wound Cleansing → +50% base healing'],desc:'Aumenta 50% a cura do Exura Gran Ico, as vezes salva.'}),
           escudo:I('Gnome Shield',['ice'],{desc:['Não é o ideal, só serve pra quebrar galho, um Ornate Shield também cai bem no Set Mendigo.']})}),
-        utilitarios:[
+        utilitarios:UTEIS=[
           I('Stone Skin Amulet',0,{prot:[['death',80],['physical',80]]}),
           I('Shockwave Amulet',0,{prot:[['physical',60],['energy',40]]}),
           I('Sacred Tree Amulet',0,{prot:[['physical',60],['poison',40,'Earth']]}),
@@ -52,6 +60,22 @@
           I('Crest of the Deep Seas',0,{desc:VEL}),
           I('Grasshopper Legs',0,{desc:VEL}),
           I('Tropical Marinated Tiger',0,{ext:'gif',desc:'+3 de Magic Level. Aumente seu Healing. Cuidado pois exausta outras foods.'})]
+      },
+      druid:{
+        full:DBASE({capacete:TIARA('Opção secundária: Arboreal Crown com Powerful Epiphany e Powerful Void.'),
+          armadura:I('Dwarven Armor',0,{st:'Arm: 10',prot:[['physical',5]],desc:'Opção secundária: Soulshroud com Imbue de Energy e Imbue de Ice ou Elven Mail com Imbue Energy/Ice/Death.'}),
+          calca:KILT(),escudo:LION(),
+          arma:I('Energized Limb',['strike','epifaniaP'],{st:'Range: 5, Magic Level +1',prot:[['energy',10]]})}),
+        custo:DBASE({capacete:TIARA(),
+          armadura:I('Elven Mail',['energy','ice','death'],{st:'Arm: 9'}),
+          calca:KILT(),escudo:LION(),
+          arma:I('Falcon Rod',['strike','epifaniaP'],{st:'Range: 5, Magic Level +3',prot:[['energy',8]]})}),
+        mendigo:DBASE({capacete:TIARA(),
+          armadura:I('Blue Robe',['energy','ice'],{st:'Arm: 11'}),
+          calca:I('Dwarven Legs',0,{st:'Arm: 7',prot:[['physical',3]]}),
+          escudo:I('Wooden Spellbook',['energy'],{st:'Def: 26, Magic Level +2',prot:[['poison',5,'Earth']]}),
+          arma:I('Energized Limb',['strike','epifaniaP'],{st:'Range: 5, Magic Level +1',prot:[['energy',10]]})}),
+        utilitarios:UTEIS.filter(function(it){return it.nome!=='Tropical Marinated Tiger'&&it.nome!=='Crest of the Deep Seas'})
       }
     }
   };
@@ -67,8 +91,11 @@
    batemObs:'O Darkfield (campo escuro) dá Agony: 2% da sua vida máxima por segundo, por 11 segundos, e não tem defesa. Só sai com Destroy Field.',
    imb:['energia'],
    fraco:[['Fogo',115],['Terra',113],['Físico',105]],forte:[['Energia',53],['Gelo',66],['Morte',98],['Sagrado',98]],
-   notas:['Sempre use montaria, vai te dar +10 de speed e dependendo do set que você tiver usando vai fazer muita diferença.','O Darkfield dá Agony: 2% da sua vida máxima por segundo, por 11 segundos, e não tem defesa. Tome cuidado pra não pisar nos fields.','As Darklight Matters são monstros Ranged, use e abuse disso pra sair de traps e se movimentar na hunt.','Corra sempre utilizando a magia Utamo Tempo.','Quando ficar trapado, utilize o Exori Scu sempre que possível.'],
-   monstros:[['Darklight Source',31550,'darklight-source'],['Darklight Matter',30150,'darklight-matter',1],['Darklight Striker',29700,'darklight-striker',1],['Walking Pillar',38000,'walking-pillar',1]]},
+   notas:{
+     knight:['Sempre use montaria, vai te dar +10 de speed e dependendo do set que você tiver usando vai fazer muita diferença.','O Darkfield dá Agony: 2% da sua vida máxima por segundo, por 11 segundos, e não tem defesa. Tome cuidado pra não pisar nos fields.','As Darklight Matters são monstros Ranged, use e abuse disso pra sair de traps e se movimentar na hunt.','Corra sempre utilizando a magia Utamo Tempo.','Quando ficar trapado, utilize o Exori Scu sempre que possível.'],
+     druid:['Sempre use montaria, vai te dar +10 de speed e dependendo do set que você tiver usando vai fazer muita diferença.','O Darkfield dá Agony: 2% da sua vida máxima por segundo, por 11 segundos, e não tem defesa. Tome cuidado pra não pisar nos fields.','As Darklight Matters são monstros Ranged, use e abuse disso pra sair de traps e se movimentar na hunt.','Controle sua mana, deixe ela sempre full pra você tankar um HS na mecânica. Caso tiver com a mana baixa, jogue safe até recuperar a mana.']},
+   // [nome, life, gif, Prey de DEF (1), charm (imagem mapa/charms/<charm>.gif)]
+   monstros:[['Darklight Source',31550,'darklight-source',0,'Wound'],['Darklight Matter',30150,'darklight-matter',1,'Enflame'],['Darklight Striker',29700,'darklight-striker',1,'Poison'],['Walking Pillar',38000,'walking-pillar',1,'Dodge']]},
 
   {id:'gloom-pillars',nome:'Gloom Pillars',gif:'wandering-pillar',monstro:'Wandering Pillar',grupo:'Rotten Blood',
    batem:[['Físico',''],['Energia','']],
@@ -118,7 +145,7 @@
 
   var ELN={physical:'Physical',fire:'Fire',poison:'Earth',energy:'Energy',ice:'Ice',holy:'Holy',death:'Death'};
   function dica(it){
-    var im=(it.imbuements||[]).map(function(k){return IMBU[k]?'<i><img src="mapa/elementos/imbue-'+k+'.png?v=2" alt="">'+esc(IMBU[k])+'</i>':'<i class="txt">'+esc(k)+'</i>'}).join('');
+    var im=(it.imbuements||[]).map(function(k){return IMBU[k]?'<i><img src="'+(IMBU_IMG[k]||'mapa/elementos/imbue-'+k+'.png')+'?v=2" alt="">'+esc(IMBU[k])+'</i>':'<i class="txt">'+esc(k)+'</i>'}).join('');
     var pr=(it.prot||[]).map(function(e){return '<i><img class="el" src="mapa/elementos/'+e[0]+'.png?v=2" alt="">'+esc(e[2]||ELN[e[0]])+' <b>+'+e[1]+'%</b></i>'}).join('');
     var ag=(it.aug||[]).map(function(t){return '<i class="txt">'+esc(t)+'</i>'}).join('');
     var ds=[].concat(it.desc||[]).map(function(t){return '<small>'+esc(t)+'</small>'}).join('');
@@ -136,28 +163,34 @@
   }
 
   function botao(h){
-    return '<a class="pvp-ico pvp-dl gh-botao" href="#pvp-h-'+h.id+'"><span class="pvp-cena"><img class="pvp-monstro" src="mapa/'+h.gif+'.gif" alt="'+esc(h.monstro)+'" loading="lazy"><img class="pvp-preset" src="mapa/preset-silhueta.png" alt="" loading="lazy"></span><span class="pvp-nome">'+esc(h.nome.toUpperCase())+'</span>'+(h.sub?'<span class="gh-sub">'+esc(h.sub)+'</span>':'')+'</a>';
+    return '<a class="pvp-ico pvp-dl gh-botao" href="#pvp-h-'+h.id+'"><span class="pvp-cena"><img class="pvp-monstro" src="mapa/'+h.gif+'.gif" alt="'+esc(h.monstro)+'" loading="lazy"><img class="pvp-preset" src="mapa/'+(PRESETS[h.id]?'preset-'+h.id+'.png':'preset-silhueta.png')+'" alt="" loading="lazy"></span><span class="pvp-nome">'+esc(h.nome.toUpperCase())+'</span>'+(h.sub?'<span class="gh-sub">'+esc(h.sub)+'</span>':'')+'</a>';
   }
 
+  function topo(h){
+    return '<nav class="gh-nav"><a class="voltar" href="#pvp-presets">Voltar para Como correr hunt?</a></nav>'+
+      '<div class="gh-topo"><img class="gh-topo-gif" src="mapa/'+h.gif+'.gif" alt="'+esc(h.monstro)+'" loading="lazy"><div class="cabeca"><span class="script">Como correr hunt?</span><h2 class="titulo" id="gh-tit-'+h.id+'">'+esc(h.nome)+'</h2><p class="gh-subtit">'+esc(h.sub?h.sub+' · '+h.grupo:h.grupo)+'</p></div></div>';
+  }
   function pagina(h){
+    if(!PRESETS[h.id])return '<section class="bloco pagina gh-pagina gh-embreve" id="pvp-h-'+h.id+'" aria-labelledby="gh-tit-'+h.id+'"><div class="wrap">'+topo(h)+
+      '<div class="pvp-breve gh-breve"><span class="tag">Em breve</span><p>Esse guia ainda está sendo montado.</p></div></div></section>';
     var tabs=VOC.map(function(v,i){return '<button type="button" role="tab" class="gh-voc" data-voc="'+v[0]+'" aria-selected="'+(i?'false':'true')+'">'+v[1]+'</button>'}).join('');
     var presets=VOC.map(function(v){
       var pv=(PRESETS[h.id]||{})[v[0]]||{};
-      return '<div class="gh-presets" data-voc="'+v[0]+'"'+(v[0]==='knight'?'':' hidden')+'>'+TIPOS.map(function(t){
+      return '<div class="gh-presets" data-vbloco data-voc="'+v[0]+'"'+(v[0]==='knight'?'':' hidden')+'>'+TIPOS.map(function(t){
         return '<div class="gh-preset" data-preset="'+h.id+'-'+v[0]+'-'+t[0]+'"><h4 class="gh-preset-tit">'+t[1]+'</h4>'+janela(pv[t[0]])+'</div>';
       }).join('')+(pv.utilitarios?'<div class="gh-util"><h4 class="gh-preset-tit">Itens úteis</h4><div class="gh-opc-slots">'+pv.utilitarios.map(function(it){return item(it)}).join('')+'</div></div>':'')+'</div>';
     }).join('');
     var batem=h.batem.map(function(e){return '<span class="gh-chip bate">'+esc(e[0])+(e[1]?' <b>'+esc(e[1])+'</b>':'')+'</span>'}).join('');
     function chips(a,c){return a.map(function(e){return '<span class="gh-chip '+c+'">'+esc(e[0])+' <b>'+e[1]+'%</b></span>'}).join('')}
-    var mon=h.monstros.map(function(m,i){var g=m[2]||(i?'':h.gif),def=m[3];return '<li class="'+(i?'':'gh-principal ')+(g?'com-gif':'')+'">'+(g?'<img src="mapa/'+g+'.gif" alt="" loading="lazy">':'')+'<b>'+esc(m[0])+(def?'<span class="gh-prey" title="Coloque a Prey de defesa neste monstro">Prey de DEF</span>':'')+'</b><span class="gh-life">'+fmt(m[1])+' <small>de Life</small></span></li>'}).join('');
+    var mon=h.monstros.map(function(m,i){var g=m[2]||(i?'':h.gif),def=m[3],ch=m[4];return '<li class="'+(i?'':'gh-principal ')+(g?'com-gif':'')+'">'+(g?'<img src="mapa/'+g+'.gif" alt="" loading="lazy">':'')+'<b>'+esc(m[0])+(def?'<span class="gh-prey" title="Coloque a Prey de defesa neste monstro">Prey de DEF</span>':'')+'</b>'+(ch?'<span class="gh-charm" title="Charm: '+esc(ch)+'"><img src="mapa/charms/'+ch.toLowerCase()+'.gif" alt=""><span><small>Charm</small>'+esc(ch)+'</span></span>':'')+'<span class="gh-life">'+fmt(m[1])+' <small>de Life</small></span></li>'}).join('');
+    var notas=h.notas?VOC.map(function(v){var n=h.notas[v[0]];return n?'<ul class="gh-avisos" data-vbloco data-voc="'+v[0]+'"'+(v[0]==='knight'?'':' hidden')+'>'+n.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul>':''}).join(''):'';
     return '<section class="bloco pagina gh-pagina" id="pvp-h-'+h.id+'" aria-labelledby="gh-tit-'+h.id+'"><div class="wrap">'+
-      '<nav class="gh-nav"><a class="voltar" href="#pvp-presets">Voltar para Presets</a></nav>'+
-      '<div class="gh-topo"><img class="gh-topo-gif" src="mapa/'+h.gif+'.gif" alt="'+esc(h.monstro)+'" loading="lazy"><div class="cabeca"><span class="script">Guia PvP</span><h2 class="titulo" id="gh-tit-'+h.id+'">'+esc(h.nome)+'</h2><p class="gh-subtit">'+esc(h.sub?h.sub+' · '+h.grupo:h.grupo)+'</p></div></div>'+
+      topo(h)+
       '<div class="gh-seletor"><span class="gh-rot">Escolha a sua vocação</span><div class="gh-vocs" role="tablist">'+tabs+'</div></div>'+
       '<div class="gh-sec"><div class="gh-h3-linha"><h3 class="gh-h3">Presets</h3><span class="gh-h3-dica">Passe o mouse em cima do item para ver informações úteis.</span></div>'+presets+'</div>'+
       '<div class="gh-sec"><h3 class="gh-h3">Proteções:</h3><div class="gh-card">'+(h.protecoes?'<div class="gh-prots">'+h.protecoes.map(function(e){return '<div class="gh-prot"><img src="mapa/elementos/'+e[0]+'.png?v=2" alt=""><b>'+e[2]+'%</b><span>'+esc(e[1])+'</span></div>'}).join('')+'</div><p class="gh-obs gh-prot-obs">'+esc(h.protObs||'')+'</p>':'<div class="gh-chips">'+batem+'</div><p class="gh-obs">'+esc(h.batemObs)+'</p>')+'</div></div>'+
       '<div class="gh-sec"><h3 class="gh-h3">Monstros</h3><ul class="gh-mons">'+mon+'</ul></div>'+
-      (h.notas?'<div class="gh-sec"><h3 class="gh-h3">Notas</h3><ul class="gh-avisos">'+h.notas.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul></div>':'')+
+      (notas?'<div class="gh-sec"><h3 class="gh-h3">Notas</h3>'+notas+'</div>':'')+
       '</div></section>';
   }
 
@@ -168,15 +201,16 @@
 
   // seletor de vocação (lembra a escolha em todos os guias)
   var guardada='';try{guardada=localStorage.getItem('bnh-guia-voc')||''}catch(e){}
+  if(!VOC.some(function(v){return v[0]===guardada}))guardada='';
   function escolher(sec,voc){
     sec.querySelectorAll('.gh-voc').forEach(function(b){b.setAttribute('aria-selected',b.getAttribute('data-voc')===voc?'true':'false')});
-    sec.querySelectorAll('.gh-presets').forEach(function(d){d.hidden=d.getAttribute('data-voc')!==voc});
+    sec.querySelectorAll('[data-vbloco]').forEach(function(d){d.hidden=d.getAttribute('data-voc')!==voc});
   }
-  document.querySelectorAll('.gh-pagina').forEach(function(sec){
+  document.querySelectorAll('.gh-pagina:not(.gh-embreve)').forEach(function(sec){
     if(guardada)escolher(sec,guardada);
     sec.querySelector('.gh-vocs').addEventListener('click',function(ev){
       var b=ev.target.closest('.gh-voc');if(!b)return;var v=b.getAttribute('data-voc');
-      document.querySelectorAll('.gh-pagina').forEach(function(s){escolher(s,v)});
+      document.querySelectorAll('.gh-pagina:not(.gh-embreve)').forEach(function(s){escolher(s,v)});
       try{localStorage.setItem('bnh-guia-voc',v)}catch(e){}
     });
   });

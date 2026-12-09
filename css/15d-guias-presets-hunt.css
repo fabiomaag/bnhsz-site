@@ -129,3 +129,12 @@
 .gh-dica em.aug>span,.gh-dica .gh-im-tit{display:block;margin-top:2px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--texto-suave)}
 .gh-dica em.aug i{color:#efe5f4}
 .gh-dica{max-width:270px}
+
+/* charm de cada monstro (à esquerda da vida) e página "Em breve" das hunts ainda não montadas */
+.gh-charm{display:flex;align-items:center;gap:8px;flex:none;padding:4px 10px 4px 4px;background:rgba(193,60,255,.1);border:1px solid var(--roxo-sombra)}
+.gh-mons li.com-gif .gh-charm img,.gh-charm img{width:32px;height:32px;image-rendering:pixelated}
+.gh-charm span{display:flex;flex-direction:column;font:400 16px/1 var(--f-titulo);text-transform:uppercase;letter-spacing:.03em;color:var(--branco)}
+.gh-charm small{font:700 9.5px var(--f-texto);letter-spacing:.12em;color:var(--texto-suave);margin-bottom:3px}
+.gh-breve{margin-top:8px}
+@media (max-width:640px){.gh-mons li{flex-wrap:wrap}.gh-mons li b{flex-basis:calc(100% - 80px)}}
+.gu-direto{grid-template-columns:repeat(auto-fill,minmax(180px,240px))}

@@ -299,9 +299,8 @@
   <div class="wrap">
     <div class="cabeca rev"><span class="script">Aprenda com os</span><h2 class="titulo" id="gu-tit">Guias</h2>
       <p>Guias de Tibia feitos pelo BNH, com dados conferidos na TibiaWiki.</p></div>
-    <div class="cards rev">
-      <a class="card guia-cena guia-pvp" href="#pvp"><div class="ico"><svg viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 17.5 21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2"/></svg></div><h3>PvP</h3><p>Presets para correr hunt, traps e tudo para não morrer (e matar) no PvP.</p><span class="tag">Abrir</span></a>
-      <a class="card guia-cena guia-pve" href="#pve"><div class="ico"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg></div><h3>PvE</h3><p>Mapa dos Monstros: descubra onde achar cada criatura do Tibia.</p><span class="tag">Abrir</span></a>
+    <div class="cards rev pvp-grade gu-direto">
+      <a class="pvp-ico pvp-dl" href="#pvp-presets"><span class="pvp-cena"><img class="pvp-monstro" src="mapa/darklight-source.gif" alt="Darklight Source" loading="lazy"><img class="pvp-preset" src="mapa/preset-correr-hunt.png" alt="Preset com o set de equipamento" loading="lazy"></span><span class="pvp-nome">COMO CORRER HUNT?</span></a>
     </div>
   </div>
 </section>
@@ -452,55 +451,12 @@
     </div>
   </div>
 </section>
-<section class="bloco pagina" id="pvp" aria-labelledby="pvp-tit">
-  <div class="wrap">
-    <a class="voltar" href="#guias">Voltar para Guias</a>
-    <div class="cabeca"><span class="script">Guias de</span><h2 class="titulo" id="pvp-tit">PvP</h2><p>Escolha um assunto pra abrir o guia.</p></div>
-    <div class="pvp-grade">
-      <a class="pvp-ico pvp-dl" href="#pvp-presets"><span class="pvp-cena"><img class="pvp-monstro" src="mapa/darklight-source.gif" alt="Darklight Source" loading="lazy"><img class="pvp-preset" src="mapa/preset-correr-hunt.png" alt="Preset com o set de equipamento" loading="lazy"></span><span class="pvp-nome">PRESETS PARA CORRER HUNT</span></a>
-    </div>
-  </div>
-</section>
 <section class="bloco pagina" id="pvp-presets" aria-labelledby="pvp-presets-tit">
   <div class="wrap">
-    <a class="voltar" href="#pvp">Voltar para PvP</a>
-    <div class="cabeca"><span class="script">Guia PvP</span><h2 class="titulo" id="pvp-presets-tit">Presets para correr hunt</h2></div>
-    <p class="gh-intro">Escolha a hunt pra abrir o guia: monstros, perigos, como correr no PvP e o preset de cada vocação.</p>
-    <div class="pvp-grade gh-grade" id="gh-grade"></div>
-  </div>
-</section>
-<section class="bloco pagina" id="pve" aria-labelledby="pve-tit">
-  <div class="wrap">
     <a class="voltar" href="#guias">Voltar para Guias</a>
-    <div class="cabeca"><span class="script">Guias de</span><h2 class="titulo" id="pve-tit">PvE</h2><p>Escolha um assunto pra abrir o guia.</p></div>
-    <div class="pvp-grade">
-      <a class="pvp-ico" href="#pve-mapa"><span class="pvp-quadro" data-mapa-monstros><img class="trap-img" src="mapa/icone-mapa-monstros.webp" alt="Mapa de Tibia com uma lupa em cima de um Dragon" loading="lazy"></span><span class="pvp-nome">Mapa dos Monstros</span></a>
-    </div>
-  </div>
-</section>
-<section class="bloco pagina" id="pve-mapa" aria-labelledby="pve-mapa-tit">
-  <div class="wrap">
-    <a class="voltar" href="#pve">Voltar para PvE</a>
-    <div class="cabeca"><span class="script">Guia PvE</span><h2 class="titulo" id="pve-mapa-tit">Mapa dos Monstros</h2><p>Procure um monstro e veja no mapa onde ele aparece.</p></div>
-    <div class="mm">
-      <div class="mm-lado">
-        <label class="mm-busca"><span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Buscar monstro</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="mm-busca" type="search" placeholder="Buscar monstro (ex.: Dragon)" autocomplete="off" spellcheck="false"></label>
-        <div class="mm-ficha" id="mm-ficha" aria-live="polite"></div>
-        <div class="mm-lista" id="mm-lista" role="list"><p class="mm-vazio">Carregando a lista de monstros...</p></div>
-      </div>
-      <div>
-        <div class="mm-mapa" id="mm-mapa">
-          <canvas id="mm-canvas" aria-label="Mapa de Tibia"></canvas>
-          <div class="mm-carregando" id="mm-carregando">Carregando o mapa...</div>
-          <div class="mm-zoom"><button type="button" data-zoom="1" aria-label="Aproximar">+</button><button type="button" data-zoom="-1" aria-label="Afastar">&minus;</button></div>
-          <div class="mm-andares" id="mm-andares" aria-label="Andar"></div>
-          <div class="mm-info" id="mm-info"></div>
-          <div class="mm-pop" id="mm-pop"><header><span id="mm-pop-tit">Monstros aqui</span><button type="button" id="mm-pop-x" aria-label="Fechar">&times;</button></header><div class="mm-lista" id="mm-pop-lista"></div></div>
-        </div>
-        <p class="mm-dica">Sem nenhum monstro pesquisado, os monstros aparecem a partir do zoom 5 (juntos) e vão se separando até o zoom 8, onde aparecem todos. O monstro pesquisado aparece em qualquer zoom. Arraste pra mexer no mapa, use a rodinha do mouse (ou dois dedos no celular) pra dar zoom e troque o andar nos botões da direita. Clique em qualquer ponto do mapa pra ver os monstros que ficam ali perto.</p>
-        <p class="mm-dica">Mapa: TibiaMaps.io. Locais dos monstros: dados abertos do projeto OpenTibiaBR (Canary). Imagens dos monstros: TibiaWiki.</p>
-      </div>
-    </div>
+    <div class="cabeca"><span class="script">Guias</span><h2 class="titulo" id="pvp-presets-tit">Como correr hunt?</h2></div>
+    <p class="gh-intro">Escolha a hunt pra abrir o guia: presets de cada vocação, proteções, monstros e notas.</p>
+    <div class="pvp-grade gh-grade" id="gh-grade"></div>
   </div>
 </section>
 </main>
@@ -768,7 +724,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script><!--@incluir js/guias-presets-hunt.js--></script>
 <script><!--@incluir js/principal/--></script>
-<script><!--@incluir js/mapa-dos-monstros.js--></script>
 <script><!--@incluir js/painel-parcerias.js--></script>
 <script><!--@incluir js/personagem-guias.js--></script>
 </body>
