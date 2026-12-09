@@ -336,7 +336,7 @@ async function fazerCorrida() {
   const c = { ...it, abre: agora + CORRIDA_AVISO_SEG * 1000, fecha: agora + (CORRIDA_AVISO_SEG + CORRIDA_ABERTA_SEG) * 1000, aberta: false, fila: [], vistos: new Set(), acabou: false, rodando: false, n: drops.feitos + 1 };
   drops.corrida = c; drops.fim = null;
   try {
-    await dropsDeps.anunciar('Atenção, chat! Em ' + CORRIDA_AVISO_SEG + ' segundos vai dropar ' + it.artigo + ' "' + it.nome + '". Quando o contador da tela zerar, quem digitar !resgatar primeiro leva! Cuidado com o delay da live!', 'purple');
+    await dropsDeps.anunciar('Atenção, chat! Em ' + CORRIDA_AVISO_SEG + ' segundos vai dropar ' + it.artigo + ' "' + it.nome + '". Quando aparecer o DROPOU! aqui no chat, quem digitar !resgatar primeiro leva!', 'purple');
   } catch (e) { if (drops.corrida === c) drops.corrida = null; throw e; }
   drops.feitos++;
   log('DROP corrida anunciado:', it.item);
