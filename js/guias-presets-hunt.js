@@ -12,20 +12,32 @@
   var VOC=[['knight','Knight'],['paladin','Paladin'],['druid','Druid'],['sorcerer','Sorcerer'],['monk','Monk']];
   var TIPOS=[['full','Full Set'],['custo','Custo Benefício'],['mendigo','Mendigo']];
   var SLOTS=['colar','capacete','mochila','arma','armadura','escudo','anel','calca','extra','bota'];
-  // Itens (imagem em mapa/itens/<id>.png). Imbuements: energy, ice (ícones em mapa/elementos/imbue-*.png)
+  // Itens (imagem em mapa/itens/<id>.png).
+  // imbuements: 'energy'/'ice' (ícone mapa/elementos/imbue-*.png) ou texto. prot: [[elemento,%]] com o ícone do elemento. desc: texto.
   var IMBU={energy:'Proteção contra Energy',ice:'Proteção contra Ice'};
-  function I(nome,imb,ext){return {nome:nome,img:'mapa/itens/'+nome.toLowerCase().replace(/ /g,'-').replace(/'/g,'')+'.'+(ext||'png'),imbuements:imb||[]}}
+  function I(nome,imb,o){o=o||{};return {nome:nome,img:o.img===null?'':'mapa/itens/'+nome.toLowerCase().replace(/ /g,'-').replace(/'/g,'')+'.'+(o.ext||'png'),imbuements:imb||[],prot:o.prot,desc:o.desc}}
+  var SANGUINE=function(){return I('Sanguine Blade',['Powerful Strike (critical)','Powerful Void (mana leech)'],{desc:'Pode usar qualquer arma de uma mão dos elementos fire ou poison.'})};
+  var EPIFANIA='Intricate Epiphany (Magic Level)';
+  var VEL='+10 de Speed, equipe caso tiver muitos druids te paralisando.';
   var PRESETS={
     'darklight-core':{
       knight:{
-        full:{colar:I('Prismatic Necklace'),anel:I('Prismatic Ring'),mochila:I('Moon Backpack'),capacete:I('Spiritthorn Helmet'),armadura:I('Spiritthorn Armor',['energy','ice']),calca:I('Sanguine Legs'),bota:I('Void Boots'),escudo:I('Soulbastion',['energy']),arma:I('Sanguine Blade'),extra:I('Conch Shell Horn'),
-          opcoes:[I('Grand Sanguine Blade'),I('Sanguine Hatchet'),I('Moonsilver Axe'),I('Moonsilver Crusher'),I('Stellar Moonsilver Crusher')]},
-        custo:{colar:I('Prismatic Necklace'),anel:I('Prismatic Ring'),mochila:I('Moon Backpack'),capacete:I('Antler-Horn Helmet'),armadura:I('Falcon Plate',['energy','ice']),calca:I('Falcon Greaves'),bota:I('Void Boots'),escudo:I('Stag Shield',['energy']),arma:I('Inferniarch Blade'),extra:I('Conch Shell Horn'),
-          opcoes:[I('Crest of the Deep Seas'),I('Lion Longsword'),I('Inferniarch Battleaxe'),I('Lion Axe'),I('Cobra Club'),I('Lion Hammer')]},
-        mendigo:{colar:I('Prismatic Necklace'),anel:I('Prismatic Ring'),mochila:I('Moon Backpack'),capacete:I('Crest of the Deep Seas'),armadura:I('Elite Draken Mail',['energy','ice']),calca:I('Stoic Iks Culet'),bota:I('Void Boots'),escudo:I('Gnome Shield',['ice']),arma:I('Inferniarch Blade'),extra:I('Conch Shell Horn'),
-          opcoes:[I('Lion Longsword'),I('Inferniarch Battleaxe'),I('Lion Axe'),I('Cobra Club'),I('Lion Hammer')]},
-        utilitarios:[I('Stone Skin Amulet'),I('Shockwave Amulet'),I('Sacred Tree Amulet'),I('Might Ring'),I('Prismatic Ring'),I('Prismatic Necklace'),
-          I('Energy Resilience',0,'gif'),I('Ice Resilience',0,'gif'),I('Physical Resilience',0,'gif')]
+        full:{colar:I('Prismatic Necklace'),anel:I('Prismatic Ring'),mochila:I('Moon Backpack'),capacete:I('Spiritthorn Helmet',[EPIFANIA]),armadura:I('Spiritthorn Armor',['energy','ice']),calca:I('Sanguine Legs'),bota:I('Void Boots'),escudo:I('Soulbastion',['energy']),arma:SANGUINE(),extra:I('Conch Shell Horn')},
+        custo:{colar:I('Prismatic Necklace'),anel:I('Prismatic Ring'),mochila:I('Moon Backpack'),capacete:I('Antler-Horn Helmet',[EPIFANIA]),armadura:I('Falcon Plate',['energy','ice']),calca:I('Falcon Greaves'),bota:I('Void Boots'),escudo:I('Stag Shield',['energy']),arma:SANGUINE(),extra:I('Conch Shell Horn')},
+        mendigo:{colar:I('Prismatic Necklace'),anel:I('Prismatic Ring'),mochila:I('Moon Backpack'),capacete:I('Crest of the Deep Seas'),armadura:I('Elite Draken Mail',['energy','ice']),calca:I('Stoic Iks Culet'),bota:I('Void Boots'),escudo:I('Gnome Shield',['ice']),arma:SANGUINE(),extra:I('Conch Shell Horn')},
+        utilitarios:[
+          I('Stone Skin Amulet',0,{prot:[['death',80],['physical',80]]}),
+          I('Shockwave Amulet',0,{prot:[['physical',60],['energy',40]]}),
+          I('Sacred Tree Amulet',0,{prot:[['physical',60],['poison',40,'Earth']]}),
+          I('Prismatic Necklace',0,{prot:[['physical',10],['energy',15]]}),
+          I('Prismatic Ring',0,{prot:[['physical',10],['energy',8]]}),
+          I('Might Ring',0,{prot:[['physical',20],['fire',20],['poison',20,'Earth'],['energy',20],['ice',20],['holy',20],['death',20]]}),
+          I('Physical Resilience',0,{ext:'gif',prot:[['physical',8]]}),
+          I('Energy Resilience',0,{ext:'gif',prot:[['energy',8]]}),
+          I('Ice Resilience',0,{ext:'gif',prot:[['ice',8]]}),
+          I('Grasshopper Legs',0,{desc:VEL}),
+          I('Crest of the Deep Seas',0,{desc:VEL}),
+          I('Tropical Marinated Tiger',0,{img:null,desc:'+3 de Magic Level. Aumente seu Healing. Cuidado pois exausta outras foods.'})]
       }
     }
   };
@@ -36,12 +48,12 @@
   var H=[
   {id:'darklight-core',nome:'Darklight Core',gif:'darklight-source',monstro:'Darklight Source',grupo:'Rotten Blood',
    protecoes:[['physical','Physical',50],['energy','Energy',30],['ice','Ice',20]],
-   avisos:['Você vai tomar a maior parte de dano de physical, se proteja com o máximo de proteção a physical possível.','O Darkfield dá Agony: 2% da sua vida máxima por segundo, por 11 segundos, e não tem defesa. Tome cuidado pra não pisar nos fields.'],
+   protObs:'A hunt dá em média essa porcentagem de dano elemental, porém você vai apanhar também para agony e death dos mages, leve isso em consideração.',
    batem:[['Físico','50%'],['Energia','50%'],['Agony','Darkfield']],
    batemObs:'O Darkfield (campo escuro) dá Agony: 2% da sua vida máxima por segundo, por 11 segundos, e não tem defesa. Só sai com Destroy Field.',
    imb:['energia'],
    fraco:[['Fogo',115],['Terra',113],['Físico',105]],forte:[['Energia',53],['Gelo',66],['Morte',98],['Sagrado',98]],
-   notas:['As Darklight Matters são monstros Ranged, use e abuse disso pra sair de traps e se movimentar na hunt.'],
+   notas:['Você vai tomar a maior parte de dano de physical, se proteja com o máximo de proteção a physical possível.','O Darkfield dá Agony: 2% da sua vida máxima por segundo, por 11 segundos, e não tem defesa. Tome cuidado pra não pisar nos fields.','As Darklight Matters são monstros Ranged, use e abuse disso pra sair de traps e se movimentar na hunt.'],
    monstros:[['Darklight Source',31550,'darklight-source'],['Darklight Matter',30150,'darklight-matter',1],['Darklight Striker',29700,'darklight-striker',1],['Walking Pillar',38000,'walking-pillar',1]]},
 
   {id:'gloom-pillars',nome:'Gloom Pillars',gif:'wandering-pillar',monstro:'Wandering Pillar',grupo:'Rotten Blood',
@@ -90,12 +102,15 @@
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
 
+  var ELN={physical:'Physical',fire:'Fire',poison:'Earth',energy:'Energy',ice:'Ice',holy:'Holy',death:'Death'};
   function dica(it){
-    return '<span class="gh-dica" role="tooltip"><b>'+esc(it.nome)+'</b>'+((it.imbuements||[]).length?'<em>'+it.imbuements.map(function(k){return '<i><img src="mapa/elementos/imbue-'+k+'.png" alt="">'+esc(IMBU[k]||k)+'</i>'}).join('')+'</em>':'')+'</span>';
+    var im=(it.imbuements||[]).map(function(k){return IMBU[k]?'<i><img src="mapa/elementos/imbue-'+k+'.png" alt="">'+esc(IMBU[k])+'</i>':'<i class="txt">'+esc(k)+'</i>'}).join('');
+    var pr=(it.prot||[]).map(function(e){return '<i><img class="el" src="mapa/elementos/'+e[0]+'.png" alt="">'+esc(e[2]||ELN[e[0]])+' <b>+'+e[1]+'%</b></i>'}).join('');
+    return '<span class="gh-dica" role="tooltip"><b>'+esc(it.nome)+'</b>'+(pr?'<em class="prot">'+pr+'</em>':'')+(im?'<em>'+im+'</em>':'')+(it.desc?'<small>'+esc(it.desc)+'</small>':'')+'</span>';
   }
   function item(it,cls){
     if(!it)return '<span class="gh-slot '+(cls||'')+'"></span>';
-    return '<span class="gh-slot '+(cls||'')+' tem" tabindex="0"><img src="'+esc(it.img)+'" alt="'+esc(it.nome)+'" loading="lazy">'+dica(it)+'</span>';
+    return '<span class="gh-slot '+(cls||'')+' tem" tabindex="0">'+(it.img?'<img src="'+esc(it.img)+'" alt="'+esc(it.nome)+'" loading="lazy">':'<span class="gh-sem-img">'+esc(it.nome.split(' ').map(function(w){return w[0]}).join(''))+'</span>')+dica(it)+'</span>';
   }
   function janela(p){ // janela de equipamento; espaço sem item fica vazio
     p=p||{};
@@ -124,7 +139,7 @@
       '<div class="gh-topo"><img class="gh-topo-gif" src="mapa/'+h.gif+'.gif" alt="'+esc(h.monstro)+'" loading="lazy"><div class="cabeca"><span class="script">Guia PvP</span><h2 class="titulo" id="gh-tit-'+h.id+'">'+esc(h.nome)+'</h2><p class="gh-subtit">'+esc(h.sub?h.sub+' · '+h.grupo:h.grupo)+'</p></div></div>'+
       '<div class="gh-seletor"><span class="gh-rot">Escolha a sua vocação</span><div class="gh-vocs" role="tablist">'+tabs+'</div></div>'+
       '<div class="gh-sec"><div class="gh-h3-linha"><h3 class="gh-h3">Presets</h3><span class="gh-h3-dica">Passe o mouse em cima do item para ver o imbuement que você deve colocar.</span></div>'+presets+'</div>'+
-      '<div class="gh-sec"><h3 class="gh-h3">Proteções:</h3><div class="gh-card">'+(h.protecoes?'<div class="gh-prots">'+h.protecoes.map(function(e){return '<div class="gh-prot"><img src="mapa/elementos/'+e[0]+'.png" alt=""><b>'+e[2]+'%</b><span>'+esc(e[1])+'</span></div>'}).join('')+'</div><ul class="gh-avisos">'+h.avisos.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul>':'<div class="gh-chips">'+batem+'</div><p class="gh-obs">'+esc(h.batemObs)+'</p>')+'</div></div>'+
+      '<div class="gh-sec"><h3 class="gh-h3">Proteções:</h3><div class="gh-card">'+(h.protecoes?'<div class="gh-prots">'+h.protecoes.map(function(e){return '<div class="gh-prot"><img src="mapa/elementos/'+e[0]+'.png" alt=""><b>'+e[2]+'%</b><span>'+esc(e[1])+'</span></div>'}).join('')+'</div><p class="gh-obs gh-prot-obs">'+esc(h.protObs||'')+'</p>':'<div class="gh-chips">'+batem+'</div><p class="gh-obs">'+esc(h.batemObs)+'</p>')+'</div></div>'+
       '<div class="gh-sec"><h3 class="gh-h3">Monstros</h3><ul class="gh-mons">'+mon+'</ul></div>'+
       (h.notas?'<div class="gh-sec"><h3 class="gh-h3">Notas</h3><ul class="gh-avisos">'+h.notas.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul></div>':'')+
       '</div></section>';

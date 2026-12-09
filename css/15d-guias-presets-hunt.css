@@ -116,3 +116,11 @@
 .gh-opc-slots.gh-oito{display:grid;grid-template-columns:repeat(4,44px);gap:6px}
 .gh-sec>.gh-avisos{margin-top:0}
 .gh-sec>.gh-avisos li:first-child{margin-top:0}
+
+.gh-dica em.prot i{gap:5px;color:#efe5f4}
+.gh-dica em.prot i b{display:inline;color:var(--magenta-brilho)}
+.gh-dica img.el{width:16px;height:16px;image-rendering:pixelated}
+.gh-dica i.txt::before{content:"";width:7px;height:7px;margin:0 4px 0 2px;background:var(--magenta);transform:rotate(45deg);flex:none}
+.gh-dica small{display:block;margin-top:6px;color:var(--texto-suave);font-size:12px;line-height:1.35}
+.gh-sem-img{font:700 11px var(--f-texto);color:#cfcfcf;letter-spacing:.04em}
+.gh-prot-obs{margin-top:12px;font-size:14px;color:#e9dff0}
