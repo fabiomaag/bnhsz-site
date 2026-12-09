@@ -124,3 +124,8 @@
 .gh-dica small{display:block;margin-top:6px;color:var(--texto-suave);font-size:12px;line-height:1.35}
 .gh-sem-img{font:700 11px var(--f-texto);color:#cfcfcf;letter-spacing:.04em}
 .gh-prot-obs{margin-top:12px;font-size:14px;color:#e9dff0}
+.gh-dica .gh-st{display:block;margin-top:3px;color:#cfc3d8;font-size:12px}
+.gh-dica em.aug,.gh-dica em .gh-im-tit{color:var(--texto-suave)}
+.gh-dica em.aug>span,.gh-dica .gh-im-tit{display:block;margin-top:2px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--texto-suave)}
+.gh-dica em.aug i{color:#efe5f4}
+.gh-dica{max-width:270px}
