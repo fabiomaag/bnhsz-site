@@ -1,7 +1,7 @@
   /* ===== Overlay dos drops do chat (09/12): bnhsz.com.br/?overlay=drops, aberto no OBS como "Navegador".
      Fundo transparente; quando o servidor anuncia um drop "no chão" aparece um cartão pequeno: "DROP EM 60 SEGUNDOS",
      o ícone do item e "!resgatar" embaixo (sem contador, a pedido 09/12). Quando o DROPOU! sai no chat: "DROPOU!"; depois quem pegou.
-     Os dados vêm de /api/drop-agora (servidor/servidor.mjs), perguntado a cada 2 segundos.
+     Os dados vêm de /api/drop-agora (servidor/servidor.mjs), perguntado a cada 1 segundo.
      ?overlay=drops&teste=1 mostra drops de mentira (pra posicionar no OBS sem esperar a live). ===== */
   if(/[?&]overlay=drops\b/.test(location.search))(function(){
     var caixa=$('ov-drops');if(!caixa)return;
@@ -61,7 +61,7 @@
       setTimeout(ciclo,800);
     }else{
       var perguntar=function(){
-        fetch('/api/drop-agora',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(receber,function(){}).then(function(){setTimeout(perguntar,2000)});
+        fetch('/api/drop-agora',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(receber,function(){}).then(function(){setTimeout(perguntar,1000)});
       };perguntar();
     }
   })();

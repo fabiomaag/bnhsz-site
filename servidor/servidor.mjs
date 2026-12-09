@@ -340,8 +340,21 @@ async function fazerCorrida() {
   } catch (e) { if (drops.corrida === c) drops.corrida = null; throw e; }
   drops.feitos++;
   log('DROP corrida anunciado:', it.item);
+  carregarContasDoChat(c).catch((e) => log('erro ao buscar contas do chat:', e.message));
   dropsDeps.agendar(() => abrirCorrida(c).catch((e) => log('erro ao abrir drop:', e.message)), Math.max(0, c.abre - dropsDeps.agora()));
   return true;
+}
+// durante a preparação, já busca no banco as contas de quem está no chat (pra o resgate sair na hora)
+async function carregarContasDoChat(c) {
+  const agora = Date.now(), ids = new Set();
+  for (const [id, t] of vistoNoChat) if (agora - t < 10 * 60000) ids.add(id);
+  for (const [id, t] of falouEm) if (agora - t < 30 * 60000) ids.add(id);
+  const lista = [...ids].filter((id) => /^\d+$/.test(id));
+  c.contas = new Map();
+  for (let i = 0; i < lista.length; i += 100) {
+    const r = await dropsDeps.rest('perfis?select=id,twitch_id,twitch_login&twitch_id=in.(' + lista.slice(i, i + 100).join(',') + ')');
+    for (const x of r || []) c.contas.set(String(x.twitch_id), x);
+  }
 }
 // 09/12: o !resgatar só vale DEPOIS que a mensagem "DROPOU!" aparece no chat. O servidor lê o chat na mesma
 // ordem em que ele aparece: quando a própria mensagem "DROPOU!" passa por lá, abre. Quem digitou antes não conta.
@@ -374,22 +387,28 @@ async function processarCorrida(c) {
       const { twitchId, nome } = c.fila.shift();
       const a = lerAutorizacao();
       if (a && twitchId === a.user_id) continue; // o BNH não participa
-      const r = await dropsDeps.rest('perfis?select=id,twitch_id,twitch_login&twitch_id=eq.' + encodeURIComponent(twitchId));
-      const conta = r && r[0];
+      // 09/12: conta já buscada durante os 60 s de preparação (instantâneo); se não estava lá, pergunta ao banco
+      let conta = c.contas && c.contas.get(twitchId);
+      if (conta === undefined) {
+        const r = await dropsDeps.rest('perfis?select=id,twitch_id,twitch_login&twitch_id=eq.' + encodeURIComponent(twitchId));
+        conta = (r && r[0]) || null;
+      }
       if (!conta || (conta.twitch_login || '').toLowerCase() === CANAL) {
-        if (!conta) await dropsDeps.enviar('@' + nome + ', você precisa entrar em bnhsz.com.br com a sua Twitch para ganhar os drops.').catch(() => {});
+        if (!conta) dropsDeps.enviar('@' + nome + ', você precisa entrar em bnhsz.com.br com a sua Twitch para ganhar os drops.').catch(() => {});
         continue;
       }
+      // avisa NA HORA (mensagem normal: anúncio logo depois do DROPOU! a Twitch costuma recusar e atrasa); grava o item depois
       terminar(c, nome || conta.twitch_login);
-      const id = await dropsDeps.rest('rpc/criar_drop', { method: 'POST', body: JSON.stringify({ p_perfil: conta.id, p_item: c.item, p_live_id: live.id || null, p_login: conta.twitch_login, p_segundos: 60 }) });
-      const g = await dropsDeps.rest('rpc/resgatar_drop', { method: 'POST', body: JSON.stringify({ p_id: id }) });
-      if (g && g.ok) {
-        drops.resgatados++;
-        drops.ganhouEm.set(twitchId, dropsDeps.agora());
-        drops.ultimo = { item: c.item, login: conta.twitch_login, em: dropsDeps.agora() };
-        log('DROP corrida ganho:', c.item, 'por', conta.twitch_login);
-        await dropsDeps.anunciar('@' + (nome || conta.twitch_login) + ' ganhou o drop! ' + it2(c) + ' foi para o seu Inventário em bnhsz.com.br!', 'green').catch((e) => log('erro ao avisar resgate:', e.message));
-      } else log('DROP corrida: resgate recusado', JSON.stringify(g));
+      drops.ganhouEm.set(twitchId, dropsDeps.agora());
+      drops.ultimo = { item: c.item, login: conta.twitch_login, em: dropsDeps.agora() };
+      dropsDeps.enviar('@' + (nome || conta.twitch_login) + ' resgatou o drop! ' + it2(c) + ' foi para o seu Inventário em bnhsz.com.br!').catch((e) => log('erro ao avisar resgate:', e.message));
+      log('DROP corrida ganho:', c.item, 'por', conta.twitch_login);
+      try {
+        const id = await dropsDeps.rest('rpc/criar_drop', { method: 'POST', body: JSON.stringify({ p_perfil: conta.id, p_item: c.item, p_live_id: live.id || null, p_login: conta.twitch_login, p_segundos: 60 }) });
+        const g = await dropsDeps.rest('rpc/resgatar_drop', { method: 'POST', body: JSON.stringify({ p_id: id }) });
+        if (g && g.ok) drops.resgatados++;
+        else log('DROP corrida: resgate recusado', JSON.stringify(g));
+      } catch (e) { log('DROP corrida: erro ao gravar o item de', conta.twitch_login, e.message); }
     }
   } finally { c.rodando = false; }
 }
