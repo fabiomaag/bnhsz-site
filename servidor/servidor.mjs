@@ -429,13 +429,15 @@ export async function cuidarDosDrops(agora = dropsDeps.agora()) {
 }
 
 // ---------- anúncios no chat (09/12): site e Instagram ----------
-// Só com a live no ar, anúncios ROXOS que se repetem; os textos de cada um se revezam.
+// Só com a live no ar, anúncios (roxos, salvo os que têm cor própria) que se repetem; os textos de cada um se revezam.
 //  - site: 1º aos 10 min de live, depois de 30 em 30 min
 //  - Instagram: 1º aos 20 min de live, depois de 50 em 50 min
+//  - RubinOT (azul): 1º aos 30 min, depois de 60 em 60 min
+//  - Dracoins (laranja; a Twitch não tem vermelho): 1º aos 45 min, depois de 60 em 60 min
 // Nunca saem perto de um drop nem colados um no outro (a Twitch recusa anúncios seguidos):
 // se tiver drop acontecendo, drop nos últimos 3 min, drop marcado pros próximos 3 min ou
 // outro anúncio nos últimos 3 min, espera e tenta de novo.
-// ANUNCIO_SITE=0 / ANUNCIO_INSTA=0 nos Secrets da Fly desligam cada um.
+// ANUNCIO_SITE=0 / ANUNCIO_INSTA=0 / ANUNCIO_RUBINOT=0 / ANUNCIO_DRACOINS=0 nos Secrets da Fly desligam cada um.
 const ANUNCIO_FOLGA = 3 * 60000;
 export const ANUNCIOS = [
   { id: 'site', ligado: process.env.ANUNCIO_SITE !== '0', primeiro: 10 * 60000, cada: 30 * 60000, textos: [
@@ -446,6 +448,12 @@ export const ANUNCIOS = [
   { id: 'instagram', ligado: process.env.ANUNCIO_INSTA !== '0', primeiro: 20 * 60000, cada: 50 * 60000, textos: [
     '📸 Quer me conhecer na vida real? Me segue no Instagram! Lá eu mostro o Fábio fora da live e posto Reels de Tibia direto. 👉 https://www.instagram.com/fabio.bnh/',
     '🎬 Tem Reels de Tibia saindo toda hora no meu Instagram, e também um pouco da minha vida fora do jogo. Chega mais e me segue: https://www.instagram.com/fabio.bnh/',
+  ] },
+  { id: 'rubinot', cor: 'blue', ligado: process.env.ANUNCIO_RUBINOT !== '0', primeiro: 30 * 60000, cada: 60 * 60000, textos: [
+    '⚔️ O RubinOT é o maior servidor alternativo da história! Estou jogando lá e você pode se cadastrar pelo link: https://rubinot.com.br/r/BNHSZ',
+  ] },
+  { id: 'dracoins', cor: 'orange', ligado: process.env.ANUNCIO_DRACOINS !== '0', primeiro: 45 * 60000, cada: 60 * 60000, textos: [
+    '💰 Tá precisando de coins? Garanta já as suas em https://dracoins.com.br/rubinicoins?ref=BNH, o melhor revendedor de coins do RubinOT!',
   ] },
 ];
 const anuncio = { liveId: null, ultimoEm: 0, porId: {} };
