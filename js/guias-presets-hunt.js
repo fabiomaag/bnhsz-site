@@ -38,7 +38,7 @@
         mendigo:BASE({capacete:I('Crest of the Deep Seas',0,{desc:VEL}),
           armadura:I('Elite Draken Mail',['energy','ice'],{st:'Arm: 15, Speed +10'}),
           calca:I('Stoic Iks Culet',0,{st:'Arm: 9, Skill +2',prot:[['physical',4],['energy',2]],aug:['Intense Wound Cleansing → +50% base healing'],desc:'Aumenta 50% a cura do Exura Gran Ico, as vezes salva.'}),
-          escudo:I('Gnome Shield',['ice'],{desc:[VEL,'Não é o ideal, só serve pra quebrar galho, um Ornate Shield também cai bem no Set Mendigo.']})}),
+          escudo:I('Gnome Shield',['ice'],{desc:['Não é o ideal, só serve pra quebrar galho, um Ornate Shield também cai bem no Set Mendigo.']})}),
         utilitarios:[
           I('Stone Skin Amulet',0,{prot:[['death',80],['physical',80]]}),
           I('Shockwave Amulet',0,{prot:[['physical',60],['energy',40]]}),
