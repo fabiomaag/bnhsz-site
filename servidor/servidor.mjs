@@ -454,8 +454,8 @@ export const ANUNCIOS = [
     '🔥 Tá curtindo a gameplay? Tudo isso que você vê aqui é no RubinOT, o maior servidor alternativo da história! Cadastre-se pelo meu link e comece hoje mesmo: https://rubinot.com.br/r/BNHSZ',
   ] },
   { id: 'dracoins', cor: 'orange', ligado: process.env.ANUNCIO_DRACOINS !== '0', primeiro: 45 * 60000, cada: 60 * 60000, textos: [
-    '💰 Tá precisando de coins no RubinOT? A Dracoins é a melhor revendedora de coins do servidor! Garanta já as suas pelo link: https://dracoins.com.br/rubinicoins?ref=BNH',
-    '🪙 Faltou coin pra aquele item ou pro seu boost? Garanta já as suas na Dracoins, a melhor revendedora de coins do RubinOT: https://dracoins.com.br/rubinicoins?ref=BNH',
+    '💰 Tá precisando de coins no RubinOT? O Dracoins é o melhor revendedor de coins do servidor! Garanta já as suas pelo link: https://dracoins.com.br/rubinicoins?ref=BNH',
+    '🔥 Faltou coin pra aquele item ou pro seu boost? Garanta já as suas no Dracoins, o melhor revendedor de coins do RubinOT: https://dracoins.com.br/rubinicoins?ref=BNH',
   ] },
 ];
 const anuncio = { liveId: null, ultimoEm: 0, porId: {} };
