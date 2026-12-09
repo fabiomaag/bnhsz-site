@@ -20,6 +20,7 @@
       var a=addonDe(d.item),cv=caixa.querySelector('.od-of');
       if(a&&cv&&typeof ofDesenhar==='function'){ofMeu=Object.assign({},OF_PADRAO);ofDesenhar(cv,premioDesenho(a,{centrar:true}))}
       requestAnimationFrame(function(){caixa.classList.add('od-on')});
+      somAlerta();
     }
     function fase(d){
       var card=caixa.querySelector('.od-card');if(!card)return;
@@ -34,6 +35,8 @@
     function esconder(){caixa.classList.remove('od-on');setTimeout(function(){if(!caixa.classList.contains('od-on')){caixa.innerHTML='';atual=null}},700)}
     // sons pequenos (os mesmos da roleta dos baús): tic nos últimos 5 s, acorde quando cai
     function somTic(n){if(typeof rlNota==='function')rlNota(n<=3?1320:990,0,.08,.1,'square')}
+    // alerta quando o cartão aparece: duas subidas rápidas + brilho no fim (chama a atenção de quem assiste)
+    function somAlerta(){if(typeof rlNota!=='function')return;[[523,0],[784,.08],[1047,.16],[523,.34],[784,.42],[1047,.5],[1568,.6]].forEach(function(x,i){rlNota(x[0],x[1],i===6?.55:.14,.17,i===6?'triangle':'square')});rlNota(2093,.6,.5,.06,'sine')}
     function somAbriu(){if(typeof rlNota==='function')[[784,0],[1047,.09],[1319,.18],[1568,.28]].forEach(function(x){rlNota(x[0],x[1],.3,.16)})}
     function somFim(ok){if(typeof rlNota==='function')(ok?[[1047,0],[1568,.12]]:[[440,0],[330,.14]]).forEach(function(x){rlNota(x[0],x[1],.25,.12)})}
     function receber(d){
