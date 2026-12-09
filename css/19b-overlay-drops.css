@@ -1,0 +1,41 @@
+/* ===== Overlay dos drops do chat (bnhsz.com.br/?overlay=drops no OBS): cartão pequeno com item, contador e !resgatar ===== */
+.ov-drops{display:none}
+html.modo-overlay .ov-drops{display:block;position:fixed;top:0;left:0;padding:14px;pointer-events:none}
+.od-card{position:relative;width:440px;padding:12px 18px 12px;background:linear-gradient(180deg,rgba(34,20,43,.96),rgba(20,12,24,.96));border:2px solid var(--roxo);border-radius:16px;box-shadow:0 0 12px rgba(193,60,255,.7),0 0 26px rgba(135,0,255,.35),inset 0 0 30px rgba(135,0,255,.18);overflow:hidden;
+  opacity:0;transform:translateY(-30px) scale(.95);transition:opacity .5s ease,transform .6s cubic-bezier(.2,1.4,.4,1)}
+.od-on .od-card{opacity:1;transform:none}
+.od-card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--roxo),var(--magenta),var(--roxo));box-shadow:0 0 14px var(--magenta)}
+.od-topo{text-align:center;margin:2px 0 8px}
+.od-titulo{font:400 30px/1.05 var(--f-titulo);text-transform:uppercase;color:#fff;letter-spacing:.5px;text-shadow:0 0 12px rgba(193,60,255,.9),0 0 28px rgba(135,0,255,.6);white-space:nowrap}
+.od-titulo b{font-weight:400;color:#ffd970;text-shadow:0 0 12px rgba(255,200,61,.6)}
+.od-corpo{display:flex;align-items:center;gap:16px}
+.od-item{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.od-ico{width:120px;height:120px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:radial-gradient(circle,rgba(193,60,255,.35),rgba(135,0,255,.08) 62%,transparent 72%);animation:od-flutua 2.4s ease-in-out infinite}
+.od-ico .rc.bau,.od-ico .chv,.od-ico .bs-ico{width:96px;height:96px;margin:0;background-size:contain;background-repeat:no-repeat;background-position:center;image-rendering:pixelated}
+.od-ico .bs-ico{filter:drop-shadow(0 0 10px rgba(193,60,255,.7))}
+.od-of{width:104px;height:104px;image-rendering:pixelated}
+.od-nome{font:400 22px/1.05 var(--f-titulo);text-transform:uppercase;color:#ffd970;letter-spacing:.5px;text-align:center;text-shadow:0 0 10px rgba(255,200,61,.55)}
+.od-lado{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px}
+.od-relogio{position:relative;width:120px;height:120px;border-radius:50%;box-shadow:0 0 14px rgba(193,60,255,.55)}
+.od-aberto .od-relogio{box-shadow:0 0 16px rgba(255,200,61,.7)}
+.od-relogio svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.od-trilho{fill:rgba(20,12,24,.8);stroke:rgba(135,0,255,.25);stroke-width:9}
+.od-arco{fill:none;stroke:var(--magenta);stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .1s linear}
+.od-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 52px/1 var(--f-titulo);color:#fff;text-shadow:0 0 14px rgba(193,60,255,.9)}
+.od-cmd{font:400 30px/1 var(--f-titulo);color:#fff;letter-spacing:.5px;padding:6px 14px 7px;border-radius:10px;background:rgba(135,0,255,.35);border:1px solid rgba(193,60,255,.7);text-shadow:0 0 10px rgba(193,60,255,.9)}
+.od-aviso{margin-top:10px;text-align:center;font:400 22px/1.15 var(--f-script);color:var(--magenta-brilho);text-shadow:0 0 10px rgba(193,60,255,.6)}
+/* últimos 10 s: número pulsa */
+.od-quase .od-num{animation:od-pulsa 1s ease-in-out infinite}
+/* caiu: tudo dourado e o !resgatar pisca */
+.od-aberto{border-color:#ffc83d;box-shadow:0 0 16px rgba(255,200,61,.8),0 0 34px rgba(255,200,61,.35),inset 0 0 30px rgba(255,200,61,.15)}
+.od-aberto .od-arco{stroke:#ffc83d}
+.od-aberto .od-num{font-size:44px;color:#ffd970;text-shadow:0 0 14px rgba(255,200,61,.9)}
+.od-aberto .od-cmd{background:#ffc83d;color:#140c18;border-color:#ffe39a;text-shadow:none;animation:od-pisca .6s ease-in-out infinite alternate}
+.od-ganhou .od-arco,.od-ninguem .od-arco{stroke-dashoffset:0!important}
+.od-ganhou .od-num{color:#7dffb0;text-shadow:0 0 14px rgba(60,255,140,.8)}
+.od-ninguem .od-num{color:#ff5a70;text-shadow:0 0 14px rgba(255,45,75,.7)}
+.od-ninguem .od-ico{filter:grayscale(.8) brightness(.7)}
+.od-ganhou .od-cmd,.od-ninguem .od-cmd{opacity:.45}
+@keyframes od-flutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes od-pulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+@keyframes od-pisca{from{transform:scale(1);box-shadow:0 0 8px rgba(255,200,61,.6)}to{transform:scale(1.08);box-shadow:0 0 22px rgba(255,200,61,1)}}
