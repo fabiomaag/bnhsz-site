@@ -14,17 +14,31 @@
   var SLOTS=['colar','capacete','mochila','arma','armadura','escudo','anel','calca','extra','bota'];
   // Itens (imagem em mapa/itens/<id>.png).
   // imbuements: 'energy'/'ice' (ícone mapa/elementos/imbue-*.png) ou texto. prot: [[elemento,%]] com o ícone do elemento. desc: texto.
-  var IMBU={energy:'Proteção contra Energy',ice:'Proteção contra Ice'};
-  function I(nome,imb,o){o=o||{};return {nome:nome,img:o.img===null?'':'mapa/itens/'+nome.toLowerCase().replace(/ /g,'-').replace(/'/g,'')+'.'+(o.ext||'png'),imbuements:imb||[],prot:o.prot,desc:o.desc}}
-  var SANGUINE=function(){return I('Sanguine Blade',['Powerful Strike (critical)','Powerful Void (mana leech)'],{desc:'Pode usar qualquer arma de uma mão dos elementos fire ou poison.'})};
-  var EPIFANIA='Intricate Epiphany (Magic Level)';
+  var IMBU={energy:'Proteção contra Energy',ice:'Proteção contra Ice',epifania:'Intricate Epiphany (Magic Level)',strike:'Powerful Strike (critical)',void:'Powerful Void (mana leech)'};
+  function I(nome,imb,o){o=o||{};return {nome:nome,img:o.img===null?'':'mapa/itens/'+nome.toLowerCase().replace(/ /g,'-').replace(/'/g,'')+'.'+(o.ext||'png'),imbuements:imb||[],prot:o.prot,desc:o.desc,st:o.st,aug:o.aug}}
+  // st: atributos (Arm, Skill...), prot: proteções com ícone, aug: augments, desc: texto embaixo (pode ser lista)
   var VEL='+10 de Speed, equipe caso tiver muitos druids te paralisando.';
+  var SANGUINE=function(){return I('Sanguine Blade',['strike','void'],{desc:'Pode usar qualquer arma de uma mão dos elementos fire ou poison.'})};
+  var PNECK=function(){return I('Prismatic Necklace',0,{prot:[['physical',10],['energy',15]]})};
+  var PRING=function(){return I('Prismatic Ring',0,{prot:[['physical',10],['energy',8]]})};
+  var VOID_BOOTS=function(){return I('Void Boots',0,{st:'Arm: 2, Speed +30, faster Regeneration',prot:[['energy',10]]})};
+  var CONCH=function(){return I('Conch Shell Horn',0,{st:'Arm: 0',prot:[['ice',2]]})};
+  var BASE=function(o){o.colar=PNECK();o.anel=PRING();o.mochila=I('Moon Backpack');o.arma=SANGUINE();o.bota=VOID_BOOTS();o.extra=CONCH();return o};
   var PRESETS={
     'darklight-core':{
       knight:{
-        full:{colar:I('Prismatic Necklace'),anel:I('Prismatic Ring'),mochila:I('Moon Backpack'),capacete:I('Spiritthorn Helmet',[EPIFANIA]),armadura:I('Spiritthorn Armor',['energy','ice']),calca:I('Sanguine Legs'),bota:I('Void Boots'),escudo:I('Soulbastion',['energy']),arma:SANGUINE(),extra:I('Conch Shell Horn')},
-        custo:{colar:I('Prismatic Necklace'),anel:I('Prismatic Ring'),mochila:I('Moon Backpack'),capacete:I('Antler-Horn Helmet',[EPIFANIA]),armadura:I('Falcon Plate',['energy','ice']),calca:I('Falcon Greaves'),bota:I('Void Boots'),escudo:I('Stag Shield',['energy']),arma:SANGUINE(),extra:I('Conch Shell Horn')},
-        mendigo:{colar:I('Prismatic Necklace'),anel:I('Prismatic Ring'),mochila:I('Moon Backpack'),capacete:I('Crest of the Deep Seas'),armadura:I('Elite Draken Mail',['energy','ice']),calca:I('Stoic Iks Culet'),bota:I('Void Boots'),escudo:I('Gnome Shield',['ice']),arma:SANGUINE(),extra:I('Conch Shell Horn')},
+        full:BASE({capacete:I('Spiritthorn Helmet',['epifania','void'],{st:'Arm: 12, Skill +4, Damage Reflection +13',prot:[['physical',6],['energy',10]]}),
+          armadura:I('Spiritthorn Armor',['energy','ice'],{st:'Arm: 20, Skill +4, Damage Reflection +19',prot:[['physical',13]]}),
+          calca:I('Sanguine Legs',0,{st:'Arm: 12, Sword Fighting +4, Axe Fighting +4, Club Fighting +4',prot:[['physical',9],['death',6]],aug:['Avatar of Steel → -900s cooldown','Fierce Berserk → +8% critical extra damage']}),
+          escudo:I('Soulbastion',['energy'])}),
+        custo:BASE({capacete:I('Antler-Horn Helmet',['epifania','void'],{st:'Arm: 9, Sword Fighting +1, Axe Fighting +1, Club Fighting +1',prot:[['physical',3],['ice',7]]}),
+          armadura:I('Falcon Plate',['energy','ice'],{st:'Arm: 18, Shielding +4',prot:[['physical',12]]}),
+          calca:I('Falcon Greaves',0,{st:'Arm: 10, Skill +3',prot:[['physical',7],['ice',7]]}),
+          escudo:I('Stag Shield',['energy'],{st:'Def: 52',prot:[['physical',5],['ice',10]],desc:'Se tiver um Refined Stag Shield é melhor.'})}),
+        mendigo:BASE({capacete:I('Crest of the Deep Seas',0,{desc:VEL}),
+          armadura:I('Elite Draken Mail',['energy','ice'],{st:'Arm: 15, Speed +10'}),
+          calca:I('Stoic Iks Culet',0,{st:'Arm: 9, Skill +2',prot:[['physical',4],['energy',2]],aug:['Intense Wound Cleansing → +50% base healing'],desc:'Aumenta 50% a cura do Exura Gran Ico, as vezes salva.'}),
+          escudo:I('Gnome Shield',['ice'],{desc:[VEL,'Não é o ideal, só serve pra quebrar galho, um Ornate Shield também cai bem no Set Mendigo.']})}),
         utilitarios:[
           I('Stone Skin Amulet',0,{prot:[['death',80],['physical',80]]}),
           I('Shockwave Amulet',0,{prot:[['physical',60],['energy',40]]}),
@@ -35,8 +49,8 @@
           I('Physical Resilience',0,{ext:'gif',prot:[['physical',8]]}),
           I('Energy Resilience',0,{ext:'gif',prot:[['energy',8]]}),
           I('Ice Resilience',0,{ext:'gif',prot:[['ice',8]]}),
-          I('Grasshopper Legs',0,{desc:VEL}),
           I('Crest of the Deep Seas',0,{desc:VEL}),
+          I('Grasshopper Legs',0,{desc:VEL}),
           I('Tropical Marinated Tiger',0,{ext:'gif',desc:'+3 de Magic Level. Aumente seu Healing. Cuidado pois exausta outras foods.'})]
       }
     }
@@ -106,7 +120,9 @@
   function dica(it){
     var im=(it.imbuements||[]).map(function(k){return IMBU[k]?'<i><img src="mapa/elementos/imbue-'+k+'.png?v=2" alt="">'+esc(IMBU[k])+'</i>':'<i class="txt">'+esc(k)+'</i>'}).join('');
     var pr=(it.prot||[]).map(function(e){return '<i><img class="el" src="mapa/elementos/'+e[0]+'.png?v=2" alt="">'+esc(e[2]||ELN[e[0]])+' <b>+'+e[1]+'%</b></i>'}).join('');
-    return '<span class="gh-dica" role="tooltip"><b>'+esc(it.nome)+'</b>'+(pr?'<em class="prot">'+pr+'</em>':'')+(im?'<em>'+im+'</em>':'')+(it.desc?'<small>'+esc(it.desc)+'</small>':'')+'</span>';
+    var ag=(it.aug||[]).map(function(t){return '<i class="txt">'+esc(t)+'</i>'}).join('');
+    var ds=[].concat(it.desc||[]).map(function(t){return '<small>'+esc(t)+'</small>'}).join('');
+    return '<span class="gh-dica" role="tooltip"><b>'+esc(it.nome)+'</b>'+(it.st?'<span class="gh-st">'+esc(it.st)+'</span>':'')+(pr?'<em class="prot">'+pr+'</em>':'')+(ag?'<em class="aug"><span>Augments:</span>'+ag+'</em>':'')+(im?'<em><span class="gh-im-tit">Imbuements:</span>'+im+'</em>':'')+ds+'</span>';
   }
   function item(it,cls){
     if(!it)return '<span class="gh-slot '+(cls||'')+'"></span>';
@@ -138,7 +154,7 @@
       '<nav class="gh-nav"><a class="voltar" href="#pvp-presets">Voltar para Presets</a></nav>'+
       '<div class="gh-topo"><img class="gh-topo-gif" src="mapa/'+h.gif+'.gif" alt="'+esc(h.monstro)+'" loading="lazy"><div class="cabeca"><span class="script">Guia PvP</span><h2 class="titulo" id="gh-tit-'+h.id+'">'+esc(h.nome)+'</h2><p class="gh-subtit">'+esc(h.sub?h.sub+' · '+h.grupo:h.grupo)+'</p></div></div>'+
       '<div class="gh-seletor"><span class="gh-rot">Escolha a sua vocação</span><div class="gh-vocs" role="tablist">'+tabs+'</div></div>'+
-      '<div class="gh-sec"><div class="gh-h3-linha"><h3 class="gh-h3">Presets</h3><span class="gh-h3-dica">Passe o mouse em cima do item para ver o imbuement que você deve colocar.</span></div>'+presets+'</div>'+
+      '<div class="gh-sec"><div class="gh-h3-linha"><h3 class="gh-h3">Presets</h3><span class="gh-h3-dica">Passe o mouse em cima do item para ver informações úteis.</span></div>'+presets+'</div>'+
       '<div class="gh-sec"><h3 class="gh-h3">Proteções:</h3><div class="gh-card">'+(h.protecoes?'<div class="gh-prots">'+h.protecoes.map(function(e){return '<div class="gh-prot"><img src="mapa/elementos/'+e[0]+'.png?v=2" alt=""><b>'+e[2]+'%</b><span>'+esc(e[1])+'</span></div>'}).join('')+'</div><p class="gh-obs gh-prot-obs">'+esc(h.protObs||'')+'</p>':'<div class="gh-chips">'+batem+'</div><p class="gh-obs">'+esc(h.batemObs)+'</p>')+'</div></div>'+
       '<div class="gh-sec"><h3 class="gh-h3">Monstros</h3><ul class="gh-mons">'+mon+'</ul></div>'+
       (h.notas?'<div class="gh-sec"><h3 class="gh-h3">Notas</h3><ul class="gh-avisos">'+h.notas.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul></div>':'')+
