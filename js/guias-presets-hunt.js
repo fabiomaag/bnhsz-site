@@ -104,8 +104,8 @@
 
   var ELN={physical:'Physical',fire:'Fire',poison:'Earth',energy:'Energy',ice:'Ice',holy:'Holy',death:'Death'};
   function dica(it){
-    var im=(it.imbuements||[]).map(function(k){return IMBU[k]?'<i><img src="mapa/elementos/imbue-'+k+'.png" alt="">'+esc(IMBU[k])+'</i>':'<i class="txt">'+esc(k)+'</i>'}).join('');
-    var pr=(it.prot||[]).map(function(e){return '<i><img class="el" src="mapa/elementos/'+e[0]+'.png" alt="">'+esc(e[2]||ELN[e[0]])+' <b>+'+e[1]+'%</b></i>'}).join('');
+    var im=(it.imbuements||[]).map(function(k){return IMBU[k]?'<i><img src="mapa/elementos/imbue-'+k+'.png?v=2" alt="">'+esc(IMBU[k])+'</i>':'<i class="txt">'+esc(k)+'</i>'}).join('');
+    var pr=(it.prot||[]).map(function(e){return '<i><img class="el" src="mapa/elementos/'+e[0]+'.png?v=2" alt="">'+esc(e[2]||ELN[e[0]])+' <b>+'+e[1]+'%</b></i>'}).join('');
     return '<span class="gh-dica" role="tooltip"><b>'+esc(it.nome)+'</b>'+(pr?'<em class="prot">'+pr+'</em>':'')+(im?'<em>'+im+'</em>':'')+(it.desc?'<small>'+esc(it.desc)+'</small>':'')+'</span>';
   }
   function item(it,cls){
@@ -139,7 +139,7 @@
       '<div class="gh-topo"><img class="gh-topo-gif" src="mapa/'+h.gif+'.gif" alt="'+esc(h.monstro)+'" loading="lazy"><div class="cabeca"><span class="script">Guia PvP</span><h2 class="titulo" id="gh-tit-'+h.id+'">'+esc(h.nome)+'</h2><p class="gh-subtit">'+esc(h.sub?h.sub+' · '+h.grupo:h.grupo)+'</p></div></div>'+
       '<div class="gh-seletor"><span class="gh-rot">Escolha a sua vocação</span><div class="gh-vocs" role="tablist">'+tabs+'</div></div>'+
       '<div class="gh-sec"><div class="gh-h3-linha"><h3 class="gh-h3">Presets</h3><span class="gh-h3-dica">Passe o mouse em cima do item para ver o imbuement que você deve colocar.</span></div>'+presets+'</div>'+
-      '<div class="gh-sec"><h3 class="gh-h3">Proteções:</h3><div class="gh-card">'+(h.protecoes?'<div class="gh-prots">'+h.protecoes.map(function(e){return '<div class="gh-prot"><img src="mapa/elementos/'+e[0]+'.png" alt=""><b>'+e[2]+'%</b><span>'+esc(e[1])+'</span></div>'}).join('')+'</div><p class="gh-obs gh-prot-obs">'+esc(h.protObs||'')+'</p>':'<div class="gh-chips">'+batem+'</div><p class="gh-obs">'+esc(h.batemObs)+'</p>')+'</div></div>'+
+      '<div class="gh-sec"><h3 class="gh-h3">Proteções:</h3><div class="gh-card">'+(h.protecoes?'<div class="gh-prots">'+h.protecoes.map(function(e){return '<div class="gh-prot"><img src="mapa/elementos/'+e[0]+'.png?v=2" alt=""><b>'+e[2]+'%</b><span>'+esc(e[1])+'</span></div>'}).join('')+'</div><p class="gh-obs gh-prot-obs">'+esc(h.protObs||'')+'</p>':'<div class="gh-chips">'+batem+'</div><p class="gh-obs">'+esc(h.batemObs)+'</p>')+'</div></div>'+
       '<div class="gh-sec"><h3 class="gh-h3">Monstros</h3><ul class="gh-mons">'+mon+'</ul></div>'+
       (h.notas?'<div class="gh-sec"><h3 class="gh-h3">Notas</h3><ul class="gh-avisos">'+h.notas.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul></div>':'')+
       '</div></section>';
