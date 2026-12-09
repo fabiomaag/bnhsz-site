@@ -15,7 +15,9 @@ html.modo-overlay .ov-baus{display:block;position:fixed;top:0;left:0;right:0;pad
 .ov-nome{font:400 44px/1.05 var(--f-titulo);text-transform:uppercase;color:#fff;letter-spacing:.5px;text-shadow:0 0 12px rgba(193,60,255,.9),0 0 28px rgba(135,0,255,.6);white-space:nowrap}
 .ov-acao{font:400 26px/1.2 var(--f-script);color:var(--magenta-brilho);margin-top:4px}
 .ov-bau{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:170px}
-.ov-bau .rc.bau,.ov-bau .bs-ico{width:76px;height:76px;margin:0;background-size:contain;background-repeat:no-repeat;background-position:center;image-rendering:pixelated;filter:drop-shadow(0 0 10px rgba(193,60,255,.7))}
+.ov-bau .rc.bau,.ov-bau .bs-ico{width:76px;height:76px;margin:0;background-size:contain;background-repeat:no-repeat;background-position:center;image-rendering:pixelated}
+/* brilho só nos baús sem cor própria (a cor dos baús da loja vem do filter de .bau-<id>, que não pode ser trocado aqui) */
+.ov-bau .bs-ico{filter:drop-shadow(0 0 10px rgba(193,60,255,.7))}
 .ov-bau strong{font:400 26px/1 var(--f-titulo);text-transform:uppercase;color:#ffd970;letter-spacing:.5px;text-shadow:0 0 10px rgba(255,200,61,.55)}
 .ov-palco .rl{border-radius:0}
 .ov-palco .rl-res{display:none}
