@@ -2,7 +2,7 @@
 .ov-baus{display:none}
 html.modo-overlay,html.modo-overlay body{background:transparent!important;background-image:none!important;overflow:hidden!important;min-height:0!important}
 html.modo-overlay body::before,html.modo-overlay body::after{display:none!important}
-html.modo-overlay body>*:not(.ov-baus){display:none!important}
+html.modo-overlay body>*:not(.ov-baus):not(.ov-drops){display:none!important}
 html.modo-overlay .ov-baus{display:block;position:fixed;top:0;left:0;right:0;padding:16px 20px;pointer-events:none}
 .ov-card{position:relative;max-width:980px;margin:0 auto;padding:18px 0 16px;background:linear-gradient(180deg,rgba(34,20,43,.96),rgba(20,12,24,.96));border:2px solid var(--roxo);border-radius:16px;box-shadow:0 0 12px rgba(193,60,255,.7),0 0 26px rgba(135,0,255,.35),inset 0 0 30px rgba(135,0,255,.18);overflow:hidden;
   opacity:0;transform:translateY(-36px) scale(.96);transition:opacity .5s ease,transform .6s cubic-bezier(.2,1.4,.4,1)}
