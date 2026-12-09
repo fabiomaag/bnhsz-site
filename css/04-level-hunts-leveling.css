@@ -29,6 +29,10 @@
 .hc-ganho span{white-space:nowrap}
 .hc-ganho .rc{width:16px;height:16px;vertical-align:-3px;margin-right:3px}
 .hc-ganho em{font-style:normal;font-weight:800;color:#3ee6a0}
+.hc-tipo{align-self:flex-start;font:800 10px var(--f-texto);letter-spacing:.1em;text-transform:uppercase;padding:3px 7px;border:1px solid currentColor}
+.hc-tipo-exp{color:#ffd24a}
+.hc-tipo-cash{color:#3ee6a0}
+.hc-tipo-equilibrada{color:var(--magenta-brilho)}
 .hc-tag{position:absolute;top:8px;right:8px;font:800 10px var(--f-texto);letter-spacing:.1em;text-transform:uppercase;padding:3px 7px;background:var(--magenta);color:#fff}
 /* ===== Página Leveling ===== */
 .lat-nav a.lat-link{text-decoration:none}
