@@ -410,6 +410,13 @@ export async function cuidarDosDrops(agora = dropsDeps.agora()) {
     if (!dropsDeps.autorizou()) { drops.erro = 'o BNH precisa autorizar de novo em /api/twitch/autorizar (permissão de escrever no chat)'; return; }
     if (!drops.plano || agora >= drops.plano.fim) drops.plano = planoDaHora(agora);
     if (drops.corrida) return; // um drop por vez
+    // drop extra pedido pelo BNH (secret DROP_AGORA = horário em ms; vale por 10 min depois de mudar)
+    if (drops.forcar && agora > drops.forcar) drops.forcar = 0;
+    if (drops.forcar) {
+      try { await fazerCorrida(); drops.forcar = 0; drops.erro = ''; log('DROP extra pedido pelo BNH'); }
+      catch (e) { drops.erro = e.message; log('erro no drop extra:', e.message); }
+      return;
+    }
     const prox = drops.plano.itens.find((x) => !x.feito && x.em <= agora);
     if (!prox) return;
     try {
@@ -629,6 +636,8 @@ export function iniciar() {
   ligarChat();
   setTimeout(atualizarSubs, 15000); setInterval(atualizarSubs, 10 * 60000);
   setTimeout(farmarPeloChat, 30000); setInterval(farmarPeloChat, 5 * 60000);
+  const pedido = Number(process.env.DROP_AGORA || 0);
+  if (pedido && Date.now() - pedido < 10 * 60000) drops.forcar = pedido + 10 * 60000;
   setInterval(() => cuidarDosDrops().catch((e) => log('erro nos drops:', e.message)), 5000);
   // limpa a memória de vez em quando
   setInterval(() => {
