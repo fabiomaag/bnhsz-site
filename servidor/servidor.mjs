@@ -115,6 +115,7 @@ function ligarChat() {
       if (!linha) continue;
       if (linha.startsWith('PING')) { ws.send('PONG :tmi.twitch.tv'); continue; }
       if (linha.includes(' PRIVMSG #')) lerMensagem(linha);
+      else if (linha.includes(' USERNOTICE #') && /[@;]msg-id=announcement[; ]/.test(linha) && /USERNOTICE #\S+ :DROPOU!/.test(linha)) dropouNoChat();
     }
   };
   ws.onclose = () => {
@@ -139,6 +140,7 @@ export function lerMensagem(linha) {
   const ini = linha.indexOf(' PRIVMSG #');
   const doisPontos = ini >= 0 ? linha.indexOf(' :', ini) : -1;
   const texto = doisPontos >= 0 ? linha.slice(doisPontos + 2).trim() : '';
+  if (/^DROPOU!/.test(texto) && ((tags['display-name'] || '').toLowerCase() === CANAL || id === (lerAutorizacao() || {}).user_id)) dropouNoChat();
   if (/^!resgatar\b/i.test(texto)) resgatarDoChat(id, tags['display-name'] || '').catch((e) => log('erro no !resgatar:', e.message));
   const selos = (tags['badges'] || '') + ',' + (tags['badge-info'] || '');
   if (/(^|,)(subscriber|founder)\//.test(selos)) subsChat.set(id, Date.now());
@@ -341,12 +343,23 @@ async function fazerCorrida() {
   dropsDeps.agendar(() => abrirCorrida(c).catch((e) => log('erro ao abrir drop:', e.message)), Math.max(0, c.abre - dropsDeps.agora()));
   return true;
 }
+// 09/12: o !resgatar só vale DEPOIS que a mensagem "DROPOU!" aparece no chat. O servidor lê o chat na mesma
+// ordem em que ele aparece: quando a própria mensagem "DROPOU!" passa por lá, abre. Quem digitou antes não conta.
+// Se por algum motivo a mensagem não for vista no chat em 8 s, abre assim mesmo (pra não travar o drop).
 async function abrirCorrida(c) {
-  if (drops.corrida !== c || c.aberta) return;
-  c.aberta = true;
-  c.abre = dropsDeps.agora(); c.fecha = c.abre + CORRIDA_ABERTA_SEG * 1000;
-  await dropsDeps.anunciar('DROPOU! ' + (it2(c)) + ' está no chão. Digite !resgatar agora, o primeiro leva!', 'orange');
+  if (drops.corrida !== c || c.aberta || c.esperandoChat) return;
+  c.esperandoChat = true;
+  dropsDeps.agendar(() => liberarCorrida(c, 'sem ver a mensagem no chat'), 8000);
+  try { await dropsDeps.anunciar('DROPOU! ' + (it2(c)) + ' está no chão. Digite !resgatar agora, o primeiro leva!', 'orange'); }
+  catch (e) { log('erro ao avisar DROPOU:', e.message); liberarCorrida(c, 'aviso falhou'); }
 }
+function liberarCorrida(c, motivo) {
+  if (drops.corrida !== c || c.aberta || c.acabou) return;
+  c.aberta = true; c.esperandoChat = false;
+  c.abre = dropsDeps.agora(); c.fecha = c.abre + CORRIDA_ABERTA_SEG * 1000;
+  if (motivo) log('DROP aberto ' + motivo);
+}
+export function dropouNoChat() { const c = drops.corrida; if (c && c.esperandoChat) liberarCorrida(c, ''); }
 function it2(c) { return (c.artigo === 'uma' ? 'A ' : 'O ') + '"' + c.nome + '"'; }
 function terminar(c, ganhador) {
   c.acabou = true;
