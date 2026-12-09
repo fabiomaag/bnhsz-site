@@ -429,7 +429,7 @@ export async function cuidarDosDrops(agora = dropsDeps.agora()) {
 }
 
 // ---------- anúncios no chat (09/12): site e Instagram ----------
-// Só com a live no ar, anúncios (site roxo; Instagram na cor do canal, que o BNH deixa rosa) que se repetem; os textos de cada um se revezam.
+// Só com a live no ar, anúncios ROXOS que se repetem; os textos de cada um se revezam.
 //  - site: 1º aos 10 min de live, depois de 30 em 30 min
 //  - Instagram: 1º aos 20 min de live, depois de 50 em 50 min
 // Nunca saem perto de um drop nem colados um no outro (a Twitch recusa anúncios seguidos):
@@ -443,7 +443,7 @@ export const ANUNCIOS = [
   '🎁 Já abriu seus baús hoje? No bnhsz.com.br tem Baú Diário, Semanal e Mensal que abrem com as suas horas de live, e os drops aqui do chat (!resgatar) vão direto pro seu Inventário. Entre com a Twitch: bnhsz.com.br',
   '🏆 Quer aparecer no Ranking? No bnhsz.com.br você ganha Points assistindo, monta seu outfit (outfit completo dá bônus nos Points) e sobe no Top. Entre com a sua Twitch e confira: bnhsz.com.br',
   ] },
-  { id: 'instagram', cor: 'primary', ligado: process.env.ANUNCIO_INSTA !== '0', primeiro: 20 * 60000, cada: 50 * 60000, textos: [
+  { id: 'instagram', ligado: process.env.ANUNCIO_INSTA !== '0', primeiro: 20 * 60000, cada: 50 * 60000, textos: [
     '📸 Quer me conhecer na vida real? Me segue no Instagram! Lá eu mostro o Fábio fora da live e posto Reels de Tibia direto. 👉 https://www.instagram.com/fabio.bnh/',
     '🎬 Tem Reels de Tibia saindo toda hora no meu Instagram, e também um pouco da minha vida fora do jogo. Chega mais e me segue: https://www.instagram.com/fabio.bnh/',
   ] },
