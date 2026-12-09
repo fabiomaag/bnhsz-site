@@ -198,23 +198,24 @@
   }
   function rlBotaoSom(){var bt=$('ab-som');if(!bt)return;bt.textContent=rlSom?'🔊':'🔇';bt.title=rlSom?'Som ligado (clique pra desligar)':'Som desligado (clique pra ligar)';bt.setAttribute('aria-label',bt.title);bt.setAttribute('aria-pressed',rlSom?'true':'false')}
   if($('ab-som')){rlBotaoSom();$('ab-som').addEventListener('click',function(){rlSom=!rlSom;try{localStorage.setItem('bnh-som-bau',rlSom?'1':'0')}catch(e){}rlBotaoSom();if(rlSom)rlTic()})}
-  function rlGirar(b,d,fim,deNovo){
-    var l=rlLista(b);
-    if((b.porHoras||b.raridade)&&!l&&!deNovo){(b.raridade?carregarRaridadePremios:b.id==='diario'?carregarDiarioPremios:carregarPeriodoPremios)(function(){rlGirar(b,d,fim,true)});return}
+  // palco: onde a roleta aparece (padrão: janela de abrir baú; o overlay da live passa o dele)
+  function rlGirar(b,d,fim,deNovo,palco){
+    var l=rlLista(b),pc=palco||$('ab-palco');
+    if((b.porHoras||b.raridade)&&!l&&!deNovo){(b.raridade?carregarRaridadePremios:b.id==='diario'?carregarDiarioPremios:carregarPeriodoPremios)(function(){rlGirar(b,d,fim,true,palco)});return}
     if(!l||!l.length){fim();return}
     rlCores(l);
     var ganhou=rlAchar(l,d)||{tipo:d.tipo,quantidade:d.quantidade,outfit:d.outfit,addon:d.addon,sexo:d.sexo,item:d.item,item_nome:d.item_nome,_cor:'roxo'};
     var N=48,W=40,tiles=[];for(var i=0;i<N;i++)tiles.push(i===W?ganhou:rlSorteiaVisual(l));
     // "quase": às vezes um dourado logo depois do sorteado, pra dar aquele frio na barriga
     var ouros=l.filter(function(p){return p._cor==='ouro'});if(ouros.length&&ganhou._cor!=='ouro'&&Math.random()<.35)tiles[W+1]=ouros[Math.floor(Math.random()*ouros.length)];
-    $('ab-palco').innerHTML='<div class="rl" id="rl" title="Clique pra pular"><div class="rl-faixa" id="rl-faixa">'+tiles.map(function(p,i){return '<div class="rl-item rl-'+p._cor+'" data-i="'+i+'">'+rlIco(p)+'<span>'+rlNome(p)+'</span></div>'}).join('')+'</div><i class="rl-seta" aria-hidden="true"></i></div><div class="rl-res" id="rl-res" hidden></div>';
-    var faixa=$('rl-faixa'),itens=faixa.children;
+    pc.innerHTML='<div class="rl" id="rl" title="Clique pra pular"><div class="rl-faixa" id="rl-faixa">'+tiles.map(function(p,i){return '<div class="rl-item rl-'+p._cor+'" data-i="'+i+'">'+rlIco(p)+'<span>'+rlNome(p)+'</span></div>'}).join('')+'</div><i class="rl-seta" aria-hidden="true"></i></div><div class="rl-res" id="rl-res" hidden></div>';
+    var faixa=pc.querySelector('.rl-faixa'),rl=pc.querySelector('.rl'),itens=faixa.children;
     [].forEach.call(itens,function(el,i){var p=tiles[i],cv=el.querySelector('canvas');if(cv&&typeof ofDesenhar==='function')ofDesenhar(cv,premioDesenho(p,{pe:2}))});
-    var passo=itens[1].offsetLeft-itens[0].offsetLeft,largura=itens[0].offsetWidth,vis=$('rl').clientWidth;
+    var passo=itens[1].offsetLeft-itens[0].offsetLeft,largura=itens[0].offsetWidth,vis=rl.clientWidth;
     var alvo=itens[W].offsetLeft+largura/2-vis/2+(Math.random()-.5)*largura*.7,dur=rlLeve()?0:7750,t0=null,acabou=false,ultimo=-1;
     function pos(x){faixa.style.transform='translate3d('+(-x)+'px,0,0)';var c=Math.floor((x+vis/2)/passo);if(c!==ultimo){if(itens[ultimo])itens[ultimo].classList.remove('rl-meio');if(ultimo>=0&&!acabou)rlTic();ultimo=c;if(itens[c])itens[c].classList.add('rl-meio')}}
-    function terminar(){if(acabou)return;acabou=true;pos(alvo);itens[W].classList.add('rl-ganhou');rlFimSom(ganhou._cor);$('rl').title='';setTimeout(fim,dur?450:0)}
-    $('rl').addEventListener('click',terminar);
+    function terminar(){if(acabou)return;acabou=true;pos(alvo);itens[W].classList.add('rl-ganhou');rlFimSom(ganhou._cor);rl.title='';setTimeout(fim,dur?450:0)}
+    rl.addEventListener('click',terminar);
     if(!dur){terminar();return}
     // começa rápido e vai freando até parar (curva de desaceleração)
     function quadro(ts){if(acabou)return;if(t0==null)t0=ts;var t=Math.min(1,(ts-t0)/dur),e=1-Math.pow(1-t,4);pos(alvo*e);if(t<1)requestAnimationFrame(quadro);else terminar()}
