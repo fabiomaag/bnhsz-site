@@ -104,7 +104,7 @@ function ligarChat() {
   try { ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443'); } catch (e) { return setTimeout(ligarChat, 15000); }
   ws.onopen = () => {
     wsTentativas = 0;
-    ws.send('CAP REQ :twitch.tv/tags');
+    ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands'); // commands: sem isso os anúncios (USERNOTICE) não chegam
     ws.send('PASS SCHMOOPIIE');
     ws.send('NICK justinfan' + Math.floor(10000 + Math.random() * 80000));
     ws.send('JOIN #' + CANAL);
@@ -358,11 +358,11 @@ async function carregarContasDoChat(c) {
 }
 // 09/12: o !resgatar só vale DEPOIS que a mensagem "DROPOU!" aparece no chat. O servidor lê o chat na mesma
 // ordem em que ele aparece: quando a própria mensagem "DROPOU!" passa por lá, abre. Quem digitou antes não conta.
-// Se por algum motivo a mensagem não for vista no chat em 8 s, abre assim mesmo (pra não travar o drop).
+// Se por algum motivo a mensagem não for vista no chat em 4 s, abre assim mesmo (pra não travar o drop).
 async function abrirCorrida(c) {
   if (drops.corrida !== c || c.aberta || c.esperandoChat) return;
   c.esperandoChat = true;
-  dropsDeps.agendar(() => liberarCorrida(c, 'sem ver a mensagem no chat'), 8000);
+  dropsDeps.agendar(() => liberarCorrida(c, 'sem ver a mensagem no chat'), 4000);
   try { await dropsDeps.anunciar('DROPOU! ' + (it2(c)) + ' está no chão. Digite !resgatar agora, o primeiro leva!', 'orange'); }
   catch (e) { log('erro ao avisar DROPOU:', e.message); liberarCorrida(c, 'aviso falhou'); }
 }
