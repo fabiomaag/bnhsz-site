@@ -67,7 +67,7 @@
    batemObs:'O Darkfield (campo escuro) dá Agony: 2% da sua vida máxima por segundo, por 11 segundos, e não tem defesa. Só sai com Destroy Field.',
    imb:['energia'],
    fraco:[['Fogo',115],['Terra',113],['Físico',105]],forte:[['Energia',53],['Gelo',66],['Morte',98],['Sagrado',98]],
-   notas:['Você vai tomar a maior parte de dano de physical, se proteja com o máximo de proteção a physical possível.','O Darkfield dá Agony: 2% da sua vida máxima por segundo, por 11 segundos, e não tem defesa. Tome cuidado pra não pisar nos fields.','As Darklight Matters são monstros Ranged, use e abuse disso pra sair de traps e se movimentar na hunt.'],
+   notas:['Você vai tomar a maior parte de dano de physical, se proteja com o máximo de proteção a physical possível.','O Darkfield dá Agony: 2% da sua vida máxima por segundo, por 11 segundos, e não tem defesa. Tome cuidado pra não pisar nos fields.','As Darklight Matters são monstros Ranged, use e abuse disso pra sair de traps e se movimentar na hunt.','Corra sempre utilizando a magia Utamo Tempo.','Quando ficar trapado, utilize o Exori Scu sempre que possível.'],
    monstros:[['Darklight Source',31550,'darklight-source'],['Darklight Matter',30150,'darklight-matter',1],['Darklight Striker',29700,'darklight-striker',1],['Walking Pillar',38000,'walking-pillar',1]]},
 
   {id:'gloom-pillars',nome:'Gloom Pillars',gif:'wandering-pillar',monstro:'Wandering Pillar',grupo:'Rotten Blood',
