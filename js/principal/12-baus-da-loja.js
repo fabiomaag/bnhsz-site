@@ -16,9 +16,9 @@
   var AURAS=[{id:'fogo',nome:'Aura de Fogo'},{id:'energia',nome:'Aura de Energia'},{id:'gelo',nome:'Aura de Gelo'},{id:'veneno',nome:'Aura de Veneno'},
     // 08/12 (supabase/baus-raridade-premios.sql): uma aura por Baú de Raridade, cada vez mais caprichada
     {id:'comum',nome:'Aura de Prata'},{id:'incomum',nome:'Aura Esmeralda'},{id:'raro',nome:'Aura Safira'},{id:'epico',nome:'Aura Arcana'},{id:'lendario',nome:'Aura Celestial'},{id:'mitico',nome:'Aura Mítica'},
-    // 10/12 (supabase/auras-baus-loja.sql): um quadro por Baú da Loja (0,5% em cada); bônus de Cash/EXP enquanto estiver aplicada na conta
-    {id:'madeira',nome:'Aura de Madeira'},{id:'pedra',nome:'Aura de Pedra',cash:1},{id:'bronze',nome:'Aura de Bronze',cash:1},{id:'ferro',nome:'Aura de Ferro',cash:1},
-    {id:'prata',nome:'Aura de Prata Polida',exp:0.5},{id:'ouro',nome:'Aura de Ouro',exp:1},{id:'platina',nome:'Aura de Platina',exp:1,cash:1},{id:'diamante',nome:'Aura de Diamante',exp:2,cash:2}];
+    // 10/12 (supabase/auras-baus-loja.sql): uma por Baú da Loja (0,5% em cada); bônus de Cash/EXP enquanto estiver aplicada na conta
+    {id:'madeira',nome:'Aura do Bosque'},{id:'pedra',nome:'Aura da Rocha',cash:1},{id:'bronze',nome:'Aura Forjada',cash:1},{id:'ferro',nome:'Aura de Aço',cash:1},
+    {id:'prata',nome:'Aura Lunar',exp:0.5},{id:'ouro',nome:'Aura Solar',exp:1},{id:'platina',nome:'Aura Boreal',exp:1,cash:1},{id:'diamante',nome:'Aura Prismática',exp:2,cash:2}];
   // onde cada aura sai (cadeado do Set outfit)
   function auraOnde(id){return ['fogo','energia','gelo','veneno'].indexOf(id)>=0?'Sai no Baú Semanal (1% de chance)':BAUS_RAR&&({comum:1,incomum:1,raro:1,epico:1,lendario:1,mitico:1})[id]?'Sai no Baú '+{comum:'Comum',incomum:'Incomum',raro:'Raro',epico:'Épico',lendario:'Lendário',mitico:'Mítico'}[id]+' (5% de chance)':'Sai no Baú de '+id.charAt(0).toUpperCase()+id.slice(1)+' da Loja (0,5% de chance)'}
   function auraBonusTxt(id){var a=auraDe(id),t=[];if(!a)return '';if(a.cash)t.push('+'+String(a.cash).replace('.',',')+'% Cash');if(a.exp)t.push('+'+String(a.exp).replace('.',',')+'% EXP');return t.join(' · ')}
