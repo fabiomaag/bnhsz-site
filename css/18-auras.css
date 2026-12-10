@@ -202,3 +202,7 @@
 .au-ico.aura-madeira{--au-cor:#a86b35}.au-ico.aura-pedra{--au-cor:#9d9da2}.au-ico.aura-bronze{--au-cor:#d88a48}.au-ico.aura-ferro{--au-cor:#b0603a}
 .au-ico.aura-prata{--au-cor:#e6e8f0}.au-ico.aura-ouro{--au-cor:#ffd23a}.au-ico.aura-platina{--au-cor:#c9e6ff}.au-ico.aura-diamante{--au-cor:#b8f0ff}
 @media (prefers-reduced-motion:reduce){.aura-diamante::before{animation:none}}
+/* 10/12: com os quadros, tira a borda roxa e o brilho roxo de trás de onde a aura está (o quadro já faz a moldura) */
+.aura:is(.aura-madeira,.aura-pedra,.aura-bronze,.aura-ferro,.aura-prata,.aura-ouro,.aura-platina,.aura-diamante):is(.au-quadro,.pr-au,.rl-au,.ab-au,.of-palco,.bn-palco){border-color:transparent;background:var(--fundo);box-shadow:none}
+.aura:is(.aura-madeira,.aura-pedra,.aura-bronze,.aura-ferro,.aura-prata,.aura-ouro,.aura-platina,.aura-diamante).rk-av{background:transparent;box-shadow:none}
+.aura:is(.aura-madeira,.aura-pedra,.aura-bronze,.aura-ferro,.aura-prata,.aura-ouro,.aura-platina,.aura-diamante):is(.aura-cx,.mc-foto-box,.rk-av)>*{border-color:transparent!important;box-shadow:none!important}
