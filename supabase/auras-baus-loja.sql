@@ -6,12 +6,13 @@
 -- baus-premios-novos.sql e loja-boosts.sql.
 --
 -- O que muda:
---  * 8 auras novas (um "quadro" por Baú da Loja): Madeira, Pedra, Bronze, Ferro, Prata Polida, Ouro, Platina e Diamante.
+--  * 8 auras novas (uma por Baú da Loja, nas cores do baú): Bosque (Madeira), Rocha (Pedra), Forjada (Bronze), Aço (Ferro),
+--    Lunar (Prata), Solar (Ouro), Boreal (Platina) e Prismática (Diamante). (10/12: nomes trocados; rodar de novo atualiza.)
 --    Cada uma sai no seu baú com 0,5% de chance (na roleta aparece dourada, a mais rara do baú).
 --  * Bônus das auras (a cada 10 min de live, igual ao bônus dos outfits completos; vale enquanto a aura
 --    estiver APLICADA na conta, mesmo sem estar usando ela):
---      Madeira: sem bônus · Pedra, Bronze, Ferro: +1% Cash · Prata: +0,5% EXP · Ouro: +1% EXP
---      Platina: +1% EXP e +1% Cash · Diamante: +2% EXP e +2% Cash
+--      Bosque: sem bônus · Rocha, Forjada, Aço: +1% Cash · Lunar: +0,5% EXP · Solar: +1% EXP
+--      Boreal: +1% EXP e +1% Cash · Prismática: +2% EXP e +2% Cash
 --  * Boosts nos Baús da Loja (1% de EXP + 1% de Cash em cada baú):
 --      Madeira/Pedra: +50% por 1h · Bronze/Ferro: +50% por 3h · Prata/Ouro: +100% por 1h · Platina/Diamante: +100% por 3h
 --  * As porcentagens novas (0,5% + 1% + 1% = 2,5%) saem do prêmio de MAIOR chance de cada baú (o Cash pequeno).
@@ -22,14 +23,14 @@ alter table public.auras add column if not exists cash_pct numeric(5,2) not null
 alter table public.auras add column if not exists exp_pct numeric(5,2) not null default 0;
 
 insert into public.auras (id, nome, ordem, cash_pct, exp_pct) values
-  ('madeira',  'Aura de Madeira',      21, 0, 0),
-  ('pedra',    'Aura de Pedra',        22, 1, 0),
-  ('bronze',   'Aura de Bronze',       23, 1, 0),
-  ('ferro',    'Aura de Ferro',        24, 1, 0),
-  ('prata',    'Aura de Prata Polida', 25, 0, 0.5),
-  ('ouro',     'Aura de Ouro',         26, 0, 1),
-  ('platina',  'Aura de Platina',      27, 1, 1),
-  ('diamante', 'Aura de Diamante',     28, 2, 2)
+  ('madeira',  'Aura do Bosque',      21, 0, 0),
+  ('pedra',    'Aura da Rocha',        22, 1, 0),
+  ('bronze',   'Aura Forjada',       23, 1, 0),
+  ('ferro',    'Aura de Aço',        24, 1, 0),
+  ('prata',    'Aura Lunar', 25, 0, 0.5),
+  ('ouro',     'Aura Solar',         26, 0, 1),
+  ('platina',  'Aura Boreal',      27, 1, 1),
+  ('diamante', 'Aura Prismática',     28, 2, 2)
 on conflict (id) do update set nome = excluded.nome, ordem = excluded.ordem, cash_pct = excluded.cash_pct, exp_pct = excluded.exp_pct;
 
 -- 2) Baús da Loja agora também podem dar ITEM (aura e boost vão pro Inventário)
@@ -43,14 +44,14 @@ delete from public.bau_premios where tipo = 'item' and (item like 'aura-%' or it
 insert into public.bau_premios (bau_id, ordem, tipo, quantidade, outfit, addon, item, item_nome, chance)
 select v.bau, p.ordem, 'item', 1, null, null, p.item, p.nome, p.chance
 from (values
-  ('madeira',  'Aura de Madeira',      '50', '1h', '+50%',  '1 hora'),
-  ('pedra',    'Aura de Pedra',        '50', '1h', '+50%',  '1 hora'),
-  ('bronze',   'Aura de Bronze',       '50', '3h', '+50%',  '3 horas'),
-  ('ferro',    'Aura de Ferro',        '50', '3h', '+50%',  '3 horas'),
-  ('prata',    'Aura de Prata Polida', '100', '1h', '+100%', '1 hora'),
-  ('ouro',     'Aura de Ouro',         '100', '1h', '+100%', '1 hora'),
-  ('platina',  'Aura de Platina',      '100', '3h', '+100%', '3 horas'),
-  ('diamante', 'Aura de Diamante',     '100', '3h', '+100%', '3 horas')
+  ('madeira',  'Aura do Bosque',      '50', '1h', '+50%',  '1 hora'),
+  ('pedra',    'Aura da Rocha',        '50', '1h', '+50%',  '1 hora'),
+  ('bronze',   'Aura Forjada',       '50', '3h', '+50%',  '3 horas'),
+  ('ferro',    'Aura de Aço',        '50', '3h', '+50%',  '3 horas'),
+  ('prata',    'Aura Lunar', '100', '1h', '+100%', '1 hora'),
+  ('ouro',     'Aura Solar',         '100', '1h', '+100%', '1 hora'),
+  ('platina',  'Aura Boreal',      '100', '3h', '+100%', '3 horas'),
+  ('diamante', 'Aura Prismática',     '100', '3h', '+100%', '3 horas')
 ) as v(bau, aura_nome, pct, h, pct_txt, h_txt)
 join public.loja_baus b on b.id = v.bau
 cross join lateral (values
