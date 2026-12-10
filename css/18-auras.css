@@ -137,3 +137,68 @@
 .au-ico.aura-epico,.au-ico.aura-lendario,.au-ico.aura-mitico{--au-f:0px}
 .au-ico.aura-epico::after,.au-ico.aura-lendario::after,.au-ico.aura-mitico::after{display:none}
 @media (prefers-reduced-motion:reduce){.aura-mitico::before{animation:none}}
+
+/* ===== 10/12 Auras dos Baús da Loja (supabase/auras-baus-loja.sql): um QUADRO por baú, de Madeira a Diamante =====
+   O ::before é o quadro (material + reflexo de luz correndo em volta nos metais); o ::after fica POR CIMA e leva os
+   enfeites dos 4 cantos (pregos/joias) e o brilho. --au-j = tamanho do enfeite; --au-jr empurra o enfeite pra dentro
+   quando a foto é redonda (pódio dos Rankings, Top 5). */
+.aura:is(.aura-madeira,.aura-pedra,.aura-bronze,.aura-ferro,.aura-prata,.aura-ouro,.aura-platina,.aura-diamante){--au-w:5px;--au-o:5px;--au-x:4px}
+/* valores padrão dos enfeites (especificidade baixa: cada aura abaixo troca os seus) */
+.aura:where(.aura-madeira,.aura-pedra,.aura-bronze,.aura-ferro,.aura-prata,.aura-ouro,.aura-platina,.aura-diamante){--au-j:0px;--au-jr:0%;--au-jc:transparent;--au-jl:transparent;--au-jd:transparent;--au-js:transparent;
+  --au-jo:calc(var(--au-x) + var(--au-w) / 2 - var(--au-j) / 2);
+  --au-joia:radial-gradient(circle closest-side,#fff 0 12%,var(--au-jl) 24%,var(--au-jc) 48%,var(--au-jd) 68%,var(--au-js) 72% 90%,transparent 100%)}
+.aura.aura-p:is(.aura-madeira,.aura-pedra,.aura-bronze,.aura-ferro,.aura-prata,.aura-ouro,.aura-platina,.aura-diamante){--au-w:3px;--au-o:3px;--au-x:3px}
+.aura:is(.aura-redonda,.rk-av):is(.aura-madeira,.aura-ouro,.aura-platina,.aura-diamante){--au-jr:14.6%}
+.aura:is(.aura-madeira,.aura-pedra,.aura-bronze,.aura-ferro,.aura-prata,.aura-ouro,.aura-platina,.aura-diamante)::after{z-index:4;inset:calc((var(--au-o) + var(--au-x)) * -1);background-repeat:no-repeat;background-size:var(--au-j) var(--au-j)}
+/* enfeites nos 4 cantos (madeira = pregos; ouro, platina, diamante = joias) */
+.aura:is(.aura-madeira,.aura-ouro,.aura-platina,.aura-diamante)::after{background-image:var(--au-joia),var(--au-joia),var(--au-joia),var(--au-joia);
+  background-position:left calc(var(--au-jr) + var(--au-jo)) top calc(var(--au-jr) + var(--au-jo)),right calc(var(--au-jr) + var(--au-jo)) top calc(var(--au-jr) + var(--au-jo)),left calc(var(--au-jr) + var(--au-jo)) bottom calc(var(--au-jr) + var(--au-jo)),right calc(var(--au-jr) + var(--au-jo)) bottom calc(var(--au-jr) + var(--au-jo))}
+
+/* MADEIRA: tábuas com veios, 4 pregos nas pontas, sem brilho */
+.aura-madeira{--au-anel:repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 1px,transparent 1px 7px),repeating-linear-gradient(0deg,#6b3f1d 0 2px,#8a5428 2px 5px,#a86b35 5px 7px,#7a4822 7px 9px,#5c3417 9px 10px);
+  --au-j:7px;--au-jl:#f2f2f2;--au-jc:#a3a3a8;--au-jd:#4d4d52;--au-js:#2a2a2e}
+.aura.aura-p.aura-madeira{--au-j:5px}
+.aura-madeira::after{box-shadow:0 0 6px 0 rgba(120,70,20,.35)}
+/* PEDRA: pedra cinza com pintinhas, sem brilho */
+.aura-pedra{--au-anel:radial-gradient(circle at 20% 30%,rgba(255,255,255,.18) 0 1px,transparent 2px) 0 0/9px 9px,radial-gradient(circle at 70% 60%,rgba(0,0,0,.35) 0 1px,transparent 2px) 0 0/7px 7px,linear-gradient(135deg,#5d5d63,#8d8d93 25%,#6f6f75 45%,#9d9da2 60%,#58585e 80%,#7d7d83)}
+.aura-pedra::after{box-shadow:0 0 5px 0 rgba(0,0,0,.5),0 0 8px 0 rgba(160,160,170,.18)}
+/* BRONZE: bronze bem metálico, reflexo de luz correndo em volta */
+.aura-bronze{--au-anel:conic-gradient(from var(--au),transparent 0 30deg,rgba(255,232,200,.95) 42deg,transparent 56deg 200deg,rgba(255,220,180,.7) 212deg,transparent 224deg),linear-gradient(135deg,#4a250a,#b8692a 20%,#f2b27a 35%,#8a4a1c 50%,#d88a48 66%,#ffd0a0 76%,#6b3a12);--au-t:4.5s;--au-pulso:au-bronze 3.5s ease-in-out infinite}
+.aura-bronze::after{box-shadow:0 0 var(--au-b) 0 rgba(205,127,50,.45)}
+@keyframes au-bronze{0%,100%{box-shadow:0 0 calc(var(--au-b) - 2px) 0 rgba(205,127,50,.35)}50%{box-shadow:0 0 calc(var(--au-b) + 2px) 0 rgba(240,170,100,.55)}}
+/* FERRO: ferro escuro meio enferrujado (manchas de ferrugem), reflexo fraco */
+.aura-ferro{--au-anel:conic-gradient(from var(--au),transparent 0 60deg,rgba(230,235,240,.45) 72deg,transparent 84deg),radial-gradient(ellipse 14% 22% at 3% 22%,#9a4a14 0 40%,transparent 100%),radial-gradient(ellipse 22% 12% at 78% 97%,#b0561c 0 45%,transparent 100%),radial-gradient(ellipse 16% 10% at 62% 3%,#8a3e10 0 40%,transparent 100%),radial-gradient(ellipse 12% 20% at 97% 40%,#a4501a 0 40%,transparent 100%),radial-gradient(ellipse 14% 9% at 25% 97%,#c0682a 0 35%,transparent 100%),radial-gradient(ellipse 10% 16% at 3% 80%,#7a3610 0 40%,transparent 100%),linear-gradient(135deg,#3b3d40,#6d7176 25%,#4a4d51 45%,#7f8389 62%,#3f4245 85%,#5a5d61);--au-t:7s}
+.aura-ferro::after{box-shadow:0 0 5px 0 rgba(0,0,0,.55),0 0 7px 0 rgba(150,75,25,.25)}
+/* PRATA: prata bem metálica e brilhando (reflexo rápido + brilho que pisca) */
+.aura-prata{--au-anel:conic-gradient(from var(--au),transparent 0 25deg,#fff 38deg,transparent 50deg 190deg,rgba(255,255,255,.85) 202deg,transparent 214deg),linear-gradient(135deg,#6e7079,#d8dae2 18%,#ffffff 30%,#9a9ca6 48%,#e6e8f0 64%,#ffffff 72%,#80828c);--au-t:3.2s;--au-pulso:au-prata-b 2.6s ease-in-out infinite}
+.aura-prata::after{box-shadow:0 0 var(--au-b) 0 rgba(225,230,245,.5)}
+@keyframes au-prata-b{0%,100%{box-shadow:0 0 calc(var(--au-b) - 1px) 0 rgba(220,225,240,.4)}40%{box-shadow:0 0 calc(var(--au-b) + 4px) 1px rgba(255,255,255,.8)}55%{box-shadow:0 0 var(--au-b) 0 rgba(225,230,245,.5)}}
+/* OURO: ouro bem metálico e brilhando + rubis nas 4 pontas */
+.aura-ouro{--au-anel:conic-gradient(from var(--au),transparent 0 25deg,#fffbe0 38deg,transparent 50deg 190deg,rgba(255,250,215,.85) 202deg,transparent 214deg),linear-gradient(135deg,#7a5200,#e0a800 18%,#fff1a8 30%,#b88400 48%,#ffd23a 64%,#fff6c8 72%,#8a6000);--au-t:3s;--au-pulso:au-ouro 2.4s ease-in-out infinite;
+  --au-j:10px;--au-jl:#ff9aa8;--au-jc:#e0102e;--au-jd:#6a0010;--au-js:#ffd23a}
+.aura.aura-p.aura-ouro{--au-j:7px}
+.aura-ouro::after{box-shadow:0 0 var(--au-b) 0 rgba(255,200,40,.55)}
+@keyframes au-ouro{0%,100%{box-shadow:0 0 var(--au-b) 0 rgba(255,195,30,.45)}50%{box-shadow:0 0 calc(var(--au-b) + 5px) 1px rgba(255,230,120,.8)}}
+/* PLATINA: platina (prata azulada) bem metálica e brilhando + 4 esmeraldas nas pontas */
+.aura-platina{--au-anel:conic-gradient(from var(--au),transparent 0 25deg,#fff 36deg,#d8f2ff 42deg,transparent 52deg 190deg,#fff 200deg,transparent 212deg),linear-gradient(135deg,#5e6a78,#c9d6e3 18%,#ffffff 30%,#8e9cad 48%,#dbe7f3 62%,#ffffff 72%,#6f7c8c);--au-t:2.8s;--au-pulso:au-platina 2.4s ease-in-out infinite;
+  --au-j:10px;--au-jl:#b8ffcf;--au-jc:#1fc95a;--au-jd:#06501f;--au-js:#e8eef5}
+.aura.aura-p.aura-platina{--au-j:7px}
+.aura-platina::after{box-shadow:0 0 var(--au-b) 0 rgba(200,225,250,.55)}
+@keyframes au-platina{0%,100%{box-shadow:0 0 var(--au-b) 0 rgba(190,220,250,.45)}45%{box-shadow:0 0 calc(var(--au-b) + 5px) 1px rgba(235,248,255,.85),0 0 calc(var(--au-b) + 2px) 0 rgba(60,220,120,.3)}}
+/* DIAMANTE: cristal facetado (brilho de arco-íris girando) bem brilhante + 4 ametistas roxas nas pontas */
+.aura-diamante{--au-anel:conic-gradient(from var(--au),transparent 0 20deg,#fff 30deg,transparent 40deg 110deg,#fff 118deg,transparent 126deg 200deg,#fff 210deg,transparent 220deg 290deg,#fff 298deg,transparent 306deg),repeating-conic-gradient(from calc(var(--au) * -1),#e9fbff 0 8deg,#9fe6ff 8deg 15deg,#ffffff 15deg 20deg,#c9b8ff 20deg 27deg,#bff7ff 27deg 33deg,#ffd6f6 33deg 38deg,#7fd8ff 38deg 45deg);--au-t:3.4s;--au-pulso:au-diamante 1.8s ease-in-out infinite;
+  --au-j:11px;--au-jl:#f0c8ff;--au-jc:#9b2cff;--au-jd:#3c0078;--au-js:#e9fbff}
+.aura.aura-p.aura-diamante{--au-j:7px}
+.aura-diamante::before{animation:au-gira var(--au-t) linear infinite,au-cristal 2.2s ease-in-out infinite}
+@keyframes au-cristal{0%,100%{filter:brightness(1) saturate(1)}50%{filter:brightness(1.25) saturate(1.4)}}
+.aura-diamante::after{box-shadow:0 0 var(--au-b) 0 rgba(170,230,255,.65)}
+@keyframes au-diamante{
+  0%,100%{box-shadow:0 0 var(--au-b) 0 rgba(160,225,255,.55),0 0 2px 0 rgba(155,44,255,.3)}
+  30%{box-shadow:0 0 calc(var(--au-b) + 6px) 1px rgba(230,250,255,.95),0 0 calc(var(--au-b) + 2px) 0 rgba(180,90,255,.45)}
+  50%{box-shadow:0 0 var(--au-b) 0 rgba(160,225,255,.55),0 0 2px 0 rgba(155,44,255,.3)}
+  70%{box-shadow:0 0 calc(var(--au-b) + 3px) 0 rgba(220,180,255,.8)}}
+/* ícone do item: o quadro por dentro do quadradinho (sem sair pra fora) */
+.au-ico.aura:is(.aura-madeira,.aura-pedra,.aura-bronze,.aura-ferro,.aura-prata,.aura-ouro,.aura-platina,.aura-diamante){--au-o:0px;--au-x:0px;--au-w:max(3px,11%);--au-j:max(5px,24%)}
+.au-ico.aura-madeira{--au-cor:#a86b35}.au-ico.aura-pedra{--au-cor:#9d9da2}.au-ico.aura-bronze{--au-cor:#d88a48}.au-ico.aura-ferro{--au-cor:#b0603a}
+.au-ico.aura-prata{--au-cor:#e6e8f0}.au-ico.aura-ouro{--au-cor:#ffd23a}.au-ico.aura-platina{--au-cor:#c9e6ff}.au-ico.aura-diamante{--au-cor:#b8f0ff}
+@media (prefers-reduced-motion:reduce){.aura-diamante::before{animation:none}}

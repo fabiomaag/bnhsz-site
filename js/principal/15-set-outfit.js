@@ -93,7 +93,7 @@
     var el=$('mc-bonus'),nomes=Object.keys(ofBonusAtivos).map(function(k){return ofBonusAtivos[k].nome});
     if(!nomes.length){el.hidden=true;return}
     var c=0,x=0;Object.keys(ofBonusAtivos).forEach(function(k){c+=Number(ofBonusAtivos[k].cash)||0;x+=Number(ofBonusAtivos[k].exp)||0});
-    el.textContent='Bônus das outfits: '+ofTxtBonus({cash:c,exp:x})+' a cada 10 min';el.title='Outfits completos: '+nomes.join(', ');el.hidden=false;
+    el.textContent='Bônus das outfits e auras: '+ofTxtBonus({cash:c,exp:x})+' a cada 10 min';el.title='Outfits completos e auras: '+nomes.join(', ');el.hidden=false;
   }
   function carregarBonusOutfits(){
     sb.from('outfit_bonus').select('outfit,sexo,cash_pct,exp_pct').then(function(r){if(r.error||!r.data)return;ofBonusTab={};r.data.forEach(function(b){ofBonusTab[b.outfit+'|'+(b.sexo||'')]={sexo:b.sexo,cash:b.cash_pct,exp:b.exp_pct}});if(ofJanela.open)ofDesenharJanela()});
@@ -105,13 +105,13 @@
     if(!bnJanela||!bnJanela.open)return;
     var l=Object.keys(ofBonusAtivos).map(function(k){return ofBonusAtivos[k]}),c=0,x=0;
     l.forEach(function(b){c+=Number(b.cash)||0;x+=Number(b.exp)||0});
-    $('bn-total').hidden=!l.length;$('bn-total').innerHTML='<small>Total dos outfits</small><b>'+(ofTxtBonus({cash:c,exp:x})||'+0%')+'</b><span>a cada 10 min de live</span>';
+    $('bn-total').hidden=!l.length;$('bn-total').innerHTML='<small>Total dos outfits e auras</small><b>'+(ofTxtBonus({cash:c,exp:x})||'+0%')+'</b><span>a cada 10 min de live</span>';
     if(!l.length){$('bn-lista').innerHTML='<li class="bn-vazio">Você ainda não tem nenhum outfit completo. Quando aplicar o Addon 1 e o Addon 2 do mesmo outfit (eles saem nos baús e nos drops do chat), o bônus dele aparece aqui.</li>';return}
     $('bn-lista').innerHTML=l.map(function(b,i){var sx=b.sexo?' ('+(b.sexo==='female'?'Female':'Male')+')':'',v=[];
       if(Number(b.cash)>0)v.push('<span class="bn-v"><span class="rc gc" aria-hidden="true"></span>'+ofPct(b.cash)+' de Cash</span>');
       if(Number(b.exp)>0)v.push('<span class="bn-v"><span class="ico-xp" aria-hidden="true"></span>'+ofPct(b.exp)+' de EXP</span>');
-      return '<li><span class="of-palco bn-palco"><canvas width="64" height="64" data-bn="'+i+'" aria-hidden="true"></canvas></span><div><b>'+(b.nome||ofAchar(b.outfit).nome)+'</b><small>Addon 1 + Addon 2'+sx+'</small><p>'+v.join('')+'</p></div></li>'}).join('');
-    l.forEach(function(b,i){var cv=$('bn-lista').querySelector('[data-bn="'+i+'"]');if(cv)ofDesenhar(cv,{outfit:b.outfit,sexo:b.sexo||ofMeu.sexo,cores:ofMeu.cores,addons:3,centrar:true})});
+      return '<li><span class="of-palco bn-palco'+(b.aura?auraCls(b.aura):'')+'"><canvas width="64" height="64" data-bn="'+i+'" aria-hidden="true"></canvas></span><div><b>'+(b.nome||ofAchar(b.outfit).nome)+'</b><small>'+(b.aura?'Aura aplicada na conta':'Addon 1 + Addon 2'+sx)+'</small><p>'+v.join('')+'</p></div></li>'}).join('');
+    l.forEach(function(b,i){var cv=$('bn-lista').querySelector('[data-bn="'+i+'"]');if(cv&&b.aura)ofDesenhar(cv,{outfit:ofMeu.outfit,sexo:ofMeu.sexo,cores:ofMeu.cores,addons:ofMeu.addons&ofAddonsDe(ofMeu.outfit,ofMeu.sexo),centrar:true});else if(cv)ofDesenhar(cv,{outfit:b.outfit,sexo:b.sexo||ofMeu.sexo,cores:ofMeu.cores,addons:3,centrar:true})});
   }
   function abrirBonus(){
     if(!usuario)return login();
@@ -168,8 +168,8 @@
     var e=ofEdit,h='<div class="au-itens">';
     h+='<button type="button" class="au-item'+(!e.aura?' ativo':'')+'" data-aura=""><span class="au-quadro au-nenhuma" aria-hidden="true">∅</span><span>Nenhuma</span></button>';
     AURAS.forEach(function(a){var ok=!!ofAuras[a.id];
-      h+='<button type="button" class="au-item'+(e.aura===a.id?' ativo':'')+(ok?'':' trava')+'" data-aura="'+a.id+'"'+(ok?'':' aria-disabled="true" title="Sai no Baú Semanal (1% de chance)"')+'><span class="au-quadro'+auraCls(a.id)+'"><canvas width="64" height="64"></canvas></span><span>'+a.nome+'</span>'+(ok?'':'<b aria-hidden="true">🔒</b>')+'</button>'});
-    h+='</div><p class="au-dica">A aura fica em volta da sua foto e do seu outfit, aqui na Minha conta e nos Rankings. As auras saem no Baú Semanal: depois de ganhar, aplique pelo Inventário.</p>';
+      h+='<button type="button" class="au-item'+(e.aura===a.id?' ativo':'')+(ok?'':' trava')+'" data-aura="'+a.id+'"'+(ok?(auraBonusTxt(a.id)?' title="Bônus: '+auraBonusTxt(a.id)+'"':''):' aria-disabled="true" title="'+auraOnde(a.id)+(auraBonusTxt(a.id)?'. Bônus: '+auraBonusTxt(a.id):'')+'"')+'><span class="au-quadro'+auraCls(a.id)+'"><canvas width="64" height="64"></canvas></span><span>'+a.nome+'</span>'+(ok?'':'<b aria-hidden="true">🔒</b>')+'</button>'});
+    h+='</div><p class="au-dica">A aura fica em volta da sua foto e do seu outfit, aqui na Minha conta e nos Rankings. As auras saem nos baús (passe o mouse no cadeado pra ver onde): depois de ganhar, aplique pelo Inventário. As auras dos Baús da Loja (Pedra a Diamante) também dão bônus de Cash/EXP enquanto estiverem na sua conta.</p>';
     $('of-auras').innerHTML=h;
     [].forEach.call($('of-auras').querySelectorAll('.au-quadro canvas'),function(cv){ofDesenhar(cv,{outfit:e.outfit,sexo:e.sexo,cores:e.cores,addons:e.addons,centrar:true})});
   }
@@ -187,7 +187,7 @@
     var b=ev.target.closest('button');if(!b||!ofEdit)return;
     if(b.dataset.ofTab){ofTab=b.dataset.ofTab;ofDesenharJanela();return}
     if(b.dataset.aura!=null){var au=b.dataset.aura||null;
-      if(au&&!ofAuras[au]){$('of-erro').textContent='A '+auraDe(au).nome+' sai no Baú Semanal (1% de chance). Quando ganhar, ela vai pro Inventário: clique em Aplicar na conta e escolha aqui.';return}
+      if(au&&!ofAuras[au]){$('of-erro').textContent='A '+auraDe(au).nome+' '+auraOnde(au).replace(/^Sai/,'sai')+'. Quando ganhar, ela vai pro Inventário: clique em Aplicar na conta e escolha aqui.';return}
       $('of-erro').textContent='';ofEdit.aura=au;ofDesenharJanela();return}
     if(b.dataset.sexo){ofEdit.sexo=b.dataset.sexo;ofEdit.addons&=ofAddonsDe(ofEdit.outfit,ofEdit.sexo);ofDesenharJanela()}
     else if(b.dataset.parte!=null){ofParte=+b.dataset.parte;ofDesenharJanela()}
