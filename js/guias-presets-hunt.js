@@ -23,13 +23,14 @@
   var SANGUINE=function(){return I('Sanguine Blade',['strike','void'],{desc:'Pode usar qualquer arma de uma mão dos elementos fire ou poison.'})};
   var PNECK=function(){return I('Prismatic Necklace',0,{prot:[['physical',10],['energy',15]]})};
   var PRING=function(){return I('Prismatic Ring',0,{prot:[['physical',10],['energy',8]]})};
-  var VOID_BOOTS=function(){return I('Void Boots',0,{st:'Arm: 2, Speed +30, faster Regeneration',prot:[['energy',10]]})};
+  var VOID_BOOTS=function(alt){return I('Void Boots',0,{st:'Arm: 2, Speed +30, faster Regeneration',prot:[['energy',10]],alt:alt})};
   var CONCH=function(){return I('Conch Shell Horn',0,{st:'Arm: 0',prot:[['ice',2]]})};
   // druid: Tiara of Power, Mutant Bone Kilt e Lion Spellbook se repetem nos sets
   var TIARA=function(d,alt){return I('Tiara of Power',0,{st:'Arm: 7, Speed +20, faster Regeneration',prot:[['energy',8]],desc:d,alt:alt})};
-  var KILT=function(){return I('Mutant Bone Kilt',0,{st:'Arm: 8, Magic Level +2',prot:[['physical',3]]})};
-  var LION=function(){return I('Lion Spellbook',['energy'],{st:'Def: 32, Magic Level +4',prot:[['physical',3],['ice',7]]})};
-  var DBASE=function(o){o.colar=PNECK();o.anel=PRING();o.mochila=I('Moon Backpack');o.bota=VOID_BOOTS();o.extra=CONCH();return o};
+  var KILT=function(alt){return I('Mutant Bone Kilt',0,{st:'Arm: 8, Magic Level +2',prot:[['physical',3]],alt:alt})};
+  var SARONG=function(){return I('Midnight Sarong',0,{st:'Arm: 8, Magic Level +2',prot:[['ice',7]]})};
+  var LION=function(alt){return I('Lion Spellbook',['energy'],{st:'Def: 32, Magic Level +4',prot:[['physical',3],['ice',7]],alt:alt})};
+  var DBASE=function(o){o.colar=PNECK();o.anel=PRING();o.mochila=I('Moon Backpack');o.bota=o.bota||VOID_BOOTS();o.extra=CONCH();return o};
   var UTEIS;
   var BASE=function(o){o.colar=PNECK();o.anel=PRING();o.mochila=I('Moon Backpack');o.arma=SANGUINE();o.bota=VOID_BOOTS();o.extra=CONCH();return o};
   var PRESETS={
@@ -40,11 +41,11 @@
           calca:I('Sanguine Legs',0,{st:'Arm: 12, Sword Fighting +4, Axe Fighting +4, Club Fighting +4',prot:[['physical',9],['death',6]],aug:['Avatar of Steel → -900s cooldown','Fierce Berserk → +8% critical extra damage']}),
           escudo:I('Soulbastion',['energy'],{st:'Def: 55',prot:[['physical',10],['death',10]]})}),
         custo:BASE({capacete:I('Antler-Horn Helmet',['epifania','void'],{st:'Arm: 9, Sword Fighting +1, Axe Fighting +1, Club Fighting +1',prot:[['physical',3],['ice',7]]}),
-          armadura:I('Falcon Plate',['energy','ice'],{st:'Arm: 18, Shielding +4',prot:[['physical',12]]}),
+          armadura:I('Falcon Plate',['energy','ice'],{st:'Arm: 18, Shielding +4',prot:[['physical',12]],alt:[I('Dauntless Dragon Scale Armor',['ice','energy'],{st:'Arm: 18, Sword Fighting +3, Club Fighting +3, Axe Fighting +3',prot:[['physical',8]],aug:['Front Sweep → +4% Life Leech'],desc:'Só Knights level 300 ou mais.'})]}),
           calca:I('Falcon Greaves',0,{st:'Arm: 10, Skill +3',prot:[['physical',7],['ice',7]]}),
           escudo:I('Stag Shield',['energy'],{st:'Def: 52',prot:[['physical',5],['ice',10]],desc:'Se tiver um Refined Stag Shield é melhor.'})}),
         mendigo:BASE({capacete:I('Crest of the Deep Seas',0,{desc:VEL}),
-          armadura:I('Elite Draken Mail',['energy','ice'],{st:'Arm: 15, Speed +10'}),
+          armadura:I('Elite Draken Mail',['energy','ice'],{st:'Arm: 15, Speed +10',alt:[I('Stoic Iks Chestplate',['energy','ice'],{st:'Arm: 16, Shielding +3',prot:[['physical',8]],aug:['Intense Wound Cleansing → -24s cooldown'],desc:'Só Knights level 250 ou mais.'})]}),
           calca:I('Stoic Iks Culet',0,{st:'Arm: 9, Skill +2',prot:[['physical',4],['energy',2]],aug:['Intense Wound Cleansing → +50% base healing'],desc:'Aumenta 50% a cura do Exura Gran Ico, as vezes salva.'}),
           escudo:I('Gnome Shield',['ice'],{desc:['Não é o ideal, só serve pra quebrar galho, um Ornate Shield também cai bem no Set Mendigo.']})}),
         utilitarios:UTEIS=[
@@ -62,14 +63,16 @@
           I('Tropical Marinated Tiger',0,{ext:'gif',desc:'+3 de Magic Level. Aumente seu Healing. Cuidado pois exausta outras foods.'})]
       },
       druid:{
-        full:DBASE({capacete:TIARA(0,[I('Arboreal Crown',['epifaniaP','void'])]),
+        full:DBASE({capacete:TIARA(0,[I('Moonsilver Spirit Mask',['epifania','void'])]),
           armadura:I('Dwarven Armor',['energy','ice'],{st:'Arm: 10',prot:[['physical',5]],alt:[I('Soulshroud',['energy','ice']),I('Elven Mail',['energy','ice','death'])]}),
-          calca:KILT(),escudo:LION(),
-          arma:I('Energized Limb',['strike','epifaniaP'],{st:'Range: 5, Magic Level +1',prot:[['energy',10]]})}),
-        custo:DBASE({capacete:TIARA(),
+          calca:KILT([SARONG()]),
+          escudo:LION([I('Arboreal Tome',['ice'],{st:'Def: 36, Magic Level +5, Ice Magic Level +1, Healing Magic Level +1',prot:[['physical',4],['energy',6]]})]),
+          bota:VOID_BOOTS([I('Sanguine Galoshes',0,{st:'Arm: 3, Magic Level +2, Speed +10, Healing Magic Level +1',prot:[['physical',2],['fire',8]],aug:['Avatar of Nature → -900s cooldown','Terra Wave → +8% critical extra damage','Eternal Winter → +8% critical extra damage']})]),
+          arma:I('Energized Limb',['strike','epifaniaP'],{st:'Range: 5, Magic Level +1',prot:[['energy',10]],alt:[I('Crypt Jaw',['strike','void'],{st:'Range: 6, Magic Level +4',prot:[['energy',6]]})]})}),
+        custo:DBASE({capacete:TIARA(0,[I('Arboreal Crown',['epifaniaP','void'])]),
           armadura:I('Elven Mail',['energy','ice','death'],{st:'Arm: 9'}),
-          calca:KILT(),escudo:LION(),
-          arma:I('Falcon Rod',['strike','epifaniaP'],{st:'Range: 5, Magic Level +3',prot:[['energy',8]]})}),
+          calca:KILT([SARONG()]),escudo:LION(),
+          arma:I('Energized Limb',['strike','epifaniaP'],{st:'Range: 5, Magic Level +1',prot:[['energy',10]]})}),
         mendigo:DBASE({capacete:TIARA(),
           armadura:I('Blue Robe',['energy','ice'],{st:'Arm: 11'}),
           calca:I('Dwarven Legs',0,{st:'Arm: 7',prot:[['physical',3]]}),
@@ -86,6 +89,7 @@
   var H=[
   {id:'darklight-core',nome:'Darklight Core',gif:'darklight-source',monstro:'Darklight Source',grupo:'Rotten Blood',
    protecoes:[['physical','Physical',50],['energy','Energy',30],['ice','Ice',20]],
+   atencao:['Só entre nessa hunt se seu personagem for no mínimo level 800, caso você for abaixo você irá tomar muito mais dano.'],
    protObs:'A hunt dá em média essa porcentagem de dano elemental, porém você vai apanhar também para agony e death dos mages, leve isso em consideração.',
    batem:[['Físico','50%'],['Energia','50%'],['Agony','Darkfield']],
    batemObs:'O Darkfield (campo escuro) dá Agony: 2% da sua vida máxima por segundo, por 11 segundos, e não tem defesa. Só sai com Destroy Field.',
@@ -150,7 +154,7 @@
     var ag=(it.aug||[]).map(function(t){return '<i class="txt">'+esc(t)+'</i>'}).join('');
     var ds=[].concat(it.desc||[]).map(function(t){return '<small>'+esc(t)+'</small>'}).join('');
     // opções secundárias: imagem do item + nome + ícones dos imbuements
-    if(it.alt&&it.alt.length)ds+='<em class="gh-alt"><span class="gh-im-tit">Opção secundária:</span>'+it.alt.map(function(a,i){return (i?'<span class="gh-alt-ou">ou</span>':'')+'<span class="gh-alt-it"><img class="gh-alt-img" src="'+esc(a.img)+'" alt=""><span class="gh-alt-txt"><b>'+esc(a.nome)+'</b>'+(a.imbuements||[]).map(function(k){return '<span class="gh-alt-imb"><img src="'+(IMBU_IMG[k]||'mapa/elementos/imbue-'+k+'.png')+'?v=2" alt="">'+esc(IMBU[k]||k)+'</span>'}).join('')+'</span></span>'}).join('')+'</em>';
+    if(it.alt&&it.alt.length)ds+='<em class="gh-alt"><span class="gh-im-tit">Opção secundária:</span>'+it.alt.map(function(a,i){return (i?'<span class="gh-alt-ou">ou</span>':'')+'<span class="gh-alt-it"><img class="gh-alt-img" src="'+esc(a.img)+'" alt=""><span class="gh-alt-txt"><b>'+esc(a.nome)+'</b>'+(a.st?'<span class="gh-alt-st">'+esc(a.st)+'</span>':'')+(a.prot||[]).map(function(e){return '<span class="gh-alt-imb"><img class="el" src="mapa/elementos/'+e[0]+'.png?v=2" alt="">'+esc(e[2]||ELN[e[0]])+' <b>+'+e[1]+'%</b></span>'}).join('')+(a.aug&&a.aug.length?'<span class="gh-alt-st">Augments: '+a.aug.map(esc).join('; ')+'</span>':'')+(a.desc?'<span class="gh-alt-st">'+esc(a.desc)+'</span>':'')+(a.imbuements||[]).map(function(k){return '<span class="gh-alt-imb"><img src="'+(IMBU_IMG[k]||'mapa/elementos/imbue-'+k+'.png')+'?v=2" alt="">'+esc(IMBU[k]||k)+'</span>'}).join('')+'</span></span>'}).join('')+'</em>';
     return '<span class="gh-dica" role="tooltip"><b>'+esc(it.nome)+'</b>'+(it.st?'<span class="gh-st">'+esc(it.st)+'</span>':'')+(pr?'<em class="prot">'+pr+'</em>':'')+(ag?'<em class="aug"><span>Augments:</span>'+ag+'</em>':'')+(im?'<em><span class="gh-im-tit">Imbuements:</span>'+im+'</em>':'')+ds+'</span>';
   }
   function item(it,cls){
@@ -189,6 +193,7 @@
     return '<section class="bloco pagina gh-pagina" id="pvp-h-'+h.id+'" aria-labelledby="gh-tit-'+h.id+'"><div class="wrap">'+
       topo(h)+
       '<div class="gh-seletor"><span class="gh-rot">Escolha a sua vocação</span><div class="gh-vocs" role="tablist">'+tabs+'</div></div>'+
+      (h.atencao?'<div class="gh-atencao"><h3 class="gh-h3">Atenção</h3><ul class="gh-avisos">'+h.atencao.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul></div>':'')+
       '<div class="gh-sec"><div class="gh-h3-linha"><h3 class="gh-h3">Presets</h3><span class="gh-h3-dica">Passe o mouse em cima do item para ver informações úteis.</span></div>'+presets+'</div>'+
       '<div class="gh-sec"><h3 class="gh-h3">Proteções:</h3><div class="gh-card">'+(h.protecoes?'<div class="gh-prots">'+h.protecoes.map(function(e){return '<div class="gh-prot"><img src="mapa/elementos/'+e[0]+'.png?v=2" alt=""><b>'+e[2]+'%</b><span>'+esc(e[1])+'</span></div>'}).join('')+'</div><p class="gh-obs gh-prot-obs">'+esc(h.protObs||'')+'</p>':'<div class="gh-chips">'+batem+'</div><p class="gh-obs">'+esc(h.batemObs)+'</p>')+'</div></div>'+
       '<div class="gh-sec"><h3 class="gh-h3">Monstros</h3><ul class="gh-mons">'+mon+'</ul></div>'+
