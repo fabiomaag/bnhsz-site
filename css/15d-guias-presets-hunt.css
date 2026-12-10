@@ -148,3 +148,9 @@
 .gh-alt-imb img{width:16px;height:16px}
 .gh-alt-ou{display:block;margin-top:5px;font:700 10px var(--f-texto);letter-spacing:.12em;text-transform:uppercase;color:var(--texto-suave)}
 .gh-dica:has(.gh-alt){min-width:260px;max-width:300px}
+.gh-alt-st{display:block;font-size:11.5px;color:#cfc3d8;line-height:1.3}
+.gh-dica .gh-alt-imb b{display:inline;font-size:11.5px;color:var(--magenta-brilho)}
+.gh-alt-imb img.el{width:14px;height:14px;image-rendering:pixelated}
+.gh-atencao{margin-top:6px}
+.gh-atencao .gh-avisos li{background:rgba(255,190,60,.08);border-left-color:#ffbe3c}
+.gh-atencao .gh-avisos li::before{background:#ffbe3c;color:#140c18}
