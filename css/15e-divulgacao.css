@@ -1,5 +1,5 @@
 /* ===== 12/12 Divulgação (#divulgacao): link de indicação, passos, metas 25/50/100 e ranking de divulgadores (js/principal/18b-divulgacao.js) ===== */
-.lat-item .lat-div{image-rendering:pixelated;filter:drop-shadow(0 0 5px rgba(255,190,40,.55))}
+.lat-item .lat-div{image-rendering:pixelated;filter:drop-shadow(0 0 5px rgba(90,170,255,.55))}
 .dv-link{position:relative;background:linear-gradient(120deg,rgba(135,0,255,.28),rgba(193,60,255,.1));border:1px solid var(--roxo);box-shadow:0 0 26px rgba(135,0,255,.25);padding:20px 22px;margin:0 0 22px}
 .dv-link small{display:block;font:800 11px var(--f-texto);letter-spacing:.12em;text-transform:uppercase;color:var(--magenta-brilho);margin-bottom:8px}
 .dv-link-linha{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -15,7 +15,7 @@
 .dv-passo p{margin:0;font-size:14px;color:var(--texto-suave)}
 .dv-passo p b{color:#fff}
 .dv-n{position:absolute;top:0;left:0;width:30px;height:30px;display:grid;place-items:center;background:var(--roxo);font:400 18px var(--f-titulo);color:#fff}
-img.dv-ico{object-fit:contain;padding:6px;filter:drop-shadow(0 0 10px rgba(255,190,40,.5))}
+img.dv-ico{object-fit:contain;padding:6px;filter:drop-shadow(0 0 10px rgba(90,170,255,.5))}
 .dv-ico{display:block;width:72px;height:72px;margin:0 auto;background-size:contain;background-repeat:no-repeat;image-rendering:pixelated;filter:drop-shadow(0 0 12px rgba(30,220,120,.55))}
 .dv-clica{cursor:pointer;transition:border-color .2s,transform .2s}
 .dv-clica:hover,.dv-clica:focus-visible{border-color:#1ed27a;transform:translateY(-3px)}
