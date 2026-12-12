@@ -2,7 +2,7 @@
   /* ===== Inventário (Minha conta): baús, chaves e outfits que a pessoa tem; abre baú e usa outfit por aqui =====
      Tudo vem da tabela inventario (meuInventario, página Baús). Outfits e addons são ITENS (07/12, supabase/inventario-outfits.sql):
      outfit-<id>, addon-<1|2>-<id>[-male|-female]. "Aplicar na conta" (aplicar_item) gasta 1 e libera no Set outfit (perfil_outfits).
-     Repetido (já aplicado) fica guardado. Vender/trocar: ainda não existe (botões "Em breve"). */
+     Repetido (já aplicado) fica guardado. Vender/Trocar (12/12): abrem o Mercado (15d-mercado.js). */
   // 12/12: todos os itens juntos numa grade 5x5 (25 quadrados por página, vazios também aparecem), busca pelo nome
   // e botão Filtro com as partes (Todos, Baús, Chaves, Outfits, Boosts, Auras); setas "< 1 de 05 >" só com mais de 1 página.
   var ivJanela=$('inv-janela'),ivAba='todos',ivSel=null,ivBusca='',ivPag=0,ivOcupado=false,IV_POR_PAG=25,IV_CATS=['baus','chaves','outfits','boosts','auras'];
@@ -86,8 +86,7 @@
       $('iv-info').innerHTML='Moldura animada em volta da sua foto e do seu outfit (Minha conta, Rankings e Top 5)<br>Você tem <b>'+fmt(x.q)+'</b><br><small>'+(aj?'Você já tem essa aura na conta: fica guardada aqui':'Ainda não está na sua conta')+'</small>';
       if(aj){acoes.appendChild(ivBotao('Já está na sua conta','btn-verde iv-em-uso',null,true));if(ofMeu.aura!==x.aura)acoes.appendChild(ivBotao('Usar agora','btn-roxo',function(){ivUsarAura(x.aura,this)}))}
       else acoes.appendChild(ivBotao('Aplicar na conta','btn-roxo',function(){ivAplicarAura(x,this)}));
-      var fa=document.createElement('div');fa.className='iv-futuro';
-      fa.appendChild(ivBotao('Vender <span class="iv-breve">Em breve</span>','btn-linha',null,true));fa.appendChild(ivBotao('Trocar <span class="iv-breve">Em breve</span>','btn-linha',null,true));acoes.appendChild(fa);
+      ivNegocio(acoes,x.item);
       $('iv-dica').textContent=aj?'Pra trocar ou tirar a aura, use o Set outfit, aba Auras.':'Ao aplicar, o item sai do Inventário e a aura fica liberada pra sempre no Set outfit (aba Auras).';
       return;
     }
@@ -99,9 +98,8 @@
       $('iv-info').innerHTML=(x.tipo==='pacote'?x.pc.desc:x.tipo==='outfit'?'Outfit (male e female)':'Addon'+(x.sexo?' (só '+(x.sexo==='female'?'Female':'Male')+')':'')+(ofAchar(x.outfit).g==='livre'?'':': libera o outfit junto'))+'<br>Você tem <b>'+fmt(x.q)+'</b>'+'<br><small>'+(ja?'Você já tem isso na conta: fica guardado aqui':'Ainda não está na sua conta')+'</small>';
       if(ja)acoes.appendChild(ivBotao('Já está na sua conta','btn-verde iv-em-uso',null,true));
       else acoes.appendChild(ivBotao('Aplicar na conta','btn-roxo',function(){ivAplicar(x,this)}));
-      var fut=document.createElement('div');fut.className='iv-futuro';
-      fut.appendChild(ivBotao('Vender <span class="iv-breve">Em breve</span>','btn-linha',null,true));fut.appendChild(ivBotao('Trocar <span class="iv-breve">Em breve</span>','btn-linha',null,true));acoes.appendChild(fut);
-      $('iv-dica').textContent=ja?'Vender e trocar com outras pessoas: em breve.':'Ao aplicar, o item sai do Inventário e fica liberado pra sempre no Set outfit.';
+      ivNegocio(acoes,x.item);
+      $('iv-dica').textContent=ja?'Repetido? Venda ou troque com a galera no Mercado.':'Ao aplicar, o item sai do Inventário e fica liberado pra sempre no Set outfit.';
       return;
     }
     if(x.cat==='boosts'){
@@ -110,6 +108,7 @@
       $('iv-nome').textContent=bi.nome;
       $('iv-info').innerHTML='<b>+'+bi.pct+'% de '+(bi.tipo==='exp'?'EXP':'Cash')+'</b> por <b>'+ht+'</b> de live assistida<br>Você tem <b>'+fmt(x.q)+'</b>'+(resta>0?'<br><small>Ligado agora: faltam '+horasMin(resta)+' de live assistida</small>':'');
       acoes.appendChild(ivBotao(resta>0?'Ativar mais '+ht:'Ativar','btn-roxo',function(){ivAtivarBoost(x,this)}));
+      ivNegocio(acoes,x.item);
       $('iv-dica').textContent='O tempo só conta enquanto você assiste a live. Se já tiver uma igual ligada, o tempo soma.';
       return;
     }
@@ -121,6 +120,14 @@
     else{acoes.appendChild(ivBotao(p.breve?'Abrir baú <span class="iv-breve">Em breve</span>':'Abrir baú','btn-roxo',null,true));$('iv-dica').textContent=p.falta;
       if(p.loja)acoes.appendChild(ivBotao('Comprar na Loja','btn-linha',function(){ivFechar();location.hash='#loja';var t=document.querySelector('.lj-abas [data-aba="baus"]');if(t)t.click()}))}
     acoes.appendChild(ivBotao('Ver prêmios','btn-linha',function(){verPremios(x.id)},p.breve));
+    ivNegocio(acoes,x.item);
+  }
+  // 12/12: Vender e Trocar levam pro Mercado (15d-mercado.js) com o item já escolhido
+  function ivNegocio(acoes,item){
+    var f=document.createElement('div');f.className='iv-futuro';
+    f.appendChild(ivBotao('Vender','btn-linha',function(){ivFechar();setTimeout(function(){mkVender(item)},120)}));
+    f.appendChild(ivBotao('Trocar','btn-linha',function(){ivFechar();setTimeout(function(){mkPropor(null,item)},120)}));
+    acoes.appendChild(f);
   }
   function ivAbrir(id){
     if(id==='diario')return abrirBau(BAU_DIARIO);if(bauRaridade(id))return abrirBau(bauRaridade(id));

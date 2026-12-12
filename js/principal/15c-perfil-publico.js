@@ -46,7 +46,9 @@
     var of=ppOutfit(d.outfit)||Object.assign({},OF_PADRAO),aura=d.outfit&&auraDe(d.outfit.aura)?d.outfit.aura:null,url=ppFotoUrl(d.foto);
     var foto=url?'<img src="'+ppEsc(url)+'" alt="" referrerpolicy="no-referrer">':'<span aria-hidden="true">'+ppEsc((d.nome||'?').charAt(0).toUpperCase())+'</span>';
     $('pp-cab').innerHTML='<div class="pp-foto'+auraCls(aura)+'">'+foto+'</div><div class="pp-quem"><h3 id="pp-tit">'+ppEsc(d.nome)+'</h3><p>'+(d.login?'twitch.tv/'+ppEsc(d.login):'')+(d.desde?' · no site desde '+ppEsc(ppDesde(d.desde)):'')+'</p></div>'+
-      (d.eu?'<span class="pp-voce">Você</span>':'')+ppBoostsHtml(d.boosts)+'<div class="pp-lv"><small>Level</small><b>'+fmt(d.level)+'</b></div>';
+      (d.eu?'<span class="pp-voce">Você</span>':'')+ppBoostsHtml(d.boosts)+'<div class="pp-lv"><small>Level</small><b>'+fmt(d.level)+'</b></div>'+
+      // 12/12: atalho pro Mercado (15d-mercado.js)
+      (!d.eu&&usuario&&d.login&&!admin?'<button type="button" class="btn btn-roxo pp-troca" data-mk-troca="'+ppEsc(d.login)+'">Propor troca</button>':'');
     // lado esquerdo: outfit atual com a aura + horas de live
     $('pp-palco').innerHTML='<span class="of-palco au-palco'+auraCls(aura)+'"><canvas id="pp-tela" width="128" height="128" role="img" aria-label="Outfit de '+ppEsc(d.nome)+'"></canvas></span>';
     ofDesenhar($('pp-tela'),Object.assign({centrar:true},of));
