@@ -70,3 +70,6 @@ img.dv-ico{object-fit:contain;padding:6px;filter:drop-shadow(0 0 10px rgba(255,1
 @media (max-width:900px){.dv-passos,.dv-metas{grid-template-columns:1fr}.dv-lista{grid-template-columns:1fr}.dv-meta{max-width:440px;width:100%;margin:0 auto}}
 @media (max-width:560px){.dv-numeros{grid-template-columns:1fr 1fr 1fr;gap:8px}.dv-num b{font-size:28px}.dv-num{font-size:11.5px;padding:10px 6px}.dv-link{padding:16px}.dv-link .btn{width:100%;justify-content:center}}
 #dv-abrir{margin-bottom:34px}
+.dv-aviso{display:flex;align-items:center;gap:12px;margin:-8px 0 22px;padding:12px 16px;background:linear-gradient(90deg,rgba(30,210,120,.18),rgba(30,210,120,.04));border:1px solid #14784a;border-left:3px solid #1ed27a;font-size:15px;color:#d9ffe9}
+.dv-aviso b{color:#4fe89a}
+.dv-aviso .bs-ico{width:40px;height:40px;flex:none;background-size:contain;image-rendering:pixelated}
