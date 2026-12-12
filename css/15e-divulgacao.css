@@ -69,4 +69,4 @@ img.dv-ico{object-fit:contain;padding:6px;filter:drop-shadow(0 0 10px rgba(255,1
 #dv-rk-eu{margin-bottom:14px}
 @media (max-width:900px){.dv-passos,.dv-metas{grid-template-columns:1fr}.dv-lista{grid-template-columns:1fr}.dv-meta{max-width:440px;width:100%;margin:0 auto}}
 @media (max-width:560px){.dv-numeros{grid-template-columns:1fr 1fr 1fr;gap:8px}.dv-num b{font-size:28px}.dv-num{font-size:11.5px;padding:10px 6px}.dv-link{padding:16px}.dv-link .btn{width:100%;justify-content:center}}
-.bs-divulgador .bs-como .btn{display:flex;width:fit-content;margin:10px auto 0}
+#dv-abrir{margin-bottom:34px}

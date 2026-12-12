@@ -64,7 +64,7 @@
   function desenharBausRaridade(){
     if(!BAUS_RAR)return;
     Object.keys(BAUS_RAR).forEach(function(id){
-      var card=document.querySelector('#baus .bs-card[data-premios="'+id+'"]');if(!card)return;
+      var card=document.querySelector((id==='divulgador'?'#divulgacao':'#baus')+' .bs-card[data-premios="'+id+'"]');if(!card)return;
       var box=card.querySelector('.bs-acoes');if(!box){box=document.createElement('div');box.className='bs-acoes';card.insertBefore(box,card.querySelector('.bs-como'))}
       var qb=meuInventario['bau-'+id]||0,qc=meuInventario['chave-'+id]||0;box.textContent='';
       if(usuario&&qb&&qc){var bt=document.createElement('button');bt.type='button';bt.className='btn btn-roxo';bt.textContent=Math.min(qb,qc)>1?'Abrir baú ('+fmt(Math.min(qb,qc))+')':'Abrir baú';bt.onclick=function(){abrirBau(bauRaridade(id))};box.appendChild(bt)}
