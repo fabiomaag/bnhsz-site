@@ -62,6 +62,9 @@
 .bs-card.rar-epico{--bs-luz:rgba(135,0,255,.3);--rar-brilho:rgba(135,0,255,.65);border-color:#5a10a8}
 .bs-card.rar-lendario{--bs-luz:rgba(255,200,40,.24);--rar-brilho:rgba(255,200,40,.55);border-color:#7a5a12}
 .bs-card.rar-mitico{--bs-luz:rgba(255,100,20,.28);--rar-brilho:rgba(255,100,20,.6);border-color:#8a3810}
+.bs-card.rar-divulgador{--bs-luz:rgba(30,210,120,.26);--rar-brilho:rgba(30,220,120,.6);border-color:#14784a}
+.bs-card.rar-divulgador .bs-nome{color:#4fe89a}
+.bs-divulgador{grid-template-columns:minmax(0,360px);justify-content:center}
 .bs-card .bs-rar{filter:drop-shadow(0 0 12px var(--rar-brilho))}
 .bs-card.rar-comum .bs-nome{color:#d4d4dc}.bs-card.rar-incomum .bs-nome{color:#6ade72}.bs-card.rar-raro .bs-nome{color:#6c9aff}
 .bs-card.rar-epico .bs-nome{color:#b47aff}.bs-card.rar-lendario .bs-nome{color:#ffd23a}.bs-card.rar-mitico .bs-nome{color:#ff8a3a}

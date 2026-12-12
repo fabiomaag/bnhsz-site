@@ -1,7 +1,7 @@
   /* ===== Baús da Loja: comprar baú/chave e abrir (preços e prêmios de verdade ficam no banco: loja_baus e bau_premios) ===== */
   var BAUS_PADRAO=[['madeira','Baú de Madeira',15000,5000,'gold_coins'],['pedra','Baú de Pedra',30000,10000,'gold_coins'],['bronze','Baú de Bronze',60000,20000,'gold_coins'],['ferro','Baú de Ferro',120000,40000,'gold_coins'],['prata','Baú de Prata',240000,80000,'gold_coins'],['ouro','Baú de Ouro',480000,160000,'gold_coins'],['platina','Baú de Platina',700000,320000,'gold_coins'],['diamante','Baú de Diamante',1200000,640000,'gold_coins']].map(function(x,i){return {id:x[0],nome:x[1],preco_bau:x[2],preco_chave:x[3],moeda_chave:x[4],ordem:i+1}});
   var abInvAba='outfits',bausLoja=null,bauPremios={},bcEscolha=null,bcJanela=$('bc-janela'),abJanela=$('ab-janela'),abBau=null,abOcupado=false;
-  var OUTFIT_NOMES={citizen:'Citizen',nobleman:'Nobleman',knight:'Knight',norseman:'Norseman',hunter:'Hunter',oriental:'Oriental',barbarian:'Barbarian',druid:'Druid',summoner:'Summoner',mage:'Mage',warrior:'Warrior',wizard:'Wizard',beggar:'Beggar',pirate:'Pirate',assassin:'Assassin',shaman:'Shaman',jester:'Jester','retro-knight':'Retro Knight','retro-citizen':'Retro Citizen','retro-warrior':'Retro Warrior','retro-summoner':'Retro Summoner','retro-hunter':'Retro Hunter','retro-mage':'Retro Mage','retro-nobleman':'Retro Nobleman',golden:'Golden Outfit'};
+  var OUTFIT_NOMES={citizen:'Citizen',nobleman:'Nobleman',knight:'Knight',norseman:'Norseman',hunter:'Hunter',oriental:'Oriental',barbarian:'Barbarian',druid:'Druid',summoner:'Summoner',mage:'Mage',warrior:'Warrior',wizard:'Wizard',beggar:'Beggar',pirate:'Pirate',assassin:'Assassin',shaman:'Shaman',jester:'Jester','retro-knight':'Retro Knight','retro-citizen':'Retro Citizen','retro-warrior':'Retro Warrior','retro-summoner':'Retro Summoner','retro-hunter':'Retro Hunter','retro-mage':'Retro Mage','retro-nobleman':'Retro Nobleman',golden:'Golden Outfit',recruiter:'Recruiter',entrepreneur:'Entrepreneur','royal-costume':'Royal Costume'};
   // 08/12 (supabase/baus-premios-novos.sql): prêmios que viram item do Inventário: boosts (Ativar) e outfits Full / pacote Ferumbras Hat (Aplicar na conta)
   var BOOST_ITENS={'boost-exp':{nome:'Boost de EXP',tipo:'exp',pct:100,horas:1,boost:'drop-exp-100'}};
   ['exp','cash'].forEach(function(t){[[50,1],[100,1],[50,3],[100,3]].forEach(function(x){BOOST_ITENS['boost-'+t+'-'+x[0]+'-'+x[1]+'h']={nome:'Boost +'+x[0]+'% '+(t==='exp'?'EXP':'Cash')+' ('+x[1]+(x[1]>1?' horas':' hora')+')',tipo:t,pct:x[0],horas:x[1],boost:t+'-'+x[0]+'-'+x[1]+'h'}})});
@@ -50,12 +50,15 @@
   function premioIco(p){if(p.tipo==='addon'&&/fhat/.test(addonHtml(p)))return '<span class="fhat pr-ico" title="Ferumbras\' Hat" aria-hidden="true"></span>';if(p.tipo==='item'&&BOOST_ITENS[p.item])return boostIcoHtml(p.item).replace('class="bs-ico"','class="bs-ico pr-ico"');if(p.tipo==='item'&&auraItem(p.item))return auraIcoHtml(p.item,'pr-ico');var c=p.tipo==='item'?(ITENS_ESPECIAIS.test(p.item||'')?'bs-ico':itemIco(p.item)):(p.tipo==='gold_coins'||p.tipo==='points'||p.tipo==='rubini_coins')?moedaIco(p.tipo):'';if(!c)return '';return '<span class="'+c+' pr-ico"'+(c==='bs-ico'?' style="background-image:var(--'+p.item+')"':'')+' aria-hidden="true"></span>'}
   var BAU_DIARIO={id:'diario',nome:'Baú Diário',diario:true,porHoras:true},diarioPremios=null,diarioDevolve=150000,periodoPremios=null;
   // 08/12 Baús de Raridade (supabase/baus-raridade-premios.sql): abrem com 1 baú + 1 chave da mesma cor (abrir_bau_raridade)
-  var BAUS_RAR={comum:'Baú Comum',incomum:'Baú Incomum',raro:'Baú Raro',epico:'Baú Épico',lendario:'Baú Lendário',mitico:'Baú Mítico'},raridadePremios=null;
-  var RAR_DICA={comum:'Sai no Baú Diário.',incomum:'Sai no Baú Diário.',raro:'Sai no Baú Semanal.',epico:'Sai no Baú Semanal.',lendario:'Sai no Baú Mensal e nas recompensas diárias.',mitico:'Sai no Baú Mensal e nas recompensas diárias.'};
+  var BAUS_RAR={comum:'Baú Comum',incomum:'Baú Incomum',raro:'Baú Raro',epico:'Baú Épico',lendario:'Baú Lendário',mitico:'Baú Mítico',divulgador:'Baú do Divulgador'},raridadePremios=null;
+  // 12/12 (supabase/divulgacao.sql): o Baú do Divulgador abre igual aos de raridade (baú + chave), mas com função e prêmios próprios (abrir_bau_divulgador, bau_divulgador_premios)
+  var RAR_DICA={comum:'Sai no Baú Diário.',incomum:'Sai no Baú Diário.',raro:'Sai no Baú Semanal.',epico:'Sai no Baú Semanal.',lendario:'Sai no Baú Mensal e nas recompensas diárias.',mitico:'Sai no Baú Mensal e nas recompensas diárias.',divulgador:'O baú vem quando alguém entra pelo seu link de divulgação e vincula a Twitch; a chave, quando essa pessoa assiste 5 horas de live.'};
   function bauRaridade(id){return BAUS_RAR[id]?{id:id,nome:BAUS_RAR[id],raridade:true}:null}
   function carregarRaridadePremios(cb){
     if(raridadePremios){if(cb)cb();return}
-    sb.from('bau_raridade_premios').select('bau,ordem,tipo,quantidade,outfit,addon,sexo,item,item_nome,chance').order('ordem').then(function(r){raridadePremios={};(r.data||[]).forEach(function(p){(raridadePremios[p.bau]=raridadePremios[p.bau]||[]).push(p)});if(cb)cb()},function(){raridadePremios={};if(cb)cb()});
+    var feitos=0,rp={};function pronto(){if(++feitos<2)return;raridadePremios=rp;if(cb)cb()}
+    sb.from('bau_raridade_premios').select('bau,ordem,tipo,quantidade,outfit,addon,sexo,item,item_nome,chance').order('ordem').then(function(r){(r.data||[]).forEach(function(p){(rp[p.bau]=rp[p.bau]||[]).push(p)});pronto()},pronto);
+    sb.from('bau_divulgador_premios').select('ordem,tipo,quantidade,item,item_nome,chance').order('ordem').then(function(r){rp.divulgador=(r.data||[]).map(function(p){p.bau='divulgador';p.chance=Number(p.chance);return p});pronto()},pronto);
   }
   // página Baús: botão Abrir nos Baús de Raridade (quando tem baú e chave)
   function desenharBausRaridade(){
@@ -68,7 +71,7 @@
     });
   }
   function bauIco(b,treme){return b.porHoras||b.raridade?'<span class="bs-ico ab-diario'+(treme?' treme':'')+'" style="background-image:var(--bau-'+b.id+')" aria-hidden="true"></span>':'<span class="rc bau bau-'+b.id+(treme?' treme':'')+'" aria-hidden="true"></span>'}
-  var ITENS_ESPECIAIS=/^(bau|chave)-(twitch|comum|incomum|raro|epico|lendario|mitico|haha|diario)$/;
+  var ITENS_ESPECIAIS=/^(bau|chave)-(twitch|comum|incomum|raro|epico|lendario|mitico|haha|diario|divulgador)$/;
   function itemIcoHtml(item){if(BOOST_ITENS[item])return boostIcoHtml(item);if(auraItem(item))return auraIcoHtml(item);return ITENS_ESPECIAIS.test(item||'')?'<span class="bs-ico" style="background-image:var(--'+item+')" aria-hidden="true"></span>':'<span class="'+itemIco(item)+'" aria-hidden="true"></span>'}
   function itemIco(item){var m=/^(bau|chave)-(.+)$/.exec(item||'');return m?(m[1]==='bau'?'rc bau bau-'+m[2]:'chv bau-'+m[2]):'rc bau'}
   function carregarDiarioPremios(cb){
@@ -237,10 +240,10 @@
     if(abOcupado||!abBau)return;abOcupado=true;var b=abBau,inicio=Date.now();
     $('ab-palco').innerHTML=bauIco(b,true)+'<p>Abrindo…</p>';$('ab-outro').hidden=true;$('ab-outfit').hidden=true;$('ab-erro').textContent='';$('ab-fechar').disabled=true;
     rlCarregar(b);
-    (b.porHoras?sb.rpc('abrir_bau_horas',{p_bau:b.id}):b.raridade?sb.rpc('abrir_bau_raridade',{p_bau:b.id}):sb.rpc('abrir_bau',{p_bau:b.id})).then(function(r){
+    (b.porHoras?sb.rpc('abrir_bau_horas',{p_bau:b.id}):b.raridade?(b.id==='divulgador'?sb.rpc('abrir_bau_divulgador'):sb.rpc('abrir_bau_raridade',{p_bau:b.id})):sb.rpc('abrir_bau',{p_bau:b.id})).then(function(r){
       setTimeout(function(){
         if(r.error){abOcupado=false;$('ab-fechar').disabled=false;var m=r.error.message||'';$('ab-palco').innerHTML=bauIco(b,false);
-          $('ab-erro').textContent=/Faltam horas/.test(m)?'Ainda faltam horas de live pra abrir esse baú.':/já abriu esse baú/.test(m)?'Você já abriu esse baú. Ele libera de novo no próximo período.':/abrir_bau_horas|abrir_bau_raridade|ainda não foram cadastrados/.test(m)?'Esse baú ainda está sendo preparado. Tente mais tarde.':/não tem esse baú/.test(m)?'Você não tem mais esse baú.':/não tem a chave/.test(m)?'Você não tem mais a chave desse baú.':/Entre com/.test(m)?'Sua sessão acabou. Entre com a Twitch de novo.':/abrir_bau|function|schema/i.test(m)?'Os baús ainda estão sendo preparados. Tente mais tarde.':'Não deu pra abrir agora. Tente de novo em alguns minutos.';
+          $('ab-erro').textContent=/Faltam horas/.test(m)?'Ainda faltam horas de live pra abrir esse baú.':/já abriu esse baú/.test(m)?'Você já abriu esse baú. Ele libera de novo no próximo período.':/abrir_bau_horas|abrir_bau_raridade|abrir_bau_divulgador|ainda não foram cadastrados/.test(m)?'Esse baú ainda está sendo preparado. Tente mais tarde.':/não tem esse baú/.test(m)?'Você não tem mais esse baú.':/não tem a chave/.test(m)?'Você não tem mais a chave desse baú.':/Entre com/.test(m)?'Sua sessão acabou. Entre com a Twitch de novo.':/abrir_bau|function|schema/i.test(m)?'Os baús ainda estão sendo preparados. Tente mais tarde.':'Não deu pra abrir agora. Tente de novo em alguns minutos.';
           if(b.porHoras)carregarBausHoras();else carregarInventario();return}
         var d=r.data||{},raro=d.tipo==='addon'&&!d.repetido,html;abInvAba='outfits';
         // roleta: os prêmios passam pro lado e param no que o banco sorteou; só depois o resultado aparece
@@ -301,7 +304,7 @@
     }
     if(BAUS_RAR[id]){
       $('pr-tit').textContent=BAUS_RAR[id];$('pr-ico').className='bs-ico';$('pr-ico').style.backgroundImage='var(--bau-'+id+')';
-      $('pr-dica').textContent='Abre com 1 '+BAUS_RAR[id]+' + 1 '+BAUS_RAR[id].replace('Baú','Chave do Baú')+'. '+RAR_DICA[id]+' Boosts, auras, baús, chaves e addons vão pro seu Inventário. A aura é uma moldura animada em volta do seu outfit e da sua foto.';
+      $('pr-dica').textContent=id==='divulgador'?'Abre com 1 Baú do Divulgador + 1 Chave do Divulgador. '+RAR_DICA[id]+' Boosts, auras e outfits vão pro seu Inventário.':'Abre com 1 '+BAUS_RAR[id]+' + 1 '+BAUS_RAR[id].replace('Baú','Chave do Baú')+'. '+RAR_DICA[id]+' Boosts, auras, baús, chaves e addons vão pro seu Inventário. A aura é uma moldura animada em volta do seu outfit e da sua foto.';
       $('pr-lista').innerHTML='<li><span>Carregando…</span></li>';$('pr-outfits').innerHTML='';prJanela.classList.remove('pr-duas');
       if(prJanela.showModal)prJanela.showModal();else prJanela.setAttribute('open','');
       carregarRaridadePremios(function(){prMostrar(raridadePremios[id])});

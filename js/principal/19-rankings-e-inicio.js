@@ -97,11 +97,11 @@
   sb.auth.onAuthStateChange(function(evento,sessao){
     setTimeout(function(){
       if(sessao){
-        mostrarLogado(sessao);limparEndereco();window.bnhRankingsConta(true);
+        mostrarLogado(sessao);limparEndereco();window.bnhRankingsConta(true);dvConta(true);
         var voltar=false;try{voltar=sessionStorage.getItem('bnh-pos-login')==='1';sessionStorage.removeItem('bnh-pos-login')}catch(e){}
         if(voltar&&location.hash!=='#minha-conta')location.hash='#minha-conta';
       }else if(evento!=='INITIAL_SESSION'||!new URLSearchParams(location.search).get('code')){
-        mostrarDeslogado();window.bnhRankingsConta(false);
+        mostrarDeslogado();window.bnhRankingsConta(false);dvConta(false);
       }
     },0);
   });

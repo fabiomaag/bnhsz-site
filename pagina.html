@@ -76,7 +76,7 @@
   </div>
   <p class="lat-rotulo">Navegue pelo site</p>
   <nav class="lat-nav" aria-label="Principal">
-    <div class="grupo"><a class="lat-item lat-link" href="#recompensas" data-sec="recompensas"><span class="rc lat-ico" aria-hidden="true"></span>Assista e ganhe</a></div><div class="grupo"><a class="lat-item lat-link" href="#extensao" data-sec="extensao"><img class="lat-ico lat-gif lat-ext" src="@embutir/img/ext-icone.png" alt="" aria-hidden="true">Extensão</a></div><div class="grupo"><a class="lat-item lat-link" href="#loja" data-sec="loja"><span class="rc lc lat-ico lat-loja" aria-hidden="true"></span>Loja</a></div><div class="grupo"><a class="lat-item lat-link" href="#baus" data-sec="baus"><span class="rc bau lat-ico lat-bau" aria-hidden="true"></span>Baús</a></div><div class="grupo"><a class="lat-item lat-link" href="#leveling" data-sec="leveling"><img class="lat-ico lat-gif lat-xp" src="@embutir/img/menu-leveling.gif" alt="" aria-hidden="true">Leveling</a></div><div class="grupo"><a class="lat-item lat-link" href="#rankings" data-sec="rankings"><img class="lat-ico lat-gif lat-trofeu" src="@embutir/img/menu-rankings-trofeu.png" alt="" aria-hidden="true">Rankings</a></div><div class="grupo"><a class="lat-item lat-link" href="#guias" data-sec="guias"><img class="lat-ico lat-gif" src="@embutir/img/menu-guias.gif" alt="" aria-hidden="true">Guias</a></div><div class="grupo"><a class="lat-item lat-link" href="#parceiros" data-sec="parceiros"><img class="lat-ico lat-gif" src="@embutir/img/menu-parceiros.gif" alt="" aria-hidden="true">Parceiros</a></div>
+    <div class="grupo"><a class="lat-item lat-link" href="#recompensas" data-sec="recompensas"><span class="rc lat-ico" aria-hidden="true"></span>Assista e ganhe</a></div><div class="grupo"><a class="lat-item lat-link" href="#extensao" data-sec="extensao"><img class="lat-ico lat-gif lat-ext" src="@embutir/img/ext-icone.png" alt="" aria-hidden="true">Extensão</a></div><div class="grupo"><a class="lat-item lat-link" href="#loja" data-sec="loja"><span class="rc lc lat-ico lat-loja" aria-hidden="true"></span>Loja</a></div><div class="grupo"><a class="lat-item lat-link" href="#baus" data-sec="baus"><span class="rc bau lat-ico lat-bau" aria-hidden="true"></span>Baús</a></div><div class="grupo"><a class="lat-item lat-link" href="#leveling" data-sec="leveling"><img class="lat-ico lat-gif lat-xp" src="@embutir/img/menu-leveling.gif" alt="" aria-hidden="true">Leveling</a></div><div class="grupo"><a class="lat-item lat-link" href="#rankings" data-sec="rankings"><img class="lat-ico lat-gif lat-trofeu" src="@embutir/img/menu-rankings-trofeu.png" alt="" aria-hidden="true">Rankings</a></div><div class="grupo"><a class="lat-item lat-link" href="#divulgacao" data-sec="divulgacao"><img class="lat-ico lat-gif lat-div" src="@embutir/img/menu-divulgacao.png" alt="" aria-hidden="true">Divulgação</a></div><div class="grupo"><a class="lat-item lat-link" href="#guias" data-sec="guias"><img class="lat-ico lat-gif" src="@embutir/img/menu-guias.gif" alt="" aria-hidden="true">Guias</a></div><div class="grupo"><a class="lat-item lat-link" href="#parceiros" data-sec="parceiros"><img class="lat-ico lat-gif" src="@embutir/img/menu-parceiros.gif" alt="" aria-hidden="true">Parceiros</a></div>
   </nav>
   <div class="lat-pe">
     <span class="script">Segue lá</span>
@@ -340,6 +340,42 @@
     <p class="rk-nota" id="rk-nota"></p>
   </div>
 </section>
+<section class="bloco pagina" id="divulgacao" aria-labelledby="dv-tit">
+  <div class="wrap">
+    <div class="cabeca"><span class="script">Traga a galera</span><h2 class="titulo" id="dv-tit">Divulgação</h2><p>Mande o seu link pros amigos. Cada pessoa que entrar por ele e vincular a Twitch no site te dá um Baú do Divulgador. Quando ela assistir 5 horas de live, você ganha a chave pra abrir.</p></div>
+    <div class="dv-link" id="dv-link">
+      <div class="dv-link-txt"><small>Seu link de divulgação</small>
+        <div class="dv-link-linha" id="dv-link-logado" hidden><input id="dv-url" type="text" readonly aria-label="Seu link de divulgação" value=""><button class="btn btn-roxo" type="button" id="dv-copiar">Copiar link</button></div>
+        <div class="dv-link-linha" id="dv-link-fora"><p>Entre com a sua conta da Twitch pra pegar o seu link.</p><button class="btn btn-roxo" type="button" data-entrar>Entrar com a Twitch</button></div>
+        <p class="dv-copiado" id="dv-copiado" role="status"></p>
+      </div>
+    </div>
+    <div class="dv-passos">
+      <div class="dv-passo"><span class="dv-n">1</span><img class="dv-ico" src="@embutir/img/menu-divulgacao.png" alt="" aria-hidden="true"><h3>Mande o seu link</h3><p>No chat, no Discord, no grupo do clã. Quem clicar cai direto no site do BNH.</p></div>
+      <div class="dv-passo dv-clica" data-premios="divulgador" tabindex="0" title="Clique pra ver os prêmios do Baú do Divulgador"><span class="dv-n">2</span><span class="bs-ico dv-ico" style="background-image:var(--bau-divulgador)" aria-hidden="true"></span><h3>Ganhe o baú</h3><p>A pessoa vinculou a Twitch no site? Um <b>Baú do Divulgador</b> cai no seu Inventário.</p></div>
+      <div class="dv-passo"><span class="dv-n">3</span><span class="bs-ico dv-ico" style="background-image:var(--chave-divulgador)" aria-hidden="true"></span><h3>Ganhe a chave</h3><p>Quando ela completar <b>5 horas</b> de live assistidas, a <b>Chave do Divulgador</b> é sua. Aí é só abrir!</p></div>
+    </div>
+    <div class="dv-numeros" id="dv-numeros" hidden>
+      <div class="dv-num"><b id="dv-vinc">0</b><span>vincularam a Twitch</span></div>
+      <div class="dv-num dv-num-ok"><b id="dv-val">0</b><span>assistiram 5 horas</span></div>
+      <a class="dv-num dv-num-link" href="#baus"><b id="dv-baus">0</b><span>Baús do Divulgador pra abrir</span></a>
+    </div>
+    <h3 class="ext-h3">Recompensas</h3>
+    <p class="dv-nota">Contam as pessoas que entraram pelo seu link e já assistiram 5 horas de live. Tudo é entregue sozinho na sua conta.</p>
+    <div class="dv-metas" id="dv-metas"></div>
+    <div class="dv-meus" id="dv-meus" hidden>
+      <h3 class="ext-h3">Quem entrou pelo seu link</h3>
+      <ul class="dv-lista" id="dv-lista"></ul>
+    </div>
+    <h3 class="ext-h3">Ranking de divulgadores</h3>
+    <p class="dv-nota">Quem trouxe mais gente que assistiu 5 horas de live. O BNH não participa.</p>
+    <div class="rk-eu" id="dv-rk-eu" hidden></div>
+    <p class="rk-msg" id="dv-rk-msg" role="status">Carregando o ranking...</p>
+    <div class="rk-podio" id="dv-rk-podio"></div>
+    <ol class="rk-lista" id="dv-rk-lista"></ol>
+    <p class="dv-nota dv-regras"><b>Regras:</b> só vale pra conta nova, que vinculou a Twitch no site pela primeira vez usando o seu link. Ninguém conta duas vezes e não dá pra se indicar.</p>
+  </div>
+</section>
 <section class="bloco pagina" id="leveling" aria-labelledby="lv-tit">
   <div class="wrap">
     <div class="cabeca"><span class="script">Suba de level no</span><h2 class="titulo" id="lv-tit">Leveling</h2><p>A cada 10 minutos assistindo a live, sua conta ganha a EXP e o Cash da hunt que você escolher, junto com os Points. Quanto maior o level, melhores as hunts.</p></div>
@@ -391,6 +427,10 @@
       <article class="bs-card rar-epico bs-clica" data-premios="epico" tabindex="0" title="Clique pra ver os prêmios do Baú Épico"><span class="bs-ico bs-rar" style="background-image:var(--bau-epico)" aria-hidden="true"></span><div class="bs-nome">Baú Épico</div><div class="bs-tem"><span class="bs-pilula zero" data-inv="bau-epico"><span class="bs-ico" style="background-image:var(--bau-epico)" aria-hidden="true"></span><span><b>0</b> baús</span></span><span class="bs-pilula zero" data-inv="chave-epico"><span class="bs-ico" style="background-image:var(--chave-epico)" aria-hidden="true"></span><span><b>0</b> chaves</span></span></div><p class="bs-como"><b>Como conseguir</b>Sai no Baú Semanal.<span class="bs-drop">Também pode vir nos drops do chat da Twitch</span></p></article>
       <article class="bs-card rar-lendario bs-clica" data-premios="lendario" tabindex="0" title="Clique pra ver os prêmios do Baú Lendário"><span class="bs-ico bs-rar" style="background-image:var(--bau-lendario)" aria-hidden="true"></span><div class="bs-nome">Baú Lendário</div><div class="bs-tem"><span class="bs-pilula zero" data-inv="bau-lendario"><span class="bs-ico" style="background-image:var(--bau-lendario)" aria-hidden="true"></span><span><b>0</b> baús</span></span><span class="bs-pilula zero" data-inv="chave-lendario"><span class="bs-ico" style="background-image:var(--chave-lendario)" aria-hidden="true"></span><span><b>0</b> chaves</span></span></div><p class="bs-como"><b>Como conseguir</b>Sai no Baú Mensal e nas recompensas diárias.<span class="bs-drop">Também pode vir nos drops do chat da Twitch</span></p></article>
       <article class="bs-card rar-mitico bs-clica" data-premios="mitico" tabindex="0" title="Clique pra ver os prêmios do Baú Mítico"><span class="bs-ico bs-rar" style="background-image:var(--bau-mitico)" aria-hidden="true"></span><div class="bs-nome">Baú Mítico</div><div class="bs-tem"><span class="bs-pilula zero" data-inv="bau-mitico"><span class="bs-ico" style="background-image:var(--bau-mitico)" aria-hidden="true"></span><span><b>0</b> baús</span></span><span class="bs-pilula zero" data-inv="chave-mitico"><span class="bs-ico" style="background-image:var(--chave-mitico)" aria-hidden="true"></span><span><b>0</b> chaves</span></span></div><p class="bs-como"><b>Como conseguir</b>Sai no Baú Mensal e nas recompensas diárias.<span class="bs-drop">Também pode vir nos drops do chat da Twitch</span></p></article>
+    </div>
+    <h3 class="ext-h3">Baú do Divulgador</h3>
+    <div class="bs-grade bs-divulgador">
+      <article class="bs-card rar-divulgador bs-clica" data-premios="divulgador" tabindex="0" title="Clique pra ver os prêmios do Baú do Divulgador"><span class="bs-ico bs-rar" style="background-image:var(--bau-divulgador)" aria-hidden="true"></span><div class="bs-nome">Baú do Divulgador</div><div class="bs-tem"><span class="bs-pilula zero" data-inv="bau-divulgador"><span class="bs-ico" style="background-image:var(--bau-divulgador)" aria-hidden="true"></span><span><b>0</b> baús</span></span><span class="bs-pilula zero" data-inv="chave-divulgador"><span class="bs-ico" style="background-image:var(--chave-divulgador)" aria-hidden="true"></span><span><b>0</b> chaves</span></span></div><p class="bs-como"><b>Como conseguir</b>Divulgue o seu link: o baú vem quando a pessoa vincula a Twitch e a chave quando ela assiste 5 horas.<a class="btn btn-linha" href="#divulgacao">Pegar meu link</a></p></article>
     </div>
     <h3 class="ext-h3">Baús da Loja</h3>
     <div class="bs-grade bs-loja">
