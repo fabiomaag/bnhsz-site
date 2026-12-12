@@ -176,7 +176,7 @@
   }
   function abrirInventario(aba){
     if(!usuario)return login();
-    ivAba=aba||'todos';ivPag=0;ivSel=null;ivBusca='';$('iv-busca').value='';ivFiltros(ivAba!=='todos');$('iv-erro').textContent='';$('iv-ok').hidden=true;
+    ivAba=aba||'todos';ivPag=0;ivSel=null;ivBusca='';$('iv-busca').value='';ivFiltros(false);$('iv-erro').textContent='';$('iv-ok').hidden=true;
     if(!ivJanela.open){if(ivJanela.showModal)ivJanela.showModal();else ivJanela.setAttribute('open','')}
     ivDesenhar();carregarInventario();carregarMeusOutfits();carregarMeusBoosts();
   }
@@ -185,17 +185,21 @@
   $('iv-fechar').addEventListener('click',ivFechar);
   ivJanela.addEventListener('click',function(e){
     if(e.target===ivJanela)return ivFechar();
-    var t=e.target.closest('[data-iv-aba]');if(t){ivAba=t.dataset.ivAba;ivPag=0;ivSel=null;$('iv-erro').textContent='';$('iv-ok').hidden=true;ivDesenhar();return}
+    if(!$('iv-filtros').hidden&&!e.target.closest('.iv-filtro-cx'))ivFiltros(false);
+    var t=e.target.closest('[data-iv-aba]');if(t){ivFiltros(false);ivAba=t.dataset.ivAba;ivPag=0;ivSel=null;$('iv-erro').textContent='';$('iv-ok').hidden=true;ivDesenhar();return}
     var it=e.target.closest('[data-iv]');if(it){ivSel=it.dataset.iv;$('iv-erro').textContent='';$('iv-ok').hidden=true;ivDesenhar()}
   });
-  function ivFiltros(abrir){$('iv-filtros').hidden=!abrir;$('iv-filtro-bt').setAttribute('aria-expanded',abrir?'true':'false')}
+  function ivFiltros(abrir){var f=$('iv-filtros');f.hidden=!abrir;$('iv-filtro-bt').setAttribute('aria-expanded',abrir?'true':'false');if(abrir&&f.scrollIntoView)f.scrollIntoView({block:'nearest'})}
   $('iv-filtro-bt').addEventListener('click',function(){ivFiltros($('iv-filtros').hidden)});
+  // 12/12: o Filtro abre uma janelinha embaixo do botão (igual à das Recompensas diárias); Esc fecha só ela
+  ivJanela.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('iv-filtros').hidden){e.preventDefault();ivFiltros(false);$('iv-filtro-bt').focus()}});
+  ivJanela.addEventListener('cancel',function(e){if(!$('iv-filtros').hidden){e.preventDefault();ivFiltros(false)}});
   $('iv-busca').addEventListener('input',function(){ivBusca=this.value;ivPag=0;ivSel=null;ivDesenhar()});
   // Enter na busca não pode fechar a janela (o form é method=dialog)
   $('iv-busca').addEventListener('keydown',function(e){if(e.key==='Enter')e.preventDefault()});
   $('iv-pag-ant').addEventListener('click',function(){if(ivPag>0){ivPag--;ivSel=null;ivDesenhar()}});
   $('iv-pag-prox').addEventListener('click',function(){ivPag++;ivSel=null;ivDesenhar()});
   // depois de abrir um baú, "Ver no inventário" mostra os outfits
-  $('ab-outfit').addEventListener('click',function(){ivAba=abInvAba||'outfits';var ja=ivJanela.open,aba=ivAba;setTimeout(function(){if(ja){ivPag=0;ivSel=null;ivFiltros(true);ivDesenhar()}else abrirInventario(aba)},ja?0:150)});
+  $('ab-outfit').addEventListener('click',function(){ivAba=abInvAba||'outfits';var ja=ivJanela.open,aba=ivAba;setTimeout(function(){if(ja){ivPag=0;ivSel=null;ivFiltros(false);ivDesenhar()}else abrirInventario(aba)},ja?0:150)});
   // links "Inventário" em outros lugares (ex.: aviso do presente diário) abrem a janela na aba certa
   document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-abrir-inv]');if(!a)return;var aba=a.getAttribute('data-abrir-inv');setTimeout(function(){abrirInventario(aba)},150)});
