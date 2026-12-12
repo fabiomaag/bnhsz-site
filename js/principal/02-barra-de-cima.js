@@ -102,12 +102,12 @@
     mostrarFoto(foto);
     $('mc-points').textContent=fmt(points);saldoRubini=Number(rubini)||0;$('mc-rubini').textContent=fmt(saldoRubini);
     $('br-points').textContent=fmt(points);$('br-rubini').textContent=fmt(saldoRubini);
-    saldoPoints=Number(points)||0;desenharLoja();
+    saldoPoints=Number(points)||0;desenharLoja();$('mk-points').textContent=fmt(saldoPoints);$('mk-rubini').textContent=fmt(saldoRubini);
   }
-  function mostrarGold(g){saldoGold=Number(g)||0;desenharBausLoja();$('mc-gold').textContent=fmt(saldoGold);$('br-gold').textContent=curto(saldoGold);$('br-gold').title=fmt(saldoGold)+' Cash'}
+  function mostrarGold(g){saldoGold=Number(g)||0;desenharBausLoja();$('mc-gold').textContent=fmt(saldoGold);$('br-gold').textContent=curto(saldoGold);$('br-gold').title=fmt(saldoGold)+' Cash';$('mk-gold').textContent=fmt(saldoGold)}
   function atualizarSaldos(p,r,g){
-    if(p!=null){saldoPoints=Number(p)||0;$('mc-points').textContent=fmt(saldoPoints);$('br-points').textContent=fmt(saldoPoints)}
-    if(r!=null){saldoRubini=Number(r)||0;$('mc-rubini').textContent=fmt(saldoRubini);$('br-rubini').textContent=fmt(saldoRubini)}
+    if(p!=null){saldoPoints=Number(p)||0;$('mc-points').textContent=fmt(saldoPoints);$('br-points').textContent=fmt(saldoPoints);$('mk-points').textContent=fmt(saldoPoints)}
+    if(r!=null){saldoRubini=Number(r)||0;$('mc-rubini').textContent=fmt(saldoRubini);$('br-rubini').textContent=fmt(saldoRubini);$('mk-rubini').textContent=fmt(saldoRubini)}
     if(g!=null)mostrarGold(g);
     desenharLoja();
   }
@@ -161,7 +161,7 @@
   function dataExtrato(d){return new Date(d).toLocaleString('pt-BR',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}
   function linhaExtrato(titulo,quando,ul){
     var li=document.createElement('li'),sp=document.createElement('span'),sm=document.createElement('small'),dir=document.createElement('div');
-    sp.textContent=titulo;sm.textContent=dataExtrato(quando);sp.appendChild(sm);dir.className='mc-ext-valores';
+    sp.textContent=String(titulo==null?"":titulo).replace(/\[([a-z0-9-]+)\]/g,function(m,i){return mkNome(i)});sm.textContent=dataExtrato(quando);sp.appendChild(sm);dir.className='mc-ext-valores';
     li.appendChild(sp);li.appendChild(dir);(ul||$('mc-extrato')).appendChild(li);return dir;
   }
   function paginasExtrato(){

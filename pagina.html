@@ -76,7 +76,7 @@
   </div>
   <p class="lat-rotulo">Navegue pelo site</p>
   <nav class="lat-nav" aria-label="Principal">
-    <div class="grupo"><a class="lat-item lat-link" href="#recompensas" data-sec="recompensas"><span class="rc lat-ico" aria-hidden="true"></span>Assista e ganhe</a></div><div class="grupo"><a class="lat-item lat-link" href="#extensao" data-sec="extensao"><img class="lat-ico lat-gif lat-ext" src="@embutir/img/ext-icone.png" alt="" aria-hidden="true">Extensão</a></div><div class="grupo"><a class="lat-item lat-link" href="#divulgacao" data-sec="divulgacao"><img class="lat-ico lat-gif lat-div" src="@embutir/img/menu-divulgacao.png" alt="" aria-hidden="true">Divulgue e Ganhe</a></div><div class="grupo"><a class="lat-item lat-link" href="#loja" data-sec="loja"><span class="rc lc lat-ico lat-loja" aria-hidden="true"></span>Loja</a></div><div class="grupo"><a class="lat-item lat-link" href="#baus" data-sec="baus"><span class="rc bau lat-ico lat-bau" aria-hidden="true"></span>Baús</a></div><div class="grupo"><a class="lat-item lat-link" href="#leveling" data-sec="leveling"><img class="lat-ico lat-gif lat-xp" src="@embutir/img/menu-leveling.gif" alt="" aria-hidden="true">Leveling</a></div><div class="grupo"><a class="lat-item lat-link" href="#rankings" data-sec="rankings"><img class="lat-ico lat-gif lat-trofeu" src="@embutir/img/menu-rankings-trofeu.png" alt="" aria-hidden="true">Rankings</a></div><div class="grupo"><a class="lat-item lat-link" href="#guias" data-sec="guias"><img class="lat-ico lat-gif" src="@embutir/img/menu-guias.gif" alt="" aria-hidden="true">Guias</a></div><div class="grupo"><a class="lat-item lat-link" href="#parceiros" data-sec="parceiros"><img class="lat-ico lat-gif" src="@embutir/img/menu-parceiros.gif" alt="" aria-hidden="true">Parceiros</a></div>
+    <div class="grupo"><a class="lat-item lat-link" href="#recompensas" data-sec="recompensas"><span class="rc lat-ico" aria-hidden="true"></span>Assista e ganhe</a></div><div class="grupo"><a class="lat-item lat-link" href="#extensao" data-sec="extensao"><img class="lat-ico lat-gif lat-ext" src="@embutir/img/ext-icone.png" alt="" aria-hidden="true">Extensão</a></div><div class="grupo"><a class="lat-item lat-link" href="#divulgacao" data-sec="divulgacao"><img class="lat-ico lat-gif lat-div" src="@embutir/img/menu-divulgacao.png" alt="" aria-hidden="true">Divulgue e Ganhe</a></div><div class="grupo"><a class="lat-item lat-link" href="#loja" data-sec="loja"><span class="rc lc lat-ico lat-loja" aria-hidden="true"></span>Loja</a></div><div class="grupo"><a class="lat-item lat-link" href="#baus" data-sec="baus"><span class="rc bau lat-ico lat-bau" aria-hidden="true"></span>Baús</a></div><div class="grupo"><a class="lat-item lat-link" href="#mercado" data-sec="mercado"><img class="lat-ico lat-gif lat-pixel lat-mk" src="@embutir/img/menu-mercado.png" alt="" aria-hidden="true">Mercado<i class="mk-bolinha" id="mk-bolinha" hidden></i></a></div><div class="grupo"><a class="lat-item lat-link" href="#leveling" data-sec="leveling"><img class="lat-ico lat-gif lat-xp" src="@embutir/img/menu-leveling.gif" alt="" aria-hidden="true">Leveling</a></div><div class="grupo"><a class="lat-item lat-link" href="#rankings" data-sec="rankings"><img class="lat-ico lat-gif lat-trofeu" src="@embutir/img/menu-rankings-trofeu.png" alt="" aria-hidden="true">Rankings</a></div><div class="grupo"><a class="lat-item lat-link" href="#guias" data-sec="guias"><img class="lat-ico lat-gif" src="@embutir/img/menu-guias.gif" alt="" aria-hidden="true">Guias</a></div><div class="grupo"><a class="lat-item lat-link" href="#parceiros" data-sec="parceiros"><img class="lat-ico lat-gif" src="@embutir/img/menu-parceiros.gif" alt="" aria-hidden="true">Parceiros</a></div>
   </nav>
   <div class="lat-pe">
     <span class="script">Segue lá</span>
@@ -446,6 +446,53 @@
     </div>
   </div>
 </section>
+<section class="bloco pagina" id="mercado" aria-labelledby="mk-tit">
+  <div class="wrap">
+    <div class="cabeca"><span class="script">Negocie com a galera</span><h2 class="titulo" id="mk-tit">Mercado</h2><p>Venda o que está sobrando no seu Inventário, compre de outros espectadores com Points, Rubini Coins ou Cash, ou mande uma proposta de troca item por item.</p></div>
+    <div class="lj-topo mk-topo">
+      <div id="mk-topo-fora"><small>Sua conta</small><p>Entre com a Twitch pra comprar, vender e trocar. Os anúncios dá pra ver sem entrar.</p></div>
+      <div id="mk-topo-dentro" hidden><small>Seus saldos</small><div class="lj-saldos"><b><span class="rc pc" aria-hidden="true"></span><span id="mk-points">0</span><span class="sr">Points</span></b><b><span class="rc" aria-hidden="true"></span><span id="mk-rubini">0</span><span class="sr">Rubini Coins</span></b><b><span class="rc gc" aria-hidden="true"></span><span id="mk-gold">0</span><span class="sr">Cash</span></b></div></div>
+      <div class="mk-topo-bts">
+        <button class="btn btn-roxo" type="button" data-entrar id="mk-entrar">Entrar com a Twitch</button>
+        <button class="btn btn-roxo" type="button" id="mk-bt-vender" hidden>Anunciar item</button>
+        <button class="btn btn-linha" type="button" id="mk-bt-trocar" hidden>Propor troca</button>
+      </div>
+    </div>
+    <p class="mk-trava" id="mk-trava" hidden></p>
+    <div class="mk-avisos" id="mk-avisos" hidden><small>Novidades</small><ul id="mk-avisos-lista"></ul></div>
+    <div class="lj-abas mk-abas" aria-label="Partes do Mercado"><button type="button" class="on" data-mk-aba="anuncios" aria-pressed="true">Anúncios <i id="mk-n-anuncios">0</i></button><button type="button" data-mk-aba="propostas" aria-pressed="false">Propostas <i id="mk-n-propostas" class="mk-n-alerta" hidden>0</i></button><button type="button" data-mk-aba="meus" aria-pressed="false">Meus anúncios <i id="mk-n-meus">0</i></button><button type="button" data-mk-aba="historico" aria-pressed="false">Histórico</button></div>
+    <div class="mk-aba" id="mk-aba-anuncios">
+      <div class="mk-filtros">
+        <input type="search" id="mk-busca" placeholder="Procurar item pelo nome" aria-label="Procurar item pelo nome" autocomplete="off">
+        <div class="mk-chips" role="group" aria-label="Tipo de item"><button type="button" class="on" data-mk-cat="todos">Todos</button><button type="button" data-mk-cat="baus">Baús</button><button type="button" data-mk-cat="chaves">Chaves</button><button type="button" data-mk-cat="outfits">Outfits</button><button type="button" data-mk-cat="boosts">Boosts</button><button type="button" data-mk-cat="auras">Auras</button></div>
+        <div class="mk-chips mk-chips-moeda" role="group" aria-label="Moeda"><button type="button" class="on" data-mk-moeda="todas">Todas</button><button type="button" data-mk-moeda="points" title="Points"><span class="rc pc" aria-hidden="true"></span><span class="sr">Points</span></button><button type="button" data-mk-moeda="rubini_coins" title="Rubini Coins"><span class="rc" aria-hidden="true"></span><span class="sr">Rubini Coins</span></button><button type="button" data-mk-moeda="gold_coins" title="Cash"><span class="rc gc" aria-hidden="true"></span><span class="sr">Cash</span></button></div>
+      </div>
+      <div class="mk-grade" id="mk-grade"><p class="lj-msg">Carregando o Mercado…</p></div>
+    </div>
+    <div class="mk-aba" id="mk-aba-propostas" hidden>
+      <h3 class="ext-h3">Recebidas</h3>
+      <div class="mk-props" id="mk-recebidas"></div>
+      <h3 class="ext-h3">Enviadas</h3>
+      <div class="mk-props" id="mk-enviadas"></div>
+    </div>
+    <div class="mk-aba" id="mk-aba-meus" hidden>
+      <div class="mk-grade" id="mk-meus"></div>
+    </div>
+    <div class="mk-aba" id="mk-aba-historico" hidden>
+      <h3 class="ext-h3">Suas negociações</h3>
+      <ul class="mk-hist" id="mk-hist-meu"></ul>
+      <h3 class="ext-h3">Últimas vendas do Mercado</h3>
+      <ul class="mk-hist" id="mk-hist-todos"></ul>
+    </div>
+    <h3 class="ext-h3">Como funciona</h3>
+    <div class="mk-regras">
+      <div class="mk-regra"><b>Item travado</b><p>O que você anuncia ou oferece numa troca sai do Inventário e fica guardado no Mercado. Cancelou ou venceu? Volta sozinho.</p></div>
+      <div class="mk-regra"><b>Tudo de uma vez</b><p>O item e as moedas trocam de dono juntos, na mesma hora. Ou a troca acontece inteira, ou nada muda.</p></div>
+      <div class="mk-regra"><b>Taxa de 5%</b><p>Quem recebe moedas paga 5% (abaixo de 20 não paga). A taxa some do site: segura a inflação.</p></div>
+      <div class="mk-regra"><b>2 horas de live</b><p>Pra negociar, é preciso ter assistido 2 horas de live. Anúncio vale 7 dias e proposta 48 horas.</p></div>
+    </div>
+  </div>
+</section>
 <section class="bloco pagina" id="loja" aria-labelledby="lj-tit">
   <div class="wrap">
     <div class="cabeca"><span class="script">Loja do</span><h2 class="titulo" id="lj-tit">BNH</h2><p>Troque os Points que você ganhou assistindo às lives por Rubini Coins, a moeda do RubinOT. Depois é só pedir o resgate que o BNH envia as moedas pro seu personagem.</p></div>
@@ -669,6 +716,61 @@
     </div>
     <p class="mc-msg erro" id="pp-erro" role="alert"></p>
     <div class="botoes"><button class="btn btn-linha" type="button" id="pp-fechar">Fechar</button></div>
+  </form>
+</dialog>
+<dialog class="janela mk-janela" id="mk-vender" aria-labelledby="mk-v-tit">
+  <form method="dialog" novalidate>
+    <h3 id="mk-v-tit">Anunciar item</h3>
+    <p class="rj-sub">O item sai do seu Inventário e fica à venda por 7 dias. Dá pra cancelar quando quiser.</p>
+    <div class="mk-escolha" id="mk-v-escolha"></div>
+    <div id="mk-v-form" hidden>
+      <div class="mk-item-sel" id="mk-v-item"></div>
+      <label for="mk-v-qtd">Quantidade</label>
+      <input type="number" id="mk-v-qtd" min="1" step="1" value="1" inputmode="numeric">
+      <label>Vender por</label>
+      <div class="mk-moedas" role="group" aria-label="Moeda"><button type="button" class="on" data-mk-vm="points"><span class="rc pc" aria-hidden="true"></span>Points</button><button type="button" data-mk-vm="rubini_coins"><span class="rc" aria-hidden="true"></span>Rubini Coins</button><button type="button" data-mk-vm="gold_coins"><span class="rc gc" aria-hidden="true"></span>Cash</button></div>
+      <label for="mk-v-preco">Preço de cada um</label>
+      <input type="number" id="mk-v-preco" min="1" step="1" inputmode="numeric" placeholder="Ex.: 500">
+      <p class="mk-media" id="mk-v-media"></p>
+      <p class="dica" id="mk-v-conta"></p>
+    </div>
+    <p class="mc-msg erro" id="mk-v-erro" role="alert"></p>
+    <div class="botoes"><button class="btn btn-linha" type="button" data-mk-fechar>Cancelar</button><button class="btn btn-verde" type="button" id="mk-v-ok" hidden>Anunciar</button></div>
+  </form>
+</dialog>
+<dialog class="janela mk-janela" id="mk-comprar" aria-labelledby="mk-c-tit">
+  <form method="dialog" novalidate>
+    <h3 id="mk-c-tit">Comprar</h3>
+    <p class="rj-sub">Confira antes de comprar. A compra não pode ser desfeita.</p>
+    <div class="mk-item-sel" id="mk-c-item"></div>
+    <div id="mk-c-qtd-cx"><label for="mk-c-qtd">Quantidade</label><input type="number" id="mk-c-qtd" min="1" step="1" value="1" inputmode="numeric"></div>
+    <div class="lj-troca mk-c-troca"><div><small>Você paga</small><b><span id="mk-c-ico" class="rc pc" aria-hidden="true"></span><span id="mk-c-total">0</span></b><em id="mk-c-moeda">Points</em></div><i class="seta" aria-hidden="true"></i><div><small>Você recebe</small><b id="mk-c-recebe">1x</b><em>no Inventário</em></div></div>
+    <p class="dica" id="mk-c-sobra"></p>
+    <p class="mc-msg erro" id="mk-c-erro" role="alert"></p>
+    <div class="botoes"><button class="btn btn-linha" type="button" data-mk-fechar>Cancelar</button><button class="btn btn-verde" type="button" id="mk-c-ok">Confirmar compra</button></div>
+  </form>
+</dialog>
+<dialog class="janela mk-janela mk-janela-larga" id="mk-propor" aria-labelledby="mk-p-tit">
+  <form method="dialog" novalidate>
+    <h3 id="mk-p-tit">Propor troca</h3>
+    <p class="rj-sub">Escolha a pessoa, o que você dá e o que você quer. O que você oferece fica guardado até ela responder (até 48 horas).</p>
+    <label for="mk-p-login">Com quem? (nome na Twitch)</label>
+    <div class="mk-p-quem"><input type="text" id="mk-p-login" autocomplete="off" placeholder="Ex.: bnhsz" maxlength="30"><button class="btn btn-roxo" type="button" id="mk-p-buscar">Ver itens</button></div>
+    <p class="mc-msg erro" id="mk-p-quem-erro" role="alert"></p>
+    <div class="mk-p-lados" id="mk-p-lados" hidden>
+      <div class="mk-p-lado"><b class="mk-p-tit">Você dá</b><div class="mk-p-sel" id="mk-p-da-sel"></div><small>Clique nos seus itens pra pôr na troca</small><div class="mk-p-itens" id="mk-p-da-itens"></div><div class="mk-p-moeda"><select id="mk-p-da-moeda" aria-label="Moeda que você dá"><option value="">Sem moedas</option><option value="points">Points</option><option value="rubini_coins">Rubini Coins</option><option value="gold_coins">Cash</option></select><input type="number" id="mk-p-da-valor" min="0" step="1" placeholder="0" aria-label="Quanto você dá" disabled></div></div>
+      <i class="mk-p-setas" aria-hidden="true"></i>
+      <div class="mk-p-lado"><b class="mk-p-tit">Você recebe</b><div class="mk-p-sel" id="mk-p-pede-sel"></div><small id="mk-p-dele-txt">Clique nos itens da pessoa que você quer</small><div class="mk-p-itens" id="mk-p-pede-itens"></div><div class="mk-p-moeda"><select id="mk-p-pede-moeda" aria-label="Moeda que você pede"><option value="">Sem moedas</option><option value="points">Points</option><option value="rubini_coins">Rubini Coins</option><option value="gold_coins">Cash</option></select><input type="number" id="mk-p-pede-valor" min="0" step="1" placeholder="0" aria-label="Quanto você pede" disabled></div></div>
+    </div>
+    <div id="mk-p-msg-cx" hidden><label for="mk-p-msg">Recado (opcional)</label><input type="text" id="mk-p-msg" maxlength="100" placeholder="Ex.: fecho por esse preço!"></div>
+    <p class="mc-msg erro" id="mk-p-erro" role="alert"></p>
+    <div class="botoes"><button class="btn btn-linha" type="button" data-mk-fechar>Cancelar</button><button class="btn btn-verde" type="button" id="mk-p-ok" hidden>Mandar proposta</button></div>
+  </form>
+</dialog>
+<dialog class="janela mk-janela" id="mk-feito" aria-labelledby="mk-f-tit">
+  <form method="dialog" novalidate>
+    <div class="ok-box"><b id="mk-f-tit">Pronto!</b><p id="mk-f-txt"></p>
+    <div class="botoes"><button class="btn btn-linha" type="button" data-mk-fechar>Continuar no Mercado</button><button class="btn btn-verde" type="button" id="mk-f-inv">Abrir inventário</button></div></div>
   </form>
 </dialog>
 <dialog class="janela" id="loja-janela" aria-labelledby="lj-j-tit">
