@@ -3,7 +3,9 @@
      Tudo vem da tabela inventario (meuInventario, página Baús). Outfits e addons são ITENS (07/12, supabase/inventario-outfits.sql):
      outfit-<id>, addon-<1|2>-<id>[-male|-female]. "Aplicar na conta" (aplicar_item) gasta 1 e libera no Set outfit (perfil_outfits).
      Repetido (já aplicado) fica guardado. Vender/trocar: ainda não existe (botões "Em breve"). */
-  var ivJanela=$('inv-janela'),ivAba='baus',ivSel={baus:null,chaves:null,outfits:null,boosts:null,auras:null},ivOcupado=false;
+  // 12/12: todos os itens juntos numa grade 5x5 (25 quadrados por página, vazios também aparecem), busca pelo nome
+  // e botão Filtro com as partes (Todos, Baús, Chaves, Outfits, Boosts, Auras); setas "< 1 de 05 >" só com mais de 1 página.
+  var ivJanela=$('inv-janela'),ivAba='todos',ivSel=null,ivBusca='',ivPag=0,ivOcupado=false,IV_POR_PAG=25,IV_CATS=['baus','chaves','outfits','boosts','auras'];
   var IV_ESPECIAIS=['diario','divulgador','comum','incomum','raro','epico','lendario','mitico','haha','twitch'];
   var IV_NOMES={'bau-divulgador':'Baú do Divulgador','chave-divulgador':'Chave do Divulgador','bau-diario':'Baú Diário','bau-twitch':'Baú da Twitch','bau-comum':'Baú Comum','bau-incomum':'Baú Incomum','bau-raro':'Baú Raro','bau-epico':'Baú Épico','chave-comum':'Chave do Baú Comum','chave-incomum':'Chave do Baú Incomum','chave-raro':'Chave do Baú Raro','chave-epico':'Chave do Baú Épico','bau-lendario':'Baú Lendário','bau-mitico':'Baú Mítico','bau-haha':'Baú Haha','chave-diario':'Chave do Baú Diário','chave-twitch':'Chave da Twitch','chave-lendario':'Chave do Baú Lendário','chave-mitico':'Chave do Baú Mítico','chave-haha':'Chave do Baú Haha'};
   function ivLoja(){return bausLoja||BAUS_PADRAO}
@@ -42,31 +44,41 @@
   // sexo pra usar: o atual, a não ser que os addons ganhos sejam só do outro sexo
   function ivSexo(o){var s=ofMeu.sexo,outro=s==='male'?'female':'male';return (!ofAddonsDe(o,s)&&ofAddonsDe(o,outro))?outro:s}
   function ivBotao(txt,cls,fn,desat){var b=document.createElement('button');b.type='button';b.className='btn '+cls;b.innerHTML=txt;if(desat){b.disabled=true;b.setAttribute('aria-disabled','true')}else if(fn)b.onclick=fn;return b}
+  function ivSemAcento(t){return String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()}
+  function ivNomeDe(x){return x.cat==='auras'?auraDe(x.aura).nome:x.cat==='outfits'?ivNomeOutfit(x):x.cat==='boosts'?IV_BOOSTS[x.item].nome:ivNome(x.item)}
+  function ivTodos(){var l=[];IV_CATS.forEach(function(c){(c==='outfits'?ivOutfits():ivItens(c)).forEach(function(x){x.cat=c;l.push(x)})});return l}
+  function ivVazioTxt(c){return c==='baus'?'Você ainda não tem baús. Eles vêm nas recompensas diárias, na Loja e nos drops do chat da Twitch.':c==='chaves'?'Você ainda não tem chaves. Elas vêm nas recompensas diárias, na Loja e nos drops do chat da Twitch.':c==='auras'?'Nenhuma aura guardada. As auras saem nos baús. As que você já aplicou ficam no Set outfit, aba Auras.':c==='boosts'?'Nenhuma boost guardada. Elas saem nos Baús Diário, Semanal e Mensal e nos Baús de Raridade.':c==='outfits'?'Nenhum outfit ou addon guardado. Eles saem nos baús e nos drops do chat da Twitch, e vêm pra cá.':'Seu inventário está vazio. Baús, chaves, outfits, boosts e auras que você ganhar aparecem aqui.'}
   function ivDesenhar(){
     if(!ivJanela||!ivJanela.open)return;
-    var nb=ivItens('baus'),nc=ivItens('chaves'),no=ivOutfits(),nbo=ivItens('boosts'),nau=ivItens('auras');$('iv-n-auras').textContent=nau.length;
-    $('iv-n-baus').textContent=nb.length;$('iv-n-chaves').textContent=nc.length;$('iv-n-outfits').textContent=no.length;$('iv-n-boosts').textContent=nbo.length;
+    var todos=ivTodos(),cont={todos:todos.length};IV_CATS.forEach(function(c){cont[c]=0});todos.forEach(function(x){cont[x.cat]++});
+    Object.keys(cont).forEach(function(c){$('iv-n-'+c).textContent=cont[c]});
     [].forEach.call(ivJanela.querySelectorAll('[data-iv-aba]'),function(x){var on=x.dataset.ivAba===ivAba;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')});
-    var lista=ivAba==='baus'?nb:ivAba==='chaves'?nc:ivAba==='boosts'?nbo:ivAba==='auras'?nau:no,box=$('iv-lista');
-    if(!lista.length){
-      box.innerHTML='<p class="iv-vazio">'+(ivAba==='baus'?'Você ainda não tem baús. Eles vêm nas recompensas diárias, na Loja e nos drops do chat da Twitch.':ivAba==='chaves'?'Você ainda não tem chaves. Elas vêm nas recompensas diárias, na Loja e nos drops do chat da Twitch.':ivAba==='auras'?'Nenhuma aura guardada. As auras (Fogo, Energia, Gelo e Veneno) saem no Baú Semanal, 1% de chance cada. As que você já aplicou ficam no Set outfit, aba Auras.':ivAba==='boosts'?'Nenhuma boost guardada. Elas saem nos Baús Diário, Semanal e Mensal e nos Baús de Raridade.':'Nenhum outfit ou addon guardado. Eles saem nos baús (Diário, Semanal, Mensal e baús da Loja) e os addons do Jester nos drops do chat da Twitch, e vêm pra cá.')+'</p>';
-      ivDetalhe(null);return;
-    }
-    if(!lista.some(function(x){return x.item===ivSel[ivAba]}))ivSel[ivAba]=lista[0].item;
-    var h='<div class="of-itens iv-itens">';
-    lista.forEach(function(x){
-      h+='<button type="button" class="of-item iv-item'+(x.item===ivSel[ivAba]?' ativo':'')+'" data-iv="'+x.item+'" title="'+(ivAba==='auras'?auraDe(x.aura).nome:ivAba==='outfits'?ivNomeOutfit(x):ivAba==='boosts'?IV_BOOSTS[x.item].nome:ivNome(x.item))+'">'+
-        (ivAba==='auras'?'<span class="iv-ico">'+itemIcoHtml(x.item)+'</span><span>'+auraDe(x.aura).nome+'</span><em class="iv-qtd">x'+fmt(x.q)+'</em>'+(ofAuras[x.aura]?'<em class="iv-uso iv-tem">Já tem</em>':''):ivAba==='outfits'?'<canvas width="128" height="128"></canvas><span>'+ivNomeOutfit(x)+'</span><em class="iv-qtd">x'+fmt(x.q)+'</em>'+(ivJaTem(x)?'<em class="iv-uso iv-tem">Já tem</em>':''):'<span class="iv-ico">'+(ivAba==='boosts'?ivBoostIco(x.item):itemIcoHtml(x.item))+'</span><span>'+(ivAba==='boosts'?IV_BOOSTS[x.item].nome:ivNome(x.item))+'</span><em class="iv-qtd">x'+fmt(x.q)+'</em>')+'</button>';
+    var fb=$('iv-filtro-bt');fb.classList.toggle('on',ivAba!=='todos');fb.textContent=ivAba==='todos'?'Filtro':'Filtro: '+ivJanela.querySelector('[data-iv-aba="'+ivAba+'"]').firstChild.textContent.trim();
+    var q=ivSemAcento(ivBusca.trim());
+    var lista=todos.filter(function(x){return (ivAba==='todos'||x.cat===ivAba)&&(!q||ivSemAcento(ivNomeDe(x)).indexOf(q)>=0)});
+    var npag=Math.max(1,Math.ceil(lista.length/IV_POR_PAG));if(ivPag>=npag)ivPag=npag-1;if(ivPag<0)ivPag=0;
+    var sel=lista.filter(function(x){return x.item===ivSel})[0];
+    if(!sel&&lista.length){sel=lista[ivPag*IV_POR_PAG]||lista[0];ivSel=sel.item}
+    var pagina=lista.slice(ivPag*IV_POR_PAG,ivPag*IV_POR_PAG+IV_POR_PAG),h='<div class="iv-quadros">';
+    pagina.forEach(function(x){
+      var nome=ivNomeDe(x),ja=x.cat==='auras'?!!ofAuras[x.aura]:x.cat==='outfits'?ivJaTem(x):false;
+      h+='<button type="button" class="iv-q'+(x.item===ivSel?' ativo':'')+'" data-iv="'+x.item+'" title="'+nome+'" aria-label="'+nome+', '+fmt(x.q)+'">'+
+        (x.cat==='outfits'?'<canvas width="128" height="128"></canvas>':'<span class="iv-ico">'+(x.cat==='boosts'?ivBoostIco(x.item):itemIcoHtml(x.item))+'</span>')+
+        '<em class="iv-qtd">x'+fmt(x.q)+'</em>'+(ja?'<em class="iv-uso iv-tem">Já tem</em>':'')+'</button>';
     });
-    box.innerHTML=h+'</div>';
-    if(ivAba==='outfits')[].forEach.call(box.querySelectorAll('.iv-item'),function(b){ofDesenhar(b.querySelector('canvas'),ivDesenhoOutfit(ivParse(b.dataset.iv)))});
-    ivDetalhe(lista.filter(function(x){return x.item===ivSel[ivAba]})[0]);
+    for(var i=pagina.length;i<IV_POR_PAG;i++)h+='<span class="iv-q iv-q-vazio" aria-hidden="true"></span>';
+    var box=$('iv-lista');box.innerHTML=h+'</div>';
+    [].forEach.call(box.querySelectorAll('.iv-q canvas'),function(c){ofDesenhar(c,ivDesenhoOutfit(ivParse(c.parentNode.dataset.iv)))});
+    $('iv-pags').hidden=npag<2;$('iv-pag-txt').textContent=(ivPag+1)+' de '+(npag<10?'0':'')+npag;
+    $('iv-pag-ant').disabled=ivPag===0;$('iv-pag-prox').disabled=ivPag>=npag-1;
+    if(!lista.length&&q){ivDetalhe(null,'Nada encontrado com "'+ivBusca.trim()+'".');return}
+    ivDetalhe(sel||null);
   }
-  function ivDetalhe(x){
+  function ivDetalhe(x,msg){
     var palco=$('iv-palco'),acoes=$('iv-acoes');acoes.textContent='';$('iv-dica').textContent='';
-    if(!x){palco.innerHTML='<span class="iv-palco-vazio" aria-hidden="true">?</span>';$('iv-nome').textContent=ivAba==='baus'?'Sem baús':ivAba==='chaves'?'Sem chaves':ivAba==='boosts'?'Sem boosts':ivAba==='auras'?'Sem auras':'Sem outfits';$('iv-info').textContent='';
-      if(ivAba==='baus'||ivAba==='chaves')acoes.appendChild(ivBotao('Ver baús','btn-roxo',function(){ivFechar();location.hash='#baus'}));return}
-    if(ivAba==='auras'){
+    if(!x){palco.innerHTML='<span class="iv-palco-vazio" aria-hidden="true">?</span>';$('iv-nome').textContent=msg?'Nada encontrado':ivAba==='baus'?'Sem baús':ivAba==='chaves'?'Sem chaves':ivAba==='boosts'?'Sem boosts':ivAba==='auras'?'Sem auras':ivAba==='outfits'?'Sem outfits':'Inventário vazio';$('iv-info').textContent=msg||ivVazioTxt(ivAba);
+      if(!msg&&ivAba!=='outfits'&&ivAba!=='boosts'&&ivAba!=='auras')acoes.appendChild(ivBotao('Ver baús','btn-roxo',function(){ivFechar();location.hash='#baus'}));return}
+    if(x.cat==='auras'){
       var aj=!!ofAuras[x.aura],an=auraDe(x.aura).nome;
       palco.innerHTML='<span class="of-palco au-palco'+auraCls(x.aura)+'"><canvas id="iv-tela" width="128" height="128" aria-label="Como fica"></canvas></span>';
       ofDesenhar($('iv-tela'),{outfit:ofMeu.outfit,sexo:ofMeu.sexo,cores:ofMeu.cores,addons:ofMeu.addons&ofAddonsDe(ofMeu.outfit,ofMeu.sexo),centrar:true});
@@ -79,7 +91,7 @@
       $('iv-dica').textContent=aj?'Pra trocar ou tirar a aura, use o Set outfit, aba Auras.':'Ao aplicar, o item sai do Inventário e a aura fica liberada pra sempre no Set outfit (aba Auras).';
       return;
     }
-    if(ivAba==='outfits'){
+    if(x.cat==='outfits'){
       var ja=ivJaTem(x);
       palco.innerHTML='<canvas id="iv-tela" width="128" height="128" aria-label="Como fica"></canvas>';
       ofDesenhar($('iv-tela'),ivDesenhoOutfit(x));
@@ -92,7 +104,7 @@
       $('iv-dica').textContent=ja?'Vender e trocar com outras pessoas: em breve.':'Ao aplicar, o item sai do Inventário e fica liberado pra sempre no Set outfit.';
       return;
     }
-    if(ivAba==='boosts'){
+    if(x.cat==='boosts'){
       var bi=IV_BOOSTS[x.item],resta=bstTem(bi.boost),ht=bi.horas+(bi.horas>1?' horas':' hora');
       palco.innerHTML='<span class="iv-ico iv-ico-g">'+ivBoostIco(x.item)+'</span>';
       $('iv-nome').textContent=bi.nome;
@@ -103,7 +115,7 @@
     }
     palco.innerHTML='<span class="iv-ico iv-ico-g">'+itemIcoHtml(x.item)+'</span>';
     $('iv-nome').textContent=ivNome(x.item);
-    var p=ivPodeAbrir(x.id),chave=ivAba==='chaves';
+    var p=ivPodeAbrir(x.id),chave=x.cat==='chaves';
     $('iv-info').innerHTML=x.id==='diario'&&!chave?'Abre com a Chave do Baú Diário. Você tem <b>'+fmt(x.q)+'</b> '+(x.q===1?'chave':'chaves')+'.':'Você tem <b>'+fmt(x.q)+'</b>'+(chave?' '+(x.q===1?'chave':'chaves')+'<br><small>Abre o '+ivNomeBau(x.id)+'</small>':' '+(x.q===1?'baú':'baús'));
     if(p.ok)acoes.appendChild(ivBotao(p.n>1?'Abrir baú ('+fmt(p.n)+')':'Abrir baú','btn-roxo',function(){ivAbrir(x.id)}));
     else{acoes.appendChild(ivBotao(p.breve?'Abrir baú <span class="iv-breve">Em breve</span>':'Abrir baú','btn-roxo',null,true));$('iv-dica').textContent=p.falta;
@@ -164,7 +176,7 @@
   }
   function abrirInventario(aba){
     if(!usuario)return login();
-    if(aba)ivAba=aba;$('iv-erro').textContent='';$('iv-ok').hidden=true;
+    ivAba=aba||'todos';ivPag=0;ivSel=null;ivBusca='';$('iv-busca').value='';ivFiltros(ivAba!=='todos');$('iv-erro').textContent='';$('iv-ok').hidden=true;
     if(!ivJanela.open){if(ivJanela.showModal)ivJanela.showModal();else ivJanela.setAttribute('open','')}
     ivDesenhar();carregarInventario();carregarMeusOutfits();carregarMeusBoosts();
   }
@@ -173,10 +185,17 @@
   $('iv-fechar').addEventListener('click',ivFechar);
   ivJanela.addEventListener('click',function(e){
     if(e.target===ivJanela)return ivFechar();
-    var t=e.target.closest('[data-iv-aba]');if(t){ivAba=t.dataset.ivAba;$('iv-erro').textContent='';$('iv-ok').hidden=true;ivDesenhar();return}
-    var it=e.target.closest('[data-iv]');if(it){ivSel[ivAba]=it.dataset.iv;$('iv-erro').textContent='';$('iv-ok').hidden=true;ivDesenhar()}
+    var t=e.target.closest('[data-iv-aba]');if(t){ivAba=t.dataset.ivAba;ivPag=0;ivSel=null;$('iv-erro').textContent='';$('iv-ok').hidden=true;ivDesenhar();return}
+    var it=e.target.closest('[data-iv]');if(it){ivSel=it.dataset.iv;$('iv-erro').textContent='';$('iv-ok').hidden=true;ivDesenhar()}
   });
+  function ivFiltros(abrir){$('iv-filtros').hidden=!abrir;$('iv-filtro-bt').setAttribute('aria-expanded',abrir?'true':'false')}
+  $('iv-filtro-bt').addEventListener('click',function(){ivFiltros($('iv-filtros').hidden)});
+  $('iv-busca').addEventListener('input',function(){ivBusca=this.value;ivPag=0;ivSel=null;ivDesenhar()});
+  // Enter na busca não pode fechar a janela (o form é method=dialog)
+  $('iv-busca').addEventListener('keydown',function(e){if(e.key==='Enter')e.preventDefault()});
+  $('iv-pag-ant').addEventListener('click',function(){if(ivPag>0){ivPag--;ivSel=null;ivDesenhar()}});
+  $('iv-pag-prox').addEventListener('click',function(){ivPag++;ivSel=null;ivDesenhar()});
   // depois de abrir um baú, "Ver no inventário" mostra os outfits
-  $('ab-outfit').addEventListener('click',function(){ivAba=abInvAba||'outfits';var ja=ivJanela.open,aba=ivAba;setTimeout(function(){if(ja)ivDesenhar();else abrirInventario(aba)},ja?0:150)});
+  $('ab-outfit').addEventListener('click',function(){ivAba=abInvAba||'outfits';var ja=ivJanela.open,aba=ivAba;setTimeout(function(){if(ja){ivPag=0;ivSel=null;ivFiltros(true);ivDesenhar()}else abrirInventario(aba)},ja?0:150)});
   // links "Inventário" em outros lugares (ex.: aviso do presente diário) abrem a janela na aba certa
   document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-abrir-inv]');if(!a)return;var aba=a.getAttribute('data-abrir-inv');setTimeout(function(){abrirInventario(aba)},150)});

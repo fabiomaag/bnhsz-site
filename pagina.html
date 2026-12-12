@@ -633,7 +633,7 @@
   <form method="dialog" novalidate>
     <h3 id="iv-tit">Inventário</h3>
     <p class="rj-sub">Tudo o que você ganhou fica guardado aqui: baús, chaves, outfits, addons, boosts e auras.</p>
-    <div class="lj-abas iv-abas" role="group" aria-label="Escolher parte do inventário"><button type="button" class="on" data-iv-aba="baus" aria-pressed="true"><span class="rc bau bau-ouro lj-ab-ico" aria-hidden="true"></span>Baús <i id="iv-n-baus">0</i></button><button type="button" data-iv-aba="chaves" aria-pressed="false"><span class="chv bau-ouro lj-ab-ico" aria-hidden="true"></span>Chaves <i id="iv-n-chaves">0</i></button><button type="button" data-iv-aba="outfits" aria-pressed="false"><span class="iv-ab-of lj-ab-ico" aria-hidden="true"></span>Outfits <i id="iv-n-outfits">0</i></button><button type="button" data-iv-aba="boosts" aria-pressed="false"><span class="bs-ico lj-ab-ico" style="background:center/contain no-repeat var(--boost-exp-dourada)" aria-hidden="true"></span>Boosts <i id="iv-n-boosts">0</i></button><button type="button" data-iv-aba="auras" aria-pressed="false"><span class="bs-ico au-ico aura aura-energia aura-p lj-ab-ico" aria-hidden="true"></span>Auras <i id="iv-n-auras">0</i></button></div>
+    
     <div class="of-grade iv-grade">
       <div class="of-esq">
         <div class="of-palco iv-palco" id="iv-palco"></div>
@@ -643,7 +643,10 @@
         <p class="of-dica" id="iv-dica"></p>
       </div>
       <div class="of-dir">
+        <div class="iv-busca"><input type="search" id="iv-busca" placeholder="Procurar item pelo nome" aria-label="Procurar item pelo nome" autocomplete="off"><button type="button" class="btn btn-linha iv-filtro-bt" id="iv-filtro-bt" aria-expanded="false" aria-controls="iv-filtros">Filtro</button></div>
+        <div class="lj-abas iv-abas" id="iv-filtros" role="group" aria-label="Filtrar o inventário" hidden><button type="button" class="on" data-iv-aba="todos" aria-pressed="true">Todos <i id="iv-n-todos">0</i></button><button type="button" data-iv-aba="baus" aria-pressed="false">Baús <i id="iv-n-baus">0</i></button><button type="button" data-iv-aba="chaves" aria-pressed="false">Chaves <i id="iv-n-chaves">0</i></button><button type="button" data-iv-aba="outfits" aria-pressed="false">Outfits <i id="iv-n-outfits">0</i></button><button type="button" data-iv-aba="boosts" aria-pressed="false">Boosts <i id="iv-n-boosts">0</i></button><button type="button" data-iv-aba="auras" aria-pressed="false">Auras <i id="iv-n-auras">0</i></button></div>
         <div class="iv-lista" id="iv-lista"></div>
+        <div class="iv-pags" id="iv-pags" hidden><button type="button" class="iv-pag-bt" id="iv-pag-ant" aria-label="Página anterior">&lsaquo;</button><span id="iv-pag-txt">1 de 01</span><button type="button" class="iv-pag-bt" id="iv-pag-prox" aria-label="Próxima página">&rsaquo;</button></div>
       </div>
     </div>
     <p class="mc-msg erro" id="iv-erro" role="alert"></p>
