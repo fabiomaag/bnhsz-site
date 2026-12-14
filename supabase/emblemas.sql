@@ -74,11 +74,11 @@ grant execute on function public.emblemas_do_perfil(text) to anon, authenticated
 -- 4) Os emblemas "Eu estava lá quando tudo era mato..." (troféu de ouro 100, prata 500, bronze 1000)
 insert into public.emblemas (id, nome, descricao, numero, ordem) values
   ('mato', 'Eu estava lá quando tudo era mato...',
-   'Fui uma das 100 primeiras pessoas a participar do site na primeira semana após a criação.', '100', 1),
+   'Eu fui um dos 100 primeiros a participar do site...', '100', 1),
   ('mato-500', 'Eu estava lá quando tudo era mato...',
-   'Fui uma das 500 primeiras pessoas a participar do site na primeira semana após a criação.', '500', 2),
+   'Eu fui um dos 500 primeiros a participar do site...', '500', 2),
   ('mato-1000', 'Eu estava lá quando tudo era mato...',
-   'Fui uma das 1.000 primeiras pessoas a participar do site na primeira semana após a criação.', '1000', 3)
+   'Eu fui um dos 1.000 primeiros a participar do site...', '1000', 3)
 on conflict (id) do update set nome = excluded.nome, descricao = excluded.descricao,
                                numero = excluded.numero, ordem = excluded.ordem;
 
