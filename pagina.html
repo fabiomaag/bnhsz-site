@@ -345,14 +345,16 @@
   <div class="wrap">
     <a class="voltar" href="#games">Voltar para Games</a>
     <div class="cabeca"><span class="script">Games</span><h2 class="titulo" id="fh-tit">Fast Hands</h2>
-      <p>Clique só nos quadrados roxos, o mais rápido que conseguir. Cada acerto enche um pouco a barra de tempo, mas ela esvazia cada vez mais rápido.</p></div>
+      <p>Clique só nos quadrados roxos, o mais rápido que conseguir. Você tem 10 segundos para fazer 20 pontos, e a cada 20 pontos ganha mais 10 segundos.</p></div>
     <div class="fh-area">
       <div class="fh-jogo">
         <div class="fh-placar">
           <div class="fh-num"><small>Pontos</small><b id="fh-pts">0</b></div>
+          <div class="fh-num fh-tempo"><small>Tempo</small><b id="fh-seg">10,0s</b><span class="fh-mais" id="fh-mais" aria-hidden="true">+10s</span></div>
           <div class="fh-num fh-rec"><small>Seu recorde</small><b id="fh-rec">0</b></div>
         </div>
         <div class="fh-barra" aria-hidden="true"><i id="fh-energia"></i></div>
+        <p class="fh-prox" id="fh-prox">+10s em 20 pontos</p>
         <div class="fh-tab-caixa">
           <div class="fh-tab" id="fh-tab" role="grid" aria-label="Quadrados do Fast Hands"></div>
           <div class="fh-tela" id="fh-tela">
@@ -366,14 +368,15 @@
           <h3>Como jogar</h3>
           <ul class="fh-regras">
             <li>Aperte <b>Jogar</b> e clique num quadrado roxo para começar.</li>
-            <li>Clicou num quadrado escuro ou a barra acabou: fim de jogo.</li>
-            <li>Quanto mais pontos, mais rápido a barra esvazia.</li>
+            <li>Começa com <b>10 segundos</b>. A cada <b>20 pontos</b>, ganha <b>+10 segundos</b>.</li>
+            <li>Clicou num quadrado escuro ou o tempo acabou: perdeu.</li>
+            <li>Perdeu? Dá pra continuar pagando Points: <b>100</b> no 1º erro, <b>250</b> no 2º e <b>500</b> no 3º.</li>
           </ul>
         </div>
         <div class="fh-cx">
           <h3>Recompensas</h3>
           <p class="fh-premio"><span class="rc gc" aria-hidden="true"></span><span><b>5 Cash por ponto</b> em cada partida, até <b>1.000.000 de Cash por dia</b>. Precisa estar logado com a Twitch.</span></p>
-          <h4>Emblemas de pontos <small>numa partida</small></h4>
+          <h4>Emblemas de pontos <small>numa partida, sem errar</small></h4>
           <div class="fh-embs" id="fh-embs-pontos"></div>
           <h4>Emblemas de partidas <small>jogadas</small></h4>
           <div class="fh-embs" id="fh-embs-jogos"></div>

@@ -13,6 +13,14 @@ a.gu-box:hover .fh-mini i.on{animation:fhMini .7s ease-in-out infinite alternate
 .fh-placar{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px}
 .fh-num small{display:block;font:700 11px var(--f-texto);text-transform:uppercase;letter-spacing:.1em;color:var(--texto-suave)}
 .fh-num b{font:400 52px/1 var(--f-titulo);color:var(--branco);text-shadow:var(--glow)}
+.fh-tempo{position:relative;text-align:center}.fh-tempo b{font-size:40px;color:var(--magenta-brilho);text-shadow:none;font-variant-numeric:tabular-nums}
+.fh-tempo b.baixa{color:#ff8a3b}
+.fh-mais{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font:400 22px var(--f-titulo);color:#7dff9a;opacity:0;pointer-events:none}
+.fh-mais.on{animation:fhMais 1s ease-out}
+@keyframes fhMais{0%{opacity:0;transform:translate(-50%,10px)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-22px)}}
+.fh-prox{margin:-8px 0 12px;text-align:right;font:700 12px var(--f-texto);color:var(--texto-suave)}
+.fh-btn-cont{display:inline-flex;align-items:center;gap:6px}
+.fh-btn-cont .rc{width:20px;height:20px;vertical-align:0}
 .fh-rec{text-align:right}.fh-rec b{font-size:30px;color:var(--magenta-brilho);text-shadow:none}
 .fh-barra{height:12px;border-radius:6px;background:#0f0913;border:1px solid var(--roxo-profundo);overflow:hidden;margin-bottom:14px}
 .fh-barra i{display:block;height:100%;background:linear-gradient(90deg,var(--roxo),var(--magenta));transform-origin:left;box-shadow:0 0 10px rgba(193,60,255,.7)}

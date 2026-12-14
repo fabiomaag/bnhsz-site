@@ -5,19 +5,25 @@
 -- emblemas-equipados.sql, emblemas-equipar-sozinho.sql e emblemas-admin.sql.
 --
 -- Como funciona:
+--  * Regras: grade 4x4 com 3 quadrados roxos. Começa com 10 segundos; a cada 20 pontos ganha
+--    +10 segundos. Clicar num quadrado escuro ou deixar o tempo acabar = perdeu.
+--  * Continuar: ao perder, pode pagar Points para seguir (1ª vez 100, 2ª 250, 3ª 500). Depois
+--    da 3ª não tem mais. Num erro de clique o tempo continua de onde parou; se foi o tempo que
+--    acabou, volta com 10 segundos.
 --  * Quem está logado começa a partida pelo site (fh_iniciar): o banco anota a hora e sorteia
 --    o "embaralhamento" dos quadrados daquela partida.
---  * No fim, o site manda os cliques (em que quadrado e em que milésimo de segundo).
---    O banco REFAZ a partida inteira com o mesmo embaralhamento e conta ele mesmo os pontos:
---    clique fora do quadrado roxo ou barra de tempo zerada = fim. O número que o navegador
---    diz NÃO vale nada; vale o que o banco contou.
---  * A partida não pode ter durado mais do que o tempo real desde que começou (não dá pra
---    "inventar" uma partida mais longa), e não aceita dois cliques em menos de 25 milésimos.
---  * Prêmio: 5 Cash por ponto, no máximo 1.000.000 de Cash por dia (dia de Brasília), somando as partidas.
---    Cada partida vira uma linha no Extrato.
---  * Emblemas de pontos (20..3000 numa partida) e de partidas jogadas (1..500; só conta
---    partida com pelo menos 1 ponto). Cumulativos: quem chega no II continua com o I.
---  * Sem login dá pra jogar, mas não ganha nada (o site nem chama o banco).
+--  * No fim, o site manda os cliques (em que quadrado e em que milésimo de segundo do jogo).
+--    O banco REFAZ a partida inteira com o mesmo embaralhamento e conta ele mesmo os pontos.
+--    O número que o navegador diz NÃO vale nada; vale o que o banco contou. Os "continuar"
+--    só valem se foram pagos no banco (fh_continuar).
+--  * A partida não pode ter durado mais do que o tempo real desde que começou, e não aceita
+--    dois cliques em menos de 25 milésimos.
+--  * Prêmio: 5 Cash por ponto (contando os pontos depois de continuar), no máximo 1.000.000 de
+--    Cash por dia (dia de Brasília). Cada partida vira uma linha no Extrato.
+--  * Emblemas de pontos (20..3000) contam só os pontos feitos ANTES do primeiro erro (sem errar
+--    e sem o tempo acabar). Emblemas de partidas (1..500; partida com pelo menos 1 ponto).
+--    Cumulativos: quem chega no II continua com o I.
+--  * Sem login dá pra jogar, mas não ganha nada e não tem "continuar".
 -- =====================================================================
 
 -- 1) Partidas
@@ -31,6 +37,8 @@ create table if not exists public.fh_partidas (
   duracao_ms  integer,
   cash        integer
 );
+alter table public.fh_partidas add column if not exists continuacoes integer not null default 0;
+alter table public.fh_partidas add column if not exists pontos_sem_erro integer;
 create index if not exists fh_partidas_perfil on public.fh_partidas (perfil_id, iniciada_em desc);
 create index if not exists fh_partidas_pontos on public.fh_partidas (pontos desc) where pontos is not null;
 alter table public.fh_partidas enable row level security;
@@ -80,7 +88,7 @@ begin
     return jsonb_build_object('ok', false, 'erro', 'Calma! Espere 2 segundinhos para começar outra.');
   end if;
   -- partida aberta que não foi terminada fica sem pontos (abandonada)
-  update public.fh_partidas set terminada_em = now(), pontos = 0, cash = 0
+  update public.fh_partidas set terminada_em = now(), pontos = 0, pontos_sem_erro = 0, cash = 0
    where perfil_id = eu and terminada_em is null;
   s := 1 + floor(random() * 2147483645)::integer;
   insert into public.fh_partidas (perfil_id, semente) values (eu, s) returning id into novo;
@@ -90,12 +98,11 @@ $$;
 revoke execute on function public.fh_iniciar() from public, anon;
 grant execute on function public.fh_iniciar() to authenticated;
 
--- 4) Refaz a partida a partir dos cliques e devolve quantos pontos valem.
---    Regras IGUAIS às do jogo no site (js/principal/18c-fast-hands.js):
---    grade 4x4, 3 quadrados roxos; barra de 5 s que perde (1 + pontos/1000)x por segundo
---    (no máximo 3,5x) e ganha 0,5 s por acerto.
-create or replace function public.fh_contar(p_semente integer, p_tempos integer[], p_casas integer[])
-returns integer
+-- 4) Refaz a partida a partir dos cliques. Devolve {pontos, pontos antes do 1º erro}.
+--    Regras IGUAIS às do jogo no site (js/principal/18c-fast-hands.js): mudou lá, mude aqui.
+drop function if exists public.fh_contar(integer, integer[], integer[]);
+create or replace function public.fh_contar(p_semente integer, p_tempos integer[], p_casas integer[], p_continuar integer)
+returns integer[]
 language plpgsql
 immutable
 set search_path = ''
@@ -104,12 +111,16 @@ declare
   s bigint := p_semente;
   ativos integer[] := '{}';
   livres integer[];
-  e bigint := 5000000;           -- barra cheia (5000 ms x 1000)
+  resta integer := 10000;        -- ms que faltam
+  ult integer := 0;              -- ms do jogo do último clique (ou da volta depois de perder)
   pts integer := 0;
+  sem integer;                   -- pontos antes do 1º erro
+  perdas integer := 0;
+  livre boolean := false;        -- logo depois de continuar não exige os 25 ms
   n integer := coalesce(array_length(p_tempos, 1), 0);
   i integer; k integer; dt integer; c integer;
 begin
-  if n = 0 or n <> coalesce(array_length(p_casas, 1), 0) or n > 20000 then return 0; end if;
+  if n = 0 or n <> coalesce(array_length(p_casas, 1), 0) or n > 50000 then return array[0, 0]; end if;
   for k in 1..3 loop
     s := (s * 48271) % 2147483647;
     livres := array(select g from generate_series(0, 15) g where g <> all(ativos) order by g);
@@ -118,27 +129,66 @@ begin
   for i in 1..n loop
     c := p_casas[i];
     if i = 1 then
-      if p_tempos[1] <> 0 then return pts; end if;
+      if p_tempos[1] <> 0 then return array[0, 0]; end if;
     else
-      dt := p_tempos[i] - p_tempos[i - 1];
-      if dt < 25 then return pts; end if;
-      e := e - dt::bigint * least(3500, 1000 + pts);
-      if e <= 0 then return pts; end if;
+      dt := p_tempos[i] - ult;
+      if dt < 0 or (dt < 25 and not livre) then exit; end if;
+      -- o tempo acabou antes deste clique?
+      while dt >= resta loop
+        perdas := perdas + 1; sem := coalesce(sem, pts);
+        if perdas > p_continuar then exit; end if;
+        ult := ult + resta; resta := 10000; dt := p_tempos[i] - ult;
+      end loop;
+      if perdas > p_continuar then exit; end if;
+      resta := resta - dt; ult := p_tempos[i];
     end if;
-    if c is null or not (c = any(ativos)) then return pts; end if;
+    livre := false;
+    if c is null or not (c = any(ativos)) then
+      perdas := perdas + 1; sem := coalesce(sem, pts);
+      if perdas > p_continuar then exit; end if;
+      livre := true;
+      continue;
+    end if;
     pts := pts + 1;
-    e := least(5000000, e + 500000);
+    if pts % 20 = 0 then resta := resta + 10000; end if;
     s := (s * 48271) % 2147483647;
     livres := array(select g from generate_series(0, 15) g where g <> all(ativos) and g <> c order by g);
     ativos := array_remove(ativos, c) || livres[1 + (s % array_length(livres, 1))::integer];
   end loop;
-  return pts;
+  return array[pts, coalesce(sem, pts)];
 end;
 $$;
+revoke execute on function public.fh_contar(integer, integer[], integer[], integer) from public, anon, authenticated;
 
-revoke execute on function public.fh_contar(integer, integer[], integer[]) from public, anon, authenticated;
+-- 4b) Pagar Points para continuar depois de perder (100, 250, 500)
+create or replace function public.fh_continuar(p_id bigint)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  eu uuid := auth.uid();
+  pt public.fh_partidas;
+  preco integer; saldo bigint;
+begin
+  if eu is null then return jsonb_build_object('ok', false, 'erro', 'Entre com a Twitch para continuar.'); end if;
+  select * into pt from public.fh_partidas where id = p_id and perfil_id = eu for update;
+  if not found or pt.terminada_em is not null then return jsonb_build_object('ok', false, 'erro', 'Essa partida já acabou.'); end if;
+  if pt.continuacoes >= 3 then return jsonb_build_object('ok', false, 'erro', 'Você já continuou 3 vezes nesta partida.'); end if;
+  preco := (array[100, 250, 500])[pt.continuacoes + 1];
+  update public.perfis set points = points - preco where id = eu and points >= preco returning points into saldo;
+  if not found then return jsonb_build_object('ok', false, 'erro', 'Você não tem ' || preco || ' Points.'); end if;
+  update public.fh_partidas set continuacoes = continuacoes + 1 where id = pt.id;
+  insert into public.extrato (perfil_id, moeda, quantidade, motivo)
+  values (eu, 'points', -preco, 'Fast Hands: continuar (' || (pt.continuacoes + 1) || 'º erro)');
+  return jsonb_build_object('ok', true, 'continuacoes', pt.continuacoes + 1, 'points', saldo);
+end;
+$$;
+revoke execute on function public.fh_continuar(bigint) from public, anon;
+grant execute on function public.fh_continuar(bigint) to authenticated;
 
--- 5) Emblemas de uma pessoa (pontos = recorde; partidas = quantas com pelo menos 1 ponto)
+-- 5) Emblemas de uma pessoa (pontos = melhor partida SEM ERRAR; partidas = quantas com pelo menos 1 ponto)
 create or replace function public.atualizar_emblemas_fh(p_id uuid)
 returns void
 language plpgsql
@@ -149,7 +199,7 @@ declare
   rec integer; jogos bigint;
 begin
   if p_id is null or exists (select 1 from public.admins a where a.perfil_id = p_id) then return; end if;
-  select coalesce(max(pontos), 0), count(*) filter (where pontos > 0)
+  select coalesce(max(pontos_sem_erro), 0), count(*) filter (where pontos > 0)
     into rec, jogos from public.fh_partidas where perfil_id = p_id;
   insert into public.perfil_emblemas (perfil_id, emblema, motivo)
   select p_id, 'fh-pontos-' || l.nivel, 'Fez ' || l.alvo || ' pontos no Fast Hands'
@@ -177,7 +227,7 @@ declare
   pt public.fh_partidas;
   cash_ponto constant integer := 5;
   limite constant integer := 1000000;
-  dur integer; real_ms bigint; pts integer; hoje_cash integer; pago integer; saldo bigint; rec integer;
+  dur integer; real_ms bigint; pts integer; sem integer; r integer[]; hoje_cash integer; pago integer; saldo bigint; rec integer;
   hoje date := (now() at time zone 'America/Sao_Paulo')::date;
   antes text[]; novos jsonb;
 begin
@@ -186,17 +236,18 @@ begin
   if not found then return jsonb_build_object('ok', false, 'erro', 'Partida não encontrada.'); end if;
   if pt.terminada_em is not null then return jsonb_build_object('ok', false, 'erro', 'Essa partida já foi contada.'); end if;
 
-  pts := public.fh_contar(pt.semente, p_tempos, p_casas);
+  r := public.fh_contar(pt.semente, p_tempos, p_casas, pt.continuacoes);
+  pts := r[1]; sem := r[2];
   dur := coalesce(p_tempos[array_length(p_tempos, 1)], 0);
   real_ms := floor(extract(epoch from (now() - pt.iniciada_em)) * 1000)::bigint;
   -- partida mais comprida que o tempo de verdade = não vale
-  if dur > real_ms + 1500 or real_ms > 3 * 3600 * 1000 then pts := 0; end if;
+  if dur > real_ms + 1500 or real_ms > 6 * 3600 * 1000 then pts := 0; sem := 0; end if;
 
   select coalesce(sum(cash), 0) into hoje_cash from public.fh_partidas
    where perfil_id = eu and (iniciada_em at time zone 'America/Sao_Paulo')::date = hoje;
   pago := greatest(0, least(pts * cash_ponto, limite - hoje_cash));
 
-  update public.fh_partidas set terminada_em = now(), pontos = pts, duracao_ms = dur, cash = pago where id = pt.id;
+  update public.fh_partidas set terminada_em = now(), pontos = pts, pontos_sem_erro = sem, duracao_ms = dur, cash = pago where id = pt.id;
   if pago > 0 then
     update public.perfis set gold_coins = gold_coins + pago where id = eu;
     insert into public.extrato (perfil_id, moeda, quantidade, motivo)
@@ -212,7 +263,7 @@ begin
 
   select gold_coins into saldo from public.perfis where id = eu;
   select coalesce(max(pontos), 0) into rec from public.fh_partidas where perfil_id = eu;
-  return jsonb_build_object('ok', true, 'pontos', pts, 'cash', pago, 'gold_coins', saldo, 'recorde', rec,
+  return jsonb_build_object('ok', true, 'pontos', pts, 'sem_erro', sem, 'cash', pago, 'gold_coins', saldo, 'recorde', rec,
     'cash_hoje', hoje_cash + pago, 'limite', limite, 'emblemas', novos);
 end;
 $$;
