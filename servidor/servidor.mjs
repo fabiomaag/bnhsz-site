@@ -14,6 +14,8 @@
 //    Todos "no chão": anunciados 60 s antes (contador no overlay ?overlay=drops) e o primeiro
 //    !resgatar depois que cai leva.
 //    Os avisos saem no chat pela conta do BNH; o item cai no Inventário (supabase/drops-twitch.sql)
+//  - EMBLEMAS DO CHAT (14/12): conta as mensagens de cada pessoa no chat durante a live e soma no
+//    banco de minuto em minuto (supabase/emblemas-chat.sql); o banco entrega os emblemas Tagarela I..X
 //
 // Variáveis (ficam nos "Secrets" da Fly, nunca no código):
 //  SUPABASE_SECRET       chave secreta do Supabase (sb_secret_...)
@@ -55,6 +57,41 @@ const EXT_JANELA = 6 * 60000;   // a extensão avisa de 2 em 2 min; sem sinal po
 const extAtiva = (perfilId) => Date.now() - (extAtivaEm.get(perfilId) || 0) < EXT_JANELA;
 const leituraChat = { ok: null, em: 0, total: 0, comConta: 0, contaram: 0, erro: '' };
 const ESCOPOS = 'channel:read:subscriptions moderator:read:chatters user:write:chat moderator:manage:announcements';
+// ---------- contador de mensagens (emblemas do chat) ----------
+// Só conta durante a live, não conta o BNH nem os robôs, e no máximo 1 mensagem a cada 3 s por pessoa
+// (quem floda o chat não sobe de nível mais rápido).
+const ROBOS = new Set(['nightbot', 'streamelements', 'streamlabs', 'moobot', 'fossabot', 'wizebot', 'sery_bot', 'soundalerts', 'botrixoficial', 'kofistreambot']);
+const INTERVALO_MSG = 3000;
+const ultimaContada = new Map(); // twitch_id -> horário da última mensagem que contou
+let msgsParaSomar = new Map();   // twitch_id -> { login, n }
+export function contarMensagem(id, login, agora = Date.now()) {
+  if (!live.aoVivo && !TESTE) return false;
+  login = String(login || '').toLowerCase();
+  if (!id || login === CANAL || ROBOS.has(login)) return false;
+  if (agora - (ultimaContada.get(id) || 0) < INTERVALO_MSG) return false;
+  ultimaContada.set(id, agora);
+  const c = msgsParaSomar.get(id) || { login, n: 0 };
+  c.n++; c.login = login || c.login;
+  msgsParaSomar.set(id, c);
+  return true;
+}
+export function mensagensPendentes() { return msgsParaSomar; }
+async function somarMensagens() {
+  if (!msgsParaSomar.size) return;
+  const lote = msgsParaSomar;
+  msgsParaSomar = new Map();
+  const lista = [...lote].map(([id, c]) => ({ id, login: c.login, n: c.n }));
+  try {
+    if (!TESTE) await rest('rpc/somar_mensagens_chat', { method: 'POST', body: JSON.stringify({ p_lista: lista }) });
+  } catch (e) {
+    log('erro ao somar mensagens do chat:', e.message);
+    for (const [id, c] of lote) { // devolve pra tentar de novo no próximo minuto
+      const d = msgsParaSomar.get(id);
+      if (d) d.n += c.n; else msgsParaSomar.set(id, c);
+    }
+  }
+}
+
 const DROPS_LIGADOS = process.env.DROPS !== '0'; // DROPS=0 nos Secrets da Fly desliga os drops
 
 // ---------- Twitch: chave do app ----------
@@ -137,6 +174,8 @@ export function lerMensagem(linha) {
   const id = tags['user-id'];
   if (!id) return;
   falouEm.set(id, Date.now());
+  const prefixo = /^\S+ :([^!\s]+)!/.exec(linha); // ":login!login@login.tmi.twitch.tv PRIVMSG ..."
+  contarMensagem(id, (prefixo && prefixo[1]) || tags['display-name'] || '');
   const ini = linha.indexOf(' PRIVMSG #');
   const doisPontos = ini >= 0 ? linha.indexOf(' :', ini) : -1;
   const texto = doisPontos >= 0 ? linha.slice(doisPontos + 2).trim() : '';
@@ -739,6 +778,7 @@ export function iniciar() {
   const pedido = Number(process.env.DROP_AGORA || 0);
   if (pedido && Date.now() - pedido < 10 * 60000) drops.forcar = pedido + 10 * 60000;
   setInterval(() => cuidarDosDrops().catch((e) => log('erro nos drops:', e.message)), 5000);
+  setInterval(() => somarMensagens(), 60000);
   setInterval(() => cuidarDoAnuncio().catch((e) => log('erro no anúncio:', e.message)), 30000);
   // limpa a memória de vez em quando
   setInterval(() => {
@@ -747,6 +787,7 @@ export function iniciar() {
     for (const [k, v] of ultimoAviso) if (v < limite) ultimoAviso.delete(k);
     for (const [k, v] of vistoNoChat) if (v < limite) vistoNoChat.delete(k);
     for (const [k, v] of contouEm) if (v < limite) contouEm.delete(k);
+    for (const [k, v] of ultimaContada) if (v < limite) ultimaContada.delete(k);
     for (const [k, v] of extAtivaEm) if (v < limite) extAtivaEm.delete(k);
     for (const [k, v] of drops.ganhouEm) if (v < limite) drops.ganhouEm.delete(k);
     for (const [k, v] of cacheUsuario) if (v.em < Date.now() - 120000) cacheUsuario.delete(k);
