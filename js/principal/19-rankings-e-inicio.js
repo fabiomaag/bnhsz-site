@@ -17,6 +17,8 @@
   function rkValor(x,aba){
     if(aba==='nivel')return{v:'Level '+rkFmt(x.level),s:rkFmt(x.valor)+' EXP'};
     if(aba==='horas')return{v:rkHoras(x.valor),s:'assistidas'};
+    if(aba==='divulgadores'){var n=Number(x.valor||0);return{v:rkFmt(n)+(n===1?' pessoa':' pessoas'),s:'vincularam a Twitch'}}
+    if(aba==='emblemas'){var e=Number(x.valor||0);return{v:rkFmt(e)+(e===1?' emblema':' emblemas'),s:'na conta'}}
     return{v:'<span class="rc pc" aria-hidden="true"></span>'+rkFmt(x.valor),s:'Points dropados'};
   }
   function rkDesenhar(){
@@ -24,7 +26,8 @@
     podio.innerHTML='';lista.innerHTML='';
     if(!d){return}
     var r=d[aba]||{lista:[]},l=r.lista||[];
-    msg.textContent=l.length?'':'Ninguém entrou nesse ranking ainda. Assista a próxima live pra ser o primeiro!';
+    var vazio={divulgadores:'Ninguém trouxe amigos ainda. Mande o seu link do Divulgue e Ganhe pra ser o primeiro!',emblemas:'Ninguém ganhou emblemas ainda. Assista a próxima live pra ser o primeiro!'};
+    msg.textContent=l.length?'':(!d[aba]&&RK_EXTRA[aba]?'Esse ranking ainda está sendo preparado. Volte daqui a pouco!':(vazio[aba]||'Ninguém entrou nesse ranking ainda. Assista a próxima live pra ser o primeiro!'));
     var top='',resto='',desenhar=[];
     l.forEach(function(x){
       var v=rkValor(x,aba),voce=x.eu?'<span class="rk-tag">Você</span>':'';
@@ -39,21 +42,25 @@
     podio.innerHTML=top;lista.innerHTML=resto;
     [].forEach.call(document.querySelectorAll('[data-rk-of]'),function(cv){var it=desenhar[+cv.dataset.rkOf],o=it[1];ofDesenhar(cv,Object.assign({centrar:true},o))});
     if(rk.logado){
-      var m=r.eu,nomes={nivel:'no nível da conta',horas:'em horas assistidas',points:'em Points dropados'};
+      var m=r.eu,nomes={nivel:'no nível da conta',horas:'em horas assistidas',points:'em Points dropados',divulgadores:'nos divulgadores',emblemas:'em emblemas'};
       eu.hidden=false;
       if(m){var mv=rkValor(m,aba);eu.innerHTML='<span class="rk-pos">#'+m.posicao+'</span><div><small>Sua posição '+nomes[aba]+'</small><b>'+mv.v+'</b> '+(aba==='nivel'?'<span class="rk-sub">('+mv.s+')</span>':'')+'</div>'}
-      else{eu.innerHTML='<div><small>Sua posição '+nomes[aba]+'</small><b>Você ainda não entrou nesse ranking.</b> Assista a live na Twitch com a sua conta pra aparecer aqui.</div>'}
+      else{var como={divulgadores:'Mande o seu link do Divulgue e Ganhe pros amigos pra aparecer aqui.',emblemas:'Ganhe o seu primeiro emblema pra aparecer aqui.'};eu.innerHTML='<div><small>Sua posição '+nomes[aba]+'</small><b>Você ainda não entrou nesse ranking.</b> '+(como[aba]||'Assista a live na Twitch com a sua conta pra aparecer aqui.')+'</div>'}
     }else{eu.hidden=true}
     $('rk-fora').hidden=rk.logado;
     $('rk-nota').textContent=l.length?'Aparecem os 50 primeiros de cada ranking. O BNH não participa dos rankings.':'';
   }
+  // abas que só existem na página Rankings (o Top 5 da direita não mostra): cada uma vem de uma função própria do banco
+  var RK_EXTRA={divulgadores:['ranking_divulgadores',{p_limite:50,p_tipo:'vinculou'}],emblemas:['ranking_emblemas',{p_limite:50}]};
   function rkCarregar(){
     if(location.hash!=='#rankings'||rk.carregando)return;
     rk.carregando=true;if(!rk.dados)$('rk-msg').textContent='Carregando os rankings...';
-    sb.rpc('rankings',{p_limite:50}).then(function(r){
-      rk.carregando=false;
+    var extras=Object.keys(RK_EXTRA).map(function(k){return sb.rpc(RK_EXTRA[k][0],RK_EXTRA[k][1]).then(function(r){return r.error||!r.data?null:r.data},function(){return null})});
+    Promise.all([sb.rpc('rankings',{p_limite:50})].concat(extras)).then(function(rs){
+      rk.carregando=false;var r=rs[0];
       if(r.error||!r.data){if(!rk.dados)$('rk-msg').textContent='Os rankings ainda estão sendo preparados. Volte daqui a pouco!';return}
-      rk.dados=r.data;rkDesenhar();
+      var d=r.data;Object.keys(RK_EXTRA).forEach(function(k,i){if(rs[i+1])d[k]=rs[i+1]});
+      rk.dados=d;rkDesenhar();
     },function(){rk.carregando=false;if(!rk.dados)$('rk-msg').textContent='Não deu pra carregar os rankings agora. Tente de novo em instantes.'});
   }
   [].forEach.call(document.querySelectorAll('[data-rk]'),function(b){b.addEventListener('click',function(){
