@@ -3,7 +3,10 @@
      depois do login o site chama registrar_indicacao (o banco confere se a conta é nova, se não é a mesma pessoa etc.).
      Baú do Divulgador = alguém vinculou a Twitch pelo link; Chave do Divulgador = essa pessoa assistiu 5 horas.
      Metas 25/50/100 (contam só quem assistiu 5 horas) e ranking só aparecem aqui. */
-  var DV_REF='bnh-ref',DV_SITE='https://bnhsz.com.br/?ref=',dv={dados:null,rk:null,carregando:false,rkCarregando:false,em:0,rkEm:0};
+  var DV_REF='bnh-ref',DV_SITE='https://bnhsz.com.br/?ref=',dv={dados:null,rk:{},carregando:false,rkCarregando:{},em:0,rkEm:{},aba:'vinculou'};
+  // 14/12: 2 rankings em abas (supabase/divulgacao-2-rankings.sql): 'vinculou' = vincularam a Twitch pelo link; '5h' = vincularam e assistiram 5 horas
+  var DV_RK={vinculou:{nota:'Quem trouxe mais gente que vinculou a Twitch no site pelo link. O BNH não participa.',sub:'vincularam a Twitch',eu:'vincularam a Twitch pelo seu link',fora:'Assim que alguém vincular a Twitch pelo seu link, você aparece aqui.'},
+    '5h':{nota:'Quem trouxe mais gente que vinculou a Twitch e assistiu 5 horas de live. O BNH não participa.',sub:'assistiram 5h',eu:'assistiram 5 horas pelo seu link',fora:'Assim que alguém do seu link assistir 5 horas, você aparece aqui.'}};
   var DV_METAS=[
     {n:1,p:25,cls:'m1',emb:'divulgador-bronze',nome:'Bronze',bau:'raro',bauNome:'Baú Raro',of:'recruiter',ofNome:'Recruiter',exp:'1%'},
     {n:2,p:50,cls:'m2',emb:'divulgador-prata',nome:'Prata',bau:'epico',bauNome:'Baú Épico',of:'entrepreneur',ofNome:'Entrepreneur',exp:'1,5%'},
@@ -48,12 +51,12 @@
       return '<li'+(ok?' class="ok"':'')+'><span class="bs-ico" style="background-image:var(--chave-divulgador)" aria-hidden="true"></span><span class="dv-nome">'+rkEsc(x.nome)+'</span><span class="dv-mini-barra" aria-hidden="true"><i style="width:'+(ok?100:Math.min(100,Math.floor(min/3)))+'%"></i></span><span class="dv-h">'+(ok?'Chave ✓':dvHoras(min)+' / 5h')+'</span></li>'}).join('');
   }
   function dvRkDesenhar(){
-    var d=dv.rk,podio=$('dv-rk-podio'),lista=$('dv-rk-lista'),msg=$('dv-rk-msg'),eu=$('dv-rk-eu');
-    podio.innerHTML='';lista.innerHTML='';if(!d)return;
+    var t=DV_RK[dv.aba],d=dv.rk[dv.aba],podio=$('dv-rk-podio'),lista=$('dv-rk-lista'),msg=$('dv-rk-msg'),eu=$('dv-rk-eu');
+    podio.innerHTML='';lista.innerHTML='';$('dv-rk-nota').textContent=t.nota;eu.hidden=true;if(!d)return;
     var l=d.lista||[],top='',resto='',desenhar=[];
     msg.textContent=l.length?'':'Ninguém entrou nesse ranking ainda. Mande o seu link e seja o primeiro!';
     l.forEach(function(x){
-      var of=rkOutfit(x),v=dvPessoas(Number(x.valor)||0),s='assistiram 5h';
+      var of=rkOutfit(x),v=dvPessoas(Number(x.valor)||0),s=t.sub;
       if(x.posicao<=3){
         var av=of?'<canvas width="192" height="192" data-dvrk-of="'+(desenhar.push(of)-1)+'" role="img" aria-label="Outfit de '+rkEsc(x.nome)+'"></canvas>':rkFoto(x);
         top+='<div class="rk-top p'+x.posicao+(x.eu?' rk-voce':'')+'"'+rkPerfil(x)+'><div class="rk-av'+auraCls(rkAura(x))+'"><div class="rk-av-in">'+av+'</div></div><span class="rk-nome">'+rkEsc(x.nome)+'</span><span class="rk-valor">'+v+'</span><span class="rk-sub">'+s+'</span>'+(x.eu?'<span class="rk-tag">Você</span>':'')+'<div class="rk-bloco"><img class="rk-trofeu" src="'+rkTrofeu(x.posicao)+'" alt=""><span class="rk-num">'+x.posicao+'</span></div></div>';
@@ -64,7 +67,7 @@
     podio.innerHTML=top;lista.innerHTML=resto;
     [].forEach.call(document.querySelectorAll('[data-dvrk-of]'),function(cv){ofDesenhar(cv,Object.assign({centrar:true},desenhar[+cv.dataset.dvrkOf]))});
     if(usuario){var m=d.eu;eu.hidden=false;
-      eu.innerHTML=m?'<span class="rk-pos">#'+m.posicao+'</span><div><small>Sua posição entre os divulgadores</small><b>'+dvPessoas(Number(m.valor)||0)+'</b> <span class="rk-sub">assistiram 5 horas pelo seu link</span></div>':'<div><small>Sua posição entre os divulgadores</small><b>Você ainda não entrou nesse ranking.</b> Assim que alguém do seu link assistir 5 horas, você aparece aqui.</div>';
+      eu.innerHTML=m?'<span class="rk-pos">#'+m.posicao+'</span><div><small>Sua posição entre os divulgadores</small><b>'+dvPessoas(Number(m.valor)||0)+'</b> <span class="rk-sub">'+t.eu+'</span></div>':'<div><small>Sua posição entre os divulgadores</small><b>Você ainda não entrou nesse ranking.</b> '+t.fora+'</div>';
     }else eu.hidden=true;
   }
   function dvCarregar(forcar){
@@ -74,21 +77,27 @@
       dv.carregando=true;
       sb.rpc('minha_divulgacao').then(function(r){dv.carregando=false;if(r.error||!r.data)return;dv.dados=r.data;dv.em=Date.now();dvDesenhar()},function(){dv.carregando=false});
     }
-    if(!dv.rkCarregando&&(forcar||!dv.rk||Date.now()-dv.rkEm>60000)){
-      dv.rkCarregando=true;if(!dv.rk)$('dv-rk-msg').textContent='Carregando o ranking...';
-      sb.rpc('ranking_divulgadores',{p_limite:50}).then(function(r){dv.rkCarregando=false;
-        if(r.error||!r.data){if(!dv.rk)$('dv-rk-msg').textContent='O ranking de divulgadores ainda está sendo preparado. Volte daqui a pouco!';return}
-        dv.rk=r.data;dv.rkEm=Date.now();dvRkDesenhar()},function(){dv.rkCarregando=false});
-    }
+    dvRkCarregar(dv.aba,forcar);
+  }
+  function dvRkCarregar(aba,forcar){
+    if(dv.rkCarregando[aba]||!(forcar||!dv.rk[aba]||Date.now()-(dv.rkEm[aba]||0)>60000))return;
+    dv.rkCarregando[aba]=true;if(!dv.rk[aba])$('dv-rk-msg').textContent='Carregando o ranking...';
+    sb.rpc('ranking_divulgadores',{p_limite:50,p_tipo:aba}).then(function(r){dv.rkCarregando[aba]=false;
+      if(r.error||!r.data){if(!dv.rk[aba]&&dv.aba===aba)$('dv-rk-msg').textContent='O ranking de divulgadores ainda está sendo preparado. Volte daqui a pouco!';return}
+      dv.rk[aba]=r.data;dv.rkEm[aba]=Date.now();if(dv.aba===aba)dvRkDesenhar()},function(){dv.rkCarregando[aba]=false});
   }
   // chamado no login e na saída (19-rankings-e-inicio.js)
-  function dvConta(logado){dv.dados=null;dv.rk=null;if(logado)dvEnviarRef();dvCarregar(true)}
+  function dvConta(logado){dv.dados=null;dv.rk={};dv.rkEm={};if(logado)dvEnviarRef();dvCarregar(true)}
   $('dv-copiar').addEventListener('click',function(){
     var inp=$('dv-url'),txt=inp.value,ok=function(){$('dv-copiado').textContent='Link copiado! Agora é só mandar pra galera.'};
     if(!/^https:/.test(txt))return;
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,function(){inp.select();try{document.execCommand('copy');ok()}catch(e){}});
     else{inp.select();try{document.execCommand('copy');ok()}catch(e){}}
   });
+  [].forEach.call(document.querySelectorAll('[data-dvrk]'),function(b){b.addEventListener('click',function(){
+    dv.aba=b.dataset.dvrk;[].forEach.call(document.querySelectorAll('[data-dvrk]'),function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')});
+    dvRkDesenhar();if(!dv.rk[dv.aba])$('dv-rk-msg').textContent='Carregando o ranking...';dvRkCarregar(dv.aba,false);
+  })});
   $('dv-url').addEventListener('focus',function(){this.select()});
   window.addEventListener('hashchange',function(){dvCarregar(false)});
   dvCarregar(false);
