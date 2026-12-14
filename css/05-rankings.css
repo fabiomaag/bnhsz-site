@@ -94,3 +94,13 @@
 @media (max-width:760px){.lv-topo{grid-template-columns:1fr}}
 :root{--boost-exp-azul:url(@embutir/img/boost-exp-azul.png);--boost-exp-dourada:url(@embutir/img/boost-exp-dourada.png);--boost-cash-azul:url(@embutir/img/boost-cash-azul.png);--boost-cash-dourada:url(@embutir/img/boost-cash-dourada.png)}
 @media (min-width:561px){.lj-abas.rk-abas{gap:7px}.lj-abas.rk-abas button{padding:10px 12px;letter-spacing:.06em}}
+/* aba Emblemas: os 5 emblemas equipados do perfil (no pódio entre o nome e o degrau; na lista à esquerda da quantidade) */
+.rk-embs{display:flex;align-items:center;justify-content:center;gap:3px;flex:none}
+.rk-emb{display:block;line-height:0}
+.rk-emb .emb-img{width:30px;height:30px;filter:drop-shadow(0 0 4px rgba(193,60,255,.45))}
+.rk-embs-top{margin:8px 0 2px;max-width:100%}
+.rk-embs-top .rk-emb .emb-img{width:34px;height:34px}
+.rk-embs-lista{margin-left:auto;margin-right:12px}
+.rk-embs-lista+.rk-valor{margin-left:0}
+@media (max-width:560px){.rk-emb .emb-img{width:20px;height:20px}.rk-embs-top .rk-emb .emb-img{width:19px;height:19px}.rk-embs{gap:1px}.rk-embs-lista{margin-right:6px}}
+@media (max-width:560px){.rk-lista li.rk-li-emb{flex-wrap:wrap;row-gap:4px}.rk-li-emb .rk-embs-lista{order:9;flex-basis:100%;justify-content:flex-start;margin:0 0 0 88px}.rk-li-emb .rk-embs-lista .emb-img{width:22px;height:22px}.rk-li-emb .rk-valor{margin-left:auto}}
