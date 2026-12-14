@@ -293,14 +293,20 @@ export async function farmarPeloChat(lerLista = listaDoChat) {
 
 // ---------- DROPS no chat da Twitch ----------
 // 08/12: tabela nova. Cada drop sorteia um TIPO abaixo (somam 100%) e depois, meio a meio,
-// se cai o baú ou a chave daquele tipo (no Jester: Addon 1 ou Addon 2).
-// Ex.: Madeira 15% = Baú de Madeira 7,5% + Chave de Madeira 7,5%.
+// se cai o baú ou a chave daquele tipo. Ex.: Madeira 11% = Baú de Madeira 5,5% + Chave de Madeira 5,5%.
+// 14/12: Jester 10% -> Addon 1 2% + Addon 2 2%; entram as 4 auras (1% cada) e as boosts de 1 hora
+// (EXP +50% 2%, EXP +100% 1%, Cash +50% 2%, Cash +100% 1%); o resto saiu da Madeira (15 -> 11).
+// Linhas com 'item' dão sempre aquele item (sem meio a meio).
 export const CHANCES_DROP = [
-  ['madeira', 'Madeira', 15], ['pedra', 'Pedra', 12.5], ['bronze', 'Bronze', 11], ['ferro', 'Ferro', 10],
+  ['madeira', 'Madeira', 11], ['pedra', 'Pedra', 12.5], ['bronze', 'Bronze', 11], ['ferro', 'Ferro', 10],
   ['prata', 'Prata', 8.5], ['ouro', 'Ouro', 7.5], ['platina', 'Platina', 5], ['diamante', 'Diamante', 2.5],
   ['comum', 'Comum', 6, 'r'], ['incomum', 'Incomum', 4.5, 'r'], ['raro', 'Raro', 3.5, 'r'], ['epico', 'Épico', 2.5, 'r'],
   ['lendario', 'Lendário', 1, 'r'], ['mitico', 'Mítico', 0.5, 'r'],
-  ['jester', 'Jester', 10, 'jester'],
+  ['addon-1-jester', 'Addon 1 Jester', 2, 'item', 'um'], ['addon-2-jester', 'Addon 2 Jester', 2, 'item', 'um'],
+  ['aura-fogo', 'Aura de Fogo', 1, 'item', 'uma'], ['aura-veneno', 'Aura de Veneno', 1, 'item', 'uma'],
+  ['aura-energia', 'Aura de Energia', 1, 'item', 'uma'], ['aura-gelo', 'Aura de Gelo', 1, 'item', 'uma'],
+  ['boost-exp-50-1h', 'Boost +50% EXP (1 hora)', 2, 'item', 'uma'], ['boost-exp-100-1h', 'Boost +100% EXP (1 hora)', 1, 'item', 'uma'],
+  ['boost-cash-50-1h', 'Boost +50% Cash (1 hora)', 2, 'item', 'uma'], ['boost-cash-100-1h', 'Boost +100% Cash (1 hora)', 1, 'item', 'uma'],
 ];
 // 09/12: o drop direto (sorteado pra uma pessoa) saiu. Agora são 4 drops por hora, todos "no chão":
 // avisa no chat e começa a contagem de 60 s (o overlay ?overlay=drops mostra o item e o contador);
@@ -323,7 +329,7 @@ export function sortearItem(rnd = Math.random) {
   let b = CHANCES_DROP[0];
   for (const x of CHANCES_DROP) { if (r < x[2]) { b = x; break; } r -= x[2]; }
   const chave = rnd() < 0.5;
-  if (b[3] === 'jester') { const n = chave ? 2 : 1; return { item: 'addon-' + n + '-jester', nome: 'Addon ' + n + ' Jester', artigo: 'um' }; }
+  if (b[3] === 'item') return { item: b[0], nome: b[1], artigo: b[4] };
   if (b[3] === 'r') return chave ? { item: 'chave-' + b[0], nome: 'Chave do Baú ' + b[1], artigo: 'uma' } : { item: 'bau-' + b[0], nome: 'Baú ' + b[1], artigo: 'um' };
   return chave ? { item: 'chave-' + b[0], nome: 'Chave de ' + b[1], artigo: 'uma' } : { item: 'bau-' + b[0], nome: 'Baú de ' + b[1], artigo: 'um' };
 }
