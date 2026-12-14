@@ -159,7 +159,7 @@
       if(g[0]==='twitch'&&!OUTFITS.some(function(o){return o.g==='twitch'&&o.m&&ofPodeOutfit(o.id)}))return;
       h+='<p class="of-grupo">'+g[1]+' <span>'+g[2]+'</span></p><div class="of-itens">';
       OUTFITS.forEach(function(o){if(o.g!==g[0]||!o.m)return;var ok=ofPodeOutfit(o.id);if(o.g==='twitch'&&!ok)return;
-        h+='<button type="button" class="of-item'+(o.id===e.outfit?' ativo':'')+(ok?'':' trava')+'" data-outfit="'+o.id+'"'+(ok?'':' aria-disabled="true" title="'+(o.g==='sub'?'Só para subs do canal':o.g==='diario'?'Sai no Baú Diário (1% de chance)':o.g==='twitch'?'Sai no Baú da Twitch (1% de chance)':'Em breve: conquiste no site')+'"')+'><canvas width="64" height="64"></canvas><span>'+o.nome+'</span>'+(ok?'':'<b aria-hidden="true">🔒</b>')+'</button>'});
+        h+='<button type="button" class="of-item'+(o.id===e.outfit?' ativo':'')+(ok?'':' trava')+'" data-outfit="'+o.id+'"'+(ok?'':' aria-disabled="true" title="'+(o.g==='sub'?'Só para subs do canal':o.g==='diario'?'Sai no Baú Diário (Lendário)':o.g==='twitch'?'Sai no Baú da Twitch (Lendário)':'Em breve: conquiste no site')+'"')+'><canvas width="64" height="64"></canvas><span>'+o.nome+'</span>'+(ok?'':'<b aria-hidden="true">🔒</b>')+'</button>'});
       h+='</div>';
     });
     lista.innerHTML=h;
@@ -195,7 +195,7 @@
     else if(b.dataset.parte!=null){ofParte=+b.dataset.parte;ofDesenharJanela()}
     else if(b.dataset.cor!=null){ofEdit.cores[ofParte]=+b.dataset.cor;ofDesenharJanela()}
     else if(b.dataset.outfit){
-      if(!ofPodeOutfit(b.dataset.outfit)){var o=ofAchar(b.dataset.outfit);$('of-erro').textContent=o.g==='twitch'?'O '+o.nome+' sai no Baú da Twitch (1% de chance). O baú e a chave vêm nas recompensas diárias de dezembro.':o.g==='diario'?'O '+o.nome+' sai no Baú Diário (1% de chance a cada baú aberto). Abra o seu na página Baús!':o.g==='sub'?'O '+o.nome+' é só para subs do canal. Se você é sub, assista uma live com a extensão ligada que ele libera sozinho.':'O '+o.nome+' ainda vai poder ser conquistado no site. Em breve!';return}
+      if(!ofPodeOutfit(b.dataset.outfit)){var o=ofAchar(b.dataset.outfit);$('of-erro').textContent=o.g==='twitch'?'O '+o.nome+' sai no Baú da Twitch (Lendário). O baú e a chave vêm nas recompensas diárias de dezembro.':o.g==='diario'?'O '+o.nome+' sai no Baú Diário (Lendário). Abra o seu na página Baús!':o.g==='sub'?'O '+o.nome+' é só para subs do canal. Se você é sub, assista uma live com a extensão ligada que ele libera sozinho.':'O '+o.nome+' ainda vai poder ser conquistado no site. Em breve!';return}
       $('of-erro').textContent='';ofEdit.outfit=b.dataset.outfit;ofEdit.addons&=ofAddonsDe(ofEdit.outfit,ofEdit.sexo);ofDesenharJanela();
     }
   });

@@ -113,7 +113,16 @@
 .pr-of-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .pr-of-txt b{color:var(--magenta-brilho);font-weight:700;font-size:15px;display:inline-flex;align-items:center}
 .pr-of-txt small{color:var(--texto-suave);font-size:12px}
-.pr-of-ch{color:var(--texto-suave);font-size:14px;white-space:nowrap}
+.pr-of-ch{white-space:nowrap}
+/* 14/12: selo de raridade no lugar da porcentagem (janela de prêmios) */
+.rar-tag{flex:none;align-self:center;display:inline-block;padding:2px 8px;border:1px solid currentColor;border-radius:3px;font:800 10px/1.4 var(--f-texto);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;background:rgba(0,0,0,.25)}
+.ab-premio .rar-tag{font-size:12px;padding:3px 12px}
+.rar-tag.rar-comum{color:#c4c4cc}
+.rar-tag.rar-incomum{color:#6ade72}
+.rar-tag.rar-raro{color:#6c9aff}
+.rar-tag.rar-epico{color:#b47aff}
+.rar-tag.rar-lendario{color:#ffd23a;box-shadow:0 0 8px rgba(255,210,58,.45);text-shadow:0 0 6px rgba(255,210,58,.6)}
+.rar-tag.rar-mitico{color:#ff8a3a;box-shadow:0 0 10px rgba(255,120,40,.55);text-shadow:0 0 6px rgba(255,120,40,.7)}
 @media (max-width:640px){.pr-duas .pr-cols{grid-template-columns:1fr;gap:6px}.pr-outfits .pr-of{width:60px;height:60px}}
 /* aba BOOSTS (08/12): uma fileira de EXP (magenta) e uma de Cash (verde) */
 .bst-fileira{--bst-cat:var(--magenta);--bst-cat-fundo:rgba(193,60,255,.08);padding:14px 14px 2px;margin:0 0 18px;border:1px solid var(--roxo-sombra);border-left:4px solid var(--bst-cat);background:linear-gradient(90deg,var(--bst-cat-fundo),transparent 65%)}
@@ -135,11 +144,14 @@
 .rl-item .chv{margin:auto 0 0}
 .rl-item .bs-ico{width:64px;height:64px;margin:auto 0 0;background-size:contain;background-repeat:no-repeat;background-position:center;image-rendering:pixelated}
 .rl-item .rl-of{width:84px;height:84px;margin:auto 0 -4px;image-rendering:pixelated;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22%);mask-image:linear-gradient(to bottom,transparent 0,#000 22%)}
-.rl-azul{--c:#2f6aff;--c2:rgba(47,106,255,.35)}
-.rl-roxo{--c:#8700ff;--c2:rgba(135,0,255,.38)}
-.rl-verm{--c:#ff2d4b;--c2:rgba(255,45,75,.35)}
-.rl-ouro{--c:#ffc83d;--c2:rgba(255,200,61,.45);border-color:#ffd970;box-shadow:inset 0 -6px 0 #ffc83d,inset 0 0 22px rgba(255,200,61,.55),0 0 14px rgba(255,200,61,.7)}
-.rl-ouro::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);background-size:250% 100%;animation:rl-brilho 1.6s linear infinite;pointer-events:none}
+/* 14/12: moldura pela raridade (mesmas cores dos Baús de Raridade); Lendário e Mítico brilham */
+.rl-comum{--c:#8a8a96;--c2:rgba(190,190,200,.22)}
+.rl-incomum{--c:#3cc850;--c2:rgba(60,200,80,.3)}
+.rl-raro{--c:#2f6aff;--c2:rgba(47,106,255,.35)}
+.rl-epico{--c:#8700ff;--c2:rgba(135,0,255,.4)}
+.rl-lendario{--c:#ffc83d;--c2:rgba(255,200,61,.45);border-color:#ffd970;box-shadow:inset 0 -6px 0 #ffc83d,inset 0 0 22px rgba(255,200,61,.55),0 0 14px rgba(255,200,61,.7)}
+.rl-mitico{--c:#ff7a1a;--c2:rgba(255,100,20,.5);border-color:#ffa04a;box-shadow:inset 0 -6px 0 #ff7a1a,inset 0 0 22px rgba(255,100,20,.6),0 0 16px rgba(255,100,20,.8)}
+.rl-lendario::after,.rl-mitico::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);background-size:250% 100%;animation:rl-brilho 1.6s linear infinite;pointer-events:none}
 @keyframes rl-brilho{from{background-position:150% 0}to{background-position:-100% 0}}
 .rl-seta{position:absolute;top:0;bottom:0;left:50%;width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 10px var(--magenta),0 0 18px var(--magenta);pointer-events:none}
 .rl-seta::before,.rl-seta::after{content:"";position:absolute;left:50%;margin-left:-9px;border:9px solid transparent}
