@@ -21,6 +21,8 @@
     if(aba==='emblemas'){var e=Number(x.valor||0);return{v:rkFmt(e)+(e===1?' emblema':' emblemas'),s:'na conta'}}
     return{v:'<span class="rc pc" aria-hidden="true"></span>'+rkFmt(x.valor),s:'Points dropados'};
   }
+  // aba Emblemas: os até 5 emblemas equipados no perfil (embImg vem do 15c-perfil-publico.js)
+  function rkEmblemas(x,cls){var l=(x.emblemas||[]).slice(0,5);if(!l.length)return'';return '<span class="rk-embs '+cls+'">'+l.map(function(e){return '<span class="rk-emb" title="'+rkEsc(e.nome||'')+'">'+embImg(e.id)+'</span>'}).join('')+'</span>'}
   function rkDesenhar(){
     var d=rk.dados,aba=rk.aba,podio=$('rk-podio'),lista=$('rk-lista'),msg=$('rk-msg'),eu=$('rk-eu');
     podio.innerHTML='';lista.innerHTML='';
@@ -33,11 +35,11 @@
       var v=rkValor(x,aba),voce=x.eu?'<span class="rk-tag">Você</span>':'';
       var of=rkOutfit(x);
       if(x.posicao<=3){
-        var fim='<span class="rk-nome">'+rkEsc(x.nome)+'</span><span class="rk-valor">'+v.v+'</span><span class="rk-sub">'+v.s+'</span>'+(x.eu?'<span class="rk-tag">Você</span>':'');
+        var fim='<span class="rk-nome">'+rkEsc(x.nome)+'</span><span class="rk-valor">'+v.v+'</span><span class="rk-sub">'+v.s+'</span>'+(x.eu?'<span class="rk-tag">Você</span>':'')+(aba==='emblemas'?rkEmblemas(x,'rk-embs-top'):'');
         var av=of?'<canvas width="192" height="192" data-rk-of="'+(desenhar.push([0,of])-1)+'" role="img" aria-label="Outfit de '+rkEsc(x.nome)+'"></canvas>':rkFoto(x);
         top+='<div class="rk-top p'+x.posicao+(x.eu?' rk-voce':'')+'"'+rkPerfil(x)+'><div class="rk-av'+auraCls(rkAura(x))+'"><div class="rk-av-in">'+av+'</div></div>'+fim+'<div class="rk-bloco"><img class="rk-trofeu" src="'+rkTrofeu(x.posicao)+'" alt=""><span class="rk-num">'+x.posicao+'</span></div></div>';
       }
-      else{resto+='<li'+(x.eu?' class="rk-voce"':'')+rkPerfil(x)+'><span class="rk-n">'+x.posicao+'</span>'+auraEnvolve(of?'<canvas class="rk-boneco-mini" width="40" height="40" data-rk-of="'+(desenhar.push([0,of])-1)+'" role="img" aria-label="Outfit de '+rkEsc(x.nome)+'"></canvas>':rkFoto(x),rkAura(x),of?'aura-p':'aura-p aura-redonda')+'<span class="rk-nome">'+rkEsc(x.nome)+'</span>'+voce+'<span class="rk-valor">'+v.v+'<span class="rk-sub">'+v.s+'</span></span></li>'}
+      else{var lc=(x.eu?'rk-voce':'')+(aba==='emblemas'?' rk-li-emb':'');resto+='<li'+(lc?' class="'+lc.trim()+'"':'')+rkPerfil(x)+'><span class="rk-n">'+x.posicao+'</span>'+auraEnvolve(of?'<canvas class="rk-boneco-mini" width="40" height="40" data-rk-of="'+(desenhar.push([0,of])-1)+'" role="img" aria-label="Outfit de '+rkEsc(x.nome)+'"></canvas>':rkFoto(x),rkAura(x),of?'aura-p':'aura-p aura-redonda')+'<span class="rk-nome">'+rkEsc(x.nome)+'</span>'+voce+(aba==='emblemas'?rkEmblemas(x,'rk-embs-lista'):'')+'<span class="rk-valor">'+v.v+'<span class="rk-sub">'+v.s+'</span></span></li>'}
     });
     podio.innerHTML=top;lista.innerHTML=resto;
     [].forEach.call(document.querySelectorAll('[data-rk-of]'),function(cv){var it=desenhar[+cv.dataset.rkOf],o=it[1];ofDesenhar(cv,Object.assign({centrar:true},o))});
