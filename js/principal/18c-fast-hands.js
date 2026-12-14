@@ -5,7 +5,7 @@
      Logado: a partida começa no banco (fh_iniciar devolve a "semente" que sorteia os quadrados) e no fim
      o site manda os cliques (fh_terminar). O BANCO refaz a partida com as MESMAS regras daqui e conta os pontos:
      se mudar alguma regra aqui, mude também em fh_contar no SQL. Sem login: joga sem prêmio. */
-  var FH_EMAX=5000000,FH_BONUS=500000,FH_LIMITE=10000;
+  var FH_EMAX=5000000,FH_BONUS=500000,FH_LIMITE=1000000;
   var FH_PONTOS=[20,60,100,200,400,600,1000,1500,2000,3000],FH_JOGOS=[1,5,10,25,50,75,100,150,200,500];
   var fh={estado:'parado',jogo:null,partida:null,meu:null,top:null,ult:null,pedindo:false,raf:0};
   function fhVelocidade(p){return Math.min(3500,1000+p)}

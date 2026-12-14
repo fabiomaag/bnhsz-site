@@ -13,8 +13,8 @@
 --    diz NÃO vale nada; vale o que o banco contou.
 --  * A partida não pode ter durado mais do que o tempo real desde que começou (não dá pra
 --    "inventar" uma partida mais longa), e não aceita dois cliques em menos de 25 milésimos.
---  * Prêmio: 1 Cash por ponto, no máximo 10.000 Cash por dia (dia de Brasília) somando todas
---    as partidas. Cada partida vira uma linha no Extrato.
+--  * Prêmio: 5 Cash por ponto, no máximo 1.000.000 de Cash por dia (dia de Brasília), somando as partidas.
+--    Cada partida vira uma linha no Extrato.
 --  * Emblemas de pontos (20..3000 numa partida) e de partidas jogadas (1..500; só conta
 --    partida com pelo menos 1 ponto). Cumulativos: quem chega no II continua com o I.
 --  * Sem login dá pra jogar, mas não ganha nada (o site nem chama o banco).
@@ -175,7 +175,8 @@ as $$
 declare
   eu uuid := auth.uid();
   pt public.fh_partidas;
-  limite constant integer := 10000;
+  cash_ponto constant integer := 5;
+  limite constant integer := 1000000;
   dur integer; real_ms bigint; pts integer; hoje_cash integer; pago integer; saldo bigint; rec integer;
   hoje date := (now() at time zone 'America/Sao_Paulo')::date;
   antes text[]; novos jsonb;
@@ -193,7 +194,7 @@ begin
 
   select coalesce(sum(cash), 0) into hoje_cash from public.fh_partidas
    where perfil_id = eu and (iniciada_em at time zone 'America/Sao_Paulo')::date = hoje;
-  pago := greatest(0, least(pts, limite - hoje_cash));
+  pago := greatest(0, least(pts * cash_ponto, limite - hoje_cash));
 
   update public.fh_partidas set terminada_em = now(), pontos = pts, duracao_ms = dur, cash = pago where id = pt.id;
   if pago > 0 then
@@ -244,7 +245,7 @@ begin
     select jsonb_build_object('recorde', coalesce(max(pontos), 0),
              'partidas', count(*) filter (where pontos > 0),
              'cash_hoje', coalesce(sum(cash) filter (where (iniciada_em at time zone 'America/Sao_Paulo')::date = hoje), 0),
-             'limite', 10000)
+             'limite', 1000000)
       into meu from public.fh_partidas where perfil_id = eu;
   end if;
   return jsonb_build_object('top', top, 'meu', meu);
