@@ -154,8 +154,8 @@
   function meColunas(){var g=$('me-quadros'),w=g&&g.clientWidth;if(!w)return meCols;var lado=Math.max(64,Math.min(92,($('me-eq').clientWidth-24)/5||86));return Math.max(5,Math.floor((w+6)/(lado+6)))}
   addEventListener('resize',function(){if($('mc-emb-cx').open){var c=meColunas();if(c!==meCols){var primeiro=mePag*ME_POR;meCols=c;ME_POR=c*5;mePag=Math.floor(primeiro/ME_POR);meDesenhar()}}});
   $('mc-emb-cx').addEventListener('toggle',function(){if(this.open){meCols=meColunas();ME_POR=meCols*5;meDesenhar()}});
-  function ppMinhaConta(p){ppMeuLogin=p&&p.twitch_login||null;$('mc-coment-txt').value=p&&p.comentario||'';ppContar();ppBotaoComent();$('mc-esconder').checked=!!(p&&p.esconder_saldo);$('mc-pp').hidden=!ppMeuLogin;mcEmblemas()}
-  function ppBotaoComent(){$('mc-coment-abrir').textContent=$('mc-coment-txt').value.trim()?'Editar comentário':'Adicionar comentário'}
+  function ppMinhaConta(p){ppMeuLogin=p&&p.twitch_login||null;$('mc-coment-txt').value=p&&p.comentario||'';ppContar();ppBotaoComent();$('mc-esconder').checked=!!(p&&p.esconder_saldo);$('mc-pp').hidden=!ppMeuLogin;$('mc-coment-abrir').hidden=$('mc-ver-perfil').hidden=!ppMeuLogin;mcEmblemas()}
+  function ppBotaoComent(){}
   function mcEmblemas(){
     var cx=$('mc-emb-cx');if(!ppMeuLogin){cx.hidden=true;return}
     sb.rpc('emblemas_do_perfil',{p_login:ppMeuLogin}).then(function(r){

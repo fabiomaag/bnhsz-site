@@ -239,3 +239,28 @@
 .mc-perfil .mc-id small#mc-login{line-height:1.2}
 .mc-id .mc-pp-bts,.mc-id .mc-esconder{min-height:0}
 .mc-perfil .mc-id{padding-top:10px;padding-bottom:10px}
+/* 14/12: Trocar foto, Editar comentário e Ver perfil público numa coluna à direita do nome, todas com a mesma letra */
+.mc-opcoes{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;margin-left:auto;padding-left:16px;border-left:1px solid var(--roxo-sombra);align-self:stretch;flex:none}
+.mc-op{padding:0;background:none;border:0;color:var(--magenta-brilho);font:800 11.5px/1.15 var(--f-texto);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(193,60,255,.5)}
+.mc-op:hover,.mc-op:focus-visible{color:#fff;outline:none}
+.mc-op:disabled{opacity:.5;cursor:default}
+.mc-op[hidden]{display:none}
+.mc-id .mc-pp{margin-top:8px}
+@media (max-width:560px){.mc-opcoes{padding-left:12px}}
+/* grade da caixa da foto: foto | nome e twitch | opções; "Esconder meu saldo" embaixo, ocupando nome + opções */
+.mc-perfil .mc-id{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:18px;row-gap:0;align-items:start}
+.mc-id>div:nth-child(2){display:contents}
+.mc-id .mc-foto-box{grid-column:1;grid-row:1/span 4;align-self:center}
+.mc-perfil .mc-id b#mc-nome{grid-column:2;grid-row:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:end}
+.mc-perfil .mc-id small#mc-login{grid-column:2;grid-row:2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc-id #mc-foto-msg{grid-column:2/span 2;grid-row:3;margin:4px 0 0}
+.mc-id #mc-foto-msg:empty{display:none}
+.mc-id .mc-opcoes{grid-column:3;grid-row:1/span 3;margin:0;align-self:stretch;gap:8px}
+.mc-perfil .mc-id .mc-pp{grid-column:2/span 2;grid-row:4;margin-top:10px}
+.mc-id .mc-esconder span{white-space:nowrap}
+@media (max-width:400px){.mc-perfil .mc-id{column-gap:12px}.mc-id .mc-esconder span{white-space:normal}}
+.mc-perfil .mc-id{column-gap:14px}
+.mc-op{font-size:10.5px;letter-spacing:.03em}
+.mc-id .mc-opcoes{padding-left:12px}
+.mc-perfil .mc-id b#mc-nome{font-size:clamp(22px,3vw,28px)}
+@media (max-width:560px){.mc-id .mc-foto-box,.mc-id .mc-foto-box img,.mc-id .mc-foto-vazia{width:60px;height:60px}.mc-perfil .mc-id{padding-left:12px;padding-right:12px}}
