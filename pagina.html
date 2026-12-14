@@ -448,19 +448,20 @@
 </section>
 <section class="bloco pagina" id="mercado" aria-labelledby="mk-tit">
   <div class="wrap">
-    <div class="cabeca"><span class="script">Negocie com a galera</span><h2 class="titulo" id="mk-tit">Mercado</h2><p>Venda o que está sobrando no seu Inventário, compre de outros espectadores com Points, Rubini Coins ou Cash, ou mande uma proposta de troca item por item.</p></div>
+    <div class="cabeca"><span class="script">Negocie com a galera</span><h2 class="titulo" id="mk-tit">Mercado</h2><p>Venda o que está sobrando no seu Inventário, compre de outros espectadores com Points, Rubini Coins ou Cash, diga o que você quer comprar e quanto paga, ou mande uma proposta de troca item por item.</p></div>
     <div class="lj-topo mk-topo">
       <div id="mk-topo-fora"><small>Sua conta</small><p>Entre com a Twitch pra comprar, vender e trocar. Os anúncios dá pra ver sem entrar.</p></div>
       <div id="mk-topo-dentro" hidden><small>Seus saldos</small><div class="lj-saldos"><b><span class="rc pc" aria-hidden="true"></span><span id="mk-points">0</span><span class="sr">Points</span></b><b><span class="rc" aria-hidden="true"></span><span id="mk-rubini">0</span><span class="sr">Rubini Coins</span></b><b><span class="rc gc" aria-hidden="true"></span><span id="mk-gold">0</span><span class="sr">Cash</span></b></div></div>
       <div class="mk-topo-bts">
         <button class="btn btn-roxo" type="button" data-entrar id="mk-entrar">Entrar com a Twitch</button>
         <button class="btn btn-roxo" type="button" id="mk-bt-vender" hidden>Anunciar item</button>
+        <button class="btn btn-roxo" type="button" id="mk-bt-ofertar" hidden>Quero comprar</button>
         <button class="btn btn-linha" type="button" id="mk-bt-trocar" hidden>Propor troca</button>
       </div>
     </div>
     <p class="mk-trava" id="mk-trava" hidden></p>
     <div class="mk-avisos" id="mk-avisos" hidden><small>Novidades</small><ul id="mk-avisos-lista"></ul></div>
-    <div class="lj-abas mk-abas" aria-label="Partes do Mercado"><button type="button" class="on" data-mk-aba="anuncios" aria-pressed="true">Anúncios <i id="mk-n-anuncios">0</i></button><button type="button" data-mk-aba="propostas" aria-pressed="false">Propostas <i id="mk-n-propostas" class="mk-n-alerta" hidden>0</i></button><button type="button" data-mk-aba="meus" aria-pressed="false">Meus anúncios <i id="mk-n-meus">0</i></button><button type="button" data-mk-aba="historico" aria-pressed="false">Histórico</button></div>
+    <div class="lj-abas mk-abas" aria-label="Partes do Mercado"><button type="button" class="on" data-mk-aba="anuncios" aria-pressed="true">Anúncios <i id="mk-n-anuncios">0</i></button><button type="button" data-mk-aba="ofertas" aria-pressed="false">Ofertas de compra <i id="mk-n-ofertas">0</i></button><button type="button" data-mk-aba="propostas" aria-pressed="false">Propostas <i id="mk-n-propostas" class="mk-n-alerta" hidden>0</i></button><button type="button" data-mk-aba="meus" aria-pressed="false">Meus anúncios <i id="mk-n-meus">0</i></button><button type="button" data-mk-aba="historico" aria-pressed="false">Histórico</button></div>
     <div class="mk-aba" id="mk-aba-anuncios">
       <div class="mk-filtros">
         <input type="search" id="mk-busca" placeholder="Procurar item pelo nome" aria-label="Procurar item pelo nome" autocomplete="off">
@@ -469,6 +470,14 @@
       </div>
       <div class="mk-grade" id="mk-grade"><p class="lj-msg">Carregando o Mercado…</p></div>
     </div>
+    <div class="mk-aba" id="mk-aba-ofertas" hidden>
+      <div class="mk-of-intro"><p><b>Quem quer comprar o quê.</b> As moedas de cada oferta já estão guardadas no Mercado: se você tem o item, é só vender e receber na hora.</p><button class="btn btn-roxo" type="button" data-mk-ofertar>Criar oferta de compra</button></div>
+      <div class="mk-filtros">
+        <input type="search" id="mk-of-busca" placeholder="Procurar item pelo nome" aria-label="Procurar oferta pelo nome do item" autocomplete="off">
+        <div class="mk-chips" role="group" aria-label="Mostrar"><button type="button" class="on" data-mk-ofver="todas">Todas</button><button type="button" data-mk-ofver="tenho">Só o que eu tenho</button></div>
+      </div>
+      <div class="mk-grade" id="mk-ofertas"><p class="lj-msg">Carregando…</p></div>
+    </div>
     <div class="mk-aba" id="mk-aba-propostas" hidden>
       <h3 class="ext-h3">Recebidas</h3>
       <div class="mk-props" id="mk-recebidas"></div>
@@ -476,7 +485,10 @@
       <div class="mk-props" id="mk-enviadas"></div>
     </div>
     <div class="mk-aba" id="mk-aba-meus" hidden>
+      <h3 class="ext-h3">Seus anúncios (você vende)</h3>
       <div class="mk-grade" id="mk-meus"></div>
+      <h3 class="ext-h3">Suas ofertas de compra (você compra)</h3>
+      <div class="mk-grade" id="mk-minhas-ofertas"></div>
     </div>
     <div class="mk-aba" id="mk-aba-historico" hidden>
       <h3 class="ext-h3">Suas negociações</h3>
@@ -489,6 +501,7 @@
       <div class="mk-regra"><b>Item travado</b><p>O que você anuncia ou oferece numa troca sai do Inventário e fica guardado no Mercado. Cancelou ou venceu? Volta sozinho.</p></div>
       <div class="mk-regra"><b>Tudo de uma vez</b><p>O item e as moedas trocam de dono juntos, na mesma hora. Ou a troca acontece inteira, ou nada muda.</p></div>
       <div class="mk-regra"><b>Taxa de 5%</b><p>Quem recebe moedas paga 5% (abaixo de 20 não paga). A taxa some do site: segura a inflação.</p></div>
+      <div class="mk-regra"><b>Ofertas de compra</b><p>Diga o item e quanto paga. As moedas ficam guardadas até alguém vender pra você. Cancelou ou venceu (7 dias)? Voltam pro saldo.</p></div>
       <div class="mk-regra"><b>2 horas de live</b><p>Pra negociar, é preciso ter assistido 2 horas de live. Anúncio vale 7 dias e proposta 48 horas.</p></div>
     </div>
   </div>
@@ -765,6 +778,41 @@
     <div id="mk-p-msg-cx" hidden><label for="mk-p-msg">Recado (opcional)</label><input type="text" id="mk-p-msg" maxlength="100" placeholder="Ex.: fecho por esse preço!"></div>
     <p class="mc-msg erro" id="mk-p-erro" role="alert"></p>
     <div class="botoes"><button class="btn btn-linha" type="button" data-mk-fechar>Cancelar</button><button class="btn btn-verde" type="button" id="mk-p-ok" hidden>Mandar proposta</button></div>
+  </form>
+</dialog>
+<dialog class="janela mk-janela" id="mk-ofertar" aria-labelledby="mk-o-tit">
+  <form method="dialog" novalidate>
+    <h3 id="mk-o-tit">Criar oferta de compra</h3>
+    <p class="rj-sub">Escolha o item que você quer e quanto paga por cada um. As moedas saem do seu saldo agora e ficam guardadas até alguém vender pra você (até 7 dias).</p>
+    <div class="mk-escolha" id="mk-o-escolha">
+      <div class="mk-filtros mk-o-filtros"><input type="search" id="mk-o-busca" placeholder="Procurar item" aria-label="Procurar item" autocomplete="off"><div class="mk-chips" role="group" aria-label="Tipo de item"><button type="button" class="on" data-mk-ocat="todos">Todos</button><button type="button" data-mk-ocat="baus">Baús</button><button type="button" data-mk-ocat="chaves">Chaves</button><button type="button" data-mk-ocat="outfits">Outfits</button><button type="button" data-mk-ocat="boosts">Boosts</button><button type="button" data-mk-ocat="auras">Auras</button></div></div>
+      <small>Escolha o item que você quer comprar</small><div id="mk-o-grade"></div>
+    </div>
+    <div id="mk-o-form" hidden>
+      <div class="mk-item-sel" id="mk-o-item"></div>
+      <label for="mk-o-qtd">Quantos você quer</label>
+      <input type="number" id="mk-o-qtd" min="1" max="1000" step="1" value="1" inputmode="numeric">
+      <label>Pagar com</label>
+      <div class="mk-moedas" role="group" aria-label="Moeda"><button type="button" class="on" data-mk-om="points"><span class="rc pc" aria-hidden="true"></span>Points</button><button type="button" data-mk-om="rubini_coins"><span class="rc" aria-hidden="true"></span>Rubini Coins</button><button type="button" data-mk-om="gold_coins"><span class="rc gc" aria-hidden="true"></span>Cash</button></div>
+      <label for="mk-o-preco">Quanto você paga por cada um</label>
+      <input type="number" id="mk-o-preco" min="1" step="1" inputmode="numeric" placeholder="Ex.: 500">
+      <p class="mk-media" id="mk-o-media"></p>
+      <p class="dica" id="mk-o-conta"></p>
+    </div>
+    <p class="mc-msg erro" id="mk-o-erro" role="alert"></p>
+    <div class="botoes"><button class="btn btn-linha" type="button" data-mk-fechar>Cancelar</button><button class="btn btn-verde" type="button" id="mk-o-ok" hidden>Criar oferta</button></div>
+  </form>
+</dialog>
+<dialog class="janela mk-janela" id="mk-atender" aria-labelledby="mk-a-tit">
+  <form method="dialog" novalidate>
+    <h3 id="mk-a-tit">Vender pra essa oferta</h3>
+    <p class="rj-sub">O item sai do seu Inventário e as moedas caem no seu saldo na hora. A venda não pode ser desfeita.</p>
+    <div class="mk-item-sel" id="mk-a-item"></div>
+    <div id="mk-a-qtd-cx"><label for="mk-a-qtd">Quantos você vende</label><input type="number" id="mk-a-qtd" min="1" step="1" value="1" inputmode="numeric"></div>
+    <div class="lj-troca mk-c-troca"><div><small>Você entrega</small><b id="mk-a-entrega">1x</b><em>do Inventário</em></div><i class="seta" aria-hidden="true"></i><div><small>Você recebe</small><b><span id="mk-a-ico" class="rc pc" aria-hidden="true"></span><span id="mk-a-total">0</span></b><em id="mk-a-moeda">Points</em></div></div>
+    <p class="dica" id="mk-a-taxa"></p>
+    <p class="mc-msg erro" id="mk-a-erro" role="alert"></p>
+    <div class="botoes"><button class="btn btn-linha" type="button" data-mk-fechar>Cancelar</button><button class="btn btn-verde" type="button" id="mk-a-ok">Confirmar venda</button></div>
   </form>
 </dialog>
 <dialog class="janela mk-janela" id="mk-feito" aria-labelledby="mk-f-tit">
