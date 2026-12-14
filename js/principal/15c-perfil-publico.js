@@ -91,12 +91,8 @@
     box.innerHTML=h;
     // 14/12: emblemas equipados (até 5) na parte de baixo da janela
     var eqb=$('pp-emb-eq'),eqs=(d.emblemas||[]).filter(function(e){return e.equipado}).sort(function(a,b){return a.equipado-b.equipado});
-    eqb.hidden=!d.emblemas;
-    if(d.emblemas){var hq='<span class="pp-emb-eq-tit">Emblemas</span><div class="pp-emb-eq-l">';
-      eqs.forEach(function(e){hq+='<span class="pp-emb-q" tabindex="0" data-emb-dica="'+meDica(e)+'" aria-label="'+ppEsc(e.nome)+'">'+embImg(e.id)+'</span>'});
-      if(!eqs.length)hq+='<p class="pp-emb-eq-vazio">'+(d.eu?'Você ainda não equipou emblemas. Equipe até 5 na Minha conta, na caixa Emblemas.':'Nenhum emblema equipado.')+'</p>';
-      else for(var k=eqs.length;k<5;k++)hq+='<span class="pp-emb-q vazio" aria-hidden="true"></span>';
-      eqb.innerHTML=hq+'</div>'}
+    eqb.hidden=!eqs.length;
+    eqb.innerHTML=eqs.map(function(e){return '<span class="pp-emb-q" tabindex="0" data-emb-dica="'+meDica(e)+'" aria-label="'+ppEsc(e.nome)+'">'+embImg(e.id)+'</span>'}).join('');
     [].forEach.call(box.querySelectorAll('[data-pp-of]'),function(cv){var x=outs[+cv.dataset.ppOf];ofDesenhar(cv,{outfit:x.outfit,sexo:x.sexo,cores:of.cores,addons:x.addons,centrar:true})});
     $('pp-corpo').hidden=false;
     if(ppAba==='extrato')ppCarregarExtrato();
@@ -153,7 +149,11 @@
 
   // ===== Minha conta (14/12): na caixa da foto ficam "Adicionar comentário" (abre janela), "Ver meu perfil público" e "Esconder saldo";
   //        embaixo do saldo, as caixas fechadas Emblemas (grade 5x5, equipa até 5) e Extrato =====
-  var meLista=[],meEq=[],mePag=0,meSel=null,meSalvando=false,ME_POR=25;
+  var meLista=[],meEq=[],mePag=0,meSel=null,meSalvando=false,ME_POR=25,meCols=5;
+  // a grade tem 5 linhas; se sobrar espaço à direita entram mais colunas (cada quadrado ~ do tamanho dos equipados)
+  function meColunas(){var g=$('me-quadros'),w=g&&g.clientWidth;if(!w)return meCols;var lado=Math.max(64,Math.min(92,($('me-eq').clientWidth-24)/5||86));return Math.max(5,Math.floor((w+6)/(lado+6)))}
+  addEventListener('resize',function(){if($('mc-emb-cx').open){var c=meColunas();if(c!==meCols){var primeiro=mePag*ME_POR;meCols=c;ME_POR=c*5;mePag=Math.floor(primeiro/ME_POR);meDesenhar()}}});
+  $('mc-emb-cx').addEventListener('toggle',function(){if(this.open){meCols=meColunas();ME_POR=meCols*5;meDesenhar()}});
   function ppMinhaConta(p){ppMeuLogin=p&&p.twitch_login||null;$('mc-coment-txt').value=p&&p.comentario||'';ppContar();ppBotaoComent();$('mc-esconder').checked=!!(p&&p.esconder_saldo);$('mc-pp').hidden=!ppMeuLogin;mcEmblemas()}
   function ppBotaoComent(){$('mc-coment-abrir').textContent=$('mc-coment-txt').value.trim()?'Editar comentário':'Adicionar comentário'}
   function mcEmblemas(){
@@ -177,7 +177,7 @@
     var pg=meLista.slice(mePag*ME_POR,mePag*ME_POR+ME_POR);h='';
     pg.forEach(function(e){var n=meEq.indexOf(e.id);h+='<button type="button" class="iv-q me-q'+(meSel===e.id?' ativo':'')+(n>=0?' eq':'')+'" data-me="'+ppEsc(e.id)+'" data-emb-dica="'+meDica(e)+'" aria-label="'+ppEsc(e.nome)+(n>=0?' (equipado)':'')+'">'+embImg(e.id)+(n>=0?'<em class="iv-qtd me-n">'+(n+1)+'</em>':'')+'</button>'});
     for(var k=pg.length;k<ME_POR;k++)h+='<span class="iv-q iv-q-vazio" aria-hidden="true"></span>';
-    $('me-quadros').innerHTML=h;
+    $('me-quadros').innerHTML=h;$('me-quadros').style.setProperty('--me-cols',meCols);
     $('me-pags').hidden=tot<2;$('me-pag').textContent=(mePag+1)+' de '+String(tot).padStart(2,'0');$('me-ant').disabled=mePag<=0;$('me-prox').disabled=mePag>=tot-1;
     var sel=meAchar(meSel),box=$('me-sel');box.hidden=!sel;
     if(!meLista.length){box.hidden=false;box.innerHTML='<p class="mc-emb-vazio">Você ainda não tem emblemas. Eles são conquistas especiais do site (horas de live, level, divulgação...) e aparecem aqui quando você ganhar.</p>'}
