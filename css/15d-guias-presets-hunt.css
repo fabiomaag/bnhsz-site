@@ -137,7 +137,6 @@
 .gh-charm small{font:700 9.5px var(--f-texto);letter-spacing:.12em;color:var(--texto-suave);margin-bottom:3px}
 .gh-breve{margin-top:8px}
 @media (max-width:640px){.gh-mons li{flex-wrap:wrap}.gh-mons li b{flex-basis:calc(100% - 80px)}}
-.gu-direto{grid-template-columns:repeat(auto-fill,minmax(180px,240px))}
 /* opção secundária dentro da dica: item + imbuements */
 .gh-dica em.gh-alt{margin-top:8px;padding-top:6px;border-top:1px solid var(--roxo-sombra)}
 .gh-alt-it{display:flex;align-items:flex-start;gap:8px;margin-top:5px}
@@ -154,3 +153,27 @@
 .gh-atencao{margin-top:6px}
 .gh-atencao .gh-avisos li{background:rgba(255,190,60,.08);border-left-color:#ffbe3c}
 .gh-atencao .gh-avisos li::before{background:#ffbe3c;color:#140c18}
+
+/* Guias: caixas largas, uma por guia (14/12) */
+.gu-lista{display:flex;flex-direction:column;gap:18px}
+.gu-box{display:flex;align-items:center;gap:26px;width:100%;padding:18px 26px 18px 18px;background:linear-gradient(90deg,rgba(135,0,255,.16),rgba(34,20,43,.92) 45%);border:2px solid var(--roxo-profundo);border-radius:14px;color:var(--branco);text-decoration:none;transition:border-color .2s,box-shadow .2s,transform .2s}
+a.gu-box:hover,a.gu-box:focus-visible{border-color:var(--roxo);transform:translateY(-3px);box-shadow:0 0 0 4px rgba(135,0,255,.15),0 0 28px rgba(135,0,255,.35)}
+.gu-ico{flex:0 0 120px;width:120px;display:grid;place-items:center}
+.gu-ico .pvp-cena{width:120px}
+.gu-roda{width:88px;height:88px;image-rendering:pixelated;filter:drop-shadow(0 0 12px rgba(135,0,255,.5))}
+.gu-txt{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+.gu-nome{font-family:var(--f-titulo);font-weight:400;font-size:32px;line-height:1.05;text-transform:uppercase;transition:color .2s}
+a.gu-box:hover .gu-nome{color:var(--magenta-brilho)}
+.gu-desc{color:var(--texto-suave);font-size:15px;line-height:1.5;max-width:640px}
+.gu-seta{font:400 54px/1 var(--f-titulo);color:var(--roxo-claro);transition:transform .2s,color .2s}
+a.gu-box:hover .gu-seta{transform:translateX(5px);color:var(--magenta-brilho)}
+.gu-breve{cursor:default;opacity:.72;border-style:dashed}
+.gu-breve .tag{align-self:flex-start;margin-top:4px}
+@media (max-width:640px){
+  .gu-box{gap:14px;padding:14px 14px 14px 10px}
+  .gu-ico,.gu-ico .pvp-cena{flex-basis:84px;width:84px}
+  .gu-roda{width:64px;height:64px}
+  .gu-nome{font-size:24px}
+  .gu-desc{font-size:13px}
+  .gu-seta{display:none}
+}
