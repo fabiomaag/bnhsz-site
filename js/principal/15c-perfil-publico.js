@@ -30,7 +30,7 @@
     if(!login)return;
     ppAba='resumo';ppDados=null;ppSaldoVer=false;ppExt.tipo='moedas';ppExt.pag=0;var n=++ppPedido;
     if(!ppJanela.open){if(ppJanela.showModal)ppJanela.showModal();else ppJanela.setAttribute('open','')}
-    $('pp-cab').innerHTML='<p class="pp-carregando">Carregando o perfil...</p>';$('pp-corpo').hidden=true;$('pp-erro').textContent='';
+    $('pp-cab').innerHTML='<p class="pp-carregando">Carregando o perfil...</p>';$('pp-corpo').hidden=true;$('pp-emb-eq').hidden=true;$('pp-erro').textContent='';
     sb.rpc('perfil_publico',{p_login:login}).then(function(r){
       if(n!==ppPedido)return;
       if(r.error||!r.data){$('pp-cab').innerHTML='<p class="pp-carregando">'+(/perfil_publico|function|schema/i.test((r.error&&r.error.message)||'')?'Os perfis públicos ainda estão sendo preparados. Volte daqui a pouco!':'Não deu pra abrir o perfil agora. Tente de novo.')+'</p>';return}
@@ -40,7 +40,7 @@
       sb.rpc('emblemas_do_perfil',{p_login:login}).then(function(e){if(n!==ppPedido||!ppDados)return;ppDados.emblemas=e.error?false:(e.data||[]);ppDesenhar()},function(){if(n===ppPedido&&ppDados){ppDados.emblemas=false;ppDesenhar()}});
     },function(){if(n===ppPedido)$('pp-cab').innerHTML='<p class="pp-carregando">Não deu pra abrir o perfil agora. Tente de novo.</p>'});
   }
-  function ppFechar(){ppPedido++;if(ppJanela.close)ppJanela.close();else ppJanela.removeAttribute('open')}
+  function ppFechar(){ppPedido++;if(typeof embDicaEsconder==='function')embDicaEsconder();if(ppJanela.close)ppJanela.close();else ppJanela.removeAttribute('open')}
   function ppDesenhar(){
     var d=ppDados;if(!d)return;
     var of=ppOutfit(d.outfit)||Object.assign({},OF_PADRAO),aura=d.outfit&&auraDe(d.outfit.aura)?d.outfit.aura:null,url=ppFotoUrl(d.foto);
@@ -89,6 +89,14 @@
       else{h='<div class="emb-lista">';d.emblemas.forEach(function(e){h+=embCartao(e)});h+='</div>'}
     }
     box.innerHTML=h;
+    // 14/12: emblemas equipados (até 5) na parte de baixo da janela
+    var eqb=$('pp-emb-eq'),eqs=(d.emblemas||[]).filter(function(e){return e.equipado}).sort(function(a,b){return a.equipado-b.equipado});
+    eqb.hidden=!d.emblemas;
+    if(d.emblemas){var hq='<span class="pp-emb-eq-tit">Emblemas</span><div class="pp-emb-eq-l">';
+      eqs.forEach(function(e){hq+='<span class="pp-emb-q" tabindex="0" data-emb-dica="'+meDica(e)+'" aria-label="'+ppEsc(e.nome)+'">'+embImg(e.id)+'</span>'});
+      if(!eqs.length)hq+='<p class="pp-emb-eq-vazio">'+(d.eu?'Você ainda não equipou emblemas. Equipe até 5 na Minha conta, na caixa Emblemas.':'Nenhum emblema equipado.')+'</p>';
+      else for(var k=eqs.length;k<5;k++)hq+='<span class="pp-emb-q vazio" aria-hidden="true"></span>';
+      eqb.innerHTML=hq+'</div>'}
     [].forEach.call(box.querySelectorAll('[data-pp-of]'),function(cv){var x=outs[+cv.dataset.ppOf];ofDesenhar(cv,{outfit:x.outfit,sexo:x.sexo,cores:of.cores,addons:x.addons,centrar:true})});
     $('pp-corpo').hidden=false;
     if(ppAba==='extrato')ppCarregarExtrato();
@@ -143,24 +151,93 @@
   ppBusca.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();var b=ppRes.querySelector('[data-perfil]');if(b)b.click()}else if(e.key==='Escape'){ppBusca.value='';ppRes.hidden=true;ppRes.innerHTML=''}});
   ppRes.addEventListener('click',function(e){if(e.target.closest('[data-perfil]')){var l=document.querySelector('.lateral.aberta,.lateral.aberto');if(l){var f=l.querySelector('.lat-fechar');if(f)f.click()}}});
 
-  // ===== Minha conta: "Esconder meu saldo" e "Ver meu perfil público" =====
-  function ppMinhaConta(p){ppMeuLogin=p&&p.twitch_login||null;$('mc-coment-txt').value=p&&p.comentario||'';ppContar();$('mc-esconder').checked=!!(p&&p.esconder_saldo);$('mc-pp').hidden=!ppMeuLogin;mcEmblemas()}
-  // Minha conta: "Meus emblemas"
+  // ===== Minha conta (14/12): na caixa da foto ficam "Adicionar comentário" (abre janela), "Ver meu perfil público" e "Esconder saldo";
+  //        embaixo do saldo, as caixas fechadas Emblemas (grade 5x5, equipa até 5) e Extrato =====
+  var meLista=[],meEq=[],mePag=0,meSel=null,meSalvando=false,ME_POR=25;
+  function ppMinhaConta(p){ppMeuLogin=p&&p.twitch_login||null;$('mc-coment-txt').value=p&&p.comentario||'';ppContar();ppBotaoComent();$('mc-esconder').checked=!!(p&&p.esconder_saldo);$('mc-pp').hidden=!ppMeuLogin;mcEmblemas()}
+  function ppBotaoComent(){$('mc-coment-abrir').textContent=$('mc-coment-txt').value.trim()?'Editar comentário':'Adicionar comentário'}
   function mcEmblemas(){
-    var cx=$('mc-emb'),l=$('mc-emb-lista');if(!ppMeuLogin){cx.hidden=true;return}
+    var cx=$('mc-emb-cx');if(!ppMeuLogin){cx.hidden=true;return}
     sb.rpc('emblemas_do_perfil',{p_login:ppMeuLogin}).then(function(r){
-      cx.hidden=false;var e=r.error?null:(r.data||[]);
-      if(!e){cx.hidden=true;return}
-      l.innerHTML=e.length?e.map(embCartao).join(''):'<p class="mc-emb-vazio">Você ainda não tem emblemas. Eles são conquistas especiais do site e aparecem no seu perfil público.</p>';
+      if(r.error){cx.hidden=true;return}
+      meLista=r.data||[];
+      meEq=meLista.filter(function(e){return e.equipado}).sort(function(a,b){return a.equipado-b.equipado}).map(function(e){return e.id});
+      if(meSel&&!meLista.some(function(e){return e.id===meSel}))meSel=null;
+      cx.hidden=false;meDesenhar();
     },function(){cx.hidden=true});
   }
+  function meAchar(id){for(var i=0;i<meLista.length;i++)if(meLista[i].id===id)return meLista[i];return null}
+  function meDica(e){return ppEsc(e.nome+'\n'+e.descricao+'\nRecebido em '+embData(e.recebido_em))}
+  function meDesenhar(){
+    $('mc-emb-n').textContent=meLista.length;$('me-eq-n').textContent=meEq.length+'/5';
+    var h='';for(var i=0;i<5;i++){var e=meAchar(meEq[i]);
+      h+=e?'<button type="button" class="me-slot cheio'+(meSel===e.id?' ativo':'')+'" data-me="'+ppEsc(e.id)+'" data-emb-dica="'+meDica(e)+'" aria-label="'+ppEsc(e.nome)+' (equipado)">'+embImg(e.id)+'<i>'+(i+1)+'</i></button>':'<span class="me-slot"><i>'+(i+1)+'</i></span>'}
+    $('me-eq').innerHTML=h;
+    var tot=Math.max(1,Math.ceil(meLista.length/ME_POR));if(mePag>tot-1)mePag=tot-1;
+    var pg=meLista.slice(mePag*ME_POR,mePag*ME_POR+ME_POR);h='';
+    pg.forEach(function(e){var n=meEq.indexOf(e.id);h+='<button type="button" class="iv-q me-q'+(meSel===e.id?' ativo':'')+(n>=0?' eq':'')+'" data-me="'+ppEsc(e.id)+'" data-emb-dica="'+meDica(e)+'" aria-label="'+ppEsc(e.nome)+(n>=0?' (equipado)':'')+'">'+embImg(e.id)+(n>=0?'<em class="iv-qtd me-n">'+(n+1)+'</em>':'')+'</button>'});
+    for(var k=pg.length;k<ME_POR;k++)h+='<span class="iv-q iv-q-vazio" aria-hidden="true"></span>';
+    $('me-quadros').innerHTML=h;
+    $('me-pags').hidden=tot<2;$('me-pag').textContent=(mePag+1)+' de '+String(tot).padStart(2,'0');$('me-ant').disabled=mePag<=0;$('me-prox').disabled=mePag>=tot-1;
+    var sel=meAchar(meSel),box=$('me-sel');box.hidden=!sel;
+    if(!meLista.length){box.hidden=false;box.innerHTML='<p class="mc-emb-vazio">Você ainda não tem emblemas. Eles são conquistas especiais do site (horas de live, level, divulgação...) e aparecem aqui quando você ganhar.</p>'}
+    else if(sel){var eq=meEq.indexOf(sel.id)>=0;
+      box.innerHTML=embImg(sel.id,'me-sel-img')+'<div class="emb-txt"><b>'+ppEsc(sel.nome)+'</b><p>'+ppEsc(sel.descricao)+'</p><small>Recebido em '+ppEsc(embData(sel.recebido_em))+'</small></div><button type="button" class="btn '+(eq?'btn-linha':'btn-roxo')+'" id="me-acao"'+(meSalvando?' disabled':'')+'>'+(eq?'Desequipar':'Equipar')+'</button>'}
+  }
+  function meSalvar(nova,txt){
+    var msg=$('me-msg'),antes=meEq.slice();meSalvando=true;meEq=nova;meDesenhar();msg.className='mc-msg';msg.textContent='';
+    sb.rpc('equipar_emblemas',{p_lista:nova}).then(function(r){
+      if(r.error||!r.data||!r.data.ok){meEq=antes;msg.className='mc-msg erro';msg.textContent=r.error&&/equipar_emblemas|function|schema/i.test(r.error.message||'')?'Equipar emblemas ainda está sendo preparado. Tente mais tarde.':((r.data&&r.data.erro)||'Não deu pra salvar agora. Tente de novo.');return}
+      msg.textContent=txt;
+    },function(){meEq=antes;msg.className='mc-msg erro';msg.textContent='Não deu pra salvar agora. Tente de novo.'}).then(function(){meSalvando=false;meDesenhar()});
+  }
+  function meAlternar(id){
+    if(meSalvando)return;var e=meAchar(id);if(!e)return;var n=meEq.indexOf(id);
+    if(n>=0)return meSalvar(meEq.filter(function(x){return x!==id}),'Pronto: "'+e.nome+'" saiu do seu perfil público.');
+    if(meEq.length>=5){var m=$('me-msg');m.className='mc-msg erro';m.textContent='Você já equipou 5 emblemas. Clique num deles lá em cima pra desequipar antes.';return}
+    meSalvar(meEq.concat(id),'Pronto: "'+e.nome+'" já aparece no seu perfil público.');
+  }
+  $('mc-emb-cx').addEventListener('click',function(e){
+    if(e.target.closest('#me-acao'))return meAlternar(meSel);
+    if(e.target.closest('#me-ant')){mePag=Math.max(0,mePag-1);return meDesenhar()}
+    if(e.target.closest('#me-prox')){mePag++;return meDesenhar()}
+    var q=e.target.closest('[data-me]');if(!q)return;var id=q.dataset.me;
+    // computador: o clique já equipa/desequipa (a descrição aparece ao passar o mouse); celular: o toque mostra o emblema embaixo, com o botão Equipar/Desequipar
+    meSel=id;$('me-msg').textContent='';if(!embToque)return meAlternar(id);meDesenhar();
+  });
+
+  // dica (nome + descrição) ao passar o mouse nos emblemas: Minha conta e perfil público
+  var embDicaEl=null,embToque=false;
+  function embDicaMostrar(alvo){
+    if(!embDicaEl){embDicaEl=document.createElement('div');embDicaEl.className='emb-dica';embDicaEl.setAttribute('role','tooltip');document.body.appendChild(embDicaEl)}
+    var p=alvo.dataset.embDica.split('\n').map(ppEsc);embDicaEl.innerHTML='<b>'+p[0]+'</b><span>'+(p[1]||'')+'</span>'+(p[2]?'<small>'+p[2]+'</small>':'');
+    // dentro de uma janela aberta (perfil público) a dica precisa ficar dentro dela pra aparecer por cima
+    var dlg=alvo.closest('dialog');(dlg||document.body).appendChild(embDicaEl);
+    embDicaEl.hidden=false;var r=alvo.getBoundingClientRect(),w=embDicaEl.offsetWidth,hh=embDicaEl.offsetHeight;
+    var x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8),y=r.top-hh-10;if(y<8)y=r.bottom+10;
+    embDicaEl.style.left=x+'px';embDicaEl.style.top=y+'px';
+  }
+  function embDicaEsconder(){if(embDicaEl)embDicaEl.hidden=true}
+  document.addEventListener('pointerover',function(e){if(e.pointerType==='touch')return;var a=e.target.closest&&e.target.closest('[data-emb-dica]');if(a)embDicaMostrar(a);else embDicaEsconder()});
+  document.addEventListener('pointerdown',function(e){embToque=e.pointerType==='touch';if(embToque){var a=e.target.closest&&e.target.closest('[data-emb-dica]');if(!a)embDicaEsconder()}});
+  document.addEventListener('click',function(e){if(!embToque)return;var a=e.target.closest&&e.target.closest('[data-emb-dica]');if(a&&a.isConnected)embDicaMostrar(a)});
+  document.addEventListener('focusin',function(e){var a=e.target.closest&&e.target.closest('[data-emb-dica]');if(a)embDicaMostrar(a)});
+  document.addEventListener('focusout',embDicaEsconder);
+  addEventListener('scroll',embDicaEsconder,{passive:true});
+
+  // janela do comentário
+  var cmJanela=$('mc-coment-janela');
   function ppContar(){$('mc-coment-n').textContent=$('mc-coment-txt').value.length+'/150'}
   $('mc-coment-txt').addEventListener('input',ppContar);
+  $('mc-coment-abrir').addEventListener('click',function(){$('mc-coment-msg').textContent='';$('mc-coment-msg').className='mc-msg';ppContar();if(cmJanela.showModal)cmJanela.showModal();else cmJanela.setAttribute('open','');$('mc-coment-txt').focus()});
+  function cmFechar(){if(cmJanela.close)cmJanela.close();else cmJanela.removeAttribute('open')}
+  $('mc-coment-fechar').addEventListener('click',cmFechar);
+  cmJanela.addEventListener('click',function(e){if(e.target===cmJanela)cmFechar()});
   $('mc-coment-salvar').addEventListener('click',function(){
-    var bt=this,msg=$('mc-pp-msg'),t=$('mc-coment-txt').value;bt.disabled=true;msg.className='mc-msg';msg.textContent='';
+    var bt=this,msg=$('mc-coment-msg'),t=$('mc-coment-txt').value;bt.disabled=true;msg.className='mc-msg';msg.textContent='';
     sb.rpc('salvar_comentario',{p_texto:t}).then(function(r){
       if(r.error||!r.data||!r.data.ok){msg.className='mc-msg erro';msg.textContent=r.error&&/salvar_comentario|function|schema/i.test(r.error.message||'')?'O comentário ainda está sendo preparado. Tente mais tarde.':((r.data&&r.data.erro)||'Não deu pra salvar agora. Tente de novo.');return}
-      $('mc-coment-txt').value=r.data.comentario||'';ppContar();msg.textContent=r.data.comentario?'Pronto: o comentário já aparece no seu perfil público.':'Pronto: o comentário foi apagado.';
+      $('mc-coment-txt').value=r.data.comentario||'';ppContar();ppBotaoComent();msg.className='mc-msg ok';msg.textContent=r.data.comentario?'Pronto: o comentário já aparece no seu perfil público.':'Pronto: o comentário foi apagado.';
     },function(){msg.className='mc-msg erro';msg.textContent='Não deu pra salvar agora. Tente de novo.'}).then(function(){bt.disabled=false});
   });
   $('mc-ver-perfil').addEventListener('click',function(){if(ppMeuLogin)ppAbrir(ppMeuLogin)});
