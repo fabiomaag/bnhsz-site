@@ -5,8 +5,8 @@
 -- emblemas-equipados.sql, emblemas-equipar-sozinho.sql e emblemas-admin.sql.
 --
 -- Como funciona:
---  * Regras: grade 4x4 com 3 quadrados roxos. Começa com 10 segundos; a cada 20 pontos ganha
---    +10 segundos. Clicar num quadrado escuro ou deixar o tempo acabar = perdeu.
+--  * Regras: grade 4x4 com 3 quadrados roxos. Começa com 10 segundos; a cada 40 pontos ganha
+--    +10 segundos. Clicar fora de um roxo (quadrado escuro ou divisória) ou deixar o tempo acabar = perdeu.
 --  * Continuar: ao perder, pode pagar Points para seguir (1ª vez 100, 2ª 250, 3ª 500). Depois
 --    da 3ª não tem mais. Num erro de clique o tempo continua de onde parou; se foi o tempo que
 --    acabou, volta com 10 segundos.
@@ -132,14 +132,15 @@ begin
       if p_tempos[1] <> 0 then return array[0, 0]; end if;
     else
       dt := p_tempos[i] - ult;
-      if dt < 0 or (dt < 25 and not livre) then exit; end if;
+      if dt < 0 then exit; end if;
       -- o tempo acabou antes deste clique?
       while dt >= resta loop
         perdas := perdas + 1; sem := coalesce(sem, pts);
         if perdas > p_continuar then exit; end if;
-        ult := ult + resta; resta := 10000; dt := p_tempos[i] - ult;
+        ult := ult + resta; resta := 10000; dt := p_tempos[i] - ult; livre := true;
       end loop;
       if perdas > p_continuar then exit; end if;
+      if dt < 25 and not livre then exit; end if;
       resta := resta - dt; ult := p_tempos[i];
     end if;
     livre := false;
@@ -150,7 +151,7 @@ begin
       continue;
     end if;
     pts := pts + 1;
-    if pts % 20 = 0 then resta := resta + 10000; end if;
+    if pts % 40 = 0 then resta := resta + 10000; end if;
     s := (s * 48271) % 2147483647;
     livres := array(select g from generate_series(0, 15) g where g <> all(ativos) and g <> c order by g);
     ativos := array_remove(ativos, c) || livres[1 + (s % array_length(livres, 1))::integer];

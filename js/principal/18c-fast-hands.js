@@ -1,12 +1,12 @@
   /* ===== 14/12 Games > Fast Hands (#fast-hands, supabase/fast-hands.sql) =====
      Grade 4x4 com 3 quadrados roxos. Clicou num roxo: +1 ponto e ele pula pra outro lugar.
-     Começa com 10 s; a cada 20 pontos +10 s. Clicou num escuro ou o tempo acabou: perdeu.
+     Começa com 10 s; a cada 40 pontos +10 s. Clicou fora de um roxo (até nas divisórias entre os quadrados) ou o tempo acabou: perdeu.
      Ao perder (logado) pode pagar Points pra continuar: 100, 250, 500 (máx. 3 vezes). Num erro de clique o tempo
      segue de onde parou; se o tempo acabou, volta com 10 s. Enquanto escolhe, o relógio do jogo fica parado.
      Logado: a partida começa no banco (fh_iniciar devolve a "semente" que sorteia os quadrados), cada continuar é
      pago no banco (fh_continuar) e no fim o site manda os cliques (fh_terminar). O BANCO refaz a partida com as
      MESMAS regras daqui (fh_contar): se mudar alguma regra aqui, mude lá também. Sem login: joga sem prêmio. */
-  var FH_INI=10000,FH_MAIS=10000,FH_A_CADA=20,FH_LIMITE=1000000,FH_PRECOS=[100,250,500],FH_CASH=5;
+  var FH_INI=10000,FH_MAIS=10000,FH_A_CADA=40,FH_LIMITE=1000000,FH_PRECOS=[100,250,500],FH_CASH=5;
   var FH_PONTOS=[20,60,100,200,400,600,1000,1500,2000,3000],FH_JOGOS=[1,5,10,25,50,75,100,150,200,500];
   var fh={estado:'parado',jogo:null,partida:null,meu:null,top:null,ult:null,pedindo:false,raf:0,espera:0};
   function fhSorteia(j,c){j.s=(j.s*48271)%2147483647;var l=[];for(var g=0;g<16;g++)if(j.at.indexOf(g)<0&&g!==c)l.push(g);return l[j.s%l.length]}
@@ -18,7 +18,8 @@
   // monta os 16 quadrados uma vez
   (function(){var tab=$('fh-tab');if(!tab)return;
     for(var i=0;i<16;i++){var b=document.createElement('button');b.type='button';b.className='fh-q';b.setAttribute('data-fh',i);b.setAttribute('aria-label','Quadrado '+(i+1));tab.appendChild(b)}
-    tab.addEventListener('pointerdown',function(ev){var b=ev.target.closest&&ev.target.closest('.fh-q');if(!b)return;ev.preventDefault();fhClique(+b.getAttribute('data-fh'),b)});
+    // clique na divisória ou na borda da grade = casa -1 (conta como erro, igual quadrado escuro)
+    tab.addEventListener('pointerdown',function(ev){var b=ev.target.closest&&ev.target.closest('.fh-q');ev.preventDefault();fhClique(b?+b.getAttribute('data-fh'):-1,b)});
     tab.addEventListener('contextmenu',function(ev){ev.preventDefault()});
     // emblemas da lateral
     function lista(el,ids,alvos,txt){if(!el)return;el.innerHTML=alvos.map(function(a,i){return '<span class="fh-emb" title="'+txt(a)+'">'+embImg('fh-'+ids+'-'+(i+1))+'<small>'+fmt(a)+'</small></span>'}).join('')}
@@ -42,7 +43,7 @@
     if(dt<0||(dt<25&&!j.livre))return;
     if(dt>=j.resta){fhPerdeu('tempo');return}
     j.resta-=dt;j.ult=t;j.livre=false;j.t.push(t);j.c.push(i);
-    if(j.at.indexOf(i)<0){b.classList.add('erro');fhPerdeu('erro');return}
+    if(j.at.indexOf(i)<0){if(b)b.classList.add('erro');else $('fh-tab').classList.add('erro-borda');fhPerdeu('erro');return}
     fhAcertou(j,i,b);
   }
   function fhAcertou(j,i,b){
@@ -92,7 +93,7 @@
       clearInterval(fh.espera);j.pagos=d.continuacoes;
       if(p.motivo==='tempo')j.resta=FH_INI;
       j.livre=true;j.base=performance.now()-j.ult;
-      [].forEach.call(document.querySelectorAll('#fh-tab .fh-q'),function(b){b.classList.remove('erro')});$('fh-tab').classList.remove('acabou');
+      [].forEach.call(document.querySelectorAll('#fh-tab .fh-q'),function(b){b.classList.remove('erro')});$('fh-tab').classList.remove('acabou','erro-borda');
       fh.estado='jogando';fh.pausa=null;$('fh-tela').hidden=true;fhLoop();
     },function(){p.pagando=false;p.erro='Sem conexão. Tente de novo.';fhTela()});
   }
@@ -122,7 +123,7 @@
   // apertou Jogar: logado pede a partida ao banco; sem login sorteia aqui
   function fhJogar(){
     if(fh.pedindo)return;
-    function comecar(sem){fh.jogo=fhNovoJogo(sem);fh.estado='pronto';$('fh-tab').classList.remove('acabou');[].forEach.call(document.querySelectorAll('#fh-tab .fh-q'),function(b){b.classList.remove('erro','pegou')});
+    function comecar(sem){fh.jogo=fhNovoJogo(sem);fh.estado='pronto';$('fh-tab').classList.remove('acabou','erro-borda');[].forEach.call(document.querySelectorAll('#fh-tab .fh-q'),function(b){b.classList.remove('erro','pegou')});
       fhDesenharTab();fhRelogio();fhAtualizaNum();fhTela()}
     if(!usuario){fh.partida=null;comecar(1+Math.floor(Math.random()*2147483645));return}
     fh.pedindo=true;fhTela();
