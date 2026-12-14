@@ -18,13 +18,13 @@
 .gw-bnh-usar{margin-top:10px;width:100%;justify-content:center}
 
 /* vocações */
-.gw-vocs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.gw-vocs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:92px;padding:8px;background:var(--fundo);border:2px solid var(--roxo-sombra);border-radius:10px;color:var(--branco);font:400 17px var(--f-titulo);text-transform:uppercase;letter-spacing:.04em;cursor:pointer;transition:border-color .2s,box-shadow .2s,background .2s}
+.gw-vocs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.gw-vocs button{grid-column:span 2}
+.gw-vocs button:nth-child(4),.gw-vocs button:nth-child(5){grid-column:span 3}
+.gw-vocs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;padding:6px 4px;background:var(--fundo);border:2px solid var(--roxo-sombra);border-radius:10px;color:var(--branco);font:400 15px var(--f-titulo);text-transform:uppercase;letter-spacing:.03em;cursor:pointer;transition:border-color .2s,box-shadow .2s,background .2s}
 .gw-vocs button img{height:46px;width:auto;image-rendering:pixelated}
-.gw-vocs button:not(:disabled):hover{border-color:var(--roxo-claro)}
+.gw-vocs button:hover{border-color:var(--roxo-claro)}
 .gw-vocs button[aria-pressed="true"]{background:rgba(135,0,255,.22);border-color:var(--magenta);box-shadow:0 0 18px rgba(135,0,255,.45)}
-.gw-vocs button:disabled{min-height:52px;opacity:.45;cursor:default;font-size:15px}
-.gw-vocs button:disabled small{font:800 9.5px var(--f-texto);letter-spacing:.1em;color:var(--magenta-brilho)}
 
 /* level */
 .gw-level-cab{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -42,8 +42,17 @@
 .gw-acoes{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .gw-acoes .btn{justify-content:center}
 .gw-zerar{padding:9px;background:none;border:1px solid var(--roxo-sombra);border-radius:8px;color:var(--texto-suave);font:700 12px var(--f-texto);text-transform:uppercase;letter-spacing:.08em;cursor:pointer}
+.gw-acoes a.gw-zerar{display:block;text-align:center;text-decoration:none}
 .gw-zerar:hover{border-color:var(--roxo-claro);color:var(--branco)}
 .gw-copiado{margin-top:8px;color:#39d98a!important;font-weight:700}
+
+/* importar */
+.gw-importar label{display:block;font-size:12.5px;color:var(--texto-suave);margin-bottom:8px}
+.gw-importar input{width:100%;padding:9px 10px;background:var(--fundo);border:1px solid var(--roxo-sombra);border-radius:8px;color:var(--branco);font:600 13px var(--f-texto)}
+.gw-importar input:focus{outline:none;border-color:var(--roxo)}
+.gw-importar button{width:100%;margin-top:8px}
+.gw-imp-msg{margin-top:8px;color:#39d98a!important;font-weight:700;font-size:12.5px!important}
+.gw-imp-msg.erro{color:#ffc2cc!important}
 
 /* cabeçalho da roda */
 .gw-cab{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 16px;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);border-radius:12px}
@@ -69,6 +78,7 @@
 .gw-l1{font:800 5.6px var(--f-texto);fill:#140c18;text-anchor:middle}
 .gw-l2{font:700 9.4px var(--f-texto);fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#140c18;stroke-width:2.4px}
 .gw-f.cheia .gw-l2{fill:#fff}
+.gw-barra-c{fill:#2e193b;stroke:#8700ff;stroke-width:2}
 .gw-meio-n{font:400 24px var(--f-titulo);fill:#fff;text-anchor:middle}
 .gw-meio-t{font:700 9px var(--f-texto);fill:var(--texto-suave);text-anchor:middle}
 .gw-rev{cursor:pointer;outline:none}
@@ -115,6 +125,7 @@
 .gw-resumo li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px}
 .gw-resumo li span{color:var(--texto-suave)}
 .gw-resumo li b{white-space:nowrap}
+.gw-resumo li.gw-sub{padding-top:0;font-size:11.5px}
 .gw-resumo li i{font-style:normal;color:#6f5a7c}
 .gw-combina{display:block;margin-top:14px;text-decoration:none;color:var(--branco);border-color:var(--roxo);transition:box-shadow .2s,transform .2s}
 .gw-combina:hover{box-shadow:0 0 22px rgba(135,0,255,.4);transform:translateY(-2px)}
@@ -125,10 +136,8 @@
 
 @media (max-width:820px){
   .gw-app{grid-template-columns:1fr;grid-template-areas:"lado" "centro" "dir"}
-  .gw-vocs{grid-template-columns:repeat(3,1fr)}
 }
 @media (max-width:480px){
-  .gw-vocs{grid-template-columns:1fr 1fr}
   .gw-gemas{grid-template-columns:repeat(4,1fr);gap:5px}
   .gw-bloco{padding:12px}
   .gw-roda{margin:0 -14px;padding:0}
