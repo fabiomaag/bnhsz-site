@@ -158,3 +158,26 @@
 }
 .mk-h-mais .mk-valor{color:#3ee6a0}.mk-h-mais .mk-valor::before{content:"+"}
 .mk-h-menos .mk-valor{color:#ff9a9a}.mk-h-menos .mk-valor::before{content:"−"}
+/* 14/12 ofertas de compra ("Compro X, pago Y") */
+.mk-regras{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.mk-of-intro{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px;padding:14px 18px;background:rgba(135,0,255,.1);border:1px solid var(--roxo-sombra);border-left:4px solid var(--magenta)}
+.mk-of-intro p{margin:0;flex:1 1 300px;color:var(--texto-suave);font-size:14px}
+.mk-of-intro p b{color:#fff}
+.mk-of-intro .btn{padding:11px 18px;font-size:12.5px}
+.mk-card.mk-oferta{border-style:dashed;border-color:rgba(193,60,255,.55)}
+.mk-card.mk-oferta::before{background:radial-gradient(ellipse at 50% 35%,rgba(34,196,110,.16),transparent 70%)}
+.mk-card.mk-oferta.mk-tenho{border-style:solid;border-color:#22c46e;box-shadow:0 0 18px rgba(34,196,110,.25)}
+.mk-card.mk-oferta.mk-meu{border-color:var(--roxo)}
+.mk-of-tag{position:absolute;top:10px;left:10px;z-index:2;padding:3px 8px;background:var(--magenta);color:#fff;font:800 10px var(--f-texto);letter-spacing:.14em;text-transform:uppercase;box-shadow:0 0 10px rgba(193,60,255,.55)}
+.mk-oferta .mk-card-preco small:first-child{text-transform:uppercase;font-weight:800;letter-spacing:.08em}
+.mk-card .btn.mk-of-sem{opacity:.55}
+.mk-h-of{font-style:normal;color:var(--texto-suave);font-size:12.5px}
+.mk-o-filtros{margin-bottom:10px}
+.mk-o-filtros .mk-chips button{padding:6px 9px;font-size:10.5px}
+.mk-o-quadros{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));max-height:330px}
+.mk-o-quadros .iv-q{aspect-ratio:auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:8px 4px}
+.mk-o-quadros .iv-q .iv-ico{width:52px;height:52px}
+.mk-o-quadros .iv-q canvas{width:60px;height:60px}
+.mk-o-nome{font:700 11px/1.2 var(--f-texto);text-align:center;color:var(--texto-suave)}
+.mk-o-aviso{display:inline-block;margin-top:6px;color:#ffd889}
+.mk-o-falta{color:#ff8a8a;font-weight:800}
