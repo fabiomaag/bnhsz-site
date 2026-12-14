@@ -48,7 +48,7 @@
     document.querySelectorAll('main>section.pagina.ativa').forEach(function(x){x.classList.remove('ativa')});if(pg)pg.classList.add('ativa');
     document.body.classList.toggle('pagina-extra',!!pg);document.body.classList.toggle('pagina-conta',on);document.body.classList.toggle('pagina-admin',ad);
     // marca no menu da esquerda a aba aberta (as páginas do Como correr hunt? ficam dentro de Guias)
-    var aba=pg?pg.id:'';if(/^pv[pe]/.test(aba))aba='guias';
+    var aba=pg?pg.id:'';if(/^pv[pe]/.test(aba))aba='guias';if(aba==='fast-hands')aba='games';
     document.querySelectorAll('.lat-nav [data-sec]').forEach(function(i){i.classList.toggle('ativo',i.getAttribute('data-sec')===aba)});
     if(ad&&window.bnhAbrirAdmin)window.bnhAbrirAdmin();
     if(alvo){setTimeout(function(){alvo.scrollIntoView({block:'start'})},30);return}
