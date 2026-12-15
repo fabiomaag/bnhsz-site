@@ -146,3 +146,18 @@
   .gw-bloco{padding:12px}
   .gw-roda{margin:0 -14px;padding:0}
 }
+
+/* detalhes da fatia: ícone + explicação da dedicação e da convicção */
+.gw-como{margin:0 0 8px;padding-left:18px;font-size:13.5px;color:var(--texto-suave);line-height:1.55}
+.gw-como li+li{margin-top:4px}
+.gw-dica{margin-top:8px;font-size:12px!important}
+.gw-ok{font-style:normal;color:#39d98a;font-weight:800}
+.gw-trava{margin-top:10px;padding:9px 12px;border-radius:8px;background:rgba(231,179,90,.1);border-left:3px solid #e7b35a;font-size:12.5px!important}
+.gw-perk{margin-top:12px;padding:12px;border:1px solid var(--roxo-sombra);border-radius:10px;background:var(--fundo)}
+.gw-perk.on{border-color:rgba(57,217,138,.55)}
+.gw-perk-cab{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.gw-perk-cab small{display:block;font:800 10.5px var(--f-texto);text-transform:uppercase;letter-spacing:.08em;color:var(--magenta-brilho)}
+.gw-perk-cab b{display:block;font:400 19px var(--f-titulo);text-transform:uppercase;letter-spacing:.03em;line-height:1.15;margin-top:2px}
+.gw-dico{flex:0 0 66px;width:66px;height:66px;image-rendering:pixelated}
+.gw-perk p{font-size:13px!important}
+.gw-perk p+p{margin-top:6px}

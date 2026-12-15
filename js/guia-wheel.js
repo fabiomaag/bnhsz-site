@@ -383,20 +383,59 @@
       REVEL[nome].forEach(function(t,i){h+='<li class="'+(e>i?'on':'')+'"><b>Estágio '+['I','II','III'][i]+' · +'+DANO_REVEL[i+1]+' de dano e cura</b>'+esc(t)+'</li>'});
       h+='</ol>';
     }else if(st.sel){
-      var f=F[st.sel],p=st.pts[f.id],cv=convNome(f);
-      h='<span class="gw-tag" style="--c:'+DOM[f.dom].cor+'">Fatia de '+f.max+' · domínio '+DOM[f.dom].nome+'</span>';
-      h+='<div class="gw-pts"><b>'+p+'</b> / '+f.max+' pontos</div>';
-      h+='<div class="gw-btns"><button data-d="-'+f.max+'">Zerar</button><button data-d="-10">-10</button><button data-d="-1">-1</button><button data-d="1">+1</button><button data-d="10">+10</button><button class="gw-b-max" data-d="'+f.max+'">Encher</button></div>';
-      var ded=f.ded==='hpmp'?'+'+v.hp+' de vida e +'+v.mp+' de mana por ponto (agora: +'+(v.hp*p)+' de vida, +'+(v.mp*p)+' de mana).':
-        f.ded==='mit'?'+0,075% de mitigação por ponto (agora: +'+(MITIG*p).toFixed(2).replace('.',',')+'%).':
-        f.ded==='hp'?'+'+v.hp+' de vida por ponto (agora: +'+(v.hp*p)+').':f.ded==='mp'?'+'+v.mp+' de mana por ponto (agora: +'+(v.mp*p)+').':'+'+v.cap+' de capacidade por ponto (agora: +'+(v.cap*p)+').';
-      h+='<h4>Dedicação</h4><p>'+ded+'</p><h4>Convicção <small>'+(p===f.max?'ativa':'precisa da fatia cheia')+'</small></h4><p>'+esc(cv.longo)+'</p>';
+      h=detalheFatia(F[st.sel],v);
     }else{
-      h='<h3>Como usar</h3><p>Clique numa <b>fatia</b> da roda para ver o bônus e colocar pontos. Comece pelas fatias do meio: uma fatia só abre quando a vizinha está cheia. Clique duas vezes para encher de uma vez.</p><p>Os <b>círculos dos cantos</b> são as revelações de cada domínio.</p>';
+      h='<h3>Como usar</h3><ul class="gw-como"><li><b>Botão esquerdo</b> numa fatia: seleciona e mostra aqui tudo o que ela dá.</li><li><b>Botão direito</b> numa fatia: enche a fatia. Se ela já estiver cheia, tira todos os pontos dela.</li><li>No celular, toque na fatia e use os botões que aparecem aqui.</li></ul><p>Comece pelas fatias do meio: uma fatia só abre quando uma vizinha está cheia. Os <b>círculos dos cantos</b> são as revelações de cada domínio.</p>';
     }
     if(st.msg)h+='<p class="gw-aviso">'+esc(st.msg)+'</p>';
     box.innerHTML=h;
   }
+
+  // ---------- detalhes da fatia (caixa da esquerda) ----------
+  var NOME_DED={hp:'Vida',mp:'Mana',hpmp:'Vida e mana',cap:'Capacidade',mit:'Mitigação'};
+  function icoDed(f){ // bolinha inteira vazia, só a bolinha pequena da dedicação desenhada
+    return '<svg class="gw-dico" viewBox="-5 -1 37 37" aria-hidden="true"><circle cx="15" cy="15" r="13.6" fill="#16120e" stroke="#9c7b35" stroke-width="2.6"/>'+sprite('icones-pequenos.png',80,16,PEQ[f.ded],-3,17,16)+'</svg>';
+  }
+  function icoConv(f,v){ // desenho da convicção, bolinha pequena da dedicação apagada
+    return '<svg class="gw-dico" viewBox="-5 -1 37 37" aria-hidden="true">'+sprite('icones-medios.png',1860,30,icoMedio(f,v),0,0,30)+'<circle cx="5" cy="25" r="7.2" fill="#16120e" stroke="#5c4c2a" stroke-width="1.4"/></svg>';
+  }
+  function n(x){return x.toLocaleString('pt-BR')}
+  function textoDed(f,v,p){
+    var cheio=f.max,ag='';
+    if(f.ded==='hp')return ['Cada ponto colocado aqui dá <b>+'+v.hp+' de vida máxima</b> ('+v.nome+').','Agora: <b>+'+n(v.hp*p)+' de vida</b>. Com a fatia cheia ('+cheio+' pontos): +'+n(v.hp*cheio)+'.'];
+    if(f.ded==='mp')return ['Cada ponto colocado aqui dá <b>+'+v.mp+' de mana máxima</b> ('+v.nome+').','Agora: <b>+'+n(v.mp*p)+' de mana</b>. Com a fatia cheia ('+cheio+' pontos): +'+n(v.mp*cheio)+'.'];
+    if(f.ded==='hpmp')return ['Cada ponto colocado aqui dá <b>+'+v.hp+' de vida e +'+v.mp+' de mana</b> ('+v.nome+'). Só as fatias de 200 dão as duas coisas.','Agora: <b>+'+n(v.hp*p)+' de vida e +'+n(v.mp*p)+' de mana</b>. Cheia: +'+n(v.hp*cheio)+' de vida e +'+n(v.mp*cheio)+' de mana.'];
+    if(f.ded==='cap')return ['Cada ponto colocado aqui dá <b>+'+v.cap+' de capacidade</b> (o peso, em oz, que o personagem consegue carregar: mais loot e suprimentos na hunt).','Agora: <b>+'+n(v.cap*p)+' oz</b>. Cheia: +'+n(v.cap*cheio)+' oz.'];
+    return ['Cada ponto colocado aqui dá <b>+0,075% de mitigação</b>. Mitigação é uma porcentagem que sai de todo dano que você recebe, então quanto mais, menos dano toma.','Agora: <b>'+(MITIG*p).toFixed(2).replace('.',',')+'%</b>. Cheia: '+(MITIG*cheio).toFixed(2).replace('.',',')+'%.'];
+  }
+  function textoConv(f,v){
+    var c=f.conv,r=calcular();
+    if(c==='gv')return {nome:'Gem Vessel',txt:['Abre <b>1 espaço de gema</b> (são 8 no total, que abrem na ordem mostrada em "Espaços de gema") e dá <b>+1 de dano e cura</b>.','Nos espaços de gema você encaixa gemas que dão bônus extras (resistências, dano em magias e mais). Agora você tem '+r.gv+' de 8 abertos.']};
+    if(c==='rm'){var rv=v.rev[f.dom];return {nome:'Revelation Mastery ('+rv+')',txt:['Soma <b>+125 pontos</b> na contagem da revelação <b>'+rv+'</b>, do domínio '+DOM[f.dom].nome.toLowerCase()+' (círculo do canto). Não são pontos livres: eles só ajudam a abrir a revelação mais cedo.','A revelação abre com 250 pontos no domínio (estágio I), melhora com 500 (II) e com 1000 (III). Agora: '+r.prog[f.dom]+' pontos.']}}
+    if(c==='sk')return {nome:'+1 de '+v.skill,txt:['Aumenta em <b>1 nível</b> a sua '+v.skill+', como se você tivesse treinado mais.','Cada fatia com esse ícone dá +1. Agora: +'+r.sk+'.']};
+    if(c==='ll')return {nome:'Life Leech',txt:['Dá <b>+0,75% de life leech</b>: uma parte do dano que você causa volta como <b>vida</b> para você.','Ajuda a se manter de pé na hunt gastando menos poção. Agora: '+String(r.ll).replace('.',',')+'%.']};
+    if(c==='ml')return {nome:'Mana Leech',txt:['Dá <b>+0,25% de mana leech</b>: uma parte do dano que você causa volta como <b>mana</b> para você.','Ajuda a gastar menos poção de mana. Agora: '+String(r.ml).replace('.',',')+'%.']};
+    if(v.sp[c]){
+      var nm=v.sp[c],a=AUG[nm],outra=FATIAS.filter(function(x){return x[5]===c&&x[0]!==f.id})[0],of=outra&&F[outra[0]],nv=r.mag[c]||0;
+      return {nome:'Augmented '+nm,txt:['Melhora a magia <b>'+nm+'</b>. Essa melhoria aparece em <b>2 fatias</b> da roda'+(of?' (a outra é a fatia de '+of.max+' do domínio '+DOM[of.dom].nome.toLowerCase()+')':'')+'.',
+        '<b>1 fatia cheia (Aug I):</b> '+a[0]+'.','<b>As 2 fatias cheias (Aug II):</b> '+a[0]+' e '+a[1].charAt(0).toLowerCase()+a[1].slice(1)+'.','Agora: '+(nv>=2?'Aug II ativa':nv?'Aug I ativa':'nenhuma ativa')+'.']};
+    }
+    var e=v.inst[c];return {nome:e,txt:['Bônus especial da fatia de 200 (a ponta da roda).',ESPECIAIS[e]]};
+  }
+  function detalheFatia(f,v){
+    var p=st.pts[f.id],ok=conectadas(st.pts),aberta=f.anel===0||p>0||(VIZ[f.id]||[]).some(function(x){return ok[x]});
+    var h='<span class="gw-tag" style="--c:'+DOM[f.dom].cor+'">Fatia de '+f.max+' · domínio '+DOM[f.dom].nome+'</span>';
+    h+='<div class="gw-pts"><b>'+p+'</b> / '+f.max+' pontos'+(p===f.max?' <em class="gw-ok">cheia</em>':'')+'</div>';
+    h+='<div class="gw-btns"><button data-d="-'+f.max+'">Zerar</button><button data-d="-10">-10</button><button data-d="-1">-1</button><button data-d="1">+1</button><button data-d="10">+10</button><button class="gw-b-max" data-d="'+f.max+'">Encher</button></div>';
+    h+='<p class="gw-dica">Dica: <b>botão direito</b> na fatia enche ou esvazia de uma vez.</p>';
+    if(!aberta){var viz=(VIZ[f.id]||[]).filter(function(x){return F[x].anel<=f.anel}).map(function(x){return 'fatia de '+F[x].max+' ('+DOM[F[x].dom].nome.toLowerCase()+')'});h+='<p class="gw-trava">Fatia bloqueada: para colocar pontos aqui, encha antes uma fatia vizinha: '+viz.join(', ')+'.</p>'}
+    var d=textoDed(f,v,p);
+    h+='<div class="gw-perk"><div class="gw-perk-cab">'+icoDed(f)+'<div><small>Dedicação · vale a cada ponto</small><b>'+NOME_DED[f.ded]+'</b></div></div><p>'+d.join('</p><p>')+'</p></div>';
+    var c=textoConv(f,v),ativa=p===f.max;
+    h+='<div class="gw-perk'+(ativa?' on':'')+'"><div class="gw-perk-cab">'+icoConv(f,v)+'<div><small>Convicção · '+(ativa?'<span class="gw-ok">ativa</span>':'precisa da fatia cheia')+'</small><b>'+esc(c.nome)+'</b></div></div><p>'+c.txt.join('</p><p>')+'</p></div>';
+    return h;
+  }
+
   function marcar(){raiz.querySelectorAll('.gw-f.sel,.gw-rev.sel').forEach(function(x){x.classList.remove('sel')});var q=st.sel&&st.sel.indexOf('rev-')===0?'.gw-rev[data-rev="'+st.sel.slice(4)+'"]':'.gw-f[data-id="'+st.sel+'"]';var el=st.sel&&raiz.querySelector(q);if(el)el.classList.add('sel')}
   function desenhar(){
     var r=calcular(),usados=total(),disp=disponivel();
@@ -460,7 +499,8 @@
       gerarCodigo().then(function(c){copiar(location.origin+location.pathname+'?roda='+c+'&lv='+st.level+'#guia-wheel','Link copiado! É só colar para quem você quiser.')});return;
     }
   });
-  raiz.addEventListener('dblclick',function(e){var g=e.target.closest('.gw-f');if(g){st.sel=g.dataset.id;mudar(g.dataset.id,F[g.dataset.id].max)}});
+  // botão direito: enche a fatia; se já estiver cheia, tira todos os pontos (o esquerdo só seleciona)
+  raiz.addEventListener('contextmenu',function(e){var g=e.target.closest('.gw-f');if(!g)return;e.preventDefault();var id=g.dataset.id;st.sel=id;mudar(id,st.pts[id]>=F[id].max?0:F[id].max);marcar();desenharDetalhe()});
   raiz.addEventListener('keydown',function(e){
     var g=e.target.closest&&e.target.closest('.gw-f,.gw-rev');if(!g)return;
     if(e.key==='Enter'||e.key===' '){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
