@@ -138,6 +138,9 @@
       <h3 class="ad-h3">Pedidos de prêmios</h3>
       <p class="ad-end">Chame a pessoa pela Twitch pra combinar o endereço, envie o prêmio e depois marque como enviado. Se recusar, os Points voltam pra pessoa.</p>
       <ul class="ad-lista" id="ad-premios"></ul>
+      <h3 class="ad-h3">Pedidos de PIX</h3>
+      <p class="ad-end">Faça o PIX pra chave que a pessoa informou e depois marque como pago. Se recusar, os Points voltam pra pessoa.</p>
+      <ul class="ad-lista" id="ad-pix"></ul>
       </div>
       <div class="ad-parte" id="ad-p-enviar" hidden>
         <p class="ad-end">Escolha a pessoa, escolha o que mandar e clique em Enviar. Tudo aparece no extrato dela como &ldquo;Enviado pelo BNH&rdquo;. Itens vão pro Inventário da pessoa; emblemas e moedas já entram direto na conta.</p>
@@ -634,11 +637,16 @@
       <button class="btn btn-roxo" type="button" data-entrar id="lj-entrar">Entrar com a Twitch</button>
       <button class="btn btn-verde" type="button" id="lj-resgatar" hidden>Resgatar no jogo</button>
     </div>
-    <div class="lj-abas" aria-label="Categorias"><button type="button" class="on" data-aba="rc" aria-pressed="true"><span class="rc lj-ab-ico" aria-hidden="true"></span>Rubini Coins</button><button type="button" data-aba="baus" aria-pressed="false"><span class="rc bau bau-diamante lj-ab-ico" aria-hidden="true"></span>Baús</button><button type="button" data-aba="premios" aria-pressed="false"><img class="lj-ab-ico lj-ab-trofeu" alt="" aria-hidden="true">Prêmios</button><button type="button" data-aba="leveling" aria-pressed="false"><span class="ico-xp lj-ab-ico lj-ab-xp" aria-hidden="true"></span>BOOSTS</button></div>
+    <div class="lj-abas" aria-label="Categorias"><button type="button" class="on" data-aba="rc" aria-pressed="true"><span class="rc lj-ab-ico" aria-hidden="true"></span>Rubini Coins</button><button type="button" data-aba="pix" aria-pressed="false"><span class="rc lc lj-ab-ico" aria-hidden="true"></span>PIX</button><button type="button" data-aba="baus" aria-pressed="false"><span class="rc bau bau-diamante lj-ab-ico" aria-hidden="true"></span>Baús</button><button type="button" data-aba="premios" aria-pressed="false"><img class="lj-ab-ico lj-ab-trofeu" alt="" aria-hidden="true">Prêmios</button><button type="button" data-aba="leveling" aria-pressed="false"><span class="ico-xp lj-ab-ico lj-ab-xp" aria-hidden="true"></span>BOOSTS</button></div>
     <script>(function(){var t=document.querySelector('.lat-trofeu'),a=document.querySelector('.lj-ab-trofeu');if(t&&a)a.src=t.src})()</script>
     <div class="lj-aba" id="lj-aba-rc">
     <div class="lj-grade" id="lj-grade"><p class="lj-msg">Carregando a loja…</p></div>
     <p class="lj-aviso">Os pacotes maiores saem mais baratos. As Rubini Coins compradas ficam no seu saldo até você pedir o resgate na <a href="#minha-conta" class="mc-link">Minha conta</a>.</p>
+    </div>
+    <div class="lj-aba" id="lj-aba-pix" hidden>
+    <p class="lj-aviso lj-aviso-topo">Troque seus Points por dinheiro no PIX. Na troca você informa a sua chave PIX e o BNH faz o PIX pra você. <b>O pagamento é feito pelo BNH e pode levar alguns dias.</b></p>
+    <div class="lj-grade lj-grade-pix" id="lj-pix"><p class="lj-msg">Carregando as ofertas…</p></div>
+    <p class="lj-aviso">Se o pedido for recusado, os Points voltam pra sua conta.</p>
     </div>
     <div class="lj-aba" id="lj-aba-baus" hidden>
     <h3 class="ext-h3">Baús</h3>
@@ -1049,6 +1057,27 @@
       <b>Pedido feito!</b>
       <p id="pj-feito-txt"></p>
       <div class="botoes"><button class="btn btn-roxo" type="button" id="pj-fechar">Continuar na loja</button></div>
+    </div>
+  </form>
+</dialog>
+<dialog class="janela pj" id="pix-janela" aria-labelledby="px-tit">
+  <form method="dialog" novalidate id="px-form">
+    <div id="px-passo1">
+      <h3 id="px-tit">Trocar por PIX</h3>
+      <p class="rj-sub">Confira antes de trocar. Essa troca não pode ser desfeita.</p>
+      <div class="pj-premio px-resumo"><span class="px-nota px-nota-mini" aria-hidden="true">R$</span><div><b id="px-nome">PIX de R$ 5</b><span><span class="rc pc" aria-hidden="true"></span><span id="px-preco">0</span> Points</span></div></div>
+      <label for="px-chave">Sua chave PIX</label>
+      <input id="px-chave" type="text" maxlength="80" autocomplete="off" placeholder="CPF, celular, e-mail ou chave aleatória" required>
+      <label for="px-titular">Nome de quem recebe</label>
+      <input id="px-titular" type="text" maxlength="60" autocomplete="name" placeholder="Nome igual ao do banco" required>
+      <p class="dica">Confira bem a chave: o BNH faz o PIX exatamente pra ela. Depois da troca você fica com <b id="px-sobra">0</b> Points.</p>
+      <p class="mc-msg erro" id="px-erro" role="alert"></p>
+      <div class="botoes"><button class="btn btn-linha" type="button" id="px-cancelar">Cancelar</button><button class="btn btn-verde" type="submit" id="px-ok">Confirmar troca</button></div>
+    </div>
+    <div class="ok-box" id="px-feito" hidden>
+      <b>Pedido feito!</b>
+      <p id="px-feito-txt"></p>
+      <div class="botoes"><button class="btn btn-roxo" type="button" id="px-fechar">Continuar na loja</button></div>
     </div>
   </form>
 </dialog>

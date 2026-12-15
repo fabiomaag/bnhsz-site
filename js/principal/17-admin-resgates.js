@@ -42,7 +42,7 @@
   function carregarPedidos(){
     sb.from('resgates').select('id,twitch_login,nome,personagem,quantidade,status,criado_em,resolvido_em').order('criado_em',{ascending:false}).limit(500).then(function(r){
       if(r.error){$('ad-aviso').textContent='Não deu pra carregar os pedidos. Atualize a página.';$('ad-aviso').hidden=false;return}
-      pedidos=r.data||[];$('ad-aviso').hidden=true;$('ad-painel').hidden=false;desenharAdmin();carregarPedidosPremio();
+      pedidos=r.data||[];$('ad-aviso').hidden=true;$('ad-painel').hidden=false;desenharAdmin();carregarPedidosPremio();carregarPedidosPix();
     });
   }
   function abrirAdmin(){
