@@ -102,7 +102,8 @@
   var ofBonusLido=false;
   function carregarBonusTab(cb){
     function por(r){if(r.error||!r.data)return false;ofBonusTab={};r.data.forEach(function(b){ofBonusTab[b.outfit+'|'+(b.sexo||'')]={sexo:b.sexo,cash:b.cash_pct,exp:b.exp_pct,so:!!b.so_outfit}});ofBonusLido=true;if(cb)cb();return true}
-    sb.from('outfit_bonus').select('outfit,sexo,cash_pct,exp_pct,so_outfit').then(function(r){if(!por(r))sb.from('outfit_bonus').select('outfit,sexo,cash_pct,exp_pct').then(por)});
+    if(ofBonusLido){if(cb)cb();return}
+    guardado('outfit_bonus',60,function(){return sb.from('outfit_bonus').select('outfit,sexo,cash_pct,exp_pct,so_outfit')}).then(function(r){if(!por(r))sb.from('outfit_bonus').select('outfit,sexo,cash_pct,exp_pct').then(por)});
   }
   function carregarBonusOutfits(){
     carregarBonusTab(function(){if(ofJanela.open)ofDesenharJanela()});

@@ -94,7 +94,7 @@
   function rarDaChance(c){c=Number(c)||0;return c>=150?'comum':c>=70?'incomum':c>=30?'raro':c>=15?'epico':c>=8?'lendario':'mitico'}
   function lerPremios(tabela,cols,cb){
     function velho(){sb.from(tabela).select(cols+',chance').order('ordem').then(function(r){cb((r.data||[]).map(function(p){p.raridade=rarDaChance(p.chance);delete p.chance;return p}))},function(){cb([])})}
-    sb.from(tabela).select(cols+',raridade').order('ordem').then(function(r){if(r.error)velho();else cb(r.data||[])},velho);
+    guardado(tabela,60,function(){return sb.from(tabela).select(cols+',raridade').order('ordem')}).then(function(r){if(r.error)velho();else cb(r.data||[])},velho);
   }
   // janela de prêmios em 2 colunas: esquerda = prêmios pequenos (moedas, baús, chaves, boost); direita = outfit/addon com o desenho
   function prSexo(p){return p.sexo||(p.tipo==='addon'&&p.outfit==='summoner'?'male':p.tipo==='addon'&&p.outfit==='mage'?'female':'')}
@@ -130,7 +130,7 @@
     of.forEach(function(p,i){var cv=$('pr-outfits').querySelector('[data-pr-of="'+i+'"]');if(cv&&typeof ofDesenhar==='function')ofDesenhar(cv,premioDesenho(p,{pe:2}))});
   }
   function carregarBausLoja(){
-    sb.from('loja_baus').select('id,nome,ordem,preco_bau,preco_chave,moeda_chave').eq('ativo',true).order('ordem').then(function(r){bausLoja=(r.data&&r.data.length)?r.data:BAUS_PADRAO;desenharBausLoja()},function(){bausLoja=BAUS_PADRAO;desenharBausLoja()});
+    guardado('loja_baus',60,function(){return sb.from('loja_baus').select('id,nome,ordem,preco_bau,preco_chave,moeda_chave').eq('ativo',true).order('ordem')}).then(function(r){bausLoja=(r.data&&r.data.length)?r.data:BAUS_PADRAO;desenharBausLoja()},function(){bausLoja=BAUS_PADRAO;desenharBausLoja()});
     lerPremios('bau_premios','bau_id,ordem,tipo,quantidade,outfit,addon,item,item_nome',function(l){bauPremios={};l.forEach(function(p){(bauPremios[p.bau_id]=bauPremios[p.bau_id]||[]).push(p)});desenharBausLoja()});
   }
   function cartaoLojaBau(b,item){

@@ -83,5 +83,6 @@
     },function(){presAbrindo=false;presErro='Não deu pra abrir agora. Tente de novo em alguns minutos.';desenharSeason()});
   }
   window.bnhDiaria=function(){presGanhou=null;presErro='';desenharSeason();carregarSeason()};
-  desenharSeason();carregarSeason();
+  // 15/12: não pede a season aqui: o login (mostrarLogado/mostrarDeslogado) já pede logo em seguida
+  desenharSeason();
 

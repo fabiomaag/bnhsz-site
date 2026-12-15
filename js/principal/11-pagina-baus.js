@@ -43,6 +43,9 @@
   });
   // o progresso se atualiza sozinho: a live conta de 5 em 5 min, então pergunta de novo a cada 5 min (só com a aba aberta;
   // 15/12: era de minuto em minuto, pesava no banco grátis). O desenho continua de minuto em minuto.
-  function bausHorasVelho(){return Date.now()-(bausHorasEm||0)>=5*60000-5000}
+  // 15/12: as horas dos baús só andam com a live no ar: com a live on, de 5 em 5 min na página Baús e de 10 em 10 fora
+  // dela; com a live off, de 30 em 30 min (só pra virar o dia/semana)
+  function bausHorasVelho(){var min=window.bnhLiveOn===false?30:location.hash==='#baus'?5:10;return Date.now()-(bausHorasEm||0)>=min*60000-5000}
   setInterval(function(){if(usuario&&!document.hidden&&bausHorasVelho())carregarBausHoras();else desenharBausHoras()},60000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden&&usuario&&bausHorasVelho())carregarBausHoras()});
+  window.addEventListener('hashchange',function(){if(location.hash==='#baus'&&usuario&&bausHorasVelho())carregarBausHoras()});

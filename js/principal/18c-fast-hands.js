@@ -179,13 +179,13 @@
         if(d.pontos>0)fh.meu.partidas=(fh.meu.partidas||0)+1;
         if(d.gold_coins!=null)mostrarGold(d.gold_coins);
         if(d.cash>0)carregarExtrato(0);
-        fhCarregarPlacar(); // o ranking mostra partidas e emblemas: atualiza depois de toda partida
+        fhCarregarPlacar(true); // o ranking mostra partidas e emblemas: atualiza depois de toda partida
       }
       fhAtualizaNum();if(fh.estado==='fim')fhTela();
     },function(){fh.ult.enviando=false;fh.ult.erro='Não deu pra registrar a partida agora.';if(fh.estado==='fim')fhTela()});
   }
   // saiu da página no meio da escolha: encerra e registra
-  window.addEventListener('hashchange',function(){if(!fh.pip&&fh.estado==='pausa'&&location.hash!=='#fast-hands')fhFim(fh.pausa.motivo)});
+  window.addEventListener('hashchange',function(){if(!fh.pip&&fh.estado==='pausa'&&location.hash!=='#fast-hands')fhFim(fh.pausa.motivo);if(location.hash==='#fast-hands'&&fh.placarVelho)fhCarregarPlacar()});
 
   // apertou Jogar: logado pede a partida ao banco; sem login sorteia aqui
   function fhJogar(){
@@ -250,7 +250,10 @@
     var m=fh.meu;if(!m){el.textContent='';return}
     el.innerHTML='Cash de hoje: <b>'+fmt(m.cash_hoje||0)+'</b> de '+fmt(m.limite||FH_LIMITE)+' · Partidas jogadas: <b>'+fmt(m.partidas||0)+'</b>';
   }
-  function fhCarregarPlacar(){
+  // 15/12: o placar só é pedido ao banco com a página do Fast Hands aberta (antes era em toda visita ao site)
+  function fhCarregarPlacar(forcar){
+    if(!forcar&&location.hash!=='#fast-hands'){fh.placarVelho=true;return}
+    fh.placarVelho=false;
     sb.rpc('fh_placar').then(function(r){
       var d=r.data;if(r.error||!d){fhTop(null);return}
       fh.top=d.top||[];if(d.meu)fh.meu=d.meu;fhTop(fh.top);fhAtualizaNum();if(fh.estado!=='jogando')fhConta();

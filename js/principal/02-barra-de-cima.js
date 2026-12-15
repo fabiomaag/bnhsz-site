@@ -67,6 +67,17 @@
     return;
   }
   var sb=window.supabase.createClient(SUPABASE_URL.replace(/\/$/,''),SUPABASE_KEY,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  // 15/12: tabelas que quase nunca mudam (preços da Loja, prêmios dos baús, hunts...) ficam guardadas no navegador
+  // por um tempo, pra não perguntar ao banco toda vez que a página abre (o Supabase grátis cobra cada pedido nos logs).
+  // pedir = função que faz o pedido ao banco; forcar = ignora o guardado (ex.: depois de uma compra).
+  function guardado(chave,min,pedir,forcar){
+    var k='bnh-g-'+chave;
+    if(!forcar)try{var g=JSON.parse(localStorage.getItem(k)||'null');if(g&&g.data&&Date.now()-g.em>=0&&Date.now()-g.em<min*60000)return Promise.resolve({data:g.data,error:null})}catch(e){}
+    return Promise.resolve(pedir()).then(function(r){
+      if(r&&!r.error&&r.data&&(!Array.isArray(r.data)||r.data.length))try{localStorage.setItem(k,JSON.stringify({em:Date.now(),data:r.data}))}catch(e){}
+      return r;
+    });
+  }
 
   // liberar o botão
   entrar.disabled=false;entrar.removeAttribute('aria-disabled');entrar.title='Entrar com a sua conta da Twitch';aviso.hidden=true;
