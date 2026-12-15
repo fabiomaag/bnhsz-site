@@ -1,7 +1,7 @@
   /* ===== Perfil público (08/12): janela no estilo do Inventário que qualquer um abre =====
      Abre pela busca "Perfis" do menu lateral, clicando no nome no Rankings / Top 5, ou "Ver meu perfil público" na Minha conta.
      Dados: perfil_publico(login) e buscar_perfis(texto) em supabase/perfil-publico.sql (só o que é público; saldo some se a pessoa esconder). */
-  var ppJanela=$('pp-janela'),ppDados=null,ppAba='resumo',ppPedido=0,ppMeuLogin=null,ppSaldoVer=false,ppExt={tipo:'moedas',pag:0,total:0,n:0},PP_EXT_POR=15,ppEmbPag=0,PP_EMB_POR=8;
+  var ppJanela=$('pp-janela'),ppDados=null,ppAba='resumo',ppPedido=0,ppMeuLogin=null,ppSaldoVer=false,ppPag=0,PP_POR=15;
   var PP_RK=[['nivel','Nível da conta'],['horas','Horas assistidas'],['points','Points dropados']];
   function ppEsc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function ppFotoUrl(f){return f&&/^https:\/\//.test(f)?f:''}
@@ -26,9 +26,18 @@
   function embImg(id,cls){id=String(id||'').replace(/[^a-z0-9-]/g,'');return '<span class="emb-img '+(cls||'')+'" style="background-image:var(--emblema-'+id+')" aria-hidden="true"></span>'}
   function embData(d){var t=new Date(d);return isNaN(t)?'':t.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'})}
   function embCartao(e){return '<div class="emb-cartao">'+embImg(e.id)+'<div class="emb-txt"><b>'+ppEsc(e.nome)+'</b><p>'+ppEsc(e.descricao)+'</p><small>Recebido em '+ppEsc(embData(e.recebido_em))+'</small></div></div>'}
+  // 15/12: Outfits, Auras e Emblemas na mesma grade 5x3 (só o desenho; nome ao passar o mouse ou tocar), setas de página embaixo
+  function ppGrade(itens){
+    var tot=Math.max(1,Math.ceil(itens.length/PP_POR));if(ppPag>tot-1)ppPag=tot-1;
+    var pg=itens.slice(ppPag*PP_POR,ppPag*PP_POR+PP_POR),h='<div class="iv-quadros pp-grade">'+pg.join('');
+    for(var k=pg.length;k<PP_POR;k++)h+='<span class="iv-q iv-q-vazio" aria-hidden="true"></span>';
+    h+='</div>';
+    if(tot>1)h+='<div class="iv-pags"><button type="button" class="iv-pag-bt" data-pp-pg="-1" aria-label="Página anterior"'+(ppPag<=0?' disabled':'')+'>&lsaquo;</button><span>'+(ppPag+1)+' de '+String(tot).padStart(2,'0')+'</span><button type="button" class="iv-pag-bt" data-pp-pg="1" aria-label="Próxima página"'+(ppPag>=tot-1?' disabled':'')+'>&rsaquo;</button></div>';
+    return h;
+  }
   function ppAbrir(login){
     if(!login)return;
-    ppAba='resumo';ppDados=null;ppSaldoVer=false;ppEmbPag=0;ppExt.tipo='moedas';ppExt.pag=0;var n=++ppPedido;
+    ppAba='resumo';ppDados=null;ppSaldoVer=false;ppPag=0;var n=++ppPedido;
     if(!ppJanela.open){if(ppJanela.showModal)ppJanela.showModal();else ppJanela.setAttribute('open','')}
     $('pp-cab').innerHTML='<p class="pp-carregando">Carregando o perfil...</p>';$('pp-corpo').hidden=true;$('pp-emb-eq').hidden=true;$('pp-erro').textContent='';
     sb.rpc('perfil_publico',{p_login:login}).then(function(r){
@@ -56,7 +65,6 @@
     $('pp-coment').innerHTML=d.comentario?'<p>'+ppEsc(d.comentario)+'</p>':'<p class="pp-coment-vazio">'+(d.eu?'Você ainda não escreveu um comentário. Escreva na Minha conta.':'Sem comentário ainda.')+'</p>';
     $('pp-horas').textContent=rkHoras(d.minutos);
     var outs=ppOutfits(d,of.sexo),auras=(d.auras||[]).filter(auraDe);
-    $('pp-ab-extrato').hidden=!(d.admin_ve&&d.id);if(ppAba==='extrato'&&!(d.admin_ve&&d.id))ppAba='resumo';
     $('pp-n-outfits').textContent=outs.length;$('pp-n-emb').textContent=(d.emblemas||[]).length;$('pp-n-auras').textContent=auras.length;
     [].forEach.call(ppJanela.querySelectorAll('[data-pp-aba]'),function(x){var on=x.dataset.ppAba===ppAba;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')});
     var box=$('pp-lista'),h='';
@@ -76,24 +84,17 @@
       else h+='<p class="pp-escondido"><span class="pp-cadeado" aria-hidden="true"></span>'+(d.eu?'Você escondeu o seu saldo. Pra mostrar, desmarque a caixinha na Minha conta.':'Essa pessoa escondeu o saldo.')+'</p>';
     }else if(ppAba==='outfits'){
       if(!outs.length)h='<p class="iv-vazio">'+(d.eu?'Você':'Essa pessoa')+' ainda não conquistou outfits nem addons. Eles saem nos baús e nos drops do chat da Twitch. Os outfits básicos, que todo mundo tem, não aparecem aqui.</p>';
-      else{h='<div class="of-itens iv-itens">';outs.forEach(function(x,i){h+='<div class="of-item iv-item pp-of"><canvas width="128" height="128" data-pp-of="'+i+'"></canvas><span>'+ppEsc(ofAchar(x.outfit).nome)+'</span><small>'+(x.addons===3?'Completo':x.addons?ppAddonsTxt(x.addons):'Outfit')+'</small>'+(x.addons===3?'<em class="iv-uso pp-full">Full</em>':'')+'</div>'});h+='</div><p class="pp-nota">Os outfits básicos, que todo mundo tem, só aparecem aqui quando têm addon.</p>'}
+      else h=ppGrade(outs.map(function(x,i){var nm=ofAchar(x.outfit).nome,sub=x.addons===3?'Completo (addon 1 e 2)':x.addons?ppAddonsTxt(x.addons):'Outfit sem addon';
+        return '<span class="iv-q pp-g" tabindex="0" data-emb-dica="'+ppEsc(nm+'\n'+sub)+'" aria-label="'+ppEsc(nm+', '+sub)+'"><canvas width="128" height="128" data-pp-of="'+i+'"></canvas>'+(x.addons===3?'<em class="iv-qtd pp-full">Full</em>':'')+'</span>'}));
     }else if(ppAba==='auras'){
       if(!auras.length)h='<p class="iv-vazio">'+(d.eu?'Você':'Essa pessoa')+' ainda não tem auras. Elas saem nos Baús Semanal e de Raridade.</p>';
-      else{h='<div class="of-itens iv-itens">';auras.forEach(function(a){h+='<div class="of-item iv-item pp-au"><span class="iv-ico">'+auraIcoHtml('aura-'+a)+'</span><span>'+ppEsc(auraDe(a).nome)+'</span>'+(a===aura?'<em class="iv-uso">Usando</em>':'')+'</div>'});h+='</div>'}
-    }else if(ppAba==='extrato'){
-      h='<p class="pp-adm-nota">Só você (admin) vê esta aba: tudo o que entrou e saiu da conta dessa pessoa.</p><div class="pp-ext-tipos" role="group" aria-label="Escolher extrato"><button type="button" data-pp-ext="moedas" aria-pressed="'+(ppExt.tipo==='moedas')+'"'+(ppExt.tipo==='moedas'?' class="on"':'')+'>Moedas, EXP e itens</button><button type="button" data-pp-ext="baus" aria-pressed="'+(ppExt.tipo==='baus')+'"'+(ppExt.tipo==='baus'?' class="on"':'')+'>Baús abertos</button></div><ul class="mc-extrato pp-extrato" id="pp-extrato"><li class="vazio">Carregando o extrato...</li></ul><div class="mc-ext-pags" id="pp-ext-pags" hidden><button type="button" class="mc-ext-btn" data-pp-pag="-1">&lsaquo; Anterior</button><span id="pp-ext-pag"></span><button type="button" class="mc-ext-btn" data-pp-pag="1">Próxima &rsaquo;</button></div>';
+      else h=ppGrade(auras.map(function(a){var nm=auraDe(a).nome,us=a===aura;
+        return '<span class="iv-q pp-g pp-au'+(us?' pp-usa':'')+'" tabindex="0" data-emb-dica="'+ppEsc(nm+'\n'+(us?'Usando agora':'Aura'))+'" aria-label="'+ppEsc(nm+(us?' (usando)':''))+'"><span class="iv-ico">'+auraIcoHtml('aura-'+a)+'</span>'+'</span>'}));
     }else{
       if(d.emblemas===null)h='<p class="iv-vazio">Carregando os emblemas...</p>';
       else if(d.emblemas===false)h='<p class="iv-vazio">Os emblemas ainda estão sendo preparados. Volte daqui a pouco!</p>';
       else if(!d.emblemas.length)h='<p class="iv-vazio">'+(d.eu?'Você':'Essa pessoa')+' ainda não tem emblemas. Emblemas são conquistas especiais do site e aparecem aqui no perfil.</p>';
-      else{ // 15/12: grade 4x2 só com os ícones (nome e descrição ao passar o mouse ou tocar) + setas de página
-        var etot=Math.ceil(d.emblemas.length/PP_EMB_POR);if(ppEmbPag>etot-1)ppEmbPag=etot-1;
-        var epg=d.emblemas.slice(ppEmbPag*PP_EMB_POR,ppEmbPag*PP_EMB_POR+PP_EMB_POR);
-        h='<div class="iv-quadros pp-emb-grade">';epg.forEach(function(e){h+='<span class="iv-q pp-emb-g" tabindex="0" data-emb-dica="'+meDica(e)+'" aria-label="'+ppEsc(e.nome)+'">'+embImg(e.id)+'</span>'});
-        for(var k=epg.length;k<PP_EMB_POR;k++)h+='<span class="iv-q iv-q-vazio" aria-hidden="true"></span>';
-        h+='</div>';
-        if(etot>1)h+='<div class="iv-pags"><button type="button" class="iv-pag-bt" data-pp-emb-pag="-1" aria-label="Página anterior"'+(ppEmbPag<=0?' disabled':'')+'>&lsaquo;</button><span>'+(ppEmbPag+1)+' de '+String(etot).padStart(2,'0')+'</span><button type="button" class="iv-pag-bt" data-pp-emb-pag="1" aria-label="Próxima página"'+(ppEmbPag>=etot-1?' disabled':'')+'>&rsaquo;</button></div>';
-      }
+      else h=ppGrade(d.emblemas.map(function(e){return '<span class="iv-q pp-g pp-emb-g" tabindex="0" data-emb-dica="'+meDica(e)+'" aria-label="'+ppEsc(e.nome)+'">'+embImg(e.id)+'</span>'}));
     }
     box.innerHTML=h;
     // 14/12: emblemas equipados (até 5) na parte de baixo da janela
@@ -102,29 +103,11 @@
     eqb.innerHTML=eqs.map(function(e){return '<span class="pp-emb-q" tabindex="0" data-emb-dica="'+meDica(e)+'" aria-label="'+ppEsc(e.nome)+'">'+embImg(e.id)+'</span>'}).join('');
     [].forEach.call(box.querySelectorAll('[data-pp-of]'),function(cv){var x=outs[+cv.dataset.ppOf];ofDesenhar(cv,{outfit:x.outfit,sexo:x.sexo,cores:of.cores,addons:x.addons,centrar:true})});
     $('pp-corpo').hidden=false;
-    if(ppAba==='extrato')ppCarregarExtrato();
-  }
-  // extrato da pessoa (só admin: a regra do banco já deixa o admin ler extrato e bau_aberturas de todo mundo)
-  function ppCarregarExtrato(){
-    var d=ppDados,ul=$('pp-extrato');if(!d||!d.id||!ul)return;var n=++ppExt.n,de=ppExt.pag*PP_EXT_POR,ate=de+PP_EXT_POR-1;
-    var q=ppExt.tipo==='baus'?sb.from('bau_aberturas').select('id,bau_id,tipo,quantidade,outfit,addon,repetido,aberto_em',{count:'exact'}).eq('perfil_id',d.id).order('aberto_em',{ascending:false}).order('id',{ascending:false})
-      :sb.from('extrato').select('id,moeda,quantidade,cash,exp,motivo,criado_em',{count:'exact'}).eq('perfil_id',d.id).order('criado_em',{ascending:false}).order('id',{ascending:false});
-    q.range(de,ate).then(function(r){
-      if(n!==ppExt.n||!$('pp-extrato'))return;ul=$('pp-extrato');
-      if(r.error||!r.data){ul.innerHTML='<li class="vazio">Não deu pra carregar o extrato agora.</li>';return}
-      ppExt.total=r.count||r.data.length;
-      if(!r.data.length)ul.innerHTML='<li class="vazio">'+(ppExt.tipo==='baus'?'Essa pessoa ainda não abriu nenhum baú.':'Nada no extrato ainda.')+'</li>';
-      else if(ppExt.tipo==='baus')extratoBaus(r.data,ul);else extrato(r.data,ul);
-      var tot=Math.max(1,Math.ceil(ppExt.total/PP_EXT_POR)),nav=$('pp-ext-pags');nav.hidden=tot<2;$('pp-ext-pag').textContent='Página '+(ppExt.pag+1)+' de '+tot;
-      nav.querySelector('[data-pp-pag="-1"]').disabled=ppExt.pag<=0;nav.querySelector('[data-pp-pag="1"]').disabled=ppExt.pag>=tot-1;
-    });
   }
   ppJanela.addEventListener('click',function(e){
     if(e.target===ppJanela)return ppFechar();
-    var t=e.target.closest('[data-pp-aba]');if(t){ppAba=t.dataset.ppAba;ppExt.pag=0;ppDesenhar();return}
-    var x=e.target.closest('[data-pp-ext]');if(x){ppExt.tipo=x.dataset.ppExt;ppExt.pag=0;ppDesenhar();return}
-    var ep=e.target.closest('[data-pp-emb-pag]');if(ep){ppEmbPag=Math.max(0,ppEmbPag+(+ep.dataset.ppEmbPag));ppDesenhar();return}
-    var pg=e.target.closest('[data-pp-pag]');if(pg){ppExt.pag=Math.max(0,ppExt.pag+(+pg.dataset.ppPag));ppCarregarExtrato();return}
+    var t=e.target.closest('[data-pp-aba]');if(t){ppAba=t.dataset.ppAba;ppPag=0;ppDesenhar();return}
+    var ep=e.target.closest('[data-pp-pg]');if(ep){ppPag=Math.max(0,ppPag+(+ep.dataset.ppPg));ppDesenhar();return}
     if(e.target.closest('#pp-ver-saldo')){ppSaldoVer=!ppSaldoVer;ppDesenhar();return}
     var r=e.target.closest('[data-pp-rk]');if(r){ppFechar();location.hash='#rankings';var b=document.querySelector('[data-rk="'+r.dataset.ppRk+'"]');if(b)b.click()}
   });
