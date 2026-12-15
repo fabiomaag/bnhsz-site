@@ -122,19 +122,20 @@
   // ded: hp | mp | cap | mit | hpmp. conv: gv (Gem Vessel), rm (Revelation Mastery), sk (skill +1),
   // ll (life leech), ml (mana leech), A..E (magia do grupo, cada uma aparece em 2 fatias), G / P (bônus especial).
   var FATIAS=[
-    ['G200','g',4,0,'hpmp','G'],['G150a','g',3,0,'mit','ml'],['G100a','g',2,0,'hp','B'],
+    ['G200','g',4,0,'hpmp','G'],['G150a','g',3,0,'mit','ml'],['G100a','g',2,0,'hp','ll'],
     ['R100a','r',2,0,'mp','sk'],['R150a','r',3,0,'hp','gv'],['R200','r',4,0,'hpmp','A'],
-    ['G150b','g',3,1,'mit','gv'],['G100b','g',2,1,'hp','rm'],['G75a','g',1,0,'mp','ll'],
-    ['R75a','r',1,0,'cap','gv'],['R100b','r',2,1,'mp','rm'],['R150b','r',3,1,'hp','ml'],
+    ['G150b','g',3,1,'mit','gv'],['G100b','g',2,1,'hp','B'],['G75a','g',1,0,'mp','rm'],
+    ['R75a','r',1,0,'cap','gv'],['R100b','r',2,1,'mp','C'],['R150b','r',3,1,'hp','ml'],
     ['G100c','g',2,2,'hp','D'],['G75b','g',1,1,'mp','sk'],['G50','g',0,0,'cap','gv'],
-    ['R50','r',0,0,'mit','E'],['R75b','r',1,1,'cap','ll'],['R100c','r',2,2,'mp','C'],
-    ['B100a','b',2,0,'mit','C'],['B75a','b',1,0,'hp','ml'],['B50','b',0,0,'mp','A'],
-    ['P50','p',0,0,'hp','gv'],['P75a','p',1,0,'mit','sk'],['P100a','p',2,0,'cap','B'],
-    ['B150a','b',3,0,'cap','ll'],['B100b','b',2,1,'mit','rm'],['B75b','b',1,1,'hp','gv'],
-    ['P75b','p',1,1,'mit','ml'],['P100b','p',2,1,'cap','rm'],['P150a','p',3,0,'mp','gv'],
+    ['R50','r',0,0,'mit','E'],['R75b','r',1,1,'cap','rm'],['R100c','r',2,2,'mp','ll'],
+    ['B100a','b',2,0,'mit','ml'],['B75a','b',1,0,'hp','rm'],['B50','b',0,0,'mp','A'],
+    ['P50','p',0,0,'hp','gv'],['P75a','p',1,0,'mit','sk'],['P100a','p',2,0,'cap','D'],
+    ['B150a','b',3,0,'cap','ll'],['B100b','b',2,1,'mit','C'],['B75b','b',1,1,'hp','gv'],
+    ['P75b','p',1,1,'mit','rm'],['P100b','p',2,1,'cap','B'],['P150a','p',3,0,'mp','gv'],
     ['B200','b',4,0,'hpmp','E'],['B150b','b',3,1,'cap','gv'],['B100c','b',2,2,'mit','sk'],
-    ['P100c','p',2,2,'cap','D'],['P150b','p',3,1,'mp','ll'],['P200','p',4,0,'hpmp','P']
+    ['P100c','p',2,2,'cap','ml'],['P150b','p',3,1,'mp','ll'],['P200','p',4,0,'hpmp','P']
   ];
+  // Convicções conferidas fatia por fatia com prints do jogo das 5 vocações (15/12).
   // Vizinhas (do jeito do jogo)
   var VIZ={
     G200:['G150a','G150b'],G150a:['G100a','G100b','G150b'],G150b:['G100b','G100c','G150a'],
