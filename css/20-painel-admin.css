@@ -1,0 +1,91 @@
+/* ===== Painel ADMIN (15/12): abas Resgates | Enviar | Extrato (js/principal/17b-admin-painel.js) ===== */
+.ad-abas{margin-bottom:26px}
+.ad-abas button{font-size:13.5px;padding:12px 22px}
+.ad-parte[hidden]{display:none!important}
+.ad-passo{display:flex;align-items:center;gap:12px;margin:30px 0 12px}
+.ad-passo:first-of-type{margin-top:8px}
+.ad-passo h3{margin:0;font-family:var(--f-titulo);font-weight:400;text-transform:uppercase;font-size:24px;letter-spacing:.02em}
+.ad-num{display:grid;place-items:center;width:32px;height:32px;flex:none;background:var(--roxo);color:#fff;font:400 18px var(--f-titulo);box-shadow:0 0 14px rgba(135,0,255,.5)}
+
+/* procurar pessoa */
+.ad-quem{max-width:640px}
+.ad-busca{width:100%;padding:13px 14px;background:var(--fundo);border:1px solid var(--roxo-sombra);color:#fff;font:600 15px var(--f-texto)}
+.ad-busca:focus{outline:none;border-color:var(--magenta);box-shadow:0 0 12px rgba(193,60,255,.3)}
+.ad-res{list-style:none;margin:6px 0 0;padding:0}
+.ad-res li.vazio{padding:10px 4px;color:var(--texto-suave);font-size:13.5px}
+.ad-res-bt,.ad-quem-sel{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);color:#fff;text-align:left;font:inherit}
+.ad-res-bt{cursor:pointer;margin-bottom:6px}
+.ad-res-bt:hover{border-color:var(--roxo-claro)}
+.ad-quem-sel{border-color:var(--magenta);background:rgba(135,0,255,.16);box-shadow:0 0 14px rgba(193,60,255,.25)}
+.ad-foto{width:44px;height:44px;flex:none;overflow:hidden;border:1px solid var(--roxo-sombra);background:var(--fundo);display:grid;place-items:center}
+.ad-foto img{width:100%;height:100%;object-fit:cover}
+.ad-foto-vazia{font:400 22px var(--f-titulo);color:var(--magenta-brilho)}
+.ad-quem-txt{flex:1;min-width:0}
+.ad-quem-txt b{display:block;font-weight:800;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ad-quem-txt small{display:block;color:var(--texto-suave);font-size:12px}
+.ad-saldos{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:flex-end;font-weight:800;font-size:13px}
+.ad-saldos>span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.ad-saldos .rc{width:18px;height:18px}
+.ad-trocar{flex:none}
+
+/* o que enviar */
+.ad-cats{margin-bottom:14px}
+.ad-cats button{padding:9px 14px;font-size:11.5px}
+.ad-escolha{min-height:120px}
+.ad-moedas{display:flex;flex-wrap:wrap;gap:10px}
+.ad-moeda{display:inline-flex;align-items:center;gap:10px;padding:12px 20px 12px 14px;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);color:#fff;font:800 14px var(--f-texto);text-transform:uppercase;letter-spacing:.05em;cursor:pointer}
+.ad-moeda:hover{border-color:var(--roxo-claro)}
+.ad-moeda.ativo{border-color:var(--magenta);background:rgba(135,0,255,.22);box-shadow:0 0 12px rgba(193,60,255,.45)}
+.ad-moeda .rc{width:30px;height:30px}
+.ad-quadros{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));max-width:860px}
+.ad-q{grid-template-rows:1fr auto;padding:6px 4px 5px;aspect-ratio:auto;min-height:104px}
+.ad-q .iv-ico{width:52px;height:52px;align-self:center}
+.ad-q .ad-q-nome{font-style:normal;font-size:10.5px;line-height:1.2;color:var(--texto-suave);text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ad-q.ativo .ad-q-nome{color:#fff}
+.ad-emb .emb-img{width:52px;height:52px;background-size:contain;background-repeat:no-repeat;background-position:center;image-rendering:pixelated;align-self:center;display:block}
+.ad-q.ad-ja{opacity:.55}
+.ad-of{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.ad-of canvas{width:128px;height:128px;image-rendering:pixelated;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);flex:none}
+.ad-of-campos{flex:1;min-width:240px;display:grid;gap:14px}
+#ad-of-outfit{max-width:360px}
+.ad-q:disabled{cursor:default}
+.ad-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ad-chips button{padding:8px 12px;background:none;border:1px solid var(--roxo-sombra);color:var(--texto-suave);font:700 12px var(--f-texto);cursor:pointer}
+.ad-chips button:hover{border-color:var(--roxo-claro);color:#fff}
+.ad-chips button.on{background:var(--roxo);border-color:var(--roxo);color:#fff}
+
+/* quantidade, recado e botão */
+.ad-envio{display:flex;flex-wrap:wrap;gap:14px;max-width:640px}
+.ad-campo{display:grid;gap:6px}
+.ad-campo[hidden]{display:none}
+.ad-campo>span{font:800 11px var(--f-texto);letter-spacing:.14em;text-transform:uppercase;color:var(--magenta-brilho)}
+.ad-campo input,.ad-campo select{padding:11px 12px;background:var(--fundo);border:1px solid var(--roxo-sombra);color:#fff;font:600 15px var(--f-texto);min-width:0}
+.ad-campo input:focus,.ad-campo select:focus{outline:none;border-color:var(--magenta)}
+#ad-qtd{width:160px}
+.ad-campo-nota{flex:1;min-width:220px}
+.ad-resumo-envio{margin:18px 0 12px;padding:14px 16px;max-width:640px;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);color:var(--texto-suave);font-size:14.5px;line-height:1.5}
+.ad-resumo-envio.pronto{color:#fff;border-color:var(--roxo-claro)}
+.ad-resumo-envio b{color:var(--magenta-brilho)}
+.ad-bts{display:flex;gap:10px;flex-wrap:wrap}
+.ad-bts .btn{padding:13px 30px;font-size:14px}
+.ad-bt-cancelar{background:none;border:1px solid var(--roxo-sombra);color:var(--texto-suave)}
+.ad-msg{margin:14px 0 0;max-width:640px;padding:12px 14px;font-weight:700;font-size:14px}
+.ad-msg.ok{background:rgba(34,196,110,.14);border:1px solid #22c46e;color:#8ff0bb}
+.ad-msg.erro{background:rgba(255,70,90,.12);border:1px solid #ff5a6e;color:#ffb3bd}
+.ad-envios li{grid-template-columns:1fr}
+.ad-envios .ad-pers{display:inline-flex;align-items:center;gap:6px;font-size:14.5px}
+.ad-envios .ad-pers .rc{width:20px;height:20px}
+.ad-env-emb{width:22px;height:22px;display:inline-block;background-size:contain;background-repeat:no-repeat;image-rendering:pixelated}
+
+/* extrato de qualquer pessoa */
+#ad-p-extrato .ad-quem{margin-bottom:22px}
+.ad-ext-abas{margin-bottom:12px}
+.ad-ext-abas button{padding:9px 14px;font-size:11.5px}
+.ad-extrato{max-width:860px}
+
+@media (max-width:560px){
+  .ad-abas{flex-wrap:nowrap}.ad-abas button{flex:1;justify-content:center;padding:11px 6px;font-size:12px}
+  .ad-quem-sel,.ad-res-bt{flex-wrap:wrap}.ad-saldos{width:100%;justify-content:flex-start;padding-left:56px}
+  .ad-quadros{grid-template-columns:repeat(3,1fr)}
+  #ad-qtd{width:100%}.ad-envio .ad-campo{flex:1 1 100%}
+}

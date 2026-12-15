@@ -174,6 +174,8 @@
     lista.forEach(function(m){
       var dir=linhaExtrato(m.motivo,m.criado_em,alvo);
       var q=Number(m.quantidade)||0;
+      // 15/12 (supabase/admin-painel.sql): item ou emblema enviado pelo BNH (o nome já vem no motivo)
+      if(m.moeda==='item'||m.moeda==='emblema'){var it=document.createElement('b');it.className='mais';it.textContent=m.moeda==='emblema'?'Emblema':'+'+fmt(q)+(q>1?' itens':' item');dir.appendChild(it);return}
       if(q||!(m.cash||m.exp))dir.appendChild(pedacoMoeda(q,m.moeda));
       if(Number(m.cash))dir.appendChild(pedacoMoeda(Number(m.cash),'gold_coins'));
       if(Number(m.exp)){var e=document.createElement('b');e.className='mais mc-ext-exp';e.innerHTML='<i class="ico-xp" title="EXP"></i>';e.appendChild(document.createTextNode('+'+fmt(Number(m.exp))));dir.appendChild(e)}
