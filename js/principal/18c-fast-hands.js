@@ -177,7 +177,7 @@
         if(d.pontos>0)fh.meu.partidas=(fh.meu.partidas||0)+1;
         if(d.gold_coins!=null)mostrarGold(d.gold_coins);
         if(d.cash>0)carregarExtrato(0);
-        if(d.pontos>=((fh.top&&fh.top.length>=10)?fh.top[9].pontos:1))fhCarregarPlacar();
+        fhCarregarPlacar(); // o ranking mostra partidas e emblemas: atualiza depois de toda partida
       }
       fhAtualizaNum();if(fh.estado==='fim')fhTela();
     },function(){fh.ult.enviando=false;fh.ult.erro='Não deu pra registrar a partida agora.';if(fh.estado==='fim')fhTela()});
