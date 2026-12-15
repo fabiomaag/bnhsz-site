@@ -264,8 +264,14 @@
 .mc-id .mc-opcoes{padding-left:12px}
 .mc-perfil .mc-id b#mc-nome{font-size:clamp(22px,3vw,28px)}
 @media (max-width:560px){.mc-id .mc-foto-box,.mc-id .mc-foto-box img,.mc-id .mc-foto-vazia{width:60px;height:60px}.mc-perfil .mc-id{padding-left:12px;padding-right:12px}}
-/* 15/12: aba Emblemas do perfil público = grade 4x2 só com os ícones, setas pra passar de página */
-.pp-emb-grade{grid-template-columns:repeat(4,1fr);gap:8px;max-width:520px;margin:0 auto}
-.pp-emb-g{cursor:help;outline:none;transition:transform .15s,border-color .15s}
-.pp-emb-g .emb-img{width:82%;height:82%;filter:drop-shadow(0 0 8px rgba(193,60,255,.45))}
-.pp-emb-g:hover,.pp-emb-g:focus-visible{border-color:var(--magenta);transform:translateY(-2px);box-shadow:0 0 12px rgba(193,60,255,.4)}
+/* 15/12: Outfits, Auras e Emblemas do perfil público = grade 5x3 de quadrados iguais (~88px), setas de página embaixo */
+.pp-grade,.iv-janela .pp-grade{width:auto;grid-template-columns:repeat(5,minmax(0,88px));justify-content:center;gap:8px}
+.pp-g{cursor:help;outline:none;transition:transform .15s,border-color .15s}
+.pp-g .emb-img{width:82%;height:82%;filter:drop-shadow(0 0 8px rgba(193,60,255,.45))}
+.pp-g canvas{width:92%;height:92%;image-rendering:pixelated}
+.pp-g .iv-ico{width:70%;height:70%;display:grid;place-items:center}
+.pp-g .iv-qtd{position:absolute}
+.pp-g .pp-full{background:#b8860b}
+.pp-g.pp-usa{border-color:var(--magenta);box-shadow:inset 0 0 14px rgba(193,60,255,.35)}
+.pp-g:hover,.pp-g:focus-visible{border-color:var(--magenta);transform:translateY(-2px);box-shadow:0 0 12px rgba(193,60,255,.4)}
+@media (max-width:460px){.pp-grade{gap:5px}}
