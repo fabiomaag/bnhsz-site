@@ -42,6 +42,37 @@
   function fhAgora(j){return Math.round(performance.now()-j.base)}
   function fhFalta(j){return fh.estado==='jogando'?j.resta-(fhAgora(j)-j.ult):j.resta}
 
+  // ===== 15/12 Janela separada "sempre por cima" (Document Picture-in-Picture: Chrome e Edge no computador) =====
+  // O jogo (.fh-jogo) muda para uma janelinha que fica por cima de tudo; fechar a janela ou apertar o botão de novo traz de volta.
+  // Enquanto isso, $() procura também dentro da janelinha (os ids do jogo vão junto).
+  (function(){var velho=$;$=function(id){return velho(id)||(fh.pip&&fh.pip.document.getElementById(id))}})();
+  function fhPipPode(){return 'documentPictureInPicture' in window}
+  function fhPip(){
+    if(fh.pip){fh.pip.close();return}
+    if(!fhPipPode())return;
+    var jogo=document.querySelector('.fh-jogo');if(!jogo)return;
+    window.documentPictureInPicture.requestWindow({width:440,height:640}).then(function(w){
+      fh.pip=w;
+      [].forEach.call(document.querySelectorAll('style,link[rel=stylesheet]'),function(st){w.document.head.appendChild(st.cloneNode(true))});
+      w.document.title='Fast Hands';
+      w.document.body.className='fh-pip-corpo';
+      var lugar=document.createElement('div');lugar.className='fh-pip-lugar';lugar.id='fh-pip-lugar';
+      lugar.innerHTML='<p>O Fast Hands está numa janela separada, por cima das outras.</p><button type="button" class="btn btn-roxo" id="fh-pip-voltar">Trazer o jogo de volta</button>';
+      jogo.parentNode.insertBefore(lugar,jogo);
+      w.document.body.appendChild(jogo);
+      $('fh-pip-btn').classList.add('on');$('fh-pip-btn').title='Voltar o jogo para o site';
+      lugar.querySelector('button').addEventListener('click',function(){if(fh.pip)fh.pip.close()});
+      if(fh.estado==='jogando')fhLoop();
+      w.addEventListener('pagehide',function(){
+        var l=document.getElementById('fh-pip-lugar');
+        if(l){l.parentNode.insertBefore(jogo,l);l.remove()}
+        fh.pip=null;
+        var b=document.getElementById('fh-pip-btn');if(b){b.classList.remove('on');b.title='Abrir o jogo numa janela separada, sempre por cima'}
+        if(fh.estado==='jogando')fhLoop();
+      });
+    }).catch(function(){});
+  }
+
   // monta os 16 quadrados uma vez
   (function(){var tab=$('fh-tab');if(!tab)return;
     for(var i=0;i<16;i++){var b=document.createElement('button');b.type='button';b.className='fh-q';b.setAttribute('data-fh',i);b.setAttribute('aria-label','Quadrado '+(i+1));tab.appendChild(b)}
@@ -52,10 +83,11 @@
     function lista(el,ids,alvos,txt){if(!el)return;el.innerHTML=alvos.map(function(a,i){return '<span class="fh-emb" title="'+txt(a)+'">'+embImg('fh-'+ids+'-'+(i+1))+'<small>'+fmt(a)+'</small></span>'}).join('')}
     lista($('fh-embs-pontos'),'pontos',FH_PONTOS,function(a){return 'Fazer '+fmt(a)+' pontos numa partida'});
     lista($('fh-embs-jogos'),'jogos',FH_JOGOS,function(a){return 'Jogar '+fmt(a)+(a===1?' partida':' partidas')});
+    var pb=$('fh-pip-btn');if(pb){if(fhPipPode())pb.addEventListener('click',fhPip);else pb.hidden=true}
     fhTela();fhCarregarPlacar();
   })();
 
-  function fhDesenharTab(){var j=fh.jogo;$('fh-tab').classList.toggle('chuva',!!j&&j.chuva);[].forEach.call(document.querySelectorAll('#fh-tab .fh-q'),function(b,i){b.classList.toggle('on',!!j&&j.at.indexOf(i)>=0);b.classList.toggle('ouro',!!j&&j.ouro===i);b.classList.toggle('bomba',!!j&&j.bomba===i)})}
+  function fhDesenharTab(){var j=fh.jogo;$('fh-tab').classList.toggle('chuva',!!j&&j.chuva);[].forEach.call($('fh-tab').querySelectorAll('.fh-q'),function(b,i){b.classList.toggle('on',!!j&&j.at.indexOf(i)>=0);b.classList.toggle('ouro',!!j&&j.ouro===i);b.classList.toggle('bomba',!!j&&j.bomba===i)})}
   function fhAtualizaNum(){$('fh-pts').textContent=fmt(fh.jogo?fh.jogo.pts:0);$('fh-rec').textContent=fmt(fh.meu?fh.meu.recorde:fhRecLocal())}
   function fhRecLocal(){try{return Number(localStorage.getItem('bnh-fh-rec'))||0}catch(e){return 0}}
 
@@ -91,17 +123,19 @@
     var faltam=FH_A_CADA-((j?j.pts-j.b40:0)%FH_A_CADA);$('fh-prox').textContent='+10s em '+faltam+(faltam===1?' ponto':' pontos');
   }
   function fhLoop(){
-    cancelAnimationFrame(fh.raf);
+    // cada chamada começa uma volta nova; a anterior (talvez na outra janela) para sozinha
+    if(fh.rafWin)try{fh.rafWin.cancelAnimationFrame(fh.raf)}catch(e){}
+    var volta=fh.volta=(fh.volta||0)+1;
     (function passo(){
-      var j=fh.jogo;if(fh.estado!=='jogando'||!j)return;
+      var j=fh.jogo;if(volta!==fh.volta||fh.estado!=='jogando'||!j)return;
       fhRelogio();
       if(fhAgora(j)-j.ult>=j.resta){fhPerdeu('tempo');return}
-      fh.raf=requestAnimationFrame(passo);
+      fh.rafWin=fh.pip||window;fh.raf=fh.rafWin.requestAnimationFrame(passo);
     })();
   }
   // perdeu: logado e com "continuar" sobrando, pergunta; senão acaba
   function fhPerdeu(motivo){
-    var j=fh.jogo;cancelAnimationFrame(fh.raf);
+    var j=fh.jogo;(fh.pip||window).cancelAnimationFrame(fh.raf);
     if(motivo==='tempo')j.ult=j.ult+j.resta;
     if(motivo!=='erro')j.resta=0; // tempo acabou ou a bomba zerou o tempo
     j.perdas++;if(j.sem==null)j.sem=j.pts;
@@ -124,12 +158,12 @@
       clearInterval(fh.espera);j.pagos=d.continuacoes;
       j.resta+=FH_MAIS;j.b40=j.pts; // +10 s de novo só depois de mais 40 pontos
       j.livre=true;j.base=performance.now()-j.ult;
-      [].forEach.call(document.querySelectorAll('#fh-tab .fh-q'),function(b){b.classList.remove('erro')});$('fh-tab').classList.remove('acabou','erro-borda');
+      [].forEach.call($('fh-tab').querySelectorAll('.fh-q'),function(b){b.classList.remove('erro')});$('fh-tab').classList.remove('acabou','erro-borda');
       fh.estado='jogando';fh.pausa=null;$('fh-tela').hidden=true;fhLoop();
     },function(){p.pagando=false;p.erro='Sem conexão. Tente de novo.';fhTela()});
   }
   function fhFim(motivo){
-    var j=fh.jogo;fh.estado='fim';cancelAnimationFrame(fh.raf);clearInterval(fh.espera);fh.pausa=null;
+    var j=fh.jogo;fh.estado='fim';(fh.pip||window).cancelAnimationFrame(fh.raf);clearInterval(fh.espera);fh.pausa=null;
     $('fh-tab').classList.add('acabou');
     fh.ult={pts:j.pts,motivo:motivo,cash:null,emblemas:[],erro:''};
     if(!fh.partida){var r=fhRecLocal();if(j.pts>r)try{localStorage.setItem('bnh-fh-rec',j.pts)}catch(e){}fhAtualizaNum();setTimeout(fhTela,450);return}
@@ -149,12 +183,12 @@
     },function(){fh.ult.enviando=false;fh.ult.erro='Não deu pra registrar a partida agora.';if(fh.estado==='fim')fhTela()});
   }
   // saiu da página no meio da escolha: encerra e registra
-  window.addEventListener('hashchange',function(){if(fh.estado==='pausa'&&location.hash!=='#fast-hands')fhFim(fh.pausa.motivo)});
+  window.addEventListener('hashchange',function(){if(!fh.pip&&fh.estado==='pausa'&&location.hash!=='#fast-hands')fhFim(fh.pausa.motivo)});
 
   // apertou Jogar: logado pede a partida ao banco; sem login sorteia aqui
   function fhJogar(){
     if(fh.pedindo)return;
-    function comecar(sem){fh.jogo=fhNovoJogo(sem);fh.estado='pronto';$('fh-tab').classList.remove('acabou','erro-borda');[].forEach.call(document.querySelectorAll('#fh-tab .fh-q'),function(b){b.classList.remove('erro','pegou','pegou-ouro','explodiu')});
+    function comecar(sem){fh.jogo=fhNovoJogo(sem);fh.estado='pronto';$('fh-tab').classList.remove('acabou','erro-borda');[].forEach.call($('fh-tab').querySelectorAll('.fh-q'),function(b){b.classList.remove('erro','pegou','pegou-ouro','explodiu')});
       fhDesenharTab();fhRelogio();fhAtualizaNum();fhTela()}
     if(!usuario){fh.partida=null;comecar(1+Math.floor(Math.random()*2147483645));return}
     fh.pedindo=true;fhTela();
@@ -168,7 +202,7 @@
     },function(){fh.pedindo=false;fh.aviso='Sem conexão: jogando sem prêmio.';fh.partida=null;comecar(1+Math.floor(Math.random()*2147483645))});
   }
 
-  function fhMotivo(m){return m==='erro'?'Errou o quadrado!':m==='bomba'?'A bomba acabou com seu tempo!':'O tempo acabou!'}
+  function fhMotivo(m){return m==='erro'?'Errou o quadrado!':m==='bomba'?'O quadrado vermelho acabou com seu tempo!':'O tempo acabou!'}
   // tela por cima da grade (começo, "clique num roxo", continuar, fim) + linha da conta embaixo
   function fhTela(){
     var tela=$('fh-tela'),inn=$('fh-tela-in');if(!tela)return;var h='';

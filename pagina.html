@@ -349,6 +349,7 @@
       <p>Clique só nos quadrados roxos, o mais rápido que conseguir. Você tem 10 segundos para fazer 40 pontos, e a cada 40 pontos ganha mais 10 segundos.</p></div>
     <div class="fh-area">
       <div class="fh-jogo">
+        <button type="button" class="fh-pip-btn" id="fh-pip-btn" title="Abrir o jogo numa janela separada, sempre por cima" aria-label="Janela separada"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><rect class="p" x="12" y="11" width="7" height="6" rx="1"/></svg></button>
         <div class="fh-placar">
           <div class="fh-num"><small>Pontos</small><b id="fh-pts">0</b></div>
           <div class="fh-num fh-tempo"><small>Tempo</small><b id="fh-seg">10,0s</b><span class="fh-mais" id="fh-mais" aria-hidden="true">+10s</span></div>
@@ -371,13 +372,13 @@
             <li>Aperte <b>Jogar</b> e clique num quadrado roxo para começar.</li>
             <li>Começa com <b>10 segundos</b>. A cada <b>40 pontos</b>, ganha <b>+10 segundos</b>.</li>
             <li>Clicou fora de um quadrado roxo (até nas divisórias) ou o tempo acabou: perdeu.</li>
-            <li>A cada 100 pontos: uma <b>chuva de roxos</b> (todos ficam roxos, clique em todos), um <b class="fh-dourado">quadrado dourado</b> (+2 s e +100 Cash) e uma <b class="fh-vermelho">bomba</b> (-2 s e -100 Cash, fuja dela!).</li>
+            <li>A cada 100 pontos: uma <b>chuva de roxos</b> (todos ficam roxos, clique em todos), um <b class="fh-dourado">quadrado dourado</b> (+2 s e +100 Cash) e um <b class="fh-vermelho">quadrado vermelho</b> (-2 s e -100 Cash, fuja dele!).</li>
             <li>Perdeu? Dá pra continuar com <b>+10 segundos</b> pagando Points: <b>100</b> no 1º erro, <b>250</b> no 2º e <b>500</b> no 3º. Depois de continuar, os próximos +10 segundos vêm com mais 40 pontos.</li>
           </ul>
         </div>
         <div class="fh-cx">
           <h3>Recompensas</h3>
-          <p class="fh-premio"><span class="rc gc" aria-hidden="true"></span><span><b>5 Cash por ponto</b> em cada partida, +100 por quadrado dourado e -100 por bomba, até <b>1.000.000 de Cash por dia</b>. Precisa estar logado com a Twitch.</span></p>
+          <p class="fh-premio"><span class="rc gc" aria-hidden="true"></span><span><b>5 Cash por ponto</b> em cada partida, +100 por quadrado dourado e -100 por quadrado vermelho, até <b>1.000.000 de Cash por dia</b>. Precisa estar logado com a Twitch.</span></p>
           <h4>Emblemas de pontos <small>numa partida, sem errar</small></h4>
           <div class="fh-embs" id="fh-embs-pontos"></div>
           <h4>Emblemas de partidas <small>jogadas</small></h4>

@@ -9,7 +9,7 @@ a.gu-box:hover .fh-mini i.on{animation:fhMini .7s ease-in-out infinite alternate
 
 /* página do jogo */
 .fh-area{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
-.fh-jogo{background:linear-gradient(180deg,rgba(135,0,255,.12),rgba(34,20,43,.92) 40%);border:2px solid var(--roxo-profundo);border-radius:14px;padding:18px}
+.fh-jogo{position:relative;background:linear-gradient(180deg,rgba(135,0,255,.12),rgba(34,20,43,.92) 40%);border:2px solid var(--roxo-profundo);border-radius:14px;padding:18px}
 .fh-placar{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px}
 .fh-num small{display:block;font:700 11px var(--f-texto);text-transform:uppercase;letter-spacing:.1em;color:var(--texto-suave)}
 .fh-num b{font:400 52px/1 var(--f-titulo);color:var(--branco);text-shadow:var(--glow)}
@@ -128,3 +128,16 @@ b.fh-rk-num{font:400 22px var(--f-titulo);color:var(--branco)}
   .fh-tab{gap:6px;padding:6px}
   .fh-mini{width:64px;height:64px;gap:3px;padding:5px}
 }
+/* botão da janela separada (sempre por cima) */
+.fh-pip-btn{position:absolute;top:8px;right:8px;width:28px;height:28px;display:grid;place-items:center;padding:0;border-radius:7px;background:rgba(15,9,19,.7);border:1px solid var(--roxo-sombra);color:var(--texto-suave);cursor:pointer;z-index:2}
+.fh-pip-btn:hover,.fh-pip-btn.on{color:var(--branco);border-color:var(--roxo);box-shadow:0 0 10px rgba(135,0,255,.5)}
+.fh-pip-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.fh-pip-btn svg .p{fill:currentColor;stroke:none}
+.fh-pip-btn.on svg .p{fill:var(--magenta-brilho)}
+.fh-pip-btn[hidden]{display:none}
+.fh-jogo .fh-placar{padding-top:18px}
+.fh-pip-lugar{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:300px;text-align:center;border:2px dashed var(--roxo-sombra);border-radius:14px;padding:24px;color:var(--texto-suave)}
+body.fh-pip-corpo{margin:0;padding:10px;min-height:100vh;background:var(--fundo,#140c18);overflow:auto}
+body.fh-pip-corpo .fh-jogo{border:0;border-radius:0;padding:10px;min-height:calc(100vh - 20px);box-sizing:border-box}
+body.fh-pip-corpo .fh-num b{font-size:40px}
+body.fh-pip-corpo .fh-rec b{font-size:26px}
