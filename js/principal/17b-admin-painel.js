@@ -190,8 +190,8 @@
       return;
     }
     var q=sb.from('extrato').select('id,moeda,quantidade,cash,exp,motivo,criado_em',{count:'exact'}).eq('perfil_id',p.id);
-    if(aba==='gastos')q=q.or('quantidade.lt.0,motivo.eq."Compra na loja",motivo.like."Devolução*"');
-    else if(aba==='ganhos')q=q.gte('quantidade',0).neq('motivo','Compra na loja').not('motivo','like','Devolução%').not('motivo','like','Abriu %');
+    if(aba==='gastos')q=q.or('and(quantidade.lt.0,or(motivo.is.null,motivo.not.like."Resgate para *")),motivo.eq."Compra na loja",motivo.like."Devolução*"');
+    else if(aba==='ganhos')q=q.or('and(quantidade.gte.0,motivo.neq."Compra na loja",motivo.not.like."Devolução*",motivo.not.like."Abriu *"),motivo.like."Resgate para *"');
     q.order('criado_em',{ascending:false}).order('id',{ascending:false}).range(de,ate).then(function(r){chegou(r,extrato)});
   }
   [].forEach.call(document.querySelectorAll('[data-ad-ext]'),function(b){b.addEventListener('click',function(){
