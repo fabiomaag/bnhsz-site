@@ -66,7 +66,7 @@
           </div>
     <div class="conta-dentro" hidden>
       <p class="logado"><img class="avatar-mini" id="conta-foto" alt="" hidden>Logado como <b id="conta-nome">viewer</b></p>
-      <div class="conta-acoes"><a class="bt-conta" href="#minha-conta">Minha conta</a><a class="bt-admin" href="#admin-resgates" id="lat-admin" hidden>Resgates</a><button class="bt-sair" type="button" id="sair"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>Sair</button></div>
+      <div class="conta-acoes"><a class="bt-conta" href="#minha-conta">Minha conta</a><a class="bt-admin" href="#admin-resgates" id="lat-admin" hidden>Admin</a><button class="bt-sair" type="button" id="sair"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>Sair</button></div>
     </div>
   </div>
   <div class="pp-menu" role="search">
@@ -126,15 +126,46 @@
 </section>
 <section class="bloco" id="admin-resgates" aria-labelledby="ad-tit">
   <div class="wrap">
-    <div class="cabeca"><span class="script">Pedidos de</span><h2 class="titulo" id="ad-tit">Resgate</h2><p>Só você vê esta página. Mande as Rubini Coins no jogo e depois marque o pedido como pago.</p></div>
+    <div class="cabeca"><span class="script">Painel do BNH</span><h2 class="titulo" id="ad-tit">Admin</h2><p>Só você vê esta página.</p></div>
     <div class="ad-aviso" id="ad-aviso">Carregando…</div>
     <div id="ad-painel" hidden>
+      <div class="lj-abas ad-abas" role="group" aria-label="Partes do painel"><button type="button" class="on" data-ad-aba="resgates" aria-pressed="true">Resgates</button><button type="button" data-ad-aba="enviar" aria-pressed="false">Enviar</button><button type="button" data-ad-aba="extrato" aria-pressed="false">Extrato</button></div>
+      <div class="ad-parte" id="ad-p-resgates">
+      <p class="ad-end">Mande as Rubini Coins no jogo e depois marque o pedido como pago.</p>
       <div class="ad-resumo"><div><small>Pendentes</small><b id="ad-n-pend">0</b></div><div><small>Rubini Coins a pagar</small><b id="ad-q-pend" class="rc-txt">0</b></div><div><small>Rubini Coins já pagas</small><b id="ad-q-pago" class="rc-txt">0</b></div></div>
       <div class="ad-filtros" role="group" aria-label="Mostrar"><button type="button" data-filtro="pendente" aria-pressed="true">Pendentes</button><button type="button" data-filtro="pago" aria-pressed="false">Pagos</button><button type="button" data-filtro="recusado" aria-pressed="false">Recusados</button><button type="button" data-filtro="todos" aria-pressed="false">Todos</button><button type="button" id="ad-atualizar" aria-pressed="false">Atualizar</button></div>
       <ul class="ad-lista" id="ad-lista"></ul>
       <h3 class="ad-h3">Pedidos de prêmios</h3>
       <p class="ad-end">Chame a pessoa pela Twitch pra combinar o endereço, envie o prêmio e depois marque como enviado. Se recusar, os Points voltam pra pessoa.</p>
       <ul class="ad-lista" id="ad-premios"></ul>
+      </div>
+      <div class="ad-parte" id="ad-p-enviar" hidden>
+        <p class="ad-end">Escolha a pessoa, escolha o que mandar e clique em Enviar. Tudo aparece no extrato dela como &ldquo;Enviado pelo BNH&rdquo;. Itens vão pro Inventário da pessoa; emblemas e moedas já entram direto na conta.</p>
+        <div class="ad-passo"><b class="ad-num">1</b><h3>Para quem?</h3></div>
+        <div class="ad-quem" data-ad-busca="enviar"></div>
+        <div class="ad-passo"><b class="ad-num">2</b><h3>O que enviar?</h3></div>
+        <div class="lj-abas ad-cats" role="group" aria-label="O que enviar"><button type="button" class="on" data-ad-cat="moedas" aria-pressed="true">Moedas</button><button type="button" data-ad-cat="baus" aria-pressed="false">Baús e chaves</button><button type="button" data-ad-cat="outfits" aria-pressed="false">Outfits e addons</button><button type="button" data-ad-cat="auras" aria-pressed="false">Auras</button><button type="button" data-ad-cat="boosts" aria-pressed="false">Boosts</button><button type="button" data-ad-cat="emblemas" aria-pressed="false">Emblemas</button></div>
+        <div class="ad-escolha" id="ad-escolha"></div>
+        <div class="ad-passo"><b class="ad-num">3</b><h3>Enviar</h3></div>
+        <div class="ad-envio">
+          <label class="ad-campo" id="ad-qtd-cx"><span>Quantidade</span><input type="text" inputmode="numeric" id="ad-qtd" value="1" autocomplete="off"></label>
+          <label class="ad-campo ad-campo-nota"><span>Recado no extrato (opcional)</span><input type="text" id="ad-nota" maxlength="120" placeholder="Ex.: prêmio do sorteio da live" autocomplete="off"></label>
+        </div>
+        <div class="ad-resumo-envio" id="ad-resumo-envio">Escolha a pessoa e o que enviar.</div>
+        <div class="ad-bts"><button type="button" class="btn btn-verde" id="ad-enviar" disabled>Enviar</button><button type="button" class="btn ad-bt-cancelar" id="ad-cancelar" hidden>Cancelar</button></div>
+        <p class="ad-msg" id="ad-msg" hidden></p>
+        <h3 class="ad-h3">Últimos envios</h3>
+        <ul class="ad-lista ad-envios" id="ad-envios"><li class="vazio">Nada enviado ainda.</li></ul>
+      </div>
+      <div class="ad-parte" id="ad-p-extrato" hidden>
+        <p class="ad-end">Procure qualquer pessoa pra ver o saldo e o extrato completo dela.</p>
+        <div class="ad-quem" data-ad-busca="extrato"></div>
+        <div id="ad-ext-cx" hidden>
+          <div class="lj-abas ad-ext-abas" role="group" aria-label="Escolher extrato"><button type="button" class="on" data-ad-ext="tudo" aria-pressed="true">Tudo</button><button type="button" data-ad-ext="ganhos" aria-pressed="false">Recompensas</button><button type="button" data-ad-ext="gastos" aria-pressed="false">Resgates</button><button type="button" data-ad-ext="baus" aria-pressed="false">Baús</button></div>
+          <ul class="mc-extrato ad-extrato" id="ad-extrato"></ul>
+          <div class="mc-ext-pags" id="ad-ext-pags" hidden><button type="button" class="mc-ext-btn" id="ad-ext-ant">&lsaquo; Anterior</button><span id="ad-ext-pag">Página 1 de 1</span><button type="button" class="mc-ext-btn" id="ad-ext-prox">Próxima &rsaquo;</button></div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
