@@ -18,12 +18,12 @@
   function fhLimO(j,b){return 100*b+10+fhH(j.s0,b,2)%45}
   function fhLimB(j,b){var x=100*b+10+fhH(j.s0,b,3)%45;return x===fhLimO(j,b)?x+5:x}
   function fhSorteia(j,c){j.s=(j.s*48271)%2147483647;var l=[];for(var g=0;g<16;g++)if(j.at.indexOf(g)<0&&g!==c&&g!==j.bomba)l.push(g);return l[j.s%l.length]}
-  function fhNovoJogo(sem){var j={s:sem,s0:sem,at:[],resta:FH_INI,pts:0,sem:null,perdas:0,pagos:0,livre:false,t:[],c:[],base:0,ult:0,ouro:-1,bomba:-1,bombaAte:0,chuva:false,bf:0,bo:0,bb:0,bonus:0};for(var k=0;k<3;k++)j.at.push(fhSorteia(j,-1));return j}
+  function fhNovoJogo(sem){var j={s:sem,s0:sem,at:[],resta:FH_INI,pts:0,sem:null,perdas:0,pagos:0,livre:false,t:[],c:[],base:0,ult:0,ouro:-1,bomba:-1,bombaAte:0,chuva:false,bf:0,bo:0,bb:0,bonus:0,b40:0};for(var k=0;k<3;k++)j.at.push(fhSorteia(j,-1));return j}
   // um clique que já passou pela regra do tempo: 'ponto', 'ouro', 'bomba', 'bomba-tempo' (a bomba zerou o tempo) ou 'erro'
   function fhToque(j,i){
     if(i>=0&&i===j.bomba){j.bomba=-1;j.bonus-=100;j.resta-=2000;return j.resta<=0?'bomba-tempo':'bomba'}
     var k=j.at.indexOf(i);if(k<0)return 'erro';
-    var r='ponto',novo=-1;j.pts++;if(j.pts%FH_A_CADA===0)j.resta+=FH_MAIS;
+    var r='ponto',novo=-1;j.pts++;if((j.pts-j.b40)%FH_A_CADA===0)j.resta+=FH_MAIS;
     if(i===j.ouro){j.ouro=-1;j.resta+=2000;j.bonus+=100;r='ouro'}
     j.at.splice(k,1);
     if(j.chuva){if(!j.at.length){j.chuva=false;for(var n=0;n<3;n++){novo=fhSorteia(j,i);j.at.push(novo)}}}
@@ -78,7 +78,7 @@
     if(r==='erro'){if(b)b.classList.add('erro');else $('fh-tab').classList.add('erro-borda');fhPerdeu('erro');return}
     if(r==='bomba'||r==='bomba-tempo'){if(b){b.classList.remove('explodiu');void b.offsetWidth;b.classList.add('explodiu')}fhMais('-2s · -100 Cash','ruim');fhDesenharTab();if(r==='bomba-tempo')fhPerdeu('bomba');return}
     if(b){b.classList.remove('pegou','pegou-ouro');void b.offsetWidth;b.classList.add(r==='ouro'?'pegou-ouro':'pegou')}
-    if(r==='ouro')fhMais('+2s · +100 Cash','ouro');else if(j.pts%FH_A_CADA===0)fhMais('+10s');
+    if(r==='ouro')fhMais('+2s · +100 Cash','ouro');else if((j.pts-j.b40)%FH_A_CADA===0)fhMais('+10s');
     if(j.chuva&&!chuvaAntes)fhMais('Chuva de roxos!','chuva');
     fhDesenharTab();fhAtualizaNum();
   }
@@ -88,7 +88,7 @@
     $('fh-seg').textContent=(f/1000).toFixed(1).replace('.',',')+'s';
     $('fh-energia').style.transform='scaleX('+Math.min(1,f/FH_INI)+')';
     $('fh-energia').classList.toggle('baixa',f<3000);$('fh-seg').classList.toggle('baixa',f<3000);
-    var faltam=FH_A_CADA-((j?j.pts:0)%FH_A_CADA);$('fh-prox').textContent='+10s em '+faltam+(faltam===1?' ponto':' pontos');
+    var faltam=FH_A_CADA-((j?j.pts-j.b40:0)%FH_A_CADA);$('fh-prox').textContent='+10s em '+faltam+(faltam===1?' ponto':' pontos');
   }
   function fhLoop(){
     cancelAnimationFrame(fh.raf);
@@ -122,7 +122,7 @@
       if(r.error||!d.ok){p.erro=(d&&d.erro)||'Não deu pra continuar agora.';fhTela();return}
       if(d.points!=null)atualizarSaldos(d.points,null,null);carregarExtrato(0);
       clearInterval(fh.espera);j.pagos=d.continuacoes;
-      j.resta+=FH_MAIS;
+      j.resta+=FH_MAIS;j.b40=j.pts; // +10 s de novo só depois de mais 40 pontos
       j.livre=true;j.base=performance.now()-j.ult;
       [].forEach.call(document.querySelectorAll('#fh-tab .fh-q'),function(b){b.classList.remove('erro')});$('fh-tab').classList.remove('acabou','erro-borda');
       fh.estado='jogando';fh.pausa=null;$('fh-tela').hidden=true;fhLoop();
