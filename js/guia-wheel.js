@@ -155,7 +155,7 @@
   var st={voc:'knight',level:550,extra:0,pts:{},gemas:null,sel:null,msg:''};
   function zerar(){FATIAS.forEach(function(a){st.pts[a[0]]=0});st.gemas=null}
   zerar();
-  try{var salvo=JSON.parse(localStorage.getItem('bnh-wheel')||'null');if(salvo&&VOC[salvo.voc]){st.voc=salvo.voc;st.level=salvo.level|0||550;st.extra=salvo.extra||0;st.gemas=salvo.gemas||null;Object.keys(salvo.pts||{}).forEach(function(k){if(k in F)st.pts[k]=Math.min(F[k].max,salvo.pts[k]|0)});if(!valida(st.pts))zerar()}}catch(e){}
+  try{var salvo=JSON.parse(localStorage.getItem('bnh-wheel')||'null');if(salvo&&VOC[salvo.voc]){st.voc=salvo.voc;st.level=salvo.level|0||550;st.gemas=salvo.gemas||null;Object.keys(salvo.pts||{}).forEach(function(k){if(k in F)st.pts[k]=Math.min(F[k].max,salvo.pts[k]|0)});if(!valida(st.pts))zerar()}}catch(e){}
 
   function total(){var s=0;for(var k in st.pts)s+=st.pts[k];return s}
   function disponivel(){return Math.max(0,st.level-50)+(st.extra|0)}
@@ -423,12 +423,11 @@
     var e=v.inst[c];return {nome:e,txt:['Bônus especial da fatia de 200 (a ponta da roda).',ESPECIAIS[e]]};
   }
   function detalheFatia(f,v){
-    var p=st.pts[f.id],ok=conectadas(st.pts),aberta=f.anel===0||p>0||(VIZ[f.id]||[]).some(function(x){return ok[x]});
+    var p=st.pts[f.id];
     var h='<span class="gw-tag" style="--c:'+DOM[f.dom].cor+'">Fatia de '+f.max+' · domínio '+DOM[f.dom].nome+'</span>';
     h+='<div class="gw-pts"><b>'+p+'</b> / '+f.max+' pontos'+(p===f.max?' <em class="gw-ok">cheia</em>':'')+'</div>';
     h+='<div class="gw-btns"><button data-d="-'+f.max+'">Zerar</button><button data-d="-10">-10</button><button data-d="-1">-1</button><button data-d="1">+1</button><button data-d="10">+10</button><button class="gw-b-max" data-d="'+f.max+'">Encher</button></div>';
     h+='<p class="gw-dica">Dica: <b>botão direito</b> na fatia enche ou esvazia de uma vez.</p>';
-    if(!aberta){var viz=(VIZ[f.id]||[]).filter(function(x){return F[x].anel<=f.anel}).map(function(x){return 'fatia de '+F[x].max+' ('+DOM[F[x].dom].nome.toLowerCase()+')'});h+='<p class="gw-trava">Fatia bloqueada: para colocar pontos aqui, encha antes uma fatia vizinha: '+viz.join(', ')+'.</p>'}
     var d=textoDed(f,v,p);
     h+='<div class="gw-perk"><div class="gw-perk-cab">'+icoDed(f)+'<div><small>Dedicação · vale a cada ponto</small><b>'+NOME_DED[f.ded]+'</b></div></div><p>'+d.join('</p><p>')+'</p></div>';
     var c=textoConv(f,v),ativa=p===f.max;
@@ -440,8 +439,7 @@
   function desenhar(){
     var r=calcular(),usados=total(),disp=disponivel();
     document.getElementById('gw-vocs').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.voc===st.voc))});
-    document.getElementById('gw-level').value=st.level;document.getElementById('gw-level-n').value=st.level;document.getElementById('gw-extra').value=st.extra;
-    document.getElementById('gw-pontos').innerHTML='<div><b>'+st.level+'</b><small>Level</small></div><div><b>'+usados+'</b><small>de '+disp+' pontos</small></div>';
+    document.getElementById('gw-level').value=st.level;document.getElementById('gw-level-n').value=st.level;
     var barra=document.getElementById('gw-barra');barra.style.setProperty('--p',Math.min(100,disp?usados/disp*100:0)+'%');barra.classList.toggle('passou',usados>disp);
     document.getElementById('gw-barra-t').textContent=usados>disp?'Passou '+(usados-disp)+' pontos do que o level permite':usados+' / '+disp+' pontos usados';
     document.getElementById('gw-titulo').textContent=VOC[st.voc].nome+' · Level '+st.level;
@@ -458,10 +456,8 @@
         Object.keys(VOC).map(function(k){return '<button type="button" data-voc="'+k+'"><img src="'+VOC[k].img+'" alt="">'+VOC[k].nome+'</button>'}).join('')+
       '</div>'+
       '<div class="gw-lvl">'+
-        '<div class="gw-level-cab"><h3>Level</h3><input id="gw-level-n" type="number" min="51" max="3000" inputmode="numeric" aria-label="Level"></div>'+
-        '<input id="gw-level" class="gw-range" type="range" min="100" max="2000" step="1" aria-label="Level"><div class="gw-range-t"><span>100</span><span>2000</span></div>'+
-        '<div class="gw-lvl-pe"><div class="gw-pontos" id="gw-pontos"></div>'+
-        '<label class="gw-extra">Pontos extras <small>(pergaminhos e Fragment Workshop)</small><input id="gw-extra" type="number" min="0" max="500" inputmode="numeric"></label></div>'+
+        '<h3>Level</h3><input id="gw-level-n" type="number" min="51" max="3000" inputmode="numeric" aria-label="Level">'+
+        '<input id="gw-level" class="gw-range" type="range" min="100" max="2000" step="1" aria-label="Level">'+
       '</div>'+
     '</div>'+
     '<div class="gw-acoes">'+
@@ -508,7 +504,6 @@
   function mudaLevel(v){st.level=Math.max(51,Math.min(3000,parseInt(v,10)||51));salvar();desenhar()}
   document.getElementById('gw-level').addEventListener('input',function(){mudaLevel(this.value)});
   document.getElementById('gw-level-n').addEventListener('change',function(){mudaLevel(this.value)});
-  document.getElementById('gw-extra').addEventListener('change',function(){st.extra=Math.max(0,Math.min(500,parseInt(this.value,10)||0));salvar();desenhar()});
   desenhar();
   lerLink();
 })();
