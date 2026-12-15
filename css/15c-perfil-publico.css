@@ -264,3 +264,8 @@
 .mc-id .mc-opcoes{padding-left:12px}
 .mc-perfil .mc-id b#mc-nome{font-size:clamp(22px,3vw,28px)}
 @media (max-width:560px){.mc-id .mc-foto-box,.mc-id .mc-foto-box img,.mc-id .mc-foto-vazia{width:60px;height:60px}.mc-perfil .mc-id{padding-left:12px;padding-right:12px}}
+/* 15/12: aba Emblemas do perfil público = grade 4x2 só com os ícones, setas pra passar de página */
+.pp-emb-grade{grid-template-columns:repeat(4,1fr);gap:8px;max-width:520px;margin:0 auto}
+.pp-emb-g{cursor:help;outline:none;transition:transform .15s,border-color .15s}
+.pp-emb-g .emb-img{width:82%;height:82%;filter:drop-shadow(0 0 8px rgba(193,60,255,.45))}
+.pp-emb-g:hover,.pp-emb-g:focus-visible{border-color:var(--magenta);transform:translateY(-2px);box-shadow:0 0 12px rgba(193,60,255,.4)}
