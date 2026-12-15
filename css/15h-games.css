@@ -20,6 +20,12 @@ a.gu-box:hover .fh-mini i.on{animation:fhMini .7s ease-in-out infinite alternate
 @keyframes fhMais{0%{opacity:0;transform:translate(-50%,10px)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-22px)}}
 .fh-prox{margin:-8px 0 12px;text-align:right;font:700 12px var(--f-texto);color:var(--texto-suave)}
 .fh-btn-cont{display:inline-flex;align-items:center;gap:6px}
+.fh-btn-sec{background:var(--fundo-elevado);color:var(--branco);box-shadow:inset 0 0 0 2px var(--roxo)}
+.fh-btn-sec:hover{filter:brightness(1.25)}
+.fh-p-seg{font-size:12px;text-transform:none;opacity:.85}
+.fh-t-botoes{display:flex;gap:10px}
+.fh-t-conf{max-width:300px;font-size:15px;line-height:1.5}
+.fh-t-conf .rc{width:20px;height:20px;vertical-align:-4px;margin:0 3px}
 .fh-btn-cont .rc{width:20px;height:20px;vertical-align:0}
 .fh-rec{text-align:right}.fh-rec b{font-size:30px;color:var(--magenta-brilho);text-shadow:none}
 .fh-barra{height:12px;border-radius:6px;background:#0f0913;border:1px solid var(--roxo-profundo);overflow:hidden;margin-bottom:14px}

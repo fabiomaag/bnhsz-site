@@ -8,8 +8,8 @@
 --  * Regras: grade 4x4 com 3 quadrados roxos. Começa com 10 segundos; a cada 40 pontos ganha
 --    +10 segundos. Clicar fora de um roxo (quadrado escuro ou divisória) ou deixar o tempo acabar = perdeu.
 --  * Continuar: ao perder, pode pagar Points para seguir (1ª vez 100, 2ª 250, 3ª 500). Depois
---    da 3ª não tem mais. Num erro de clique o tempo continua de onde parou; se foi o tempo que
---    acabou, volta com 10 segundos.
+--    da 3ª não tem mais. Continuar dá +10 segundos no tempo que sobrava (se o tempo acabou,
+--    volta com 10 segundos).
 --  * Quem está logado começa a partida pelo site (fh_iniciar): o banco anota a hora e sorteia
 --    o "embaralhamento" dos quadrados daquela partida.
 --  * No fim, o site manda os cliques (em que quadrado e em que milésimo de segundo do jogo).
@@ -147,7 +147,7 @@ begin
     if c is null or not (c = any(ativos)) then
       perdas := perdas + 1; sem := coalesce(sem, pts);
       if perdas > p_continuar then exit; end if;
-      livre := true;
+      livre := true; resta := resta + 10000;
       continue;
     end if;
     pts := pts + 1;

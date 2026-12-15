@@ -1,8 +1,8 @@
   /* ===== 14/12 Games > Fast Hands (#fast-hands, supabase/fast-hands.sql) =====
      Grade 4x4 com 3 quadrados roxos. Clicou num roxo: +1 ponto e ele pula pra outro lugar.
      Começa com 10 s; a cada 40 pontos +10 s. Clicou fora de um roxo (até nas divisórias entre os quadrados) ou o tempo acabou: perdeu.
-     Ao perder (logado) pode pagar Points pra continuar: 100, 250, 500 (máx. 3 vezes). Num erro de clique o tempo
-     segue de onde parou; se o tempo acabou, volta com 10 s. Enquanto escolhe, o relógio do jogo fica parado.
+     Ao perder (logado) pode pagar Points pra continuar: 100, 250, 500 (máx. 3 vezes), com confirmação. Continuar dá
+     +10 s no tempo que sobrava (se o tempo acabou, volta com 10 s). Enquanto escolhe, o relógio do jogo fica parado.
      Logado: a partida começa no banco (fh_iniciar devolve a "semente" que sorteia os quadrados), cada continuar é
      pago no banco (fh_continuar) e no fim o site manda os cliques (fh_terminar). O BANCO refaz a partida com as
      MESMAS regras daqui (fh_contar): se mudar alguma regra aqui, mude lá também. Sem login: joga sem prêmio. */
@@ -78,7 +78,7 @@
     if(fh.partida&&j.perdas<=FH_PRECOS.length){
       fh.estado='pausa';fh.pausa={motivo:motivo,preco:FH_PRECOS[j.perdas-1],erro:'',pagando:false,seg:20};
       $('fh-tab').classList.add('acabou');fhTela();
-      clearInterval(fh.espera);fh.espera=setInterval(function(){if(fh.estado!=='pausa'||fh.pausa.pagando)return;fh.pausa.seg--;if(fh.pausa.seg<=0){fhFim(motivo)}else{var e=$('fh-p-seg');if(e)e.textContent=fh.pausa.seg}},1000);
+      clearInterval(fh.espera);fh.espera=setInterval(function(){if(fh.estado!=='pausa'||fh.pausa.pagando||fh.pausa.confirmar)return;fh.pausa.seg--;if(fh.pausa.seg<=0){fhFim(motivo)}else{var e=$('fh-p-seg');if(e)e.textContent=fh.pausa.seg}},1000);
       return;
     }
     fhFim(motivo);
@@ -91,7 +91,7 @@
       if(r.error||!d.ok){p.erro=(d&&d.erro)||'Não deu pra continuar agora.';fhTela();return}
       if(d.points!=null)atualizarSaldos(d.points,null,null);carregarExtrato(0);
       clearInterval(fh.espera);j.pagos=d.continuacoes;
-      if(p.motivo==='tempo')j.resta=FH_INI;
+      j.resta+=FH_MAIS;
       j.livre=true;j.base=performance.now()-j.ult;
       [].forEach.call(document.querySelectorAll('#fh-tab .fh-q'),function(b){b.classList.remove('erro')});$('fh-tab').classList.remove('acabou','erro-borda');
       fh.estado='jogando';fh.pausa=null;$('fh-tela').hidden=true;fhLoop();
@@ -147,10 +147,14 @@
     else if(fh.estado==='pausa'&&fh.pausa){
       var p=fh.pausa,n=fh.jogo.perdas;
       h='<p class="fh-t-motivo">'+(p.motivo==='erro'?'Errou o quadrado!':'O tempo acabou!')+'</p><p class="fh-t-pts"><b>'+fmt(fh.jogo.pts)+'</b>'+(fh.jogo.pts===1?'ponto':'pontos')+'</p>'+
-        '<p class="fh-t-sub">Quer continuar? '+(p.motivo==='erro'?'Seu tempo segue de onde parou.':'Você volta com 10 segundos.')+'<br>Continuar '+n+' de 3.</p>'+
-        '<button type="button" class="btn btn-roxo fh-btn fh-btn-cont" data-fh-cont'+(p.pagando?' disabled':'')+'>'+(p.pagando?'Pagando...':'Continuar por <span class="rc pc" aria-hidden="true"></span>'+fmt(p.preco)+' Points')+'</button>'+
-        (p.erro?'<p class="fh-t-sub fh-t-erro">'+ppEsc(p.erro)+'</p>':'')+
-        '<button type="button" class="fh-link" data-fh-parar>Encerrar e receber (<span id="fh-p-seg">'+p.seg+'</span>s)</button>';
+        (p.confirmar||p.pagando
+          ?'<p class="fh-t-conf">Gastar <span class="rc pc" aria-hidden="true"></span><b>'+fmt(p.preco)+' Points</b> para continuar com +10 segundos?</p>'+
+           '<div class="fh-t-botoes"><button type="button" class="btn btn-roxo fh-btn" data-fh-sim'+(p.pagando?' disabled':'')+'>'+(p.pagando?'Pagando...':'Sim, continuar')+'</button>'+
+           '<button type="button" class="btn fh-btn fh-btn-sec" data-fh-nao'+(p.pagando?' disabled':'')+'>Não</button></div>'
+          :'<button type="button" class="btn btn-roxo fh-btn" data-fh-parar><span>Encerrar e receber <small class="fh-p-seg">(<span id="fh-p-seg">'+p.seg+'</span>s)</small></span></button>'+
+           '<button type="button" class="btn fh-btn fh-btn-sec fh-btn-cont" data-fh-cont>Continuar por <span class="rc pc" aria-hidden="true"></span>'+fmt(p.preco)+' Points</button>'+
+           '<p class="fh-t-sub">Continuar dá +10 segundos. Continuar '+n+' de 3.</p>')+
+        (p.erro?'<p class="fh-t-sub fh-t-erro">'+ppEsc(p.erro)+'</p>':'');
     }
     else if(fh.estado==='fim'&&fh.ult){
       var u=fh.ult;
@@ -165,7 +169,9 @@
     }
     inn.innerHTML=h;
     var bt=inn.querySelector('[data-fh-jogar]');if(bt)bt.addEventListener('click',fhJogar);
-    bt=inn.querySelector('[data-fh-cont]');if(bt)bt.addEventListener('click',fhContinuar);
+    bt=inn.querySelector('[data-fh-cont]');if(bt)bt.addEventListener('click',function(){if(fh.pausa){fh.pausa.confirmar=true;fh.pausa.erro='';fhTela()}});
+    bt=inn.querySelector('[data-fh-sim]');if(bt)bt.addEventListener('click',fhContinuar);
+    bt=inn.querySelector('[data-fh-nao]');if(bt)bt.addEventListener('click',function(){if(fh.pausa&&!fh.pausa.pagando){fh.pausa.confirmar=false;fhTela()}});
     bt=inn.querySelector('[data-fh-parar]');if(bt)bt.addEventListener('click',function(){if(fh.estado==='pausa')fhFim(fh.pausa.motivo)});
     fhConta();
   }
