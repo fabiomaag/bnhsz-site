@@ -143,6 +143,7 @@ declare
   sem integer;                   -- pontos antes do 1º erro
   perdas integer := 0;
   livre boolean := false;        -- logo depois de continuar não exige os 25 ms
+  b40 integer := 0;              -- pontos na última volta paga: +10 s a cada 40 contados dali
   ouro integer := -1; bomba integer := -1; bomba_ate integer := 0; chuva boolean := false;
   bf integer := 0; bo integer := 0; bb integer := 0; bonus integer := 0; novo integer;
   n integer := coalesce(array_length(p_tempos, 1), 0);
@@ -165,7 +166,7 @@ begin
       while dt >= resta loop
         perdas := perdas + 1; sem := coalesce(sem, pts);
         if perdas > p_continuar then exit; end if;
-        ult := ult + resta; resta := 10000; dt := p_tempos[i] - ult; livre := true;
+        ult := ult + resta; resta := 10000; dt := p_tempos[i] - ult; livre := true; b40 := pts;
       end loop;
       if perdas > p_continuar then exit; end if;
       if dt < 25 and not livre then exit; end if;
@@ -178,7 +179,7 @@ begin
       if resta <= 0 then
         resta := 0; perdas := perdas + 1; sem := coalesce(sem, pts);
         if perdas > p_continuar then exit; end if;
-        resta := 10000; livre := true;
+        resta := 10000; livre := true; b40 := pts;
       end if;
       continue;
     end if;
@@ -186,11 +187,11 @@ begin
     if not (c = any(ativos)) then
       perdas := perdas + 1; sem := coalesce(sem, pts);
       if perdas > p_continuar then exit; end if;
-      livre := true; resta := resta + 10000;
+      livre := true; resta := resta + 10000; b40 := pts;
       continue;
     end if;
     pts := pts + 1;
-    if pts % 40 = 0 then resta := resta + 10000; end if;
+    if (pts - b40) % 40 = 0 then resta := resta + 10000; end if;
     if c = ouro then ouro := -1; resta := resta + 2000; bonus := bonus + 100; end if;
     ativos := array_remove(ativos, c); novo := -1;
     if chuva then
