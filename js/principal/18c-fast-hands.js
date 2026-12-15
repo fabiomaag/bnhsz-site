@@ -224,7 +224,14 @@
     var ol=$('fh-top');if(!ol)return;
     if(!l){ol.innerHTML='<li class="vazio">O placar aparece aqui assim que o jogo estiver ligado.</li>';return}
     if(!l.length){ol.innerHTML='<li class="vazio">Ninguém jogou ainda. Seja o primeiro!</li>';return}
-    ol.innerHTML=l.map(function(x){return '<li'+(x.eu?' class="eu"':'')+'><span class="fh-top-pos">'+x.posicao+'</span>'+(x.foto?'<img src="'+ppEsc(x.foto)+'" alt="" loading="lazy">':'<i></i>')+'<span class="fh-top-nome">'+ppEsc(x.nome)+'</span><b>'+fmt(x.pontos)+'</b></li>'}).join('');
+    // nível mais alto de cada emblema (são cumulativos: quantos alvos a pessoa já passou)
+    function nivel(alvos,v){var n=0;alvos.forEach(function(a){if((v||0)>=a)n++});return n}
+    function emb(tipo,alvos,v,txt){var n=nivel(alvos,v);if(!n)return '<span class="fh-rk-emb vazio" title="Ainda sem emblema"></span>';return '<span class="fh-rk-emb" title="'+txt(alvos[n-1])+'">'+embImg('fh-'+tipo+'-'+n)+'</span>'}
+    ol.innerHTML=l.map(function(x){
+      var nome=x.login?'<button type="button" class="fh-top-nome" data-perfil="'+ppEsc(x.login)+'">'+ppEsc(x.nome)+'</button>':'<span class="fh-top-nome">'+ppEsc(x.nome)+'</span>';
+      return '<li'+(x.eu?' class="eu"':'')+'><span class="fh-top-pos">'+x.posicao+'</span><span class="fh-rk-quem">'+(x.foto?'<img src="'+ppEsc(x.foto)+'" alt="" loading="lazy">':'<i></i>')+nome+'</span>'
+        +'<span class="fh-rk-embs">'+emb('pontos',FH_PONTOS,x.sem_erro,function(a){return 'Fez '+fmt(a)+' pontos numa partida'})+emb('jogos',FH_JOGOS,x.partidas,function(a){return 'Jogou '+fmt(a)+(a===1?' partida':' partidas')})+'</span>'
+        +'<span class="fh-rk-num" data-rot="Partidas">'+fmt(x.partidas||0)+'</span><b class="fh-rk-num" data-rot="Recorde">'+fmt(x.pontos)+'</b></li>'}).join('');
   }
   // chamado no login/logout (19-rankings-e-inicio)
   function fhContaMudou(logado){fh.meu=null;fh.aviso='';if(fh.estado==='pausa')fhFim(fh.pausa.motivo);if(fh.estado==='pronto'){fh.estado='parado';fh.partida=null}fhCarregarPlacar();fhAtualizaNum();if(fh.estado!=='jogando')fhTela()}
