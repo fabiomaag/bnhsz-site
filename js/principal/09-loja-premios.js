@@ -29,7 +29,6 @@
       var n=document.createElement('div');n.className='lj-nome';n.textContent=p.nome;c.appendChild(n);
       if(p.descricao){var d=document.createElement('p');d.className='lj-full';d.textContent=p.descricao;c.appendChild(d)}
       var pr=document.createElement('div');pr.className='lj-preco';pr.innerHTML='<span class="rc pc" aria-hidden="true"></span>'+fmt(p.preco)+' <small>Points</small>';c.appendChild(pr);
-      c.appendChild(horasLive(p.preco));
       var e=document.createElement('p');e.className='lj-estoque';
       e.textContent=esgotado?'Esgotado':p.estoque==null?'':p.estoque===1?'Só 1 unidade':'Restam '+fmt(p.estoque)+' unidades';c.appendChild(e);
       var b=document.createElement('button');b.type='button';b.className='btn btn-roxo';

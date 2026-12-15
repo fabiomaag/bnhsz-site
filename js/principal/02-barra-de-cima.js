@@ -35,7 +35,6 @@
   var botoesEntrar=[entrar].concat([].slice.call(document.querySelectorAll('[data-entrar]')));
   function fmt(n){return (Number(n)||0).toLocaleString('pt-BR')}
   // Quantas horas de live pra juntar um preço: 60 Points por hora, sub ganha +30% (78)
-  function horasLive(preco){var h=Math.ceil(preco/60),hs=Math.ceil(preco/78);var e=document.createElement('p');e.className='lj-horas';e.innerHTML='Umas <b>'+fmt(h)+(h===1?' hora':' horas')+'</b> de live<br><span>Sub farma +30%: '+fmt(hs)+(hs===1?' hora':' horas')+'</span>';return e}
   function mostrarErro(t){erro.textContent=t;erro.hidden=!t}
 
   // "Minha conta" funciona como uma página separada
