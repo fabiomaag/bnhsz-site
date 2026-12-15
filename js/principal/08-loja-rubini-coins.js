@@ -25,7 +25,6 @@
       var desc=Math.round((1-(p.preco/p.quantidade)/base)*100);
       c.innerHTML=(p.destaque?'<span class="lj-selo"></span>':'')+'<div class="lj-pilha">'+pilha+'</div><div class="lj-qtd"><b>'+fmt(p.quantidade)+'</b><span>Rubini Coins</span></div><div class="lj-preco"><span class="rc pc" aria-hidden="true"></span>'+fmt(p.preco)+' <small>Points</small></div><p class="lj-desc">'+(desc>0?'Economize '+desc+'%':'')+'</p>';
       if(p.destaque)c.querySelector('.lj-selo').textContent=p.destaque;
-      c.insertBefore(horasLive(p.preco),c.querySelector('.lj-desc'));
       if(p.estoque!=null&&(esg||MOSTRAR_ESTOQUE_RC)){var rs=document.createElement('p');rs.className='lj-restam';
         if(esg)rs.textContent='Esgotado';else rs.innerHTML='Restam <b>'+fmt(p.estoque)+'</b>';c.insertBefore(rs,c.querySelector('.lj-desc'))}
       var b=document.createElement('button');b.type='button';b.className='btn btn-roxo';
