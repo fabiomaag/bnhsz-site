@@ -13,7 +13,7 @@
       .catch(function(){farm.estado='erro'})
       .finally(function(){farmPedindo=false;desenharStatus()});
   }
-  setInterval(function(){if(usuario&&window.bnhLiveOn)carregarFarm()},60000);
+  setInterval(function(){if(usuario&&window.bnhLiveOn&&!document.hidden)carregarFarm()},120000);
   // está contando? (a Twitch mostra a pessoa no chat da live, ou o tempo contou há pouco)
   function farmando(){return !!usuario&&window.bnhLiveOn===true&&!!farm.dados&&(farm.dados.contando||farm.dados.noChat)}
   function loginTwitch(){return (farm.dados&&farm.dados.login)||($('mc-login').textContent||'').replace('twitch.tv/','')||$('mc-nome').textContent||''}

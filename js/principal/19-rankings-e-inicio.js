@@ -103,14 +103,19 @@
   window.bnhRankingsConta=function(logado){if(rk.logado!==logado){rk.logado=logado;rk.dados=null;bxrkCarregar()}rkCarregar()};
   rkCarregar();bxrkCarregar();
 
+  // 15/12: o Supabase avisa de novo a cada renovação do login (de hora em hora) e toda vez que a pessoa volta pra aba.
+  // Antes isso recarregava a conta inteira (~20 pedidos ao banco) a cada aviso; agora só quando a conta muda.
+  var contaCarregada=null;
   sb.auth.onAuthStateChange(function(evento,sessao){
     setTimeout(function(){
       if(sessao){
+        if(sessao.user&&sessao.user.id===contaCarregada&&perfilCarregado){usuario=sessao.user;return}
+        contaCarregada=sessao.user?sessao.user.id:null;
         mostrarLogado(sessao);limparEndereco();window.bnhRankingsConta(true);dvConta(true);mkConta(true);fhContaMudou(true);
         var voltar=false;try{voltar=sessionStorage.getItem('bnh-pos-login')==='1';sessionStorage.removeItem('bnh-pos-login')}catch(e){}
         if(voltar&&location.hash!=='#minha-conta')location.hash='#minha-conta';
       }else if(evento!=='INITIAL_SESSION'||!new URLSearchParams(location.search).get('code')){
-        mostrarDeslogado();window.bnhRankingsConta(false);dvConta(false);mkConta(false);fhContaMudou(false);
+        contaCarregada=null;mostrarDeslogado();window.bnhRankingsConta(false);dvConta(false);mkConta(false);fhContaMudou(false);
       }
     },0);
   });
