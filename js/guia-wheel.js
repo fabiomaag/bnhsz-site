@@ -113,7 +113,7 @@
     b:{nome:'Azul',cor:'#4aa8ff',ini:180,fim:270,dir:-1}
   };
   var ANEL=[50,75,100,150,200], POR_ANEL=[1,2,3,2,1];
-  var RAIO=[[44,86],[86,128],[128,172],[172,214],[214,256]];
+  var RAIO=[[0,56],[56,106],[106,156],[156,206],[206,259]];
   var MITIG=0.075, LIFE=0.75, MANA=0.25;
   var DANO_REVEL=[0,4,9,20];
   var GEMAS=['Lesser','Regular','Greater','Lesser','Greater','Regular','Greater','Greater'];
@@ -274,6 +274,7 @@
   function pt(r,a){a=a*Math.PI/180;return [(r*Math.sin(a)).toFixed(2),(-r*Math.cos(a)).toFixed(2)]}
   function setor(r0,r1,a0,a1){
     var g=(a1-a0)>180?1:0,p1=pt(r1,a0),p2=pt(r1,a1),p3=pt(r0,a1),p4=pt(r0,a0);
+    if(!r0)return 'M'+p1+'A'+r1+','+r1+' 0 '+g+',1 '+p2+'L0,0Z';
     return 'M'+p1+'A'+r1+','+r1+' 0 '+g+',1 '+p2+'L'+p3+'A'+r0+','+r0+' 0 '+g+',0 '+p4+'Z';
   }
   // como no jogo: os anéis de 150 e 200 não chegam na divisa dos domínios (ali ficam as barras)
@@ -284,43 +285,79 @@
   }
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
+  // Desenho no jeito da roda do jogo: fundo de pedra escura, círculo com aro dourado, as fatias de 50 formam
+  // o disco do meio (4 quartos coloridos), blocos dourados nas divisas e revelações nos cantos da moldura.
+  // A arte é nossa (sem imagens do Tibia): cada fatia mostra um selo com o símbolo da convicção e a dedicação.
+  var SIMB={gv:'◆',rm:'★',sk:'+1',ll:'♥',ml:'✚'};
+  var COR_CONV={gv:'#7b3fd6',rm:'#c9a64a',sk:'#2f8f5b',ll:'#b8323f',ml:'#2f6fb8',mag:'#b85a1f',esp:'#a08327'};
+  function selo(f,v){
+    var c=f.conv,tipo=v.sp[c]?'mag':v.inst[c]?'esp':c,s=v.sp[c]?'✦':v.inst[c]?'✪':SIMB[c];
+    var h='<circle r="15" fill="'+COR_CONV[tipo]+'" stroke="#e3c56b" stroke-width="1.6"/><circle r="11.5" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1"/>';
+    h+='<text class="gw-simb'+(s.length>1?' gw-simb-p':'')+'" y="'+(s.length>1?4:4.5)+'">'+s+'</text>';
+    var ded=f.ded==='hpmp'?['hp','mp']:[f.ded];
+    ded.forEach(function(d,i){h+='<g transform="translate('+(-12+i*9)+',11)"><circle r="5.6" fill="'+ICO[d]+'" stroke="#140c18" stroke-width="1.2"/><text class="gw-l1" y="2">'+LETRA[d].charAt(0)+'</text></g>'});
+    return h;
+  }
   function desenharRoda(r){
     var ok=conectadas(st.pts),v=VOC[st.voc],h='';
-    h+='<defs><radialGradient id="gw-fundo"><stop offset="0" stop-color="#2e193b"/><stop offset="1" stop-color="#140c18"/></radialGradient>'+
-      '<linearGradient id="gw-moldura" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c13cff"/><stop offset=".5" stop-color="#490a5d"/><stop offset="1" stop-color="#8700ff"/></linearGradient></defs>';
-    // moldura quadrada (como a do jogo) e o círculo da roda
-    h+='<rect class="gw-quadro" x="-318" y="-318" width="636" height="636" rx="40" fill="#1b1022" stroke="url(#gw-moldura)" stroke-width="4"/>';
-    h+='<rect x="-306" y="-306" width="612" height="612" rx="32" fill="none" stroke="#3a2147" stroke-width="1.5"/>';
-    h+='<circle r="266" fill="url(#gw-fundo)" stroke="#490a5d" stroke-width="4"/>';
-    Object.keys(DOM).forEach(function(d){h+='<path d="'+setor(44,258,DOM[d].ini,DOM[d].fim)+'" fill="'+DOM[d].cor+'" opacity=".05" pointer-events="none"/>'});
+    h+='<defs>'+
+      '<pattern id="gw-pedra" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#2a2a2c"/><path d="M0 4.5h9v9h9M4.5 0v9M13.5 18v-9" fill="none" stroke="#202022" stroke-width="2.2"/><path d="M0 5.5h8M14.5 18v-8" fill="none" stroke="#343437" stroke-width="1"/></pattern>'+
+      '<linearGradient id="gw-ouro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d47c"/><stop offset=".45" stop-color="#a8843a"/><stop offset=".7" stop-color="#d8b85e"/><stop offset="1" stop-color="#6e5420"/></linearGradient>'+
+      '<radialGradient id="gw-bloco"><stop offset="0" stop-color="#cfae55"/><stop offset="1" stop-color="#6b5222"/></radialGradient>'+
+    '</defs>';
+    // moldura quadrada escura
+    h+='<rect x="-320" y="-320" width="640" height="640" rx="10" fill="#1c1a17"/>';
+    // enfeites dourados dos cantos (ligam a revelação ao aro da roda)
+    [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(s){
+      var x=s[0],y=s[1];function P(a,b){return (a*x)+','+(b*y)}
+      h+='<g class="gw-canto" fill="none" stroke="url(#gw-ouro)" stroke-linecap="round">'+
+        '<path stroke-width="5" d="M'+P(250,286)+' Q'+P(190,306)+' '+P(110,300)+' Q'+P(70,296)+' '+P(52,304)+'"/>'+
+        '<path stroke-width="5" d="M'+P(286,250)+' Q'+P(306,190)+' '+P(300,110)+' Q'+P(296,70)+' '+P(304,52)+'"/>'+
+        '<path stroke-width="3" d="M'+P(258,258)+' Q'+P(222,212)+' '+P(190,192)+'"/>'+
+        '<path stroke-width="2.5" d="M'+P(232,288)+' q'+P(-18,-14)+' '+P(-6,-26)+' q'+P(10,-8)+' '+P(18,2)+'"/>'+
+        '<path stroke-width="2.5" d="M'+P(288,232)+' q'+P(-14,-18)+' '+P(-26,-6)+' q'+P(-8,10)+' '+P(2,18)+'"/>'+
+        '<circle cx="'+(244*x)+'" cy="'+(262*y)+'" r="5" stroke-width="2.5"/><circle cx="'+(262*x)+'" cy="'+(244*y)+'" r="5" stroke-width="2.5"/>'+
+      '</g>';
+    });
+    // círculo da roda: aro dourado + fundo de pedra
+    h+='<circle r="266" fill="url(#gw-ouro)"/><circle r="259" fill="url(#gw-pedra)" stroke="#0e0d0c" stroke-width="2"/>';
     FATIAS.forEach(function(a){
       var f=F[a[0]],an=angulos(f),R=RAIO[f.anel],p=st.pts[f.id],cor=DOM[f.dom].cor;
       var livre=p<f.max&&(f.anel===0||(VIZ[f.id]||[]).some(function(x){return ok[x]}));
-      var cls='gw-f'+(st.sel===f.id?' sel':'')+(p===f.max?' cheia':'')+(livre?' livre':'')+(!p&&!livre?' presa':'');
-      h+='<g class="'+cls+'" data-id="'+f.id+'" tabindex="0" role="button" aria-label="Fatia de '+f.max+' pontos, domínio '+DOM[f.dom].nome+', '+p+' de '+f.max+'">';
-      h+='<path class="gw-base" d="'+setor(R[0]+1.5,R[1]-1.5,an[0]+.6,an[1]-.6)+'" style="--c:'+cor+'"/>';
-      if(p){var r1=R[0]+1.5+(R[1]-R[0]-3)*(p/f.max);h+='<path class="gw-enche" d="'+setor(R[0]+1.5,r1,an[0]+.6,an[1]-.6)+'" fill="'+cor+'"/>'}
-      var meio=(an[0]+an[1])/2,c=pt((R[0]+R[1])/2,meio);
-      h+='<g class="gw-rot" transform="translate('+c[0]+','+c[1]+')"><circle r="7" cy="-6" fill="'+ICO[f.ded]+'"/><text class="gw-l1" y="-3.6">'+LETRA[f.ded]+'</text><text class="gw-l2" y="9">'+esc(convNome(f).curto)+'</text></g>';
+      var cls='gw-f gw-a'+f.anel+(st.sel===f.id?' sel':'')+(p===f.max?' cheia':'')+(livre?' livre':'')+(!p&&!livre?' presa':'');
+      h+='<g class="'+cls+'" data-id="'+f.id+'" tabindex="0" role="button" aria-label="Fatia de '+f.max+' pontos, domínio '+DOM[f.dom].nome+', '+p+' de '+f.max+'" style="--c:'+cor+'">';
+      h+='<path class="gw-base" d="'+setor(R[0],R[1],an[0],an[1])+'"/>';
+      if(p){var r1=R[0]+(R[1]-R[0])*(p/f.max);h+='<path class="gw-enche" d="'+setor(R[0],r1,an[0],an[1])+'" fill="'+cor+'"/>'}
+      var meio=(an[0]+an[1])/2,c=pt(f.anel?(R[0]+R[1])/2-4:30,meio);
+      h+='<g class="gw-rot" transform="translate('+c[0]+','+c[1]+')">'+selo(f,v)+'<text class="gw-l2" y="26">'+esc(convNome(f).curto)+'</text></g>';
       h+='</g>';
     });
-    // barras nas divisas dos domínios (em cima, direita, embaixo, esquerda)
+    // linhas dos anéis por cima (como no jogo)
+    [56,106,156,206].forEach(function(rr){h+='<circle r="'+rr+'" fill="none" stroke="#0e0d0c" stroke-width="2" pointer-events="none"/>'});
+    // blocos dourados nas divisas dos domínios (em cima, direita, embaixo, esquerda)
     [0,90,180,270].forEach(function(a){
-      h+='<path class="gw-barra-c" d="'+setor(176,254,a-11,a+11)+'"/>';
-      var c=pt(215,a);h+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="9" fill="#140c18" stroke="#c13cff" stroke-width="2"/><circle cx="'+c[0]+'" cy="'+c[1]+'" r="3.5" fill="#c13cff"/>';
+      h+='<g class="gw-barra-c" pointer-events="none"><path d="'+setor(156,272,a-14.5,a+14.5)+'" fill="url(#gw-bloco)" stroke="#e8cc75" stroke-width="2.5"/>'+
+        '<path d="'+setor(166,238,a-11,a+11)+'" fill="#5a431b" stroke="#2b1f0b" stroke-width="1.5" opacity=".75"/>'+
+        '<path d="'+setor(240,262,a-12.5,a+12.5)+'" fill="#3a2c12" stroke="#e8cc75" stroke-width="1"/>';
+      var c=pt(202,a),c2=pt(251,a);
+      h+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="17" fill="url(#gw-ouro)" stroke="#2b1f0b" stroke-width="1.5"/><circle cx="'+c[0]+'" cy="'+c[1]+'" r="8" fill="none" stroke="#2b1f0b" stroke-width="2"/>';
+      [-7,0,7].forEach(function(d){var q=pt(251,a+d);h+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="2.2" fill="#e8cc75"/>'});
+      h+='</g>';
     });
-    // meio: total de pontos
-    h+='<circle r="42" fill="#140c18" stroke="#8700ff" stroke-width="2.5"/><text class="gw-meio-n" y="4">'+total()+'</text><text class="gw-meio-t" y="18">de '+disponivel()+'</text>';
     // revelações nos cantos da moldura
-    var CANTO={r:45,p:135,b:225,g:315};
+    var CANTO={r:[1,-1],p:[1,1],b:[-1,1],g:[-1,-1]};
     Object.keys(CANTO).forEach(function(d){
-      var c=pt(366,CANTO[d]),e=r.est[d],nome=v.rev[d],sel=st.sel==='rev-'+d;
-      h+='<g class="gw-rev'+(e?' on':'')+(sel?' sel':'')+'" data-rev="'+d+'" tabindex="0" role="button" transform="translate('+c[0]+','+c[1]+')" aria-label="Revelação '+esc(nome)+'">';
-      h+='<circle r="36" fill="#140c18" stroke="'+DOM[d].cor+'" stroke-width="'+(e?4:2)+'"/>';
-      var fr=Math.min(1,r.prog[d]/1000);h+='<circle r="36" fill="none" stroke="'+DOM[d].cor+'" stroke-width="5" stroke-dasharray="'+(226.2*fr).toFixed(1)+' 999" transform="rotate(-90)" opacity=".6"/>';
-      h+='<text class="gw-rev-e" y="3">'+(e?['','I','II','III'][e]:'🔒')+'</text><text class="gw-rev-n" y="19">'+esc(nome.split(' ').slice(-1)[0].replace("Executioner's",'Throw'))+'</text></g>';
+      var x=CANTO[d][0]*284,y=CANTO[d][1]*284,e=r.est[d],nome=v.rev[d],sel=st.sel==='rev-'+d;
+      h+='<g class="gw-rev'+(e?' on':'')+(sel?' sel':'')+'" data-rev="'+d+'" tabindex="0" role="button" transform="translate('+x+','+y+')" aria-label="Revelação '+esc(nome)+'">';
+      h+='<circle r="34" fill="url(#gw-ouro)"/><circle r="29" fill="#16181a" stroke="'+DOM[d].cor+'" stroke-width="'+(e?5:3)+'"/>';
+      var fr=Math.min(1,r.prog[d]/1000);h+='<circle r="29" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="'+(182.2*fr).toFixed(1)+' 999" transform="rotate(-90)" opacity=".7"/>';
+      h+='<text class="gw-rev-e" y="3">'+(e?['','I','II','III'][e]:'🔒')+'</text><text class="gw-rev-n" y="17">'+esc(nome.split(' ').slice(-1)[0].replace("Executioner's",'Throw'))+'</text></g>';
     });
-    return '<svg class="gw-svg" viewBox="-322 -322 644 644" role="group" aria-label="Roda do Destino">'+h+'</svg>';
+    // espaços de gema em cima da roda (como no jogo: 1 ponto = Lesser, 2 = Regular, 3 = Greater)
+    var vs='<div class="gw-vessels" aria-label="Espaços de gema">';
+    GEMAS.forEach(function(g,i){var n=g==='Lesser'?1:g==='Regular'?2:3;vs+='<span class="gw-vessel'+(i<r.gv?' on':'')+'" title="'+g+(i<r.gv?' (aberto)':' (fechado)')+'"><i></i><b>'+new Array(n+1).join('<u></u>')+'</b></span>'});
+    vs+='</div>';
+    return vs+'<svg class="gw-svg" viewBox="-322 -322 644 644" role="group" aria-label="Roda do Destino">'+h+'</svg>';
   }
 
   function linha(n,val){return '<li><span>'+n+'</span><b>'+val+'</b></li>'}
@@ -421,6 +458,7 @@
       '<div class="gw-cab"><b id="gw-titulo"></b><span class="gw-barra" id="gw-barra"><i></i></span><small id="gw-barra-t"></small></div>'+
       '<div class="gw-roda" id="gw-roda"></div>'+
       '<div class="gw-legenda"><span><i style="background:#ff5470"></i>Vida</span><span><i style="background:#4aa8ff"></i>Mana</span><span><i style="background:#e7b35a"></i>Capacidade</span><span><i style="background:#b9a8c4"></i>Mitigação</span><span><i style="background:#e7a6ff"></i>Vida + mana</span></div>'+
+      '<div class="gw-legenda gw-leg-simb"><span><em>✦</em>Magia</span><span><em>✪</em>Bônus especial</span><span><em>◆</em>Gem Vessel</span><span><em>★</em>Revelation Mastery</span><span><em>+1</em>Skill</span><span><em>♥</em>Life leech</span><span><em>✚</em>Mana leech</span></div>'+
       '<div class="gw-bloco gw-det" id="gw-det" aria-live="polite"></div>'+
       '<div class="gw-bloco" id="gw-gemas"></div>'+
     '</div>'+

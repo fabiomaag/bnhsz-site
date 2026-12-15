@@ -62,31 +62,41 @@
 .gw-barra.passou i{background:#ff5470}
 .gw-cab small{font-size:12px;color:var(--texto-suave)}
 
-/* a roda */
-.gw-roda{position:relative;padding:6px;background:radial-gradient(circle,rgba(135,0,255,.16),transparent 70%)}
-.gw-svg{display:block;width:100%;max-width:620px;margin:0 auto;height:auto;user-select:none}
+/* a roda (no jeito da roda do jogo) */
+.gw-roda{position:relative;padding:6px}
+.gw-svg{display:block;width:100%;max-width:640px;margin:0 auto;height:auto;user-select:none;border-radius:10px}
 .gw-f{cursor:pointer;outline:none}
-.gw-base{fill:#1b1022;stroke:#3a2147;stroke-width:1.5;transition:fill .15s,stroke .15s}
-.gw-f.livre .gw-base{fill:#25152f;stroke:var(--c);stroke-dasharray:5 4;stroke-opacity:.8}
-.gw-f.presa{opacity:.55}
-.gw-f:hover .gw-base,.gw-f:focus-visible .gw-base{fill:#33203f;stroke:var(--c);stroke-dasharray:none}
-.gw-f.sel .gw-base{stroke:#fff;stroke-width:3;stroke-dasharray:none}
-.gw-enche{opacity:.42;pointer-events:none}
-.gw-f.cheia .gw-enche{opacity:.82}
+.gw-base{fill:transparent;stroke:#0e0d0c;stroke-width:2;transition:fill .15s}
+.gw-a0 .gw-base{fill:color-mix(in srgb,var(--c) 30%,#2a2a2c)}
+.gw-f.presa .gw-rot{opacity:.5}
+.gw-f:hover .gw-base,.gw-f:focus-visible .gw-base{fill:rgba(255,255,255,.16)}
+.gw-f.livre .gw-base{fill:rgba(255,255,255,.04)}
+.gw-f.sel .gw-base{fill:rgba(255,255,255,.22);stroke:#f0d47c;stroke-width:3}
+.gw-enche{opacity:.38;pointer-events:none}
+.gw-f.cheia .gw-enche{opacity:.62}
 .gw-rot{pointer-events:none}
-.gw-rot circle{stroke:#140c18;stroke-width:1.5}
-.gw-l1{font:800 5.6px var(--f-texto);fill:#140c18;text-anchor:middle}
-.gw-l2{font:700 9.4px var(--f-texto);fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#140c18;stroke-width:2.4px}
+.gw-simb{font:700 14px var(--f-texto);fill:#fff;text-anchor:middle;paint-order:stroke;stroke:rgba(0,0,0,.45);stroke-width:2px}
+.gw-simb-p{font-size:11.5px}
+.gw-l1{font:800 6.5px var(--f-texto);fill:#140c18;text-anchor:middle}
+.gw-l2{font:700 9.4px var(--f-texto);fill:#e9e4da;text-anchor:middle;paint-order:stroke;stroke:#111;stroke-width:2.6px}
 .gw-f.cheia .gw-l2{fill:#fff}
-.gw-barra-c{fill:#2e193b;stroke:#8700ff;stroke-width:2}
-.gw-meio-n{font:400 24px var(--f-titulo);fill:#fff;text-anchor:middle}
-.gw-meio-t{font:700 9px var(--f-texto);fill:var(--texto-suave);text-anchor:middle}
+.gw-barra-c{filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.gw-vessels{display:flex;justify-content:center;gap:clamp(6px,2.4vw,22px);margin:2px 0 10px}
+.gw-vessel{display:flex;flex-direction:column;align-items:center;gap:5px;opacity:.55;transition:opacity .2s}
+.gw-vessel i{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3a3020,#15120c);border:2px solid #8c7234;box-shadow:inset 0 0 6px #000}
+.gw-vessel b{display:flex;gap:2px}
+.gw-vessel u{width:7px;height:7px;border-radius:50%;background:#4a4030;text-decoration:none}
+.gw-vessel.on{opacity:1}
+.gw-vessel.on i{background:radial-gradient(circle at 40% 35%,#e7a6ff,#8700ff 60%,#3a0a5d);border-color:#f0d47c;box-shadow:0 0 10px rgba(193,60,255,.7)}
+.gw-vessel.on u{background:#f0d47c}
 .gw-rev{cursor:pointer;outline:none}
-.gw-rev:hover circle:first-child,.gw-rev.sel circle:first-child{fill:#2e193b}
-.gw-rev-e{font:400 22px var(--f-titulo);fill:#fff;text-anchor:middle}
-.gw-rev-n{font:800 8px var(--f-texto);fill:var(--texto-suave);text-anchor:middle;text-transform:uppercase}
+.gw-rev:hover circle:nth-child(2),.gw-rev.sel circle:nth-child(2){fill:#2c2f33}
+.gw-rev-e{font:400 20px var(--f-titulo);fill:#fff;text-anchor:middle}
+.gw-rev-n{font:800 7px var(--f-texto);fill:var(--texto-suave);text-anchor:middle;text-transform:uppercase}
 .gw-rev.on .gw-rev-n{fill:#fff}
 .gw-legenda{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font-size:12px;color:var(--texto-suave)}
+.gw-leg-simb{margin-top:-6px}
+.gw-leg-simb em{font-style:normal;font-weight:800;color:#f0d47c;margin-right:5px}
 .gw-legenda i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 
 /* detalhe da fatia */
