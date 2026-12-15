@@ -113,6 +113,7 @@
 .pr-of-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .pr-of-txt b{color:var(--magenta-brilho);font-weight:700;font-size:15px;display:inline-flex;align-items:center}
 .pr-of-txt small{color:var(--texto-suave);font-size:12px}
+.pr-of-txt small.pr-bonus,.prd-txt small.pr-bonus{color:var(--magenta-brilho);font-weight:700;margin-top:1px}
 .pr-of-ch{white-space:nowrap}
 /* 14/12: selo de raridade no lugar da porcentagem (janela de prêmios) */
 .rar-tag{flex:none;align-self:center;display:inline-block;padding:2px 8px;border:1px solid currentColor;border-radius:3px;font:800 10px/1.4 var(--f-texto);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;background:rgba(0,0,0,.25)}

@@ -13,11 +13,12 @@
     return {nome:n+' Full',outfit:m[1],sexo:null,addons:3,desc:'Outfit + Addon 1 + Addon 2 (male e female)',lista:[[m[1],'male'],[m[1],'female']]};
   }
   // 08/12 (supabase/auras.sql): auras = moldura animada (css/18-auras.css). Item aura-<id> no Inventário; aplicada fica em perfil_auras; a escolhida em perfis.aura
-  var AURAS=[{id:'fogo',nome:'Aura de Fogo'},{id:'energia',nome:'Aura de Energia'},{id:'gelo',nome:'Aura de Gelo'},{id:'veneno',nome:'Aura de Veneno'},
+  var AURAS=[{id:'fogo',nome:'Aura de Fogo',cash:0.5},{id:'energia',nome:'Aura de Energia',cash:0.5},{id:'gelo',nome:'Aura de Gelo',cash:0.5},{id:'veneno',nome:'Aura de Veneno',cash:0.5},
+    // 15/12 (supabase/bonus-auras-outfits.sql): bônus nas auras que não tinham
     // 08/12 (supabase/baus-raridade-premios.sql): uma aura por Baú de Raridade, cada vez mais caprichada
-    {id:'comum',nome:'Aura de Prata'},{id:'incomum',nome:'Aura Esmeralda'},{id:'raro',nome:'Aura Safira'},{id:'epico',nome:'Aura Arcana'},{id:'lendario',nome:'Aura Celestial'},{id:'mitico',nome:'Aura Mítica'},
+    {id:'comum',nome:'Aura de Prata',cash:0.5},{id:'incomum',nome:'Aura Esmeralda',cash:0.5},{id:'raro',nome:'Aura Safira',cash:1},{id:'epico',nome:'Aura Arcana',cash:1,exp:1},{id:'lendario',nome:'Aura Celestial',cash:2,exp:2},{id:'mitico',nome:'Aura Mítica',cash:3,exp:3},
     // 10/12 (supabase/auras-baus-loja.sql): uma por Baú da Loja (0,5% em cada); bônus de Cash/EXP enquanto estiver aplicada na conta
-    {id:'madeira',nome:'Aura do Bosque'},{id:'pedra',nome:'Aura da Rocha',cash:1},{id:'bronze',nome:'Aura Forjada',cash:1},{id:'ferro',nome:'Aura de Aço',cash:1},
+    {id:'madeira',nome:'Aura do Bosque',cash:0.5},{id:'pedra',nome:'Aura da Rocha',cash:1},{id:'bronze',nome:'Aura Forjada',cash:1},{id:'ferro',nome:'Aura de Aço',cash:1},
     {id:'prata',nome:'Aura Lunar',exp:0.5},{id:'ouro',nome:'Aura Solar',exp:1},{id:'platina',nome:'Aura Boreal',exp:1,cash:1},{id:'diamante',nome:'Aura Prismática',exp:2,cash:2}];
   // onde cada aura sai (cadeado do Set outfit)
   function auraOnde(id){return ['fogo','energia','gelo','veneno'].indexOf(id)>=0?'Sai no Baú Semanal (Lendário)':BAUS_RAR&&({comum:1,incomum:1,raro:1,epico:1,lendario:1,mitico:1})[id]?'Sai no Baú '+{comum:'Comum',incomum:'Incomum',raro:'Raro',epico:'Épico',lendario:'Lendário',mitico:'Mítico'}[id]+' (Raro)':'Sai no Baú de '+id.charAt(0).toUpperCase()+id.slice(1)+' da Loja (Mítico)'}
@@ -97,14 +98,25 @@
   }
   // janela de prêmios em 2 colunas: esquerda = prêmios pequenos (moedas, baús, chaves, boost); direita = outfit/addon com o desenho
   function prSexo(p){return p.sexo||(p.tipo==='addon'&&p.outfit==='summoner'?'male':p.tipo==='addon'&&p.outfit==='mage'?'female':'')}
+  // 15/12: bônus escrito embaixo de cada outfit/addon/aura da janela de prêmios (outfit: tabela outfit_bonus, lida em 15-set-outfit.js; aura: AURAS)
+  function prBonusTxt(p){
+    if(p.tipo==='item'&&auraItem(p.item)){var ta=auraBonusTxt(auraItem(p.item));return ta?['Bônus: '+ta,'Vale enquanto a aura estiver aplicada na conta, a cada 10 min de live']:null}
+    var pc=p.tipo==='item'&&pacoteDe(p.item),o=pc?pc.outfit:p.outfit,sx=pc?pc.sexo:prSexo(p),b=(sx&&ofBonusTab[o+'|'+sx])||ofBonusTab[o+'|'];
+    if(!b&&!sx)Object.keys(ofBonusTab).some(function(k){if(k.split('|')[0]===o){b=ofBonusTab[k];return true}});
+    if(!b||!ofTxtBonus(b))return null;
+    if(pc||b.so)return ['Bônus: '+ofTxtBonus(b),'Vale com o outfit '+(b.so?'':'completo ')+'na conta, a cada 10 min de live'];
+    return [outfitNome(o)+' completo'+(b.sexo?' ('+(b.sexo==='male'?'Male':'Female')+')':'')+': '+ofTxtBonus(b),'Bônus com o Addon 1 + Addon 2 do '+outfitNome(o)+' na conta, a cada 10 min de live'];
+  }
+  function prBonusHtml(p){var t=prBonusTxt(p);return t?'<small class="pr-bonus" title="'+t[1]+'">'+t[0]+'</small>':''}
   function prMostrar(l){
+    if(!ofBonusLido)carregarBonusTab(function(){if(prJanela.open)prMostrar(l)});
     // Points, depois Cash, depois Rubini Coins, depois itens; cada grupo do mais comum pro mais raro
     var GR={points:0,gold_coins:1,rubini_coins:2,item:3};
     l=(l||[]).slice().sort(function(a,b){var ga=GR[a.tipo]!=null?GR[a.tipo]:4,gb=GR[b.tipo]!=null?GR[b.tipo]:4;return ga-gb||rarIdx(a.raridade)-rarIdx(b.raridade)||a.ordem-b.ordem});
     // 15/12: no Baú do Divulgador o Mage Full (Ferumbras Hat) sai da lista e ganha um quadro de destaque em cima das colunas
     var dq=$('pr-destaque'),top=null;
     l=l.filter(function(p){if(!top&&p.bau==='divulgador'&&p.tipo==='item'&&p.item==='pacote-ferumbras-hat'){top=p;return false}return true});
-    if(dq){dq.hidden=!top;dq.innerHTML=top?'<span class="prd-selo">Prêmio máximo</span><canvas class="prd-of" width="96" height="96" aria-hidden="true"></canvas><div class="prd-txt"><b>Mage Full</b><i>Ferumbras Hat</i><small>'+pacoteDe(top.item).desc+'</small></div>'+rarTag(top.raridade):'';
+    if(dq){dq.hidden=!top;dq.innerHTML=top?'<span class="prd-selo">Prêmio máximo</span><canvas class="prd-of" width="96" height="96" aria-hidden="true"></canvas><div class="prd-txt"><b>Mage Full</b><i>Ferumbras Hat</i><small>'+pacoteDe(top.item).desc+'</small>'+prBonusHtml(top)+'</div>'+rarTag(top.raridade):'';
       var cvd=top&&dq.querySelector('canvas');if(cvd&&typeof ofDesenhar==='function')ofDesenhar(cvd,premioDesenho(top,{pe:2}))}
     var pq=[],of=[];l.forEach(function(p){(premioVisual(p)?of:pq).push(p)});
     if(!l||!l.length){$('pr-lista').innerHTML='<li><span>Os prêmios ainda estão sendo preparados.</span></li>';$('pr-outfits').innerHTML='';prJanela.classList.remove('pr-duas');return}
@@ -112,9 +124,9 @@
     prJanela.classList.toggle('pr-duas',of.length>0);
     var tAu=of.some(function(p){return p.tipo==='item'&&auraItem(p.item)}),tOf=of.some(function(p){return !(p.tipo==='item'&&auraItem(p.item))});$('pr-col-of-tit').textContent=tAu&&!tOf?'Auras':tAu?'Outfits, addons e auras':'Outfits e addons';
     $('pr-outfits').innerHTML=of.map(function(p,i){var sx=prSexo(p),ad=p.tipo==='addon',pc=p.tipo==='item'&&pacoteDe(p.item);
-      if(p.tipo==='item'&&auraItem(p.item))return '<li><span class="pr-au'+auraCls(auraItem(p.item))+'"><canvas data-pr-of="'+i+'" width="96" height="96" aria-hidden="true"></canvas></span><div class="pr-of-txt"><b>'+(p.item_nome||auraDe(auraItem(p.item)).nome)+'</b><small>'+(auraBonusTxt(auraItem(p.item))?auraBonusTxt(auraItem(p.item))+' a cada 10 min de live':'Moldura animada em volta do seu outfit e da sua foto')+'</small></div><span class="pr-of-ch">'+rarTag(p.raridade)+'</span></li>';
-      if(pc)return '<li><canvas class="pr-of" data-pr-of="'+i+'" width="96" height="96" aria-hidden="true"></canvas><div class="pr-of-txt"><b>'+(p.item_nome||pc.nome)+(p.item==='pacote-ferumbras-hat'?'<span class="fhat" title="Ferumbras\' Hat" aria-hidden="true"></span>':'')+'</b><small>'+pc.desc+'</small></div><span class="pr-of-ch">'+rarTag(p.raridade)+'</span></li>';
-      return '<li><canvas class="pr-of" data-pr-of="'+i+'" width="96" height="96" aria-hidden="true"></canvas><div class="pr-of-txt"><b>'+(ad?'Addon '+p.addon+' '+outfitNome(p.outfit):(/Outfit$/.test(outfitNome(p.outfit))?'':'Outfit ')+outfitNome(p.outfit))+(ad&&/fhat/.test(addonHtml(p))?'<span class="fhat" title="Ferumbras\' Hat" aria-hidden="true"></span>':'')+'</b><small>'+(sx?'Só no '+(sx==='female'?'Female':'Male'):'Vale male e female')+'</small></div><span class="pr-of-ch">'+rarTag(p.raridade)+'</span></li>'}).join('');
+      if(p.tipo==='item'&&auraItem(p.item))return '<li><span class="pr-au'+auraCls(auraItem(p.item))+'"><canvas data-pr-of="'+i+'" width="96" height="96" aria-hidden="true"></canvas></span><div class="pr-of-txt"><b>'+(p.item_nome||auraDe(auraItem(p.item)).nome)+'</b><small>Moldura animada em volta do seu outfit e da sua foto</small>'+prBonusHtml(p)+'</div><span class="pr-of-ch">'+rarTag(p.raridade)+'</span></li>';
+      if(pc)return '<li><canvas class="pr-of" data-pr-of="'+i+'" width="96" height="96" aria-hidden="true"></canvas><div class="pr-of-txt"><b>'+(p.item_nome||pc.nome)+(p.item==='pacote-ferumbras-hat'?'<span class="fhat" title="Ferumbras\' Hat" aria-hidden="true"></span>':'')+'</b><small>'+pc.desc+'</small>'+prBonusHtml(p)+'</div><span class="pr-of-ch">'+rarTag(p.raridade)+'</span></li>';
+      return '<li><canvas class="pr-of" data-pr-of="'+i+'" width="96" height="96" aria-hidden="true"></canvas><div class="pr-of-txt"><b>'+(ad?'Addon '+p.addon+' '+outfitNome(p.outfit):(/Outfit$/.test(outfitNome(p.outfit))?'':'Outfit ')+outfitNome(p.outfit))+(ad&&/fhat/.test(addonHtml(p))?'<span class="fhat" title="Ferumbras\' Hat" aria-hidden="true"></span>':'')+'</b><small>'+(sx?'Só no '+(sx==='female'?'Female':'Male'):'Vale male e female')+'</small>'+prBonusHtml(p)+'</div><span class="pr-of-ch">'+rarTag(p.raridade)+'</span></li>'}).join('');
     of.forEach(function(p,i){var cv=$('pr-outfits').querySelector('[data-pr-of="'+i+'"]');if(cv&&typeof ofDesenhar==='function')ofDesenhar(cv,premioDesenho(p,{pe:2}))});
   }
   function carregarBausLoja(){
