@@ -13,7 +13,7 @@
     var grade=$('lj-grade');if(!grade)return;
     $('lj-topo-fora').hidden=!!usuario;$('lj-topo-dentro').hidden=!usuario;$('lj-entrar').hidden=!!usuario;$('lj-resgatar').hidden=!usuario;
     $('lj-points').textContent=fmt(saldoPoints);$('lj-rubini').textContent=fmt(saldoRubini);$('lj-gold').textContent=fmt(saldoGold);
-    desenharPremios();desenharBoosts();
+    desenharPremios();desenharBoosts();desenharPix();
     if(!pacotes)return;
     grade.textContent='';
     var base=pacotes.reduce(function(m,p){var v=p.preco/p.quantidade;return m===null||v>m?v:m},null);
