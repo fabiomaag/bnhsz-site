@@ -121,9 +121,9 @@
 
   var NOMES={points:'Points',rubini_coins:'Rubini Coins',gold_coins:'Cash'};
   function comMoeda(elem,texto,moeda){elem.textContent='';var c=document.createElement('span');c.className=CLASSE_MOEDA[moeda]||'rc';c.setAttribute('aria-hidden','true');elem.appendChild(c);elem.appendChild(document.createTextNode(' '+texto))}
-  /* Extrato em 3 abas (05/12): Recompensas (só ganhos), Resgates (gastos: loja, boosts, pedidos de resgate) e Baús (bau_aberturas) */
+  /* Extrato em 3 abas (05/12): Recompensas (ganhos + resgates de Rubini Coins), Gastos (loja, boosts, mercado; aba chamava Resgates até 15/12) e Baús (bau_aberturas) */
   var POR_PAGINA=10,extratoPag=0,extratoTotal=0,extratoNovo=true,extratoAba='ganhos';
-  var EXT_VAZIO={ganhos:'Nada por aqui ainda. Tudo que você ganhar nas lives e nas recompensas diárias aparece nesta lista.',gastos:'Nada por aqui ainda. Compras na Loja (baús, chaves, boosts, Rubini Coins) e pedidos de resgate aparecem nesta lista.',baus:'Você ainda não abriu nenhum baú. Cada baú aberto aparece aqui com o que veio dentro.'};
+  var EXT_VAZIO={ganhos:'Nada por aqui ainda. Tudo que você ganhar nas lives e nas recompensas diárias, e seus resgates de Rubini Coins, aparece nesta lista.',gastos:'Nada por aqui ainda. Compras na Loja (baús, chaves, boosts, Rubini Coins) e no Mercado aparecem nesta lista.',baus:'Você ainda não abriu nenhum baú. Cada baú aberto aparece aqui com o que veio dentro.'};
   function extVazio(){var ul=$('mc-extrato');ul.textContent='';var li=document.createElement('li');li.className='vazio';li.textContent=EXT_VAZIO[extratoAba];ul.appendChild(li);$('mc-extrato-pags').hidden=true}
   function carregarExtrato(pag){
     if(!usuario)return;pag=Math.max(0,pag||0);
@@ -142,10 +142,10 @@
     }
     function pedir(cols){
       var q=sb.from('extrato').select(cols,{count:'exact'}).eq('perfil_id',usuario.id);
-      // Resgates = tudo que saiu (valor negativo) + as Rubini Coins que entram junto com a compra do pacote + devoluções de prêmio
-      if(aba==='gastos')q=q.or('quantidade.lt.0,motivo.eq."Compra na loja",motivo.like."Devolução*"');
-      // Recompensas = só ganhos (lives, diárias, créditos); baús abertos ficam na aba Baús
-      else q=q.gte('quantidade',0).neq('motivo','Compra na loja').not('motivo','like','Devolução%').not('motivo','like','Abriu %');
+      // Gastos = tudo que saiu (valor negativo, menos o resgate de Rubini Coins) + as Rubini Coins que entram junto com a compra do pacote + devoluções de prêmio
+      if(aba==='gastos')q=q.or('and(quantidade.lt.0,or(motivo.is.null,motivo.not.like."Resgate para *")),motivo.eq."Compra na loja",motivo.like."Devolução*"');
+      // Recompensas = ganhos (lives, diárias, créditos) + resgates de Rubini Coins ("Resgate para ..."); baús abertos ficam na aba Baús
+      else q=q.or('and(quantidade.gte.0,motivo.neq."Compra na loja",motivo.not.like."Devolução*",motivo.not.like."Abriu *"),motivo.like."Resgate para *"');
       return q.order('criado_em',{ascending:false}).order('id',{ascending:false}).range(de,ate);
     }
     pedir(extratoNovo?'id,moeda,quantidade,cash,exp,motivo,criado_em':'id,moeda,quantidade,motivo,criado_em').then(function(r){
