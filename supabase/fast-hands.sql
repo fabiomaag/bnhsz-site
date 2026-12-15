@@ -270,7 +270,8 @@ as $$
 declare
   rec integer; jogos bigint;
 begin
-  if p_id is null or exists (select 1 from public.admins a where a.perfil_id = p_id) then return; end if;
+  -- 15/12: a conta admin joga como todo mundo (ganha os emblemas do Fast Hands jogando)
+  if p_id is null then return; end if;
   select coalesce(max(pontos_sem_erro), 0), count(*) filter (where pontos > 0)
     into rec, jogos from public.fh_partidas where perfil_id = p_id;
   insert into public.perfil_emblemas (perfil_id, emblema, motivo)
