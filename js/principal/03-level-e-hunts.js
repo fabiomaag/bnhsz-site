@@ -44,7 +44,8 @@
   }
   function mostrarLevel(p){if(!p)return;if(p.exp!=null)minhaExp=Number(p.exp)||0;if(p.hunt_id!=null)minhaHunt=Number(p.hunt_id)||1;desenharLevel();desenharHunts()}
   function carregarHunts(){
-    sb.from('hunts').select('*').order('id').then(function(r){if(r.data&&r.data.length){hunts=r.data;huntsProntas=true}desenharHunts()});
+    if(huntsProntas)return desenharHunts();
+    guardado('hunts',60,function(){return sb.from('hunts').select('*').order('id')}).then(function(r){if(r.data&&r.data.length){hunts=r.data;huntsProntas=true}desenharHunts()});
   }
   // botão "Hunts" do Leveling: abre o painel com as hunts (igual ao calendário das recompensas diárias)
   var lvHbBtn=$('lv-hb-btn'),lvHbPop=$('lv-hb-pop');

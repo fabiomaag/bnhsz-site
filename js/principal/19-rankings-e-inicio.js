@@ -91,7 +91,8 @@
   function bxrkCarregar(){
     if(bxrk.carregando||!$('bx-rank-lista'))return;
     bxrk.carregando=true;
-    sb.rpc('rankings',{p_limite:5}).then(function(r){
+    // 15/12: o Top 5 aparece em toda página; guarda por 3 min no navegador (F5 e troca de página não perguntam de novo)
+    guardado('top5-'+(usuario?usuario.id:'fora'),3,function(){return sb.rpc('rankings',{p_limite:5})}).then(function(r){
       bxrk.carregando=false;
       if(r.error||!r.data){if(!bxrk.dados)$('bx-rank-msg').textContent='O ranking ainda está sendo preparado.';return}
       bxrk.dados=r.data;bxrkDesenhar();
@@ -105,12 +106,14 @@
 
   // 15/12: o Supabase avisa de novo a cada renovação do login (de hora em hora) e toda vez que a pessoa volta pra aba.
   // Antes isso recarregava a conta inteira (~20 pedidos ao banco) a cada aviso; agora só quando a conta muda.
-  var contaCarregada=null;
+  // 15/12 (2): ao abrir a página o Supabase avisa duas vezes seguidas (INITIAL_SESSION e SIGNED_IN); a 2ª chegava antes
+  // do perfil voltar do banco e carregava tudo de novo. Agora a mesma conta só recarrega se o perfil não veio em 30 s.
+  var contaCarregada=null,contaCarregadaEm=0;
   sb.auth.onAuthStateChange(function(evento,sessao){
     setTimeout(function(){
       if(sessao){
-        if(sessao.user&&sessao.user.id===contaCarregada&&perfilCarregado){usuario=sessao.user;return}
-        contaCarregada=sessao.user?sessao.user.id:null;
+        if(sessao.user&&sessao.user.id===contaCarregada&&(perfilCarregado||Date.now()-contaCarregadaEm<30000)){usuario=sessao.user;return}
+        contaCarregada=sessao.user?sessao.user.id:null;contaCarregadaEm=Date.now();
         mostrarLogado(sessao);limparEndereco();window.bnhRankingsConta(true);dvConta(true);mkConta(true);fhContaMudou(true);
         var voltar=false;try{voltar=sessionStorage.getItem('bnh-pos-login')==='1';sessionStorage.removeItem('bnh-pos-login')}catch(e){}
         if(voltar&&location.hash!=='#minha-conta')location.hash='#minha-conta';

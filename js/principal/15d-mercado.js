@@ -454,5 +454,7 @@
   $('mk-busca').addEventListener('input',function(){mk.busca=this.value;mkDesenharAnuncios()});
   window.addEventListener('hashchange',function(){if(location.hash==='#mercado'){if(!mk.lista||Date.now()-mk.em>20000)mkCarregar(true);else{mkCarregarMeu();mkDesenhar()}}});
   // de tempos em tempos confere se chegou proposta ou venda (bolinha no menu)
-  setInterval(function(){if(usuario&&!document.hidden)mkCarregarMeu()},120000);
+  // 15/12: de 2 em 2 min só com o Mercado aberto; fora dele, de 10 em 10 min (poupa o Supabase grátis)
+  var mkMeuEm=0;
+  setInterval(function(){if(usuario&&!document.hidden&&(location.hash==='#mercado'||Date.now()-mkMeuEm>=10*60000-5000)){mkMeuEm=Date.now();mkCarregarMeu()}},120000);
   mkCarregar(false);

@@ -12,7 +12,7 @@
   function saldoDe(moeda){return moeda==='gold_coins'?saldoGold:saldoRubini}
   function nomeMoeda(moeda){return moeda==='gold_coins'?'Cash':'Rubini Coins'}
   function carregarBoosts(){
-    sb.from('loja_boosts').select('id,nome,tipo,pct,moeda,preco,horas,ordem,ativo').order('ordem').then(function(r){
+    guardado('loja_boosts',60,function(){return sb.from('loja_boosts').select('id,nome,tipo,pct,moeda,preco,horas,ordem,ativo').order('ordem')}).then(function(r){
       boosts=(r.data&&r.data.length)?r.data:BOOSTS_PADRAO;desenharBoosts();
     },function(){boosts=BOOSTS_PADRAO;desenharBoosts()});
   }
@@ -77,4 +77,5 @@
   });
   // links "Ver boosts na Loja" abrem a Loja já na aba BOOSTS
   document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-loja-aba]');if(!a)return;var b=document.querySelector('.lj-abas [data-aba="'+a.getAttribute('data-loja-aba')+'"]');if(b)setTimeout(function(){b.click()},0)});
-  carregarBoosts();setInterval(function(){if(usuario&&!document.hidden)carregarMeusBoosts()},5*60000);
+  // 15/12: o tempo das boosts só corre com a live no ar: com a live off não precisa perguntar ao banco
+  carregarBoosts();setInterval(function(){if(usuario&&!document.hidden&&window.bnhLiveOn!==false)carregarMeusBoosts()},10*60000);

@@ -1,7 +1,7 @@
   /* ===== Overlay da live (09/12): bnhsz.com.br/?overlay=baus, aberto no OBS como "Navegador".
      Fundo transparente; toda vez que alguém abre um baú no site aparece "<nome> acabou de abrir um Baú de X"
      + a mesma roleta da janela de abrir baú, parando no prêmio que a pessoa ganhou. Um de cada vez (fila).
-     Os dados vêm da função overlay_baus do banco (supabase/overlay-baus.sql), perguntada a cada 4 segundos.
+     Os dados vêm da função overlay_baus do banco (supabase/overlay-baus.sql), perguntada a cada 6 segundos com a live no ar.
      ?overlay=baus&teste=1 mostra aberturas de mentira (pra posicionar no OBS sem ninguém abrir baú). ===== */
   var OV_LIGADO=/[?&]overlay=baus\b/.test(location.search);
   if(OV_LIGADO)(function(){
@@ -39,13 +39,19 @@
       },900);
     }
     function proximo(){if(!ocupado&&fila.length)mostrar(fila.shift())}
+    // 15/12: o OBS deixa o overlay aberto o dia todo. Só pergunta ao banco com a live no ar (confere no nosso servidor
+    // de minuto em minuto, sem gastar o Supabase), e de 6 em 6 s (era 4). Quando a live volta, recomeça do zero.
+    var noAr=true,arEm=0;
+    function conferirAr(){arEm=Date.now();return fetch('/api/status',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var on=!!(j&&j.aoVivo);if(on&&!noAr)ultimo=null;noAr=on},function(){})}
     function perguntar(){
+      if(Date.now()-arEm>=60000){conferirAr().then(perguntar);return}
+      if(!noAr){setTimeout(perguntar,15000);return}
       sb.rpc('overlay_baus',{p_depois:ultimo||0}).then(function(r){
         var l=(r&&r.data)||[];
         // na primeira pergunta só marca onde parou (não repete o que foi aberto antes de ligar o overlay)
         if(ultimo===null){ultimo=l.length?l[l.length-1].id:0;return}
         l.forEach(function(a){if(a.id>ultimo){ultimo=a.id;fila.push(a)}});proximo();
-      },function(){}).then(function(){setTimeout(perguntar,4000)});
+      },function(){}).then(function(){setTimeout(perguntar,6000)});
     }
     if(TESTE){
       var EX=[{nome:'Fulano',bau_id:'prata',tipo:'gold_coins',quantidade:96000,of_outfit:'mage',of_sexo:'female',of_addons:3,of_aura:'fogo'},

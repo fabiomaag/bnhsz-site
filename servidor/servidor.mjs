@@ -271,6 +271,15 @@ export async function farmarPeloChat(lerLista = listaDoChat) {
       contas.push(...(r || []));
     }
     let contaram = 0;
+    // 15/12 (2): em lote: 1 pedido ao banco a cada 25 pessoas (era 1 por pessoa). Cada pedido vira uma linha nos
+    // logs do Supabase, e o plano grátis só tem 1 GB de logs por mês. Se a função do lote ainda não existe no banco
+    // (supabase/farm-em-lote.sql não rodado), cai no jeito antigo, 1 por pessoa.
+    const pendentes = contas.filter((c) => Date.now() - (ultimoAviso.get(c.id) || 0) >= 4.5 * 60000);
+    if (await registrarEmLote(pendentes, (c, r) => { if (r.contou !== false) contaram++; contouEm.set(c.id, Date.now()); })) {
+      Object.assign(leituraChat, { comConta: contas.length, contaram });
+      log('farm pela Twitch (lote):', ids.size, 'no chat,', contas.length, 'com conta no site,', contaram, 'contaram');
+      return;
+    }
     const fila = contas.slice();
     async function trabalhar() {
       for (let c = fila.shift(); c; c = fila.shift()) {
@@ -627,6 +636,42 @@ async function perfil(id) {
   const p = { twitch_id: l[0].twitch_id, login: l[0].twitch_login, nome: l[0].nome, points: l[0].points, em: Date.now() };
   cachePerfil.set(id, p);
   return p;
+}
+let loteExiste = true, loteFaltouEm = 0;
+const LOTE = 25;
+// Registra o farm de várias pessoas, 25 por pedido, um pedido de cada vez. Devolve false se a função do lote não
+// existe no banco (aí o farm usa o jeito antigo); confere de novo de hora em hora.
+async function registrarEmLote(contas, contou) {
+  if (!loteExiste && Date.now() - loteFaltouEm < 3600 * 1000) return false;
+  for (let i = 0; i < contas.length; i += LOTE) {
+    const parte = contas.slice(i, i + LOTE);
+    for (const c of parte) ultimoAviso.set(c.id, Date.now());
+    const lista = parte.map((c) => ({ p: c.id, sub: ehSub(c.twitch_id), falou: (Date.now() - (falouEm.get(c.twitch_id) || 0)) < 5.5 * 60000, ext: !!extAtiva(c.id) }));
+    let res;
+    try {
+      res = TESTE
+        ? lista.map((x) => ({ p: x.p, ok: true, r: { contou: true } }))
+        : await rest('rpc/registrar_assistindo_lote', { method: 'POST', body: JSON.stringify({ p_live_id: live.id, p_live_inicio: live.inicio, p_lista: lista }) });
+      loteExiste = true;
+    } catch (e) {
+      for (const c of contas.slice(i)) ultimoAviso.delete(c.id);
+      if (/PGRST202|registrar_assistindo_lote|\b404\b/.test(e.message) && i === 0) {
+        loteExiste = false; loteFaltouEm = Date.now();
+        log('função registrar_assistindo_lote não existe no banco: farm 1 por pessoa (rode supabase/farm-em-lote.sql)');
+        return false;
+      }
+      log('erro ao registrar (lote):', e.message);
+      return true;
+    }
+    const porId = new Map(parte.map((c) => [c.id, c]));
+    for (const x of res || []) {
+      const c = porId.get(x.p);
+      if (!c) continue;
+      if (x.ok && x.r) contou(c, x.r);
+      else { ultimoAviso.delete(c.id); log('erro ao registrar (lote, ' + c.id + '):', x.erro || 'sem resposta'); }
+    }
+  }
+  return true;
 }
 async function registrar(perfilId, sub, falou, extensao) {
   if (TESTE) return { contou: true, minutos: 5, points_live: 0, ganho: 0, saldo: 0, sub, extensao };

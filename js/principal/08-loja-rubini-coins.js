@@ -4,8 +4,8 @@
   // true = cada cartão mostra "Restam X". Com false o limite continua valendo, só não aparece o número.
   var MOSTRAR_ESTOQUE_RC=true;
   var pacotes=null,pacoteEscolhido=null,ljJanela=$('loja-janela');
-  function carregarPacotes(){
-    sb.from('loja_pacotes').select('*').eq('ativo',true).order('ordem').then(function(r){
+  function carregarPacotes(forcar){
+    guardado('loja_pacotes',60,function(){return sb.from('loja_pacotes').select('*').eq('ativo',true).order('ordem')},forcar).then(function(r){
       pacotes=(r.data&&r.data.length)?r.data:PACOTES_PADRAO;desenharLoja();
     },function(){pacotes=PACOTES_PADRAO;desenharLoja()});
   }
@@ -60,7 +60,7 @@
       if(r.error){
         var m=r.error.message||'';
         $('lj-j-erro').textContent=/insuficientes/.test(m)?'Você não tem Points suficientes pra esse pacote.':/esgotado/.test(m)?'Esse pacote acabou de esgotar.':/não está à venda/.test(m)?'Esse pacote saiu da loja. Atualize a página.':/Entre com/.test(m)?'Sua sessão acabou. Entre com a Twitch de novo.':'Não deu pra trocar agora. Tente de novo em alguns minutos.';
-        bt.disabled=false;bt.textContent='Confirmar troca';if(/esgotado|não está/.test(m))carregarPacotes();return;
+        bt.disabled=false;bt.textContent='Confirmar troca';if(/esgotado|não está/.test(m))carregarPacotes(true);return;
       }
       var d=r.data||{};if(d.estoque!=null)p.estoque=Number(d.estoque);saldoPoints=Number(d.points)||0;saldoRubini=Number(d.rubini_coins)||0;
       $('mc-points').textContent=fmt(saldoPoints);$('br-points').textContent=fmt(saldoPoints);$('mc-rubini').textContent=fmt(saldoRubini);$('br-rubini').textContent=fmt(saldoRubini);

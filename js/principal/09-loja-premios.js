@@ -8,8 +8,8 @@
   var FOTOS_PREMIOS={'teclado-hyperx-mkw100':'/premios/teclado-hyperx-mkw100.webp','mouse-attack-shark-x11':'/premios/mouse-attack-shark-x11.webp'};
   function fotoDe(p){return FOTOS_PREMIOS[p.id]||p.imagem}
   var premios=null,premioEscolhido=null,pjJanela=$('premio-janela');
-  function carregarPremios(){
-    sb.from('loja_premios').select('id,nome,descricao,imagem,preco,estoque,ordem').eq('ativo',true).order('ordem').then(function(r){
+  function carregarPremios(forcar){
+    guardado('loja_premios',10,function(){return sb.from('loja_premios').select('id,nome,descricao,imagem,preco,estoque,ordem').eq('ativo',true).order('ordem')},forcar).then(function(r){
       premios=(r.data&&r.data.length)?r.data:PREMIOS_PADRAO;desenharPremios();
     },function(){premios=PREMIOS_PADRAO;desenharPremios()});
   }
@@ -63,13 +63,13 @@
       if(r.error){
         var m=r.error.message||'';
         $('pj-erro').textContent=/insuficientes/.test(m)?'Você não tem Points suficientes pra esse prêmio.':/esgotado/.test(m)?'Esse prêmio acabou de esgotar.':/não está à venda/.test(m)?'Esse prêmio saiu da loja. Atualize a página.':/Entre com/.test(m)?'Sua sessão acabou. Entre com a Twitch de novo.':'Não deu pra trocar agora. Tente de novo em alguns minutos.';
-        bt.disabled=false;bt.textContent='Confirmar troca';if(/esgotado|não está/.test(m))carregarPremios();return;
+        bt.disabled=false;bt.textContent='Confirmar troca';if(/esgotado|não está/.test(m))carregarPremios(true);return;
       }
       var d=r.data||{};saldoPoints=Number(d.points)||0;
       $('mc-points').textContent=fmt(saldoPoints);$('br-points').textContent=fmt(saldoPoints);
       $('pj-feito-txt').textContent='Seu pedido do '+p.nome+' foi registrado. O BNH vai chamar você pela Twitch pra combinar a entrega.';
       $('pj-passo1').hidden=true;$('pj-feito').hidden=false;
-      carregarPremios();desenharLoja();
+      carregarPremios(true);desenharLoja();
       carregarExtrato(0);
     });
   });
