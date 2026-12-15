@@ -8,8 +8,8 @@
 --  * Regras: grade 4x4 com 3 quadrados roxos. Começa com 10 segundos; a cada 40 pontos ganha
 --    +10 segundos. Clicar fora de um roxo (quadrado escuro ou divisória) ou deixar o tempo acabar = perdeu.
 --  * Continuar: ao perder, pode pagar Points para seguir (1ª vez 100, 2ª 250, 3ª 500). Depois
---    da 3ª não tem mais. Num erro de clique o tempo continua de onde parou; se foi o tempo que
---    acabou, volta com 10 segundos.
+--    da 3ª não tem mais. Continuar dá +10 segundos no tempo que sobrava (se o tempo acabou,
+--    volta com 10 segundos).
 --  * Quem está logado começa a partida pelo site (fh_iniciar): o banco anota a hora e sorteia
 --    o "embaralhamento" dos quadrados daquela partida.
 --  * No fim, o site manda os cliques (em que quadrado e em que milésimo de segundo do jogo).
@@ -18,7 +18,9 @@
 --    só valem se foram pagos no banco (fh_continuar).
 --  * A partida não pode ter durado mais do que o tempo real desde que começou, e não aceita
 --    dois cliques em menos de 25 milésimos.
---  * Prêmio: 5 Cash por ponto (contando os pontos depois de continuar), no máximo 1.000.000 de
+--  * Em cada centena de pontos: chuva de roxos (todos os 16 ficam roxos), 1 quadrado dourado
+--    (+2 s e +100 Cash) e 1 bomba (-2 s e -100 Cash; não é erro, mas se zerar o tempo, perdeu).
+--  * Prêmio: 5 Cash por ponto (contando os pontos depois de continuar) + dourados - bombas, no máximo 1.000.000 de
 --    Cash por dia (dia de Brasília). Cada partida vira uma linha no Extrato.
 --  * Emblemas de pontos (20..3000) contam só os pontos feitos ANTES do primeiro erro (sem errar
 --    e sem o tempo acabar). Emblemas de partidas (1..500; partida com pelo menos 1 ponto).
@@ -98,8 +100,32 @@ $$;
 revoke execute on function public.fh_iniciar() from public, anon;
 grant execute on function public.fh_iniciar() to authenticated;
 
--- 4) Refaz a partida a partir dos cliques. Devolve {pontos, pontos antes do 1º erro}.
---    Regras IGUAIS às do jogo no site (js/principal/18c-fast-hands.js): mudou lá, mude aqui.
+-- 4) Refaz a partida a partir dos cliques. Devolve {pontos, pontos antes do 1º erro, bônus de Cash}.
+--    Regras IGUAIS às do jogo no site (js/principal/18c-fast-hands.js, entre MOTOR-INICIO e MOTOR-FIM):
+--    mudou lá, mude aqui. Em cada centena de pontos: chuva de roxos (ponto 60..99), 1 quadrado dourado
+--    (+2 s, +100 Cash; ponto 10..54) e 1 bomba (-2 s, -100 Cash; ponto 10..54, some depois de 15 pontos).
+create or replace function public.fh_h(p_sem integer, p_b integer, p_k integer)
+returns bigint language sql immutable set search_path = '' as $$
+  select ((((((p_sem::bigint % 1000003) * 7 + p_b * 7919 + p_k * 104729 + 1) % 2147483647) * 48271) % 2147483647) * 48271) % 2147483647;
+$$;
+create or replace function public.fh_lim(p_sem integer, p_b integer, p_tipo text)
+returns integer language sql immutable set search_path = '' as $$
+  select case p_tipo
+    when 'f' then 100 * p_b + 60 + (public.fh_h(p_sem, p_b, 1) % 40)::integer
+    when 'o' then 100 * p_b + 10 + (public.fh_h(p_sem, p_b, 2) % 45)::integer
+    else (select case when x = 100 * p_b + 10 + (public.fh_h(p_sem, p_b, 2) % 45)::integer then x + 5 else x end
+            from (select 100 * p_b + 10 + (public.fh_h(p_sem, p_b, 3) % 45)::integer as x) q)
+  end;
+$$;
+create or replace function public.fh_livres(p_ativos integer[], p_c integer, p_bomba integer)
+returns integer[] language sql immutable set search_path = '' as $$
+  select array(select g from generate_series(0, 15) g
+                where g <> all(coalesce(p_ativos, '{}')) and g <> p_c and g <> p_bomba order by g);
+$$;
+revoke execute on function public.fh_h(integer, integer, integer) from public, anon, authenticated;
+revoke execute on function public.fh_lim(integer, integer, text) from public, anon, authenticated;
+revoke execute on function public.fh_livres(integer[], integer, integer) from public, anon, authenticated;
+
 drop function if exists public.fh_contar(integer, integer[], integer[]);
 create or replace function public.fh_contar(p_semente integer, p_tempos integer[], p_casas integer[], p_continuar integer)
 returns integer[]
@@ -117,19 +143,21 @@ declare
   sem integer;                   -- pontos antes do 1º erro
   perdas integer := 0;
   livre boolean := false;        -- logo depois de continuar não exige os 25 ms
+  ouro integer := -1; bomba integer := -1; bomba_ate integer := 0; chuva boolean := false;
+  bf integer := 0; bo integer := 0; bb integer := 0; bonus integer := 0; novo integer;
   n integer := coalesce(array_length(p_tempos, 1), 0);
   i integer; k integer; dt integer; c integer;
 begin
-  if n = 0 or n <> coalesce(array_length(p_casas, 1), 0) or n > 50000 then return array[0, 0]; end if;
+  if n = 0 or n <> coalesce(array_length(p_casas, 1), 0) or n > 50000 then return array[0, 0, 0]; end if;
   for k in 1..3 loop
     s := (s * 48271) % 2147483647;
-    livres := array(select g from generate_series(0, 15) g where g <> all(ativos) order by g);
+    livres := public.fh_livres(ativos, -1, -1);
     ativos := ativos || livres[1 + (s % array_length(livres, 1))::integer];
   end loop;
   for i in 1..n loop
-    c := p_casas[i];
+    c := coalesce(p_casas[i], -1);
     if i = 1 then
-      if p_tempos[1] <> 0 then return array[0, 0]; end if;
+      if p_tempos[1] <> 0 then return array[0, 0, 0]; end if;
     else
       dt := p_tempos[i] - ult;
       if dt < 0 then exit; end if;
@@ -144,19 +172,61 @@ begin
       resta := resta - dt; ult := p_tempos[i];
     end if;
     livre := false;
-    if c is null or not (c = any(ativos)) then
+    -- bomba: -2 s e -100 Cash (não é erro; se zerar o tempo, perdeu)
+    if c >= 0 and c = bomba then
+      bomba := -1; bonus := bonus - 100; resta := resta - 2000;
+      if resta <= 0 then
+        resta := 0; perdas := perdas + 1; sem := coalesce(sem, pts);
+        if perdas > p_continuar then exit; end if;
+        resta := 10000; livre := true;
+      end if;
+      continue;
+    end if;
+    -- fora de um roxo (quadrado escuro, divisória = -1): perdeu
+    if not (c = any(ativos)) then
       perdas := perdas + 1; sem := coalesce(sem, pts);
       if perdas > p_continuar then exit; end if;
-      livre := true;
+      livre := true; resta := resta + 10000;
       continue;
     end if;
     pts := pts + 1;
     if pts % 40 = 0 then resta := resta + 10000; end if;
-    s := (s * 48271) % 2147483647;
-    livres := array(select g from generate_series(0, 15) g where g <> all(ativos) and g <> c order by g);
-    ativos := array_remove(ativos, c) || livres[1 + (s % array_length(livres, 1))::integer];
+    if c = ouro then ouro := -1; resta := resta + 2000; bonus := bonus + 100; end if;
+    ativos := array_remove(ativos, c); novo := -1;
+    if chuva then
+      if coalesce(array_length(ativos, 1), 0) = 0 then
+        chuva := false;
+        for k in 1..3 loop
+          s := (s * 48271) % 2147483647;
+          livres := public.fh_livres(ativos, c, bomba);
+          novo := livres[1 + (s % array_length(livres, 1))::integer];
+          ativos := ativos || novo;
+        end loop;
+      end if;
+    else
+      s := (s * 48271) % 2147483647;
+      livres := public.fh_livres(ativos, c, bomba);
+      novo := livres[1 + (s % array_length(livres, 1))::integer];
+      ativos := ativos || novo;
+    end if;
+    if not chuva then
+      if pts >= public.fh_lim(p_semente, bf, 'f') then
+        bf := bf + 1; chuva := true; bomba := -1;
+        ativos := array(select g from generate_series(0, 15) g);
+      else
+        if ouro < 0 and pts >= public.fh_lim(p_semente, bo, 'o') then bo := bo + 1; ouro := novo; end if;
+        if bomba >= 0 and pts >= bomba_ate then bomba := -1; end if;
+        if bomba < 0 and pts >= public.fh_lim(p_semente, bb, 'b') then
+          bb := bb + 1;
+          s := (s * 48271) % 2147483647;
+          livres := public.fh_livres(ativos, c, -1);
+          bomba := livres[1 + (s % array_length(livres, 1))::integer];
+          bomba_ate := pts + 15;
+        end if;
+      end if;
+    end if;
   end loop;
-  return array[pts, coalesce(sem, pts)];
+  return array[pts, coalesce(sem, pts), bonus];
 end;
 $$;
 revoke execute on function public.fh_contar(integer, integer[], integer[], integer) from public, anon, authenticated;
@@ -228,7 +298,7 @@ declare
   pt public.fh_partidas;
   cash_ponto constant integer := 5;
   limite constant integer := 1000000;
-  dur integer; real_ms bigint; pts integer; sem integer; r integer[]; hoje_cash integer; pago integer; saldo bigint; rec integer;
+  dur integer; real_ms bigint; pts integer; sem integer; bonus integer; r integer[]; hoje_cash integer; pago integer; saldo bigint; rec integer;
   hoje date := (now() at time zone 'America/Sao_Paulo')::date;
   antes text[]; novos jsonb;
 begin
@@ -238,15 +308,15 @@ begin
   if pt.terminada_em is not null then return jsonb_build_object('ok', false, 'erro', 'Essa partida já foi contada.'); end if;
 
   r := public.fh_contar(pt.semente, p_tempos, p_casas, pt.continuacoes);
-  pts := r[1]; sem := r[2];
+  pts := r[1]; sem := r[2]; bonus := coalesce(r[3], 0);
   dur := coalesce(p_tempos[array_length(p_tempos, 1)], 0);
   real_ms := floor(extract(epoch from (now() - pt.iniciada_em)) * 1000)::bigint;
   -- partida mais comprida que o tempo de verdade = não vale
-  if dur > real_ms + 1500 or real_ms > 6 * 3600 * 1000 then pts := 0; sem := 0; end if;
+  if dur > real_ms + 1500 or real_ms > 6 * 3600 * 1000 then pts := 0; sem := 0; bonus := 0; end if;
 
   select coalesce(sum(cash), 0) into hoje_cash from public.fh_partidas
    where perfil_id = eu and (iniciada_em at time zone 'America/Sao_Paulo')::date = hoje;
-  pago := greatest(0, least(pts * cash_ponto, limite - hoje_cash));
+  pago := greatest(0, least(pts * cash_ponto + bonus, limite - hoje_cash));
 
   update public.fh_partidas set terminada_em = now(), pontos = pts, pontos_sem_erro = sem, duracao_ms = dur, cash = pago where id = pt.id;
   if pago > 0 then
@@ -271,7 +341,7 @@ $$;
 revoke execute on function public.fh_terminar(bigint, integer[], integer[]) from public, anon;
 grant execute on function public.fh_terminar(bigint, integer[], integer[]) to authenticated;
 
--- 7) Meus números + top 10 recordes (admin fora do top)
+-- 7) Meus números + top 10 recordes (desde 15/12 a conta do BNH também entra no top)
 create or replace function public.fh_placar()
 returns jsonb
 language plpgsql
@@ -290,8 +360,7 @@ begin
                  row_number() over (order by x.rec desc, x.quando asc) as posicao
             from (select perfil_id, max(pontos) as rec, min(terminada_em) filter (where pontos > 0) as quando
                     from public.fh_partidas where pontos > 0 group by perfil_id) x
-            join public.perfis p on p.id = x.perfil_id
-           where not exists (select 1 from public.admins a where a.perfil_id = p.id)) t
+            join public.perfis p on p.id = x.perfil_id) t
    where posicao <= 10;
   if eu is not null then
     select jsonb_build_object('recorde', coalesce(max(pontos), 0),
