@@ -86,7 +86,7 @@
 .px-nota::before{content:"";position:absolute;inset:5px;border:1px dashed rgba(217,255,233,.45)}
 .px-pilha .rc.lc{width:56px;height:56px;margin-left:-22px;transform:translateY(14px);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 10px rgba(40,200,90,.55))}
 .px-qtd span{color:#3ee6a0}
-.lj-pix .lj-horas{margin-bottom:14px}
+.lj-pix .lj-preco{margin-bottom:14px}
 .lj-pix .lj-restam{margin:0 0 12px}
 .lj-pix.esgotado .px-pilha{filter:grayscale(1);opacity:.55}
 .px-resumo{align-items:center}

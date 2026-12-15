@@ -18,7 +18,6 @@
       var c=document.createElement('article');c.className='lj-card lj-pix'+(esg?' esgotado':'');
       c.innerHTML='<div class="lj-pilha px-pilha"><span class="px-nota" aria-hidden="true">R$</span><span class="rc lc" aria-hidden="true"></span></div><div class="lj-qtd px-qtd"><b></b><span>no PIX</span></div><div class="lj-preco"><span class="rc pc" aria-hidden="true"></span>'+fmt(p.preco)+' <small>Points</small></div>';
       c.querySelector('.px-qtd b').textContent=reais(p.valor);
-      c.appendChild(horasLive(p.preco));
       if(p.estoque!=null){var rs=document.createElement('p');rs.className='lj-restam';if(esg)rs.textContent='Esgotado';else rs.innerHTML='Restam <b>'+fmt(p.estoque)+'</b>';c.appendChild(rs)}
       var b=document.createElement('button');b.type='button';b.className='btn btn-roxo';
       if(esg){b.textContent='Esgotado';b.disabled=true;b.setAttribute('aria-disabled','true');c.appendChild(b)}
