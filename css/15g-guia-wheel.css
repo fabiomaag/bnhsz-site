@@ -62,31 +62,33 @@
 .gw-barra.passou i{background:#ff5470}
 .gw-cab small{font-size:12px;color:var(--texto-suave)}
 
-/* a roda */
-.gw-roda{position:relative;padding:6px;background:radial-gradient(circle,rgba(135,0,255,.16),transparent 70%)}
-.gw-svg{display:block;width:100%;max-width:620px;margin:0 auto;height:auto;user-select:none}
+/* a roda: imagens oficiais do planejador do tibia.com (mapa/wheel/), montadas como no jogo */
+.gw-roda{position:relative;padding:6px}
+.gw-svg{display:block;width:100%;max-width:640px;margin:0 auto;height:auto;user-select:none;border-radius:6px;image-rendering:auto}
+.gw-ico{pointer-events:none;overflow:hidden}
 .gw-f{cursor:pointer;outline:none}
-.gw-base{fill:#1b1022;stroke:#3a2147;stroke-width:1.5;transition:fill .15s,stroke .15s}
-.gw-f.livre .gw-base{fill:#25152f;stroke:var(--c);stroke-dasharray:5 4;stroke-opacity:.8}
-.gw-f.presa{opacity:.55}
-.gw-f:hover .gw-base,.gw-f:focus-visible .gw-base{fill:#33203f;stroke:var(--c);stroke-dasharray:none}
-.gw-f.sel .gw-base{stroke:#fff;stroke-width:3;stroke-dasharray:none}
-.gw-enche{opacity:.42;pointer-events:none}
-.gw-f.cheia .gw-enche{opacity:.82}
-.gw-rot{pointer-events:none}
-.gw-rot circle{stroke:#140c18;stroke-width:1.5}
-.gw-l1{font:800 5.6px var(--f-texto);fill:#140c18;text-anchor:middle}
-.gw-l2{font:700 9.4px var(--f-texto);fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#140c18;stroke-width:2.4px}
-.gw-f.cheia .gw-l2{fill:#fff}
-.gw-barra-c{fill:#2e193b;stroke:#8700ff;stroke-width:2}
-.gw-meio-n{font:400 24px var(--f-titulo);fill:#fff;text-anchor:middle}
-.gw-meio-t{font:700 9px var(--f-texto);fill:var(--texto-suave);text-anchor:middle}
+.gw-base{fill:rgba(255,255,255,0);transition:fill .12s}
+.gw-f:hover .gw-base,.gw-f:focus-visible .gw-base{fill:rgba(255,255,255,.14)}
+.gw-f.sel .gw-base{fill:rgba(255,255,255,.26);stroke:#ffdf8a;stroke-width:2}
+.gw-enche{opacity:.45;mix-blend-mode:screen;pointer-events:none}
+.gw-enche.cheia{opacity:.7}
+.gw-apagado{opacity:.85}
+.gw-rev-prog{opacity:.75;pointer-events:none}
+.gw-vessels{display:flex;justify-content:center;flex-wrap:wrap;gap:clamp(4px,2.2vw,22px);margin:2px 0 8px}
+.gw-vessel{display:flex;flex-direction:column;align-items:center;gap:4px}
+.gw-vessel i{width:34px;height:34px;background:url(mapa/wheel/gemas-aros.png) no-repeat,url(mapa/wheel/gema-fundo.png) no-repeat 0 0;image-rendering:pixelated}
+.gw-vessel b{display:flex;gap:2px}
+.gw-vessel u{width:8px;height:8px;border-radius:50%;background:#4b4538;text-decoration:none}
+.gw-vessel.on i{filter:drop-shadow(0 0 5px rgba(240,212,124,.7))}
+.gw-vessel.on u{background:#d8b85e}
 .gw-rev{cursor:pointer;outline:none}
-.gw-rev:hover circle:first-child,.gw-rev.sel circle:first-child{fill:#2e193b}
-.gw-rev-e{font:400 22px var(--f-titulo);fill:#fff;text-anchor:middle}
-.gw-rev-n{font:800 8px var(--f-texto);fill:var(--texto-suave);text-anchor:middle;text-transform:uppercase}
+.gw-rev:hover circle,.gw-rev.sel circle{stroke:#ffdf8a}
+.gw-rev-e{font:400 20px var(--f-titulo);fill:#fff;text-anchor:middle}
+.gw-rev-n{font:800 7px var(--f-texto);fill:var(--texto-suave);text-anchor:middle;text-transform:uppercase}
 .gw-rev.on .gw-rev-n{fill:#fff}
 .gw-legenda{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font-size:12px;color:var(--texto-suave)}
+.gw-leg-simb{margin-top:-6px}
+.gw-leg-simb em{font-style:normal;font-weight:800;color:#f0d47c;margin-right:5px}
 .gw-legenda i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 
 /* detalhe da fatia */
