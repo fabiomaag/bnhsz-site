@@ -1,4 +1,5 @@
 /* ===== 14/12 Games (#games) e o jogo Fast Hands (#fast-hands) ===== */
+:root{--fh-bomba:url(@embutir/img/fh-bomba.png)}
 .lat-item .lat-games{width:26px;height:26px}
 /* desenho pequeno da caixa na página Games: grade 4x4 com 4 roxos */
 .fh-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;width:92px;height:92px;padding:7px;background:#0f0913;border:2px solid var(--roxo-profundo);border-radius:10px;transform:rotate(-6deg);box-shadow:0 0 22px rgba(135,0,255,.35)}
@@ -39,6 +40,19 @@ a.gu-box:hover .fh-mini i.on{animation:fhMini .7s ease-in-out infinite alternate
 .fh-q.on:hover{filter:brightness(1.12)}
 .fh-q.pegou:not(.on){animation:fhPegou .22s ease-out}
 @keyframes fhPegou{from{background:var(--magenta-brilho)}to{background:#26162f}}
+.fh-q.ouro{background:radial-gradient(circle at 35% 30%,#fff6c4,#ffd23f 35%,#e6a100 70%,#a86b00);box-shadow:0 0 18px rgba(255,200,40,.95),0 0 40px rgba(255,170,0,.55),inset 0 -5px 0 rgba(0,0,0,.2);animation:fhOuro 1s ease-in-out infinite alternate;position:relative;overflow:hidden}
+.fh-q.ouro::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%);animation:fhBrilho 1.4s linear infinite}
+@keyframes fhOuro{to{filter:brightness(1.18);box-shadow:0 0 26px rgba(255,210,60,1),0 0 60px rgba(255,170,0,.7),inset 0 -5px 0 rgba(0,0,0,.2)}}
+@keyframes fhBrilho{from{transform:translateX(-60%)}to{transform:translateX(60%)}}
+.fh-q.bomba{background:var(--fh-bomba) center/72% no-repeat,radial-gradient(circle,#ff4b5f,#b3132b);box-shadow:0 0 16px rgba(255,59,92,.75),inset 0 -5px 0 rgba(0,0,0,.25)}
+.fh-q.explodiu{animation:fhExplode .35s ease-out}
+@keyframes fhExplode{0%{background:#fff3b0;transform:scale(1.12)}100%{transform:scale(1)}}
+.fh-q.pegou-ouro:not(.on){animation:fhPegouOuro .4s ease-out}
+@keyframes fhPegouOuro{from{background:#ffe27a;box-shadow:0 0 30px rgba(255,200,40,1)}to{background:#26162f}}
+.fh-tab.chuva{box-shadow:0 0 0 2px var(--magenta),0 0 34px rgba(193,60,255,.6)}
+.fh-mais-ruim{color:#ff6b7f!important;font-size:18px!important;white-space:nowrap}
+.fh-mais-ouro{color:#ffd23f!important;font-size:18px!important;white-space:nowrap}
+.fh-mais-chuva{color:var(--magenta-brilho)!important;font-size:20px!important;white-space:nowrap}
 .fh-q.erro{background:#ff3b5c!important;box-shadow:0 0 18px rgba(255,59,92,.8)}
 .fh-tab.acabou .fh-q:not(.erro){opacity:.45}
 .fh-tab.erro-borda{background:#5a1020;box-shadow:0 0 18px rgba(255,59,92,.7)}
@@ -73,6 +87,7 @@ a.gu-box:hover .fh-mini i.on{animation:fhMini .7s ease-in-out infinite alternate
 .fh-regras li{padding-left:16px;position:relative}
 .fh-regras li::before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;border-radius:2px;background:var(--roxo)}
 .fh-regras b{color:var(--branco)}
+.fh-regras b.fh-dourado{color:#ffd23f}.fh-regras b.fh-vermelho{color:#ff6b7f}
 .fh-premio{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--texto-suave)}
 .fh-premio .rc{margin-top:2px}
 .fh-premio b{color:var(--branco)}
