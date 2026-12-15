@@ -495,8 +495,8 @@
       gerarCodigo().then(function(c){copiar(location.origin+location.pathname+'?roda='+c+'&lv='+st.level+'#guia-wheel','Link copiado! É só colar para quem você quiser.')});return;
     }
   });
-  // botão direito: enche a fatia; se já estiver cheia, tira todos os pontos (o esquerdo só seleciona)
-  raiz.addEventListener('contextmenu',function(e){var g=e.target.closest('.gw-f');if(!g)return;e.preventDefault();var id=g.dataset.id;st.sel=id;mudar(id,st.pts[id]>=F[id].max?0:F[id].max);marcar();desenharDetalhe()});
+  // botão direito: enche a fatia; se já estiver cheia (ou pela metade sem pontos sobrando), tira todos os pontos (o esquerdo só seleciona)
+  raiz.addEventListener('contextmenu',function(e){var g=e.target.closest('.gw-f');if(!g)return;e.preventDefault();var id=g.dataset.id;st.sel=id;var p=st.pts[id],acabou=disponivel()-total()<=0;mudar(id,(p>=F[id].max||(p>0&&acabou))?0:F[id].max);marcar();desenharDetalhe()});
   raiz.addEventListener('keydown',function(e){
     var g=e.target.closest&&e.target.closest('.gw-f,.gw-rev');if(!g)return;
     if(e.key==='Enter'||e.key===' '){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
