@@ -9,6 +9,8 @@
      Logado: a partida começa no banco (fh_iniciar devolve a "semente" que sorteia os quadrados), cada continuar é
      pago no banco (fh_continuar) e no fim o site manda os cliques (fh_terminar). O BANCO refaz a partida com as
      MESMAS regras daqui (fh_contar): se mudar alguma regra aqui, mude lá também. Sem login: joga sem prêmio. */
+  // 15/12: continuar pagando foi DESLIGADO a pedido (perdeu, perdeu). O código fica, só não aparece; o banco também recusa (fh_continuar).
+  var FH_CONTINUAR=false;
   var FH_INI=10000,FH_MAIS=10000,FH_A_CADA=40,FH_LIMITE=1000000,FH_PRECOS=[100,250,500],FH_CASH=5;
   var FH_PONTOS=[20,60,100,200,400,600,1000,1500,2000,3000],FH_JOGOS=[1,5,10,25,50,75,100,150,200,500];
   var fh={estado:'parado',jogo:null,partida:null,meu:null,top:null,ult:null,pedindo:false,raf:0,espera:0};
@@ -140,7 +142,7 @@
     if(motivo!=='erro')j.resta=0; // tempo acabou ou a bomba zerou o tempo
     j.perdas++;if(j.sem==null)j.sem=j.pts;
     fhRelogio();
-    if(fh.partida&&j.perdas<=FH_PRECOS.length){
+    if(FH_CONTINUAR&&fh.partida&&j.perdas<=FH_PRECOS.length){
       fh.estado='pausa';fh.pausa={motivo:motivo,preco:FH_PRECOS[j.perdas-1],erro:'',pagando:false,seg:20};
       $('fh-tab').classList.add('acabou');fhTela();
       clearInterval(fh.espera);fh.espera=setInterval(function(){if(fh.estado!=='pausa'||fh.pausa.pagando||fh.pausa.confirmar)return;fh.pausa.seg--;if(fh.pausa.seg<=0){fhFim(motivo)}else{var e=$('fh-p-seg');if(e)e.textContent=fh.pausa.seg}},1000);

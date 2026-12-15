@@ -245,6 +245,8 @@ declare
   preco integer; saldo bigint;
 begin
   if eu is null then return jsonb_build_object('ok', false, 'erro', 'Entre com a Twitch para continuar.'); end if;
+  -- 15/12: continuar DESLIGADO a pedido (perdeu, perdeu). Para religar, apague a linha abaixo.
+  return jsonb_build_object('ok', false, 'erro', 'Não dá mais pra continuar: perdeu, perdeu.');
   select * into pt from public.fh_partidas where id = p_id and perfil_id = eu for update;
   if not found or pt.terminada_em is not null then return jsonb_build_object('ok', false, 'erro', 'Essa partida já acabou.'); end if;
   if pt.continuacoes >= 3 then return jsonb_build_object('ok', false, 'erro', 'Você já continuou 3 vezes nesta partida.'); end if;
