@@ -1,7 +1,7 @@
   /* ===== Perfil público (08/12): janela no estilo do Inventário que qualquer um abre =====
      Abre pela busca "Perfis" do menu lateral, clicando no nome no Rankings / Top 5, ou "Ver meu perfil público" na Minha conta.
      Dados: perfil_publico(login) e buscar_perfis(texto) em supabase/perfil-publico.sql (só o que é público; saldo some se a pessoa esconder). */
-  var ppJanela=$('pp-janela'),ppDados=null,ppAba='resumo',ppPedido=0,ppMeuLogin=null,ppSaldoVer=false,ppExt={tipo:'moedas',pag:0,total:0,n:0},PP_EXT_POR=15;
+  var ppJanela=$('pp-janela'),ppDados=null,ppAba='resumo',ppPedido=0,ppMeuLogin=null,ppSaldoVer=false,ppExt={tipo:'moedas',pag:0,total:0,n:0},PP_EXT_POR=15,ppEmbPag=0,PP_EMB_POR=8;
   var PP_RK=[['nivel','Nível da conta'],['horas','Horas assistidas'],['points','Points dropados']];
   function ppEsc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function ppFotoUrl(f){return f&&/^https:\/\//.test(f)?f:''}
@@ -28,7 +28,7 @@
   function embCartao(e){return '<div class="emb-cartao">'+embImg(e.id)+'<div class="emb-txt"><b>'+ppEsc(e.nome)+'</b><p>'+ppEsc(e.descricao)+'</p><small>Recebido em '+ppEsc(embData(e.recebido_em))+'</small></div></div>'}
   function ppAbrir(login){
     if(!login)return;
-    ppAba='resumo';ppDados=null;ppSaldoVer=false;ppExt.tipo='moedas';ppExt.pag=0;var n=++ppPedido;
+    ppAba='resumo';ppDados=null;ppSaldoVer=false;ppEmbPag=0;ppExt.tipo='moedas';ppExt.pag=0;var n=++ppPedido;
     if(!ppJanela.open){if(ppJanela.showModal)ppJanela.showModal();else ppJanela.setAttribute('open','')}
     $('pp-cab').innerHTML='<p class="pp-carregando">Carregando o perfil...</p>';$('pp-corpo').hidden=true;$('pp-emb-eq').hidden=true;$('pp-erro').textContent='';
     sb.rpc('perfil_publico',{p_login:login}).then(function(r){
@@ -86,7 +86,14 @@
       if(d.emblemas===null)h='<p class="iv-vazio">Carregando os emblemas...</p>';
       else if(d.emblemas===false)h='<p class="iv-vazio">Os emblemas ainda estão sendo preparados. Volte daqui a pouco!</p>';
       else if(!d.emblemas.length)h='<p class="iv-vazio">'+(d.eu?'Você':'Essa pessoa')+' ainda não tem emblemas. Emblemas são conquistas especiais do site e aparecem aqui no perfil.</p>';
-      else{h='<div class="emb-lista">';d.emblemas.forEach(function(e){h+=embCartao(e)});h+='</div>'}
+      else{ // 15/12: grade 4x2 só com os ícones (nome e descrição ao passar o mouse ou tocar) + setas de página
+        var etot=Math.ceil(d.emblemas.length/PP_EMB_POR);if(ppEmbPag>etot-1)ppEmbPag=etot-1;
+        var epg=d.emblemas.slice(ppEmbPag*PP_EMB_POR,ppEmbPag*PP_EMB_POR+PP_EMB_POR);
+        h='<div class="iv-quadros pp-emb-grade">';epg.forEach(function(e){h+='<span class="iv-q pp-emb-g" tabindex="0" data-emb-dica="'+meDica(e)+'" aria-label="'+ppEsc(e.nome)+'">'+embImg(e.id)+'</span>'});
+        for(var k=epg.length;k<PP_EMB_POR;k++)h+='<span class="iv-q iv-q-vazio" aria-hidden="true"></span>';
+        h+='</div>';
+        if(etot>1)h+='<div class="iv-pags"><button type="button" class="iv-pag-bt" data-pp-emb-pag="-1" aria-label="Página anterior"'+(ppEmbPag<=0?' disabled':'')+'>&lsaquo;</button><span>'+(ppEmbPag+1)+' de '+String(etot).padStart(2,'0')+'</span><button type="button" class="iv-pag-bt" data-pp-emb-pag="1" aria-label="Próxima página"'+(ppEmbPag>=etot-1?' disabled':'')+'>&rsaquo;</button></div>';
+      }
     }
     box.innerHTML=h;
     // 14/12: emblemas equipados (até 5) na parte de baixo da janela
@@ -116,6 +123,7 @@
     if(e.target===ppJanela)return ppFechar();
     var t=e.target.closest('[data-pp-aba]');if(t){ppAba=t.dataset.ppAba;ppExt.pag=0;ppDesenhar();return}
     var x=e.target.closest('[data-pp-ext]');if(x){ppExt.tipo=x.dataset.ppExt;ppExt.pag=0;ppDesenhar();return}
+    var ep=e.target.closest('[data-pp-emb-pag]');if(ep){ppEmbPag=Math.max(0,ppEmbPag+(+ep.dataset.ppEmbPag));ppDesenhar();return}
     var pg=e.target.closest('[data-pp-pag]');if(pg){ppExt.pag=Math.max(0,ppExt.pag+(+pg.dataset.ppPag));ppCarregarExtrato();return}
     if(e.target.closest('#pp-ver-saldo')){ppSaldoVer=!ppSaldoVer;ppDesenhar();return}
     var r=e.target.closest('[data-pp-rk]');if(r){ppFechar();location.hash='#rankings';var b=document.querySelector('[data-rk="'+r.dataset.ppRk+'"]');if(b)b.click()}
