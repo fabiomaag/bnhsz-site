@@ -15,13 +15,11 @@
 // 36 bytes com os pontos de cada fatia (na ordem de FATIAS) + 24 bytes das gemas (255 = vazio).
 // É o mesmo código do planejador do tibia.com, então dá para importar e exportar de lá.
 //
-// RODA DO BNH: preencha BNH_RODAS.<vocação> com {codigo:'K1...', level:550, nota:'...'}
-// (o código sai do botão "Copiar código do jogo"). Enquanto estiver null, aparece "Em breve".
+// Página (15/12): barra de cima com as 5 vocações e o level; barra com Copiar link / Zerar;
+// embaixo, à esquerda a caixa de pontos da fatia + resumo dos bônus, à direita a roda e as gemas.
 (function(){
   var raiz=document.getElementById('gw-app');
   if(!raiz)return;
-
-  var BNH_RODAS={knight:null,paladin:null,sorcerer:null,druid:null,monk:null};
 
   function T(tpl,vals){return [0,1,2].map(function(i){return tpl.replace(/\{(\d)\}/g,function(_,n){return vals[+n][i]})})}
   var AVATAR=T('Magia nova: vira um avatar por 15 s, com {0} de redução de dano, e todos os seus ataques viram crítico com +{0} de dano crítico. Recarga {1} min.',[['5%','10%','15%'],['120','90','60']]);
@@ -154,7 +152,7 @@
   var F={};FATIAS.forEach(function(a){F[a[0]]={id:a[0],dom:a[1],anel:a[2],pos:a[3],ded:a[4],conv:a[5],max:ANEL[a[2]]}});
   Object.keys(VIZ).forEach(function(k){VIZ[k].forEach(function(v){VIZ[v]=VIZ[v]||[];if(VIZ[v].indexOf(k)<0)VIZ[v].push(k)})});
 
-  var st={voc:'knight',level:550,extra:0,pts:{},gemas:null,sel:null,msg:'',codigo:''};
+  var st={voc:'knight',level:550,extra:0,pts:{},gemas:null,sel:null,msg:''};
   function zerar(){FATIAS.forEach(function(a){st.pts[a[0]]=0});st.gemas=null}
   zerar();
   try{var salvo=JSON.parse(localStorage.getItem('bnh-wheel')||'null');if(salvo&&VOC[salvo.voc]){st.voc=salvo.voc;st.level=salvo.level|0||550;st.extra=salvo.extra||0;st.gemas=salvo.gemas||null;Object.keys(salvo.pts||{}).forEach(function(k){if(k in F)st.pts[k]=Math.min(F[k].max,salvo.pts[k]|0)});if(!valida(st.pts))zerar()}}catch(e){}
@@ -231,14 +229,6 @@
       salvar();desenhar();if(location.hash!=='#guia-wheel')location.hash='#guia-wheel';
     });
   }
-  function atualizarCodigo(){
-    if(!TEM_ZIP)return;
-    gerarCodigo().then(function(c){
-      st.codigo=c;var a=document.getElementById('gw-tibia');
-      if(a)a.href='https://www.tibia.com/community/?subtopic=wheelofdestinyplanner&code='+c;
-    });
-  }
-
   // ---------- contas ----------
   function convDe(f){return f.conv}
   function calcular(){
@@ -407,13 +397,6 @@
     if(st.msg)h+='<p class="gw-aviso">'+esc(st.msg)+'</p>';
     box.innerHTML=h;
   }
-  function desenharBnh(){
-    var b=BNH_RODAS[st.voc],h='<div class="gw-bnh-cab"><img src="logo/bnh-3d-parada.webp" alt=""><div><b>Roda do BNH</b><small>'+VOC[st.voc].nome+' · Hunt / Solo</small></div></div>';
-    if(b){h+='<p class="gw-bnh-nota">'+esc(b.nota||'')+'</p><button class="btn btn-roxo gw-bnh-usar" type="button">Ver a roda do BNH (level '+b.level+')</button>'}
-    else h+='<p class="gw-bnh-nota">A roda que o BNH usa no '+VOC[st.voc].nome+' chega em breve. Enquanto isso, monte a sua!</p>';
-    return h;
-  }
-
   function marcar(){raiz.querySelectorAll('.gw-f.sel,.gw-rev.sel').forEach(function(x){x.classList.remove('sel')});var q=st.sel&&st.sel.indexOf('rev-')===0?'.gw-rev[data-rev="'+st.sel.slice(4)+'"]':'.gw-f[data-id="'+st.sel+'"]';var el=st.sel&&raiz.querySelector(q);if(el)el.classList.add('sel')}
   function desenhar(){
     var r=calcular(),usados=total(),disp=disponivel();
@@ -426,42 +409,39 @@
     document.getElementById('gw-roda').innerHTML=desenharRoda(r);
     document.getElementById('gw-resumo').innerHTML=desenharResumo(r);
     document.getElementById('gw-gemas').innerHTML=desenharGemas(r);
-    document.getElementById('gw-bnh').innerHTML=desenharBnh();
     desenharDetalhe();
-    atualizarCodigo();
   }
 
   // ---------- montar a página ----------
   raiz.innerHTML=
-    '<div class="gw-lado">'+
-      '<div class="gw-bloco gw-bnh" id="gw-bnh"></div>'+
-      '<div class="gw-bloco"><h3>Vocação</h3><div class="gw-vocs" id="gw-vocs">'+
+    '<div class="gw-topo">'+
+      '<div class="gw-vocs" id="gw-vocs" role="group" aria-label="Vocação">'+
         Object.keys(VOC).map(function(k){return '<button type="button" data-voc="'+k+'"><img src="'+VOC[k].img+'" alt="">'+VOC[k].nome+'</button>'}).join('')+
-      '</div></div>'+
-      '<div class="gw-bloco"><div class="gw-level-cab"><h3>Level</h3><input id="gw-level-n" type="number" min="51" max="3000" inputmode="numeric" aria-label="Level"></div>'+
-        '<input id="gw-level" class="gw-range" type="range" min="100" max="2000" step="1" aria-label="Level"><div class="gw-range-t"><span>100</span><span>2000</span></div>'+
-        '<div class="gw-pontos" id="gw-pontos"></div>'+
-        '<label class="gw-extra">Pontos extras <small>(pergaminhos e Fragment Workshop)</small><input id="gw-extra" type="number" min="0" max="500" inputmode="numeric"></label>'+
-        '<div class="gw-acoes">'+
-          '<button type="button" class="btn btn-roxo" id="gw-link">Copiar link da roda</button>'+
-          '<button type="button" class="gw-zerar" id="gw-cod">Copiar código do jogo</button>'+
-          '<a class="gw-zerar" id="gw-tibia" href="https://www.tibia.com/community/?subtopic=wheelofdestinyplanner" target="_blank" rel="noopener">Abrir no planejador do tibia.com ↗</a>'+
-          '<button type="button" class="gw-zerar" id="gw-zerar">Zerar roda</button>'+
-        '</div><p class="gw-copiado" id="gw-copiado" hidden></p>'+
       '</div>'+
-      '<form class="gw-bloco gw-importar" id="gw-importar"><h3>Importar roda</h3><label for="gw-imp">Cole o código ou o link do planejador do tibia.com</label>'+
-        '<input id="gw-imp" type="text" autocomplete="off" spellcheck="false" placeholder="Ex.: K1Y2AgDP7jAAA"><button type="submit" class="gw-zerar">Importar</button><p class="gw-imp-msg" id="gw-imp-msg" hidden></p></form>'+
+      '<div class="gw-lvl">'+
+        '<div class="gw-level-cab"><h3>Level</h3><input id="gw-level-n" type="number" min="51" max="3000" inputmode="numeric" aria-label="Level"></div>'+
+        '<input id="gw-level" class="gw-range" type="range" min="100" max="2000" step="1" aria-label="Level"><div class="gw-range-t"><span>100</span><span>2000</span></div>'+
+        '<div class="gw-lvl-pe"><div class="gw-pontos" id="gw-pontos"></div>'+
+        '<label class="gw-extra">Pontos extras <small>(pergaminhos e Fragment Workshop)</small><input id="gw-extra" type="number" min="0" max="500" inputmode="numeric"></label></div>'+
+      '</div>'+
     '</div>'+
-    '<div class="gw-centro">'+
-      '<div class="gw-cab"><b id="gw-titulo"></b><span class="gw-barra" id="gw-barra"><i></i></span><small id="gw-barra-t"></small></div>'+
-      '<div class="gw-roda" id="gw-roda"></div>'+
-      '<div class="gw-bloco gw-det" id="gw-det" aria-live="polite"></div>'+
-      '<div class="gw-bloco" id="gw-gemas"></div>'+
+    '<div class="gw-acoes">'+
+      '<button type="button" class="btn btn-roxo" id="gw-link">Copiar link da roda</button>'+
+      '<button type="button" class="gw-zerar" id="gw-zerar">Zerar roda</button>'+
+      '<p class="gw-copiado" id="gw-copiado" hidden></p>'+
     '</div>'+
-    '<div class="gw-lado gw-dir">'+
-      '<div class="gw-bloco gw-resumo" id="gw-resumo"></div>'+
-      '<a class="gw-bloco gw-combina" href="#pvp-presets"><small>Combina com a sua roda</small><b>Como correr hunt?</b><span>Sets, imbuements e proteções de cada hunt.</span></a>'+
-      '<p class="gw-fonte">Roda e valores da atualização de inverno 2026, conferidos com o planejador do tibia.com, a TibiaWiki e o Grimório de Tibia. Se algo estiver diferente no RubinOT, avise o BNH.</p>'+
+    '<div class="gw-corpo">'+
+      '<div class="gw-lado">'+
+        '<div class="gw-bloco gw-det" id="gw-det" aria-live="polite"></div>'+
+        '<div class="gw-bloco gw-resumo" id="gw-resumo"></div>'+
+        '<a class="gw-bloco gw-combina" href="#pvp-presets"><small>Combina com a sua roda</small><b>Como correr hunt?</b><span>Sets, imbuements e proteções de cada hunt.</span></a>'+
+        '<p class="gw-fonte">Roda e valores da atualização de inverno 2026, conferidos com o planejador do tibia.com, a TibiaWiki e o Grimório de Tibia. Se algo estiver diferente no RubinOT, avise o BNH.</p>'+
+      '</div>'+
+      '<div class="gw-centro">'+
+        '<div class="gw-cab"><b id="gw-titulo"></b><span class="gw-barra" id="gw-barra"><i></i></span><small id="gw-barra-t"></small></div>'+
+        '<div class="gw-roda" id="gw-roda"></div>'+
+        '<div class="gw-bloco" id="gw-gemas"></div>'+
+      '</div>'+
     '</div>';
 
   function copiar(texto,msg){
@@ -475,25 +455,10 @@
     var g=e.target.closest('.gw-f,.gw-rev');if(g){st.sel=g.dataset.id||('rev-'+g.dataset.rev);st.msg='';marcar();desenharDetalhe();return}
     var d=e.target.closest('#gw-det [data-d]');if(d&&st.sel){mudar(st.sel,st.pts[st.sel]+parseInt(d.dataset.d,10));return}
     if(e.target.closest('#gw-zerar')){zerar();st.msg='';salvar();desenhar();return}
-    if(e.target.closest('.gw-bnh-usar')){var bn=BNH_RODAS[st.voc];lerCodigo(bn.codigo).then(function(ok){if(ok){st.level=Math.max(st.level,bn.level|0);salvar();desenhar()}});return}
     if(e.target.closest('#gw-link')){
       if(!TEM_ZIP)return semZip();
       gerarCodigo().then(function(c){copiar(location.origin+location.pathname+'?roda='+c+'&lv='+st.level+'#guia-wheel','Link copiado! É só colar para quem você quiser.')});return;
     }
-    if(e.target.closest('#gw-cod')){
-      if(!TEM_ZIP)return semZip();
-      gerarCodigo().then(function(c){copiar(c,'Código copiado! Ele abre no planejador do tibia.com e aqui no site.')});return;
-    }
-    var a=e.target.closest('#gw-tibia');if(a&&!st.codigo&&TEM_ZIP){e.preventDefault();gerarCodigo().then(function(c){st.codigo=c;window.open(a.href.split('&code=')[0]+'&code='+c,'_blank','noopener')})}
-  });
-  document.getElementById('gw-importar').addEventListener('submit',function(e){
-    e.preventDefault();var msg=document.getElementById('gw-imp-msg'),txt=document.getElementById('gw-imp').value;
-    if(!TEM_ZIP){msg.textContent='Seu navegador é antigo demais para ler o código.';msg.hidden=false;return}
-    lerCodigo(txt).then(function(ok){
-      msg.hidden=false;msg.classList.toggle('erro',!ok);
-      if(ok){msg.textContent='Roda importada! ('+VOC[st.voc].nome+')';document.getElementById('gw-imp').value='';salvar();desenhar()}
-      else msg.textContent='Não consegui ler esse código. Copie de novo o código ou o link inteiro do planejador.';
-    });
   });
   raiz.addEventListener('dblclick',function(e){var g=e.target.closest('.gw-f');if(g){st.sel=g.dataset.id;mudar(g.dataset.id,F[g.dataset.id].max)}});
   raiz.addEventListener('keydown',function(e){
