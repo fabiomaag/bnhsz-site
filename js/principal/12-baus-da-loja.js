@@ -101,6 +101,11 @@
     // Points, depois Cash, depois Rubini Coins, depois itens; cada grupo do mais comum pro mais raro
     var GR={points:0,gold_coins:1,rubini_coins:2,item:3};
     l=(l||[]).slice().sort(function(a,b){var ga=GR[a.tipo]!=null?GR[a.tipo]:4,gb=GR[b.tipo]!=null?GR[b.tipo]:4;return ga-gb||rarIdx(a.raridade)-rarIdx(b.raridade)||a.ordem-b.ordem});
+    // 15/12: no Baú do Divulgador o Mage Full (Ferumbras Hat) sai da lista e ganha um quadro de destaque em cima das colunas
+    var dq=$('pr-destaque'),top=null;
+    l=l.filter(function(p){if(!top&&p.bau==='divulgador'&&p.tipo==='item'&&p.item==='pacote-ferumbras-hat'){top=p;return false}return true});
+    if(dq){dq.hidden=!top;dq.innerHTML=top?'<span class="prd-selo">Prêmio máximo</span><canvas class="prd-of" width="96" height="96" aria-hidden="true"></canvas><div class="prd-txt"><b>Mage Full</b><i>Ferumbras Hat</i><small>'+pacoteDe(top.item).desc+'</small></div>'+rarTag(top.raridade):'';
+      var cvd=top&&dq.querySelector('canvas');if(cvd&&typeof ofDesenhar==='function')ofDesenhar(cvd,premioDesenho(top,{pe:2}))}
     var pq=[],of=[];l.forEach(function(p){(premioVisual(p)?of:pq).push(p)});
     if(!l||!l.length){$('pr-lista').innerHTML='<li><span>Os prêmios ainda estão sendo preparados.</span></li>';$('pr-outfits').innerHTML='';prJanela.classList.remove('pr-duas');return}
     $('pr-lista').innerHTML=pq.map(function(p){return '<li class="'+(p.tipo==='item'?'raro':p.tipo==='rubini_coins'?'rubi':'')+'"><b>'+premioIco(p)+premioTxt(p)+'</b>'+rarTag(p.raridade)+'</li>'}).join('')||'<li><span>Só outfits e addons.</span></li>';
@@ -298,7 +303,7 @@
     if(id==='diario'){
       $('pr-tit').textContent='Baú Diário';$('pr-ico').className='bs-ico';$('pr-ico').style.backgroundImage='var(--bau-diario)';
       $('pr-dica').textContent='Abre 1 vez por dia, sem chave, com 3 horas de live assistidas no dia. Baús, chaves, boosts e outfits Retro vão pro seu Inventário. Boost você liga quando quiser; outfit libera male e female ao aplicar.';
-      $('pr-lista').innerHTML='<li><span>Carregando…</span></li>';$('pr-outfits').innerHTML='';prJanela.classList.remove('pr-duas');
+      $('pr-lista').innerHTML='<li><span>Carregando…</span></li>';$('pr-outfits').innerHTML='';if($('pr-destaque'))$('pr-destaque').hidden=true;prJanela.classList.remove('pr-duas');
       if(prJanela.showModal)prJanela.showModal();else prJanela.setAttribute('open','');
       carregarDiarioPremios(function(){var l=diarioPremios;
         prMostrar(l)});
@@ -308,7 +313,7 @@
       var sem=id==='semanal';
       $('pr-tit').textContent=sem?'Baú Semanal':'Baú Mensal';$('pr-ico').className='bs-ico';$('pr-ico').style.backgroundImage='var(--bau-'+id+')';
       $('pr-dica').textContent=(sem?'Abre 1 vez por semana (segunda a domingo), sem chave, com 30 horas de live assistidas na semana.':'Abre 1 vez por mês, sem chave, com 100 horas de live assistidas no mês.')+' Baús, chaves, boosts, outfits e auras vão pro seu Inventário. '+(sem?'As auras são uma moldura animada em volta do seu outfit e da sua foto: aplique pelo Inventário e escolha no Set outfit.':'Ferumbras Hat libera o Addon 1 e 2 do Mage (Male) e do Summoner (Female). Golden Outfit Full vem com os 2 addons, male e female.');
-      $('pr-lista').innerHTML='<li><span>Carregando…</span></li>';$('pr-outfits').innerHTML='';prJanela.classList.remove('pr-duas');
+      $('pr-lista').innerHTML='<li><span>Carregando…</span></li>';$('pr-outfits').innerHTML='';if($('pr-destaque'))$('pr-destaque').hidden=true;prJanela.classList.remove('pr-duas');
       if(prJanela.showModal)prJanela.showModal();else prJanela.setAttribute('open','');
       carregarPeriodoPremios(function(){var l=periodoPremios[id];
         prMostrar(l)});
@@ -317,7 +322,7 @@
     if(BAUS_RAR[id]){
       $('pr-tit').textContent=BAUS_RAR[id];$('pr-ico').className='bs-ico';$('pr-ico').style.backgroundImage='var(--bau-'+id+')';
       $('pr-dica').textContent=id==='divulgador'?'Abre com 1 Baú do Divulgador + 1 Chave do Divulgador. '+RAR_DICA[id]+' Boosts, auras e outfits vão pro seu Inventário.':'Abre com 1 '+BAUS_RAR[id]+' + 1 '+BAUS_RAR[id].replace('Baú','Chave do Baú')+'. '+RAR_DICA[id]+' Boosts, auras, baús, chaves e addons vão pro seu Inventário. A aura é uma moldura animada em volta do seu outfit e da sua foto.';
-      $('pr-lista').innerHTML='<li><span>Carregando…</span></li>';$('pr-outfits').innerHTML='';prJanela.classList.remove('pr-duas');
+      $('pr-lista').innerHTML='<li><span>Carregando…</span></li>';$('pr-outfits').innerHTML='';if($('pr-destaque'))$('pr-destaque').hidden=true;prJanela.classList.remove('pr-duas');
       if(prJanela.showModal)prJanela.showModal();else prJanela.setAttribute('open','');
       carregarRaridadePremios(function(){prMostrar(raridadePremios[id])});
       return;
