@@ -284,7 +284,8 @@ export async function farmarPeloChat(lerLista = listaDoChat) {
         } catch (e) { ultimoAviso.delete(c.id); log('erro ao registrar (chat):', e.message); }
       }
     }
-    await Promise.all(Array.from({ length: 8 }, trabalhar));
+    // 15/12: 3 de cada vez (eram 8): o Supabase grátis tem pouca memória e caía com a live cheia
+    await Promise.all(Array.from({ length: 3 }, trabalhar));
     Object.assign(leituraChat, { comConta: contas.length, contaram });
     log('farm pela Twitch:', ids.size, 'no chat,', contas.length, 'com conta no site,', contaram, 'contaram');
   } catch (e) { log('erro no farm pela Twitch:', e.message); }
@@ -600,9 +601,12 @@ const cacheUsuario = new Map(); // chave do site -> { u, em } (o site pergunta d
 async function usuarioCache(tokenSite) {
   if (!tokenSite) return null;
   const c = cacheUsuario.get(tokenSite);
-  if (c && Date.now() - c.em < 60000) return c.u;
+  if (c && Date.now() - c.em < 10 * 60000) return c.u; // 15/12: era 1 min; poupa o login do Supabase grátis
   const u = await usuarioDoSite(tokenSite).catch(() => null);
-  if (u && u.id) cacheUsuario.set(tokenSite, { u, em: Date.now() });
+  if (u && u.id) {
+    if (cacheUsuario.size > 5000) for (const [k, v] of cacheUsuario) if (Date.now() - v.em >= 10 * 60000) cacheUsuario.delete(k);
+    cacheUsuario.set(tokenSite, { u, em: Date.now() });
+  }
   return u;
 }
 async function rest(caminho, opcoes = {}) {

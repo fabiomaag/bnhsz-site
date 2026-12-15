@@ -41,6 +41,8 @@
   document.querySelectorAll('[data-bau-horas] [data-hr="botao"]').forEach(function(bt){
     bt.addEventListener('click',function(){if(!usuario)return login();abrirBau(bauHorasObj(bt.closest('[data-bau-horas]').getAttribute('data-bau-horas')))});
   });
-  // o progresso se atualiza sozinho: a live conta de 5 em 5 min, então pergunta de novo a cada minuto (só com a aba aberta)
-  setInterval(function(){if(usuario&&!document.hidden)carregarBausHoras();else desenharBausHoras()},60000);
-  document.addEventListener('visibilitychange',function(){if(!document.hidden&&usuario)carregarBausHoras()});
+  // o progresso se atualiza sozinho: a live conta de 5 em 5 min, então pergunta de novo a cada 5 min (só com a aba aberta;
+  // 15/12: era de minuto em minuto, pesava no banco grátis). O desenho continua de minuto em minuto.
+  function bausHorasVelho(){return Date.now()-(bausHorasEm||0)>=5*60000-5000}
+  setInterval(function(){if(usuario&&!document.hidden&&bausHorasVelho())carregarBausHoras();else desenharBausHoras()},60000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&usuario&&bausHorasVelho())carregarBausHoras()});

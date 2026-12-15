@@ -77,4 +77,4 @@
   });
   // links "Ver boosts na Loja" abrem a Loja já na aba BOOSTS
   document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-loja-aba]');if(!a)return;var b=document.querySelector('.lj-abas [data-aba="'+a.getAttribute('data-loja-aba')+'"]');if(b)setTimeout(function(){b.click()},0)});
-  carregarBoosts();setInterval(function(){if(usuario)carregarMeusBoosts()},5*60000);
+  carregarBoosts();setInterval(function(){if(usuario&&!document.hidden)carregarMeusBoosts()},5*60000);
