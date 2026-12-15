@@ -355,14 +355,22 @@ declare
   hoje date := (now() at time zone 'America/Sao_Paulo')::date;
   meu jsonb; top jsonb;
 begin
-  select coalesce(jsonb_agg(jsonb_build_object('posicao', posicao, 'nome', nome, 'foto', foto_url, 'pontos', rec, 'eu', id = eu) order by posicao), '[]'::jsonb)
+  -- ranking: recorde (maior pontuação numa partida); empate = quem chegou primeiro.
+  -- Vai os 50 primeiros e, se a pessoa logada estiver mais abaixo, a linha dela no fim.
+  -- sem_erro e partidas servem para o site mostrar o emblema mais alto de cada tipo.
+  select coalesce(jsonb_agg(jsonb_build_object('posicao', posicao, 'nome', nome, 'login', twitch_login, 'foto', foto_url,
+                                               'pontos', rec, 'sem_erro', sem_erro, 'partidas', jogos, 'eu', id = eu) order by posicao), '[]'::jsonb)
     into top
-    from (select p.id, coalesce(nullif(p.nome, ''), p.twitch_login, 'Sem nome') as nome, p.foto_url, x.rec,
+    from (select p.id, coalesce(nullif(p.nome, ''), p.twitch_login, 'Sem nome') as nome, p.twitch_login, p.foto_url,
+                 x.rec, x.sem_erro, x.jogos,
                  row_number() over (order by x.rec desc, x.quando asc) as posicao
-            from (select perfil_id, max(pontos) as rec, min(terminada_em) filter (where pontos > 0) as quando
-                    from public.fh_partidas where pontos > 0 group by perfil_id) x
+            from (select f.perfil_id, max(f.pontos) as rec, max(f.pontos_sem_erro) as sem_erro,
+                         count(*) filter (where f.pontos > 0) as jogos,
+                         (select min(g.terminada_em) from public.fh_partidas g
+                           where g.perfil_id = f.perfil_id and g.pontos = max(f.pontos)) as quando
+                    from public.fh_partidas f where f.pontos > 0 group by f.perfil_id) x
             join public.perfis p on p.id = x.perfil_id) t
-   where posicao <= 10;
+   where posicao <= 50 or id = eu;
   if eu is not null then
     select jsonb_build_object('recorde', coalesce(max(pontos), 0),
              'partidas', count(*) filter (where pontos > 0),
