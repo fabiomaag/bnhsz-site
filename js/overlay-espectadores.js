@@ -1,8 +1,8 @@
 /* ===== Overlay de espectadores (16/12): bnhsz.com.br/?overlay=espectadores, aberto no OBS como "Navegador".
-   Fundo transparente; um cartão com o ícone da Twitch e da Kick, quantas pessoas assistem em cada uma e o total.
+   Fundo transparente, visual limpo (pedido 16/12): ícone da Twitch + número, à direita ícone da Kick + número. Sem total.
    Os números vêm de /api/espectadores (servidor/servidor.mjs, que pergunta à Twitch e à Kick de 30 em 30 s).
-   Se uma plataforma estiver fora do ar (ou a Kick ainda sem as chaves), ela aparece apagada com "OFF" e o total
-   soma só a outra. Os números mudam contando devagar até o valor novo.
+   Se uma plataforma estiver fora do ar (ou a Kick ainda sem as chaves), ela some e a outra fica sozinha.
+   Os números mudam contando devagar até o valor novo.
    ?overlay=espectadores&teste=1 mostra números de mentira (pra posicionar no OBS sem esperar a live).
    Este arquivo não faz nada fora desse endereço. ===== */
 (function(){
@@ -14,16 +14,10 @@
     kick:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z"/></svg>'
   };
   caixa.innerHTML='<div class="oe-card">'+
-    '<div class="oe-titulo">Assistindo agora</div>'+
-    '<div class="oe-linha">'+
-      '<div class="oe-plat oe-twitch oe-off" data-p="twitch"><span class="oe-ico">'+ICO.twitch+'</span><span class="oe-num">0</span><span class="oe-offtxt">Off</span></div>'+
-      '<div class="oe-plat oe-kick oe-off" data-p="kick"><span class="oe-ico">'+ICO.kick+'</span><span class="oe-num">0</span><span class="oe-offtxt">Off</span></div>'+
-      '<div class="oe-total"><span class="oe-rot">Total</span><span class="oe-num">0</span></div>'+
-    '</div></div>';
-  var el={
-    twitch:caixa.querySelector('.oe-twitch'),kick:caixa.querySelector('.oe-kick'),
-    total:caixa.querySelector('.oe-total')
-  };
+    '<div class="oe-plat oe-twitch oe-off" data-p="twitch"><span class="oe-ico">'+ICO.twitch+'</span><span class="oe-num">0</span></div>'+
+    '<div class="oe-plat oe-kick oe-off" data-p="kick"><span class="oe-ico">'+ICO.kick+'</span><span class="oe-num">0</span></div>'+
+    '</div>';
+  var el={twitch:caixa.querySelector('.oe-twitch'),kick:caixa.querySelector('.oe-kick')};
   var fmt=function(n){return Math.round(n).toLocaleString('pt-BR')};
   // conta do número antigo até o novo em ~1,2 s (devagar no fim) e dá um pulinho
   function animar(alvo,novo){
@@ -37,9 +31,7 @@
       num.textContent=fmt(de+(novo-de)*e);
       if(k<1)num._raf=requestAnimationFrame(passo);
     })(t0);
-    num.classList.remove('oe-pulo','oe-sobe','oe-desce');void num.offsetWidth;
-    num.classList.add('oe-pulo',novo>de?'oe-sobe':'oe-desce');
-  }
+      }
   function receber(d){
     if(!d)return;
     ['twitch','kick'].forEach(function(p){
@@ -47,7 +39,6 @@
       el[p].classList.toggle('oe-off',!on);
       animar(el[p],on?(+x.espectadores||0):0);
     });
-    animar(el.total,(d.twitch&&d.twitch.aoVivo?+d.twitch.espectadores||0:0)+(d.kick&&d.kick.aoVivo?+d.kick.espectadores||0:0));
     caixa.classList.add('oe-on');
   }
   if(TESTE){

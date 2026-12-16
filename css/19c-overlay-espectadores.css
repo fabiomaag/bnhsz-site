@@ -1,26 +1,13 @@
-/* ===== Overlay de espectadores (bnhsz.com.br/?overlay=espectadores no OBS): Twitch + Kick + total ===== */
+/* ===== Overlay de espectadores (bnhsz.com.br/?overlay=espectadores no OBS): visual limpo, sem caixa (pedido 16/12):
+   ícone da Twitch + número, à direita ícone da Kick + número. Plataforma fora do ar some. ===== */
 .ov-espect{display:none}
-html.modo-overlay .ov-espect{display:block;position:fixed;top:0;left:0;padding:14px;pointer-events:none}
-.oe-card{position:relative;display:inline-flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px 18px 14px;background:linear-gradient(180deg,rgba(34,20,43,.96),rgba(20,12,24,.96));border:2px solid var(--roxo);border-radius:16px;box-shadow:0 0 12px rgba(193,60,255,.7),0 0 26px rgba(135,0,255,.35),inset 0 0 30px rgba(135,0,255,.18);overflow:hidden;
-  opacity:0;transform:translateY(-24px) scale(.96);transition:opacity .5s ease,transform .6s cubic-bezier(.2,1.4,.4,1)}
-.oe-on .oe-card{opacity:1;transform:none}
-.oe-card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--roxo),var(--magenta),var(--roxo));box-shadow:0 0 14px var(--magenta)}
-.oe-titulo{margin-top:2px;font:400 18px/1 var(--f-script);color:var(--magenta-brilho);text-align:center;text-shadow:0 0 10px rgba(193,60,255,.8)}
-.oe-linha{display:flex;align-items:center;gap:14px}
-.oe-plat{position:relative;display:flex;align-items:center;gap:9px;padding:6px 14px 6px 8px;border-radius:12px;background:rgba(135,0,255,.16);border:1px solid rgba(193,60,255,.45);transition:opacity .5s,filter .5s}
-.oe-ico{width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:9px}
-.oe-ico svg{width:24px;height:24px}
-.oe-twitch .oe-ico{background:#9146ff;color:#fff;box-shadow:0 0 12px rgba(145,70,255,.8)}
-.oe-kick .oe-ico{background:#0b0e0f;color:#53fc18;box-shadow:0 0 12px rgba(83,252,24,.55);border:1px solid rgba(83,252,24,.5)}
-.oe-num{display:inline-block;min-width:2ch;font:400 38px/1 var(--f-titulo);color:#fff;letter-spacing:.5px;text-shadow:0 0 12px rgba(193,60,255,.9),0 0 26px rgba(135,0,255,.55);font-variant-numeric:tabular-nums}
-.oe-offtxt{display:none;position:absolute;right:8px;top:4px;font:400 12px/1 var(--f-titulo);letter-spacing:1px;text-transform:uppercase;color:#ff6b8a}
-.oe-plat.oe-off{opacity:.45;filter:grayscale(.85)}
-.oe-plat.oe-off .oe-num{display:none}
-.oe-plat.oe-off .oe-offtxt{display:block;position:static;font-size:26px;color:#c9b8d6}
-.oe-total{display:flex;flex-direction:column;align-items:center;padding:4px 14px 6px;border-left:2px solid rgba(193,60,255,.4)}
-.oe-rot{font:400 14px/1 var(--f-titulo);letter-spacing:1.5px;text-transform:uppercase;color:var(--magenta-brilho)}
-.oe-total .oe-num{font-size:44px;color:#ffd970;text-shadow:0 0 12px rgba(255,200,61,.6),0 0 24px rgba(255,200,61,.3)}
-.oe-pulo{animation:oe-pulo .9s cubic-bezier(.2,1.6,.4,1)}
-.oe-pulo.oe-sobe{animation-name:oe-pulo-sobe}
-@keyframes oe-pulo{0%{transform:scale(1)}30%{transform:scale(1.18)}100%{transform:scale(1)}}
-@keyframes oe-pulo-sobe{0%{transform:scale(1)}30%{transform:scale(1.18);color:#b9ffcf}100%{transform:scale(1)}}
+html.modo-overlay .ov-espect{display:block;position:fixed;top:0;left:0;padding:12px 14px;pointer-events:none}
+.oe-card{display:inline-flex;align-items:center;gap:34px;opacity:0;transition:opacity .6s ease}
+.oe-on .oe-card{opacity:1}
+.oe-plat{display:flex;align-items:center;gap:12px;transition:opacity .5s ease}
+.oe-plat.oe-off{display:none}
+.oe-ico{width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 2px 4px rgba(0,0,0,.55))}
+.oe-ico svg{width:100%;height:100%}
+.oe-twitch .oe-ico{color:#9146ff}
+.oe-kick .oe-ico{color:#53fc18;width:34px;height:34px}
+.oe-num{font:800 38px/1 "Montserrat",system-ui,sans-serif;color:#fff;letter-spacing:.3px;font-variant-numeric:tabular-nums;text-shadow:0 2px 6px rgba(0,0,0,.6),0 0 2px rgba(0,0,0,.5)}
