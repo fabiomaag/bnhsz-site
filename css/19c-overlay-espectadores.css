@@ -1,0 +1,13 @@
+/* ===== Overlay de espectadores (bnhsz.com.br/?overlay=espectadores no OBS): visual limpo, sem caixa (pedido 16/12):
+   ícone da Twitch + número, à direita ícone da Kick + número. Plataforma fora do ar some. ===== */
+.ov-espect{display:none}
+html.modo-overlay .ov-espect{display:block;position:fixed;top:0;left:0;padding:12px 14px;pointer-events:none}
+.oe-card{display:inline-flex;align-items:center;gap:34px;opacity:0;transition:opacity .6s ease}
+.oe-on .oe-card{opacity:1}
+.oe-plat{display:flex;align-items:center;gap:12px;transition:opacity .5s ease}
+.oe-plat.oe-off{display:none}
+.oe-ico{width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 2px 4px rgba(0,0,0,.55))}
+.oe-ico svg{width:100%;height:100%}
+.oe-twitch .oe-ico{color:#9146ff}
+.oe-kick .oe-ico{color:#53fc18;width:34px;height:34px}
+.oe-num{font:800 38px/1 "Montserrat",system-ui,sans-serif;color:#fff;letter-spacing:.3px;font-variant-numeric:tabular-nums;text-shadow:0 2px 6px rgba(0,0,0,.6),0 0 2px rgba(0,0,0,.5)}
