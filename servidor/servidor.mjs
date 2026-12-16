@@ -16,12 +16,16 @@
 //    Os avisos saem no chat pela conta do BNH; o item cai no Inventário (supabase/drops-twitch.sql)
 //  - EMBLEMAS DO CHAT (14/12): conta as mensagens de cada pessoa no chat durante a live e soma no
 //    banco de minuto em minuto (supabase/emblemas-chat.sql); o banco entrega os emblemas Tagarela I..X
+//  - ESPECTADORES (16/12): /api/espectadores devolve quantas pessoas assistem na Twitch e na Kick
+//    (overlay ?overlay=espectadores). Busca de 30 em 30 s, só enquanto o overlay estiver aberto em algum lugar.
 //
 // Variáveis (ficam nos "Secrets" da Fly, nunca no código):
 //  SUPABASE_SECRET       chave secreta do Supabase (sb_secret_...)
 //  TWITCH_CLIENT_ID      do app "bnhsz-robo" na Twitch
 //  TWITCH_CLIENT_SECRET  do app "bnhsz-robo" na Twitch
 //  EXT_SEGREDO           frase aleatória usada pra assinar o "crachá" da extensão
+//  KICK_CLIENT_ID        do app do BNH no painel de desenvolvedor da Kick (kick.com/settings/developer)
+//  KICK_CLIENT_SECRET    do mesmo app da Kick (sem as duas, o overlay mostra só a Twitch)
 
 import http from 'node:http';
 import crypto from 'node:crypto';
@@ -36,6 +40,9 @@ const SUPABASE_SECRET = process.env.SUPABASE_SECRET || '';
 const TWITCH_ID = process.env.TWITCH_CLIENT_ID || '';
 const TWITCH_SEGREDO = process.env.TWITCH_CLIENT_SECRET || '';
 const EXT_SEGREDO = process.env.EXT_SEGREDO || '';
+const KICK_ID = process.env.KICK_CLIENT_ID || '';
+const KICK_SEGREDO = process.env.KICK_CLIENT_SECRET || '';
+const KICK_CANAL = (process.env.KICK_CANAL || 'bnhsz').toLowerCase();
 const PASTA_DADOS = process.env.PASTA_DADOS || '/data';
 const ARQ_TWITCH = PASTA_DADOS + '/twitch-bnh.json';
 const TESTE = process.env.MODO_TESTE === '1'; // só pra testar sem Twitch/Supabase de verdade
@@ -132,6 +139,84 @@ async function conferirLive() {
     live.conferidoEm = Date.now();
     if (antes !== live.aoVivo) log(live.aoVivo ? 'LIVE COMEÇOU ' + live.id : 'live terminou');
   } catch (e) { log('erro ao conferir live:', e.message); }
+}
+
+// ---------- espectadores na Twitch e na Kick (overlay ?overlay=espectadores) ----------
+// API oficial da Kick (docs.kick.com): chave do app em id.kick.com/oauth/token (client_credentials)
+// e GET api.kick.com/public/v1/channels?slug=<canal> -> data[0].stream.{is_live, viewer_count}.
+// Só busca enquanto alguém (o OBS) pediu /api/espectadores nos últimos 5 min; cada plataforma é
+// independente: se uma falhar, a outra continua aparecendo.
+const ESPECT_INTERVALO = 30000;
+const espect = {
+  twitch: { aoVivo: false, espectadores: 0, ok: null, erro: '', okEm: 0 },
+  kick: { aoVivo: false, espectadores: 0, ok: null, erro: '', okEm: 0 },
+  em: 0, pedidoEm: 0, buscando: null,
+};
+let tokenKick = null, tokenKickExpira = 0;
+async function chaveKick() {
+  if (tokenKick && Date.now() < tokenKickExpira - 60000) return tokenKick;
+  const r = await fetch('https://id.kick.com/oauth/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ client_id: KICK_ID, client_secret: KICK_SEGREDO, grant_type: 'client_credentials' }),
+  });
+  if (!r.ok) throw new Error('kick token app ' + r.status);
+  const j = await r.json();
+  tokenKick = j.access_token; tokenKickExpira = Date.now() + (Number(j.expires_in) || 3600) * 1000;
+  return tokenKick;
+}
+async function espectTwitch() {
+  if (!TWITCH_ID || !TWITCH_SEGREDO) throw new Error('twitch não configurada');
+  const j = await helix('streams?user_login=' + CANAL, await chaveApp());
+  const s = j.data && j.data[0];
+  return s && s.type === 'live' ? { aoVivo: true, espectadores: s.viewer_count || 0 } : { aoVivo: false, espectadores: 0 };
+}
+async function espectKick() {
+  if (!KICK_ID || !KICK_SEGREDO) throw new Error('kick não configurada');
+  const pedir = async () => fetch('https://api.kick.com/public/v1/channels?slug=' + encodeURIComponent(KICK_CANAL), {
+    headers: { Authorization: 'Bearer ' + await chaveKick(), Accept: 'application/json' },
+  });
+  let r = await pedir();
+  if (r.status === 401) { tokenKick = null; r = await pedir(); } // chave venceu antes da hora: pega outra
+  if (!r.ok) throw new Error('kick channels ' + r.status);
+  const j = await r.json();
+  const st = j.data && j.data[0] && j.data[0].stream;
+  return st && st.is_live ? { aoVivo: true, espectadores: Number(st.viewer_count) || 0 } : { aoVivo: false, espectadores: 0 };
+}
+async function buscarEspectadores() {
+  if (TESTE) {
+    Object.assign(espect.twitch, { aoVivo: true, espectadores: 120 + Math.round(Math.random() * 20), ok: true });
+    Object.assign(espect.kick, { aoVivo: true, espectadores: 40 + Math.round(Math.random() * 10), ok: true });
+    espect.em = Date.now(); return;
+  }
+  const [t, k] = await Promise.allSettled([espectTwitch(), espectKick()]);
+  for (const [nome, r] of [['twitch', t], ['kick', k]]) {
+    const e = espect[nome];
+    if (r.status === 'fulfilled') Object.assign(e, r.value, { ok: true, erro: '', okEm: Date.now() });
+    else {
+      if (e.erro !== r.reason.message && !/não configurada/.test(r.reason.message)) log('erro espectadores ' + nome + ':', r.reason.message);
+      e.erro = r.reason.message;
+      // uma falha isolada não zera o número: segura o último valor por até 2 min
+      if (!e.okEm || Date.now() - e.okEm > 2 * 60000) Object.assign(e, { aoVivo: false, espectadores: 0, ok: false });
+    }
+  }
+  espect.em = Date.now();
+}
+function cuidarDosEspectadores(forcar) {
+  if (!forcar && Date.now() - espect.pedidoEm > 5 * 60000) return null; // ninguém olhando: não busca
+  if (espect.buscando) return espect.buscando;
+  if (Date.now() - espect.em < ESPECT_INTERVALO - 2000) return null;
+  espect.buscando = buscarEspectadores().catch((e) => log('erro espectadores:', e.message)).finally(() => { espect.buscando = null; });
+  return espect.buscando;
+}
+export async function espectadoresAgora() {
+  const primeira = !espect.pedidoEm || Date.now() - espect.pedidoEm > 5 * 60000;
+  espect.pedidoEm = Date.now();
+  if (primeira || !espect.em) await cuidarDosEspectadores(true); // overlay acabou de abrir: busca na hora
+  const parte = (e, configurada) => ({ aoVivo: e.aoVivo, espectadores: e.aoVivo ? e.espectadores : 0, ok: e.ok !== false, configurada });
+  const twitch = parte(espect.twitch, !!(TWITCH_ID && TWITCH_SEGREDO) || TESTE);
+  const kick = parte(espect.kick, !!(KICK_ID && KICK_SEGREDO) || TESTE);
+  return { twitch, kick, total: twitch.espectadores + kick.espectadores, atualizado_ha_seg: espect.em ? Math.round((Date.now() - espect.em) / 1000) : null };
 }
 
 // ---------- chat (leitura anônima) ----------
@@ -803,6 +888,12 @@ async function rotear(req, res) {
     return json(res, 200, dropAgora());
   }
 
+  // overlay da live (?overlay=espectadores): quantos assistem na Twitch e na Kick
+  if (p === '/api/espectadores') {
+    res.setHeader('Cache-Control', 'no-store');
+    return json(res, 200, await espectadoresAgora());
+  }
+
   // painel rápido pro BNH conferir se está tudo ligado
   if (p === '/api/saude-assista') {
     const a = lerAutorizacao();
@@ -814,6 +905,7 @@ async function rotear(req, res) {
       drops: { ligados: DROPS_LIGADOS, bnh_autorizou_escrever_no_chat: !!(a && (a.escopos || []).includes('user:write:chat')), bnh_autorizou_anuncios: !!(a && (a.escopos || []).includes('moderator:manage:announcements')), feitos: drops.feitos, resgatados: drops.resgatados, corrida: drops.corrida ? { item: drops.corrida.item, caiu: drops.corrida.aberta } : null,
         faltam_nesta_hora: drops.plano ? drops.plano.itens.filter((x) => !x.feito).length : null, ultimo: drops.ultimo ? { item: drops.ultimo.item, para: drops.ultimo.login, ha_seg: Math.round((Date.now() - drops.ultimo.em) / 1000) } : null, erro: drops.erro || undefined },
       anuncios: Object.fromEntries(ANUNCIOS.map((c) => { const e = anuncio.porId[c.id]; return [c.id, { ligado: c.ligado, feitos: e.feitos, ultimo_ha_min: e.ultimoEm ? Math.round((Date.now() - e.ultimoEm) / 60000) : null, proximo_em_min: live.aoVivo && e.proximo ? Math.max(0, Math.round((e.proximo - Date.now()) / 60000)) : null, erro: e.erro || undefined }]; })),
+      espectadores: { kick_configurada: !!(KICK_ID && KICK_SEGREDO), twitch: { ok: espect.twitch.ok, erro: espect.twitch.erro || undefined }, kick: { ok: espect.kick.ok, erro: espect.kick.erro || undefined }, atualizado_ha_seg: espect.em ? Math.round((Date.now() - espect.em) / 1000) : null },
       subs_na_lista: subs.size, extensoes_ativas: [...extAtivaEm.values()].filter((t) => Date.now() - t < EXT_JANELA).length, conferido_ha_seg: live.conferidoEm ? Math.round((Date.now() - live.conferidoEm) / 1000) : null,
     });
   }
@@ -834,6 +926,7 @@ export function iniciar() {
   if (pedido && Date.now() - pedido < 10 * 60000) drops.forcar = pedido + 10 * 60000;
   setInterval(() => cuidarDosDrops().catch((e) => log('erro nos drops:', e.message)), 5000);
   setInterval(() => somarMensagens(), 60000);
+  setInterval(() => cuidarDosEspectadores(), ESPECT_INTERVALO);
   setInterval(() => cuidarDoAnuncio().catch((e) => log('erro no anúncio:', e.message)), 30000);
   // limpa a memória de vez em quando
   setInterval(() => {
