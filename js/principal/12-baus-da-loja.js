@@ -215,9 +215,9 @@
     if(p.tipo==='item')return itemIcoHtml(p.item);
     return '<span class="'+moedaIco(p.tipo)+'" aria-hidden="true"></span>';
   }
-  function rlSorteiaVisual(l){
+  function rlSorteiaVisual(l,rnd){
     // só visual: cada raridade aparece na faixa com um peso fixo (os raros aparecem bem mais do que saem de verdade); o resultado não muda
-    var PESO=[16,10,7,4.5,3,2],pesos=l.map(function(p){return PESO[rarIdx(p.raridade)]}),tot=pesos.reduce(function(a,c){return a+c},0),x=Math.random()*tot;
+    var PESO=[16,10,7,4.5,3,2],pesos=l.map(function(p){return PESO[rarIdx(p.raridade)]}),tot=pesos.reduce(function(a,c){return a+c},0),x=rnd()*tot;
     for(var i=0;i<l.length;i++){x-=pesos[i];if(x<=0)return l[i]}return l[l.length-1];
   }
   function rlLeve(){return document.body.classList.contains('leve')||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)}
@@ -234,21 +234,25 @@
   }
   function rlBotaoSom(){var bt=$('ab-som');if(!bt)return;bt.textContent=rlSom?'🔊':'🔇';bt.title=rlSom?'Som ligado (clique pra desligar)':'Som desligado (clique pra ligar)';bt.setAttribute('aria-label',bt.title);bt.setAttribute('aria-pressed',rlSom?'true':'false')}
   if($('ab-som')){rlBotaoSom();$('ab-som').addEventListener('click',function(){rlSom=!rlSom;try{localStorage.setItem('bnh-som-bau',rlSom?'1':'0')}catch(e){}rlBotaoSom();if(rlSom)rlTic()})}
+  // 17/12: "semente" = número que decide a ordem da faixa. Com o mesmo número, o site e o overlay da live
+  // mostram exatamente os mesmos prêmios passando, na mesma ordem, e param no mesmo ponto.
+  function rlNovaSemente(){return 1+Math.floor(Math.random()*999999998)}
+  function rlAleatorio(s){s=s>>>0;return function(){s=(s+0x6D2B79F5)>>>0;var t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
   // palco: onde a roleta aparece (padrão: janela de abrir baú; o overlay da live passa o dele)
-  function rlGirar(b,d,fim,deNovo,palco){
-    var l=rlLista(b),pc=palco||$('ab-palco');
-    if((b.porHoras||b.raridade)&&!l&&!deNovo){(b.raridade?carregarRaridadePremios:b.id==='diario'?carregarDiarioPremios:carregarPeriodoPremios)(function(){rlGirar(b,d,fim,true,palco)});return}
+  function rlGirar(b,d,fim,deNovo,palco,semente){
+    var l=rlLista(b),pc=palco||$('ab-palco'),rnd=semente?rlAleatorio(semente):Math.random;
+    if((b.porHoras||b.raridade)&&!l&&!deNovo){(b.raridade?carregarRaridadePremios:b.id==='diario'?carregarDiarioPremios:carregarPeriodoPremios)(function(){rlGirar(b,d,fim,true,palco,semente)});return}
     if(!l||!l.length){fim();return}
     rlCores(l);
     var ganhou=rlAchar(l,d)||{tipo:d.tipo,quantidade:d.quantidade,outfit:d.outfit,addon:d.addon,sexo:d.sexo,item:d.item,item_nome:d.item_nome,_cor:'comum'};
-    var N=48,W=40,tiles=[];for(var i=0;i<N;i++)tiles.push(i===W?ganhou:rlSorteiaVisual(l));
+    var N=48,W=40,tiles=[];for(var i=0;i<N;i++)tiles.push(i===W?ganhou:rlSorteiaVisual(l,rnd));
     // "quase": às vezes o prêmio mais raro do baú logo depois do sorteado, pra dar aquele frio na barriga
-    var topo=Math.max.apply(null,l.map(function(p){return rarIdx(p._cor)})),ouros=topo>=3?l.filter(function(p){return rarIdx(p._cor)===topo}):[];if(ouros.length&&rarIdx(ganhou._cor)<topo&&Math.random()<.35)tiles[W+1]=ouros[Math.floor(Math.random()*ouros.length)];
+    var topo=Math.max.apply(null,l.map(function(p){return rarIdx(p._cor)})),ouros=topo>=3?l.filter(function(p){return rarIdx(p._cor)===topo}):[];if(ouros.length&&rarIdx(ganhou._cor)<topo&&rnd()<.35)tiles[W+1]=ouros[Math.floor(rnd()*ouros.length)];
     pc.innerHTML='<div class="rl" id="rl" title="Clique pra pular"><div class="rl-faixa" id="rl-faixa">'+tiles.map(function(p,i){return '<div class="rl-item rl-'+p._cor+'" data-i="'+i+'">'+rlIco(p)+'<span>'+rlNome(p)+'</span></div>'}).join('')+'</div><i class="rl-seta" aria-hidden="true"></i></div><div class="rl-res" id="rl-res" hidden></div>';
     var faixa=pc.querySelector('.rl-faixa'),rl=pc.querySelector('.rl'),itens=faixa.children;
     [].forEach.call(itens,function(el,i){var p=tiles[i],cv=el.querySelector('canvas');if(cv&&typeof ofDesenhar==='function')ofDesenhar(cv,premioDesenho(p,{pe:2}))});
     var passo=itens[1].offsetLeft-itens[0].offsetLeft,largura=itens[0].offsetWidth,vis=rl.clientWidth;
-    var alvo=itens[W].offsetLeft+largura/2-vis/2+(Math.random()-.5)*largura*.7,dur=rlLeve()?0:7750,t0=null,acabou=false,ultimo=-1;
+    var alvo=itens[W].offsetLeft+largura/2-vis/2+(rnd()-.5)*largura*.7,dur=rlLeve()?0:7750,t0=null,acabou=false,ultimo=-1;
     function pos(x){faixa.style.transform='translate3d('+(-x)+'px,0,0)';var c=Math.floor((x+vis/2)/passo);if(c!==ultimo){if(itens[ultimo])itens[ultimo].classList.remove('rl-meio');if(ultimo>=0&&!acabou)rlTic();ultimo=c;if(itens[c])itens[c].classList.add('rl-meio')}}
     function terminar(){if(acabou)return;acabou=true;pos(alvo);itens[W].classList.add('rl-ganhou');rlFimSom(ganhou._cor);rl.title='';setTimeout(fim,dur?450:0)}
     rl.addEventListener('click',terminar);
@@ -267,7 +271,9 @@
     if(abOcupado||!abBau)return;abOcupado=true;var b=abBau,inicio=Date.now();
     $('ab-palco').innerHTML=bauIco(b,true)+'<p>Abrindo…</p>';$('ab-outro').hidden=true;$('ab-outfit').hidden=true;$('ab-erro').textContent='';$('ab-fechar').disabled=true;
     rlCarregar(b);
+    var semente=rlNovaSemente();rlSementeEnviar=semente;
     (b.porHoras?sb.rpc('abrir_bau_horas',{p_bau:b.id}):b.raridade?(b.id==='divulgador'?sb.rpc('abrir_bau_divulgador'):sb.rpc('abrir_bau_raridade',{p_bau:b.id})):sb.rpc('abrir_bau',{p_bau:b.id})).then(function(r){
+      rlSementeEnviar=0;
       setTimeout(function(){
         if(r.error){abOcupado=false;$('ab-fechar').disabled=false;var m=r.error.message||'';$('ab-palco').innerHTML=bauIco(b,false);
           $('ab-erro').textContent=/Faltam horas/.test(m)?'Ainda faltam horas de live pra abrir esse baú.':/já abriu esse baú/.test(m)?'Você já abriu esse baú. Ele libera de novo no próximo período.':/abrir_bau_horas|abrir_bau_raridade|abrir_bau_divulgador|ainda não foram cadastrados/.test(m)?'Esse baú ainda está sendo preparado. Tente mais tarde.':/não tem esse baú/.test(m)?'Você não tem mais esse baú.':/não tem a chave/.test(m)?'Você não tem mais a chave desse baú.':/Entre com/.test(m)?'Sua sessão acabou. Entre com a Twitch de novo.':/abrir_bau|function|schema/i.test(m)?'Os baús ainda estão sendo preparados. Tente mais tarde.':'Não deu pra abrir agora. Tente de novo em alguns minutos.';
@@ -301,7 +307,7 @@
         if($('ab-of'))ofDesenhar($('ab-of'),{outfit:d.outfit,sexo:d.sexo||ofMeu.sexo,cores:ofMeu.cores,addons:d.tipo==='addon'?(d.addon||0):0,centrar:true});
         var qb=meuInventario['bau-'+b.id]||0,qc=meuInventario['chave-'+b.id]||0,da=b.porHoras?0:Math.min(qb,qc);
         if(da){$('ab-outro').hidden=false;$('ab-outro').textContent='Abrir outro ('+da+')'}
-        });
+        },false,null,semente);
       },Math.max(0,700-(Date.now()-inicio)));
     });
   }

@@ -2,6 +2,7 @@
      Fundo transparente; toda vez que alguém abre um baú no site aparece "<nome> acabou de abrir um Baú de X"
      + a mesma roleta da janela de abrir baú, parando no prêmio que a pessoa ganhou. Um de cada vez (fila).
      Os dados vêm da função overlay_baus do banco (supabase/overlay-baus.sql), perguntada a cada 6 segundos com a live no ar.
+     17/12: a faixa usa a mesma "semente" (a.roleta) que o site usou, então passam os mesmos prêmios na mesma ordem.
      ?overlay=baus&teste=1 mostra aberturas de mentira (pra posicionar no OBS sem ninguém abrir baú). ===== */
   var OV_LIGADO=/[?&]overlay=baus\b/.test(location.search);
   if(OV_LIGADO)(function(){
@@ -35,7 +36,7 @@
           var l=rlLista(b),g=(l&&rlAchar(l,d))||d,res=caixa.querySelector('.ov-ganhou');
           res.innerHTML='Ganhou <b class="ov-cor-'+(g._cor||'comum')+'">'+esc(rlNome(g))+'</b>';res.hidden=false;
           setTimeout(function(){caixa.classList.remove('ov-on');setTimeout(function(){caixa.innerHTML='';ocupado=false;proximo()},700)},(g._cor==='lendario'||g._cor==='mitico')?7000:4500);
-        },false,caixa.querySelector('.ov-palco'));
+        },false,caixa.querySelector('.ov-palco'),Number(a.roleta)||0);
       },900);
     }
     function proximo(){if(!ocupado&&fila.length)mostrar(fila.shift())}

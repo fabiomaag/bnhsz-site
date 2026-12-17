@@ -65,7 +65,11 @@
     mcForaTxt.textContent='O login com a Twitch chega em breve. Aqui você vai ver seus Points e Rubini Coins.';
     return;
   }
-  var sb=window.supabase.createClient(SUPABASE_URL.replace(/\/$/,''),SUPABASE_KEY,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  var sb=window.supabase.createClient(SUPABASE_URL.replace(/\/$/,''),SUPABASE_KEY,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},
+    // 17/12: ao abrir baú, o número que decide a ordem da roleta (rlSementeEnviar) vai junto no pedido; o banco guarda
+    // e o overlay da live monta a faixa igualzinha (supabase/roleta-igual-overlay.sql). Não é um pedido a mais.
+    global:{fetch:function(u,o){if(rlSementeEnviar&&/\/rpc\/abrir_bau/.test(String(u))){o=Object.assign({},o);var h=new Headers(o.headers);h.set('x-roleta',String(rlSementeEnviar));o.headers=h}return fetch(u,o)}}});
+  var rlSementeEnviar=0;
   // 15/12: tabelas que quase nunca mudam (preços da Loja, prêmios dos baús, hunts...) ficam guardadas no navegador
   // por um tempo, pra não perguntar ao banco toda vez que a página abre (o Supabase grátis cobra cada pedido nos logs).
   // pedir = função que faz o pedido ao banco; forcar = ignora o guardado (ex.: depois de uma compra).
