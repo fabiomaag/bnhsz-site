@@ -99,6 +99,26 @@ async function somarMensagens() {
   }
 }
 
+// ---------- emblema Cadeira: quem manda !cadeira no chat ganha (uma vez por pessoa) ----------
+// Só avisa o banco; não responde nada no chat (o !cadeira já tem resposta de outro bot do BNH).
+const cadeiraFeita = new Set(); // twitch_id que o banco já guardou
+const cadeiraEnviando = new Set();
+export async function registrarCadeira(id, login) {
+  login = String(login || '').toLowerCase();
+  if (!id || ROBOS.has(login) || cadeiraFeita.has(id) || cadeiraEnviando.has(id)) return false;
+  cadeiraEnviando.add(id);
+  try {
+    if (!TESTE) await rest('rpc/registrar_cadeira', { method: 'POST', body: JSON.stringify({ p_twitch_id: id, p_login: login }) });
+    cadeiraFeita.add(id);
+    return true;
+  } catch (e) {
+    log('erro no !cadeira:', e.message); // na próxima vez que a pessoa mandar, tenta de novo
+    return false;
+  } finally {
+    cadeiraEnviando.delete(id);
+  }
+}
+
 const DROPS_LIGADOS = process.env.DROPS !== '0'; // DROPS=0 nos Secrets da Fly desliga os drops
 
 // ---------- Twitch: chave do app ----------
@@ -266,6 +286,7 @@ export function lerMensagem(linha) {
   const texto = doisPontos >= 0 ? linha.slice(doisPontos + 2).trim() : '';
   if (/^DROPOU!/.test(texto) && ((tags['display-name'] || '').toLowerCase() === CANAL || id === (lerAutorizacao() || {}).user_id)) dropouNoChat();
   if (/^!resgatar\b/i.test(texto)) resgatarDoChat(id, tags['display-name'] || '').catch((e) => log('erro no !resgatar:', e.message));
+  if (/^!cadeira\b/i.test(texto)) registrarCadeira(id, (prefixo && prefixo[1]) || tags['display-name'] || '');
   const selos = (tags['badges'] || '') + ',' + (tags['badge-info'] || '');
   if (/(^|,)(subscriber|founder)\//.test(selos)) subsChat.set(id, Date.now());
 }
