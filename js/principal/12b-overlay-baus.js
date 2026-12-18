@@ -34,8 +34,8 @@
       setTimeout(function(){
         rlGirar(b,d,function(){
           var l=rlLista(b),g=(l&&rlAchar(l,d))||d,res=caixa.querySelector('.ov-ganhou');
-          res.innerHTML='Ganhou <b class="ov-cor-'+(g._cor||'comum')+'">'+esc(rlNome(g))+'</b>';res.hidden=false;
-          setTimeout(function(){caixa.classList.remove('ov-on');setTimeout(function(){caixa.innerHTML='';ocupado=false;proximo()},700)},(g._cor==='lendario'||g._cor==='mitico')?7000:4500);
+          res.innerHTML='Ganhou <b class="ov-cor-'+(g._cor||rlCor(g))+'">'+esc(rlNome(g))+'</b>';res.hidden=false;
+          setTimeout(function(){caixa.classList.remove('ov-on');setTimeout(function(){caixa.innerHTML='';ocupado=false;proximo()},700)},g._cor==='dourado'?7000:4500);
         },false,caixa.querySelector('.ov-palco'),Number(a.roleta)||0);
       },900);
     }

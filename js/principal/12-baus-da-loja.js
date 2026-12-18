@@ -85,11 +85,11 @@
     if(periodoPremios){if(cb)cb();return}
     lerPremios('bau_periodo_premios','bau,ordem,tipo,quantidade,outfit,addon,sexo,item,item_nome',function(l){periodoPremios={};l.forEach(function(p){(periodoPremios[p.bau]=periodoPremios[p.bau]||[]).push(p)});if(cb)cb()});
   }
-  // 14/12: a chance de cada prêmio não aparece mais no site: no lugar vai a raridade (Comum, Incomum, Raro, Épico, Lendário, Mítico).
+  // 14/12: a chance de cada prêmio não aparece mais no site. 18/12: a raridade (Comum..Mítico) também saiu da tela a pedido;
+  // ela só continua sendo usada por dentro (ordem da janela de prêmios e quanto cada prêmio aparece na faixa da roleta).
   // O banco manda pronta na coluna "raridade" (supabase/raridade-premios.sql) e não deixa o navegador ler a chance; o sorteio continua igual no banco.
   var RARIDADES=[{id:'comum',nome:'Comum'},{id:'incomum',nome:'Incomum'},{id:'raro',nome:'Raro'},{id:'epico',nome:'Épico'},{id:'lendario',nome:'Lendário'},{id:'mitico',nome:'Mítico'}];
   function rarIdx(r){for(var i=0;i<RARIDADES.length;i++)if(RARIDADES[i].id===r)return i;return 0}
-  function rarTag(r){var x=RARIDADES[rarIdx(r)];return '<span class="rar-tag rar-'+x.id+'">'+x.nome+'</span>'}
   // mesmas faixas do SQL (chance em décimos de %); só é usada enquanto o SQL novo não foi rodado, e a chance é jogada fora em seguida
   function rarDaChance(c){c=Number(c)||0;return c>=150?'comum':c>=70?'incomum':c>=30?'raro':c>=15?'epico':c>=8?'lendario':'mitico'}
   function lerPremios(tabela,cols,cb){
@@ -116,17 +116,17 @@
     // 15/12: no Baú do Divulgador o Mage Full (Ferumbras Hat) sai da lista e ganha um quadro de destaque em cima das colunas
     var dq=$('pr-destaque'),top=null;
     l=l.filter(function(p){if(!top&&p.bau==='divulgador'&&p.tipo==='item'&&p.item==='pacote-ferumbras-hat'){top=p;return false}return true});
-    if(dq){dq.hidden=!top;dq.innerHTML=top?'<span class="prd-selo">Prêmio máximo</span><canvas class="prd-of" width="96" height="96" aria-hidden="true"></canvas><div class="prd-txt"><b>Mage Full</b><i>Ferumbras Hat</i><small>'+pacoteDe(top.item).desc+'</small>'+prBonusHtml(top)+'</div>'+rarTag(top.raridade):'';
+    if(dq){dq.hidden=!top;dq.innerHTML=top?'<span class="prd-selo">Prêmio máximo</span><canvas class="prd-of" width="96" height="96" aria-hidden="true"></canvas><div class="prd-txt"><b>Mage Full</b><i>Ferumbras Hat</i><small>'+pacoteDe(top.item).desc+'</small>'+prBonusHtml(top)+'</div>':'';
       var cvd=top&&dq.querySelector('canvas');if(cvd&&typeof ofDesenhar==='function')ofDesenhar(cvd,premioDesenho(top,{pe:2}))}
     var pq=[],of=[];l.forEach(function(p){(premioVisual(p)?of:pq).push(p)});
     if(!l||!l.length){$('pr-lista').innerHTML='<li><span>Os prêmios ainda estão sendo preparados.</span></li>';$('pr-outfits').innerHTML='';prJanela.classList.remove('pr-duas');return}
-    $('pr-lista').innerHTML=pq.map(function(p){return '<li class="'+(p.tipo==='item'?'raro':p.tipo==='rubini_coins'?'rubi':'')+'"><b>'+premioIco(p)+premioTxt(p)+'</b>'+rarTag(p.raridade)+'</li>'}).join('')||'<li><span>Só outfits e addons.</span></li>';
+    $('pr-lista').innerHTML=pq.map(function(p){return '<li class="'+(p.tipo==='item'?'raro':p.tipo==='rubini_coins'?'rubi':'')+'"><b>'+premioIco(p)+premioTxt(p)+'</b></li>'}).join('')||'<li><span>Só outfits e addons.</span></li>';
     prJanela.classList.toggle('pr-duas',of.length>0);
     var tAu=of.some(function(p){return p.tipo==='item'&&auraItem(p.item)}),tOf=of.some(function(p){return !(p.tipo==='item'&&auraItem(p.item))});$('pr-col-of-tit').textContent=tAu&&!tOf?'Auras':tAu?'Outfits, addons e auras':'Outfits e addons';
     $('pr-outfits').innerHTML=of.map(function(p,i){var sx=prSexo(p),ad=p.tipo==='addon',pc=p.tipo==='item'&&pacoteDe(p.item);
-      if(p.tipo==='item'&&auraItem(p.item))return '<li><span class="pr-au'+auraCls(auraItem(p.item))+'"><canvas data-pr-of="'+i+'" width="96" height="96" aria-hidden="true"></canvas></span><div class="pr-of-txt"><b>'+(p.item_nome||auraDe(auraItem(p.item)).nome)+'</b><small>Moldura animada em volta do seu outfit e da sua foto</small>'+prBonusHtml(p)+'</div><span class="pr-of-ch">'+rarTag(p.raridade)+'</span></li>';
-      if(pc)return '<li><canvas class="pr-of" data-pr-of="'+i+'" width="96" height="96" aria-hidden="true"></canvas><div class="pr-of-txt"><b>'+(p.item_nome||pc.nome)+(p.item==='pacote-ferumbras-hat'?'<span class="fhat" title="Ferumbras\' Hat" aria-hidden="true"></span>':'')+'</b><small>'+pc.desc+'</small>'+prBonusHtml(p)+'</div><span class="pr-of-ch">'+rarTag(p.raridade)+'</span></li>';
-      return '<li><canvas class="pr-of" data-pr-of="'+i+'" width="96" height="96" aria-hidden="true"></canvas><div class="pr-of-txt"><b>'+(ad?'Addon '+p.addon+' '+outfitNome(p.outfit):(/Outfit$/.test(outfitNome(p.outfit))?'':'Outfit ')+outfitNome(p.outfit))+(ad&&/fhat/.test(addonHtml(p))?'<span class="fhat" title="Ferumbras\' Hat" aria-hidden="true"></span>':'')+'</b><small>'+(sx?'Só no '+(sx==='female'?'Female':'Male'):'Vale male e female')+'</small>'+prBonusHtml(p)+'</div><span class="pr-of-ch">'+rarTag(p.raridade)+'</span></li>'}).join('');
+      if(p.tipo==='item'&&auraItem(p.item))return '<li><span class="pr-au'+auraCls(auraItem(p.item))+'"><canvas data-pr-of="'+i+'" width="96" height="96" aria-hidden="true"></canvas></span><div class="pr-of-txt"><b>'+(p.item_nome||auraDe(auraItem(p.item)).nome)+'</b><small>Moldura animada em volta do seu outfit e da sua foto</small>'+prBonusHtml(p)+'</div></li>';
+      if(pc)return '<li><canvas class="pr-of" data-pr-of="'+i+'" width="96" height="96" aria-hidden="true"></canvas><div class="pr-of-txt"><b>'+(p.item_nome||pc.nome)+(p.item==='pacote-ferumbras-hat'?'<span class="fhat" title="Ferumbras\' Hat" aria-hidden="true"></span>':'')+'</b><small>'+pc.desc+'</small>'+prBonusHtml(p)+'</div></li>';
+      return '<li><canvas class="pr-of" data-pr-of="'+i+'" width="96" height="96" aria-hidden="true"></canvas><div class="pr-of-txt"><b>'+(ad?'Addon '+p.addon+' '+outfitNome(p.outfit):(/Outfit$/.test(outfitNome(p.outfit))?'':'Outfit ')+outfitNome(p.outfit))+(ad&&/fhat/.test(addonHtml(p))?'<span class="fhat" title="Ferumbras\' Hat" aria-hidden="true"></span>':'')+'</b><small>'+(sx?'Só no '+(sx==='female'?'Female':'Male'):'Vale male e female')+'</small>'+prBonusHtml(p)+'</div></li>'}).join('');
     of.forEach(function(p,i){var cv=$('pr-outfits').querySelector('[data-pr-of="'+i+'"]');if(cv&&typeof ofDesenhar==='function')ofDesenhar(cv,premioDesenho(p,{pe:2}))});
   }
   function carregarBausLoja(){
@@ -195,12 +195,27 @@
     });
   });
   /* ===== Roleta ao abrir baú (estilo abertura de caixa): faixa de prêmios que corre pro lado e desacelera até o sorteado.
-     Cor da moldura = raridade do prêmio (14/12: Comum cinza, Incomum verde, Raro azul, Épico roxo, Lendário dourado, Mítico laranja;
-     Lendário e Mítico brilham). Quem sorteia é sempre o banco. ===== */
+     Cor da moldura = tipo do prêmio (18/12, cores no estilo das caixas de CS): azul = Cash (e baús/chaves), roxo = Points,
+     rosa = Rubini Coins e boosts, vermelho = outfits, addons e auras, dourado (brilha) = Ferumbras Hat (Mage male/Summoner female),
+     Golden Outfit Full e addons de Assassin e Warrior. Quem sorteia é sempre o banco. ===== */
   function rlLista(b){return b.raridade?(raridadePremios&&raridadePremios[b.id]):b.id==='diario'?diarioPremios:(b.id==='semanal'||b.id==='mensal')?(periodoPremios&&periodoPremios[b.id]):bauPremios[b.id]}
   function rlCarregar(b){if(b.raridade)carregarRaridadePremios();else if(b.id==='diario')carregarDiarioPremios();else if(b.porHoras)carregarPeriodoPremios()}
+  var RL_CORES=['azul','roxo','rosa','vermelho','dourado'];
+  function rlCorIdx(c){var i=RL_CORES.indexOf(c);return i<0?0:i}
+  function rlCor(p){
+    if(p.tipo==='gold_coins')return 'azul';if(p.tipo==='points')return 'roxo';if(p.tipo==='rubini_coins')return 'rosa';
+    var DOURADO_OF={assassin:1,warrior:1};
+    if(p.tipo==='addon')return DOURADO_OF[p.outfit]||(Number(p.addon)===2&&((p.outfit==='mage'&&p.sexo==='male')||(p.outfit==='summoner'&&p.sexo==='female')))?'dourado':'vermelho';
+    if(p.tipo==='outfit')return 'vermelho';
+    if(p.tipo==='item'){
+      if(BOOST_ITENS[p.item])return 'rosa';
+      if(auraItem(p.item))return 'vermelho';
+      if(pacoteDe(p.item))return /^(pacote-ferumbras-hat|full-(golden|mage|summoner|assassin|warrior))$/.test(p.item)?'dourado':'vermelho';
+    }
+    return 'azul';
+  }
   function rlCores(l){
-    l.forEach(function(p){p._cor=RARIDADES[rarIdx(p.raridade)].id});
+    l.forEach(function(p){p._cor=rlCor(p)});
   }
   function rlAchar(l,d){
     for(var i=0;i<l.length;i++){var p=l[i];if(p.tipo!==d.tipo)continue;
@@ -221,13 +236,13 @@
     for(var i=0;i<l.length;i++){x-=pesos[i];if(x<=0)return l[i]}return l[l.length-1];
   }
   function rlLeve(){return document.body.classList.contains('leve')||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)}
-  // som da roleta (feito aqui mesmo no navegador, sem arquivo): "tic" a cada prêmio que passa e um toque no fim pela raridade
+  // som da roleta (feito aqui mesmo no navegador, sem arquivo): "tic" a cada prêmio que passa e um toque no fim pela cor do prêmio
   var rlAud=null,rlSom=true,rlUltTic=0;try{rlSom=localStorage.getItem('bnh-som-bau')!=='0'}catch(e){}
   function rlAudio(){if(!rlSom)return null;try{if(!rlAud){var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;rlAud=new A()}if(rlAud.state==='suspended')rlAud.resume()}catch(e){return null}return rlAud}
   function rlNota(f,ini,dur,vol,forma){var a=rlAudio();if(!a)return;var t=a.currentTime+ini,o=a.createOscillator(),g=a.createGain();o.type=forma||'triangle';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.005);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+0.02)}
   function rlTic(){var a=rlAudio();if(!a)return;var n=performance.now();if(n-rlUltTic<28)return;rlUltTic=n;rlNota(1900+Math.random()*120,0,0.035,0.12,'square');rlNota(950,0,0.03,0.08,'triangle')}
   function rlFimSom(cor){
-    cor={mitico:'ouro',lendario:'ouro',epico:'verm',raro:'roxo'}[cor]||cor;
+    cor={dourado:'ouro',vermelho:'verm',rosa:'roxo'}[cor]||cor;
     var seq=cor==='ouro'?[[784,0],[988,.08],[1175,.16],[1568,.24],[1976,.34],[2349,.44]]:cor==='verm'?[[659,0],[880,.1],[1319,.2]]:cor==='roxo'?[[587,0],[880,.12]]:[[523,0],[659,.12]];
     seq.forEach(function(x){rlNota(x[0],x[1],cor==='ouro'?.9:.5,cor==='ouro'?.16:.12,'triangle')});
     if(cor==='ouro')for(var i=0;i<8;i++)rlNota(2600+Math.random()*1600,.5+i*.06,.18,.05,'sine');
@@ -244,10 +259,10 @@
     if((b.porHoras||b.raridade)&&!l&&!deNovo){(b.raridade?carregarRaridadePremios:b.id==='diario'?carregarDiarioPremios:carregarPeriodoPremios)(function(){rlGirar(b,d,fim,true,palco,semente)});return}
     if(!l||!l.length){fim();return}
     rlCores(l);
-    var ganhou=rlAchar(l,d)||{tipo:d.tipo,quantidade:d.quantidade,outfit:d.outfit,addon:d.addon,sexo:d.sexo,item:d.item,item_nome:d.item_nome,_cor:'comum'};
+    var ganhou=rlAchar(l,d)||{tipo:d.tipo,quantidade:d.quantidade,outfit:d.outfit,addon:d.addon,sexo:d.sexo,item:d.item,item_nome:d.item_nome};ganhou._cor=ganhou._cor||rlCor(ganhou);
     var N=48,W=40,tiles=[];for(var i=0;i<N;i++)tiles.push(i===W?ganhou:rlSorteiaVisual(l,rnd));
     // "quase": às vezes o prêmio mais raro do baú logo depois do sorteado, pra dar aquele frio na barriga
-    var topo=Math.max.apply(null,l.map(function(p){return rarIdx(p._cor)})),ouros=topo>=3?l.filter(function(p){return rarIdx(p._cor)===topo}):[];if(ouros.length&&rarIdx(ganhou._cor)<topo&&rnd()<.35)tiles[W+1]=ouros[Math.floor(rnd()*ouros.length)];
+    var topo=Math.max.apply(null,l.map(function(p){return rlCorIdx(p._cor)})),ouros=topo>=3?l.filter(function(p){return rlCorIdx(p._cor)===topo}):[];if(ouros.length&&rlCorIdx(ganhou._cor)<topo&&rnd()<.35)tiles[W+1]=ouros[Math.floor(rnd()*ouros.length)];
     pc.innerHTML='<div class="rl" id="rl" title="Clique pra pular"><div class="rl-faixa" id="rl-faixa">'+tiles.map(function(p,i){return '<div class="rl-item rl-'+p._cor+'" data-i="'+i+'">'+rlIco(p)+'<span>'+rlNome(p)+'</span></div>'}).join('')+'</div><i class="rl-seta" aria-hidden="true"></i></div><div class="rl-res" id="rl-res" hidden></div>';
     var faixa=pc.querySelector('.rl-faixa'),rl=pc.querySelector('.rl'),itens=faixa.children;
     [].forEach.call(itens,function(el,i){var p=tiles[i],cv=el.querySelector('canvas');if(cv&&typeof ofDesenhar==='function')ofDesenhar(cv,premioDesenho(p,{pe:2}))});
@@ -300,8 +315,6 @@
         else if(d.tipo==='item'&&BOOST_ITENS[d.item]){html='<div class="ab-premio raro">'+boostIcoHtml(d.item)+'<b>+1 '+(d.item_nome||BOOST_ITENS[d.item].nome)+'!</b><p>Está no seu Inventário (aba Boosts). Clique em Ativar quando for assistir a live: o tempo só conta com a live rolando.</p></div>'}
         else if(d.tipo==='item'){html='<div class="ab-premio raro">'+itemIcoHtml(d.item)+'<b>+1 '+(d.item_nome||'item')+'!</b><p>Já está no seu Inventário.</p></div>'}
         else{html='<div class="ab-premio'+(d.tipo==='rubini_coins'?' raro':'')+'"><span class="'+moedaIco(d.tipo)+'" aria-hidden="true"></span><b>+'+fmt(Number(d.quantidade))+' '+moedaNome(d.tipo)+'</b><p>'+(d.tipo==='rubini_coins'?'As Rubini Coins já estão no seu saldo.':'Já está no seu saldo.')+'</p></div>'}
-        // 14/12: selo da raridade em cima do nome do prêmio
-        var gp=rlAchar(rlLista(b)||[],d);if(gp&&gp.raridade)html=html.replace('<b>',rarTag(gp.raridade)+'<b>');
         var rlRes=$('rl-res');if(rlRes){rlRes.innerHTML=html;rlRes.hidden=false}else $('ab-palco').innerHTML=html;
         if($('ab-of-pc'))ofDesenhar($('ab-of-pc'),premioDesenho(d,{centrar:true}));
         if($('ab-of'))ofDesenhar($('ab-of'),{outfit:d.outfit,sexo:d.sexo||ofMeu.sexo,cores:ofMeu.cores,addons:d.tipo==='addon'?(d.addon||0):0,centrar:true});
