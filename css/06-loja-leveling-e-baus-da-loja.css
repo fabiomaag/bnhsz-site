@@ -116,14 +116,6 @@
 .pr-of-txt small.pr-bonus,.prd-txt small.pr-bonus{color:var(--magenta-brilho);font-weight:700;margin-top:1px}
 .pr-of-ch{white-space:nowrap}
 /* 14/12: selo de raridade no lugar da porcentagem (janela de prêmios) */
-.rar-tag{flex:none;align-self:center;display:inline-block;padding:2px 8px;border:1px solid currentColor;border-radius:3px;font:800 10px/1.4 var(--f-texto);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;background:rgba(0,0,0,.25)}
-.ab-premio .rar-tag{font-size:12px;padding:3px 12px}
-.rar-tag.rar-comum{color:#c4c4cc}
-.rar-tag.rar-incomum{color:#6ade72}
-.rar-tag.rar-raro{color:#6c9aff}
-.rar-tag.rar-epico{color:#b47aff}
-.rar-tag.rar-lendario{color:#ffd23a;box-shadow:0 0 8px rgba(255,210,58,.45);text-shadow:0 0 6px rgba(255,210,58,.6)}
-.rar-tag.rar-mitico{color:#ff8a3a;box-shadow:0 0 10px rgba(255,120,40,.55);text-shadow:0 0 6px rgba(255,120,40,.7)}
 @media (max-width:640px){.pr-duas .pr-cols{grid-template-columns:1fr;gap:6px}.pr-outfits .pr-of{width:60px;height:60px}}
 /* aba BOOSTS (08/12): uma fileira de EXP (magenta) e uma de Cash (verde) */
 .bst-fileira{--bst-cat:var(--magenta);--bst-cat-fundo:rgba(193,60,255,.08);padding:14px 14px 2px;margin:0 0 18px;border:1px solid var(--roxo-sombra);border-left:4px solid var(--bst-cat);background:linear-gradient(90deg,var(--bst-cat-fundo),transparent 65%)}
@@ -145,14 +137,14 @@
 .rl-item .chv{margin:auto 0 0}
 .rl-item .bs-ico{width:64px;height:64px;margin:auto 0 0;background-size:contain;background-repeat:no-repeat;background-position:center;image-rendering:pixelated}
 .rl-item .rl-of{width:84px;height:84px;margin:auto 0 -4px;image-rendering:pixelated;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22%);mask-image:linear-gradient(to bottom,transparent 0,#000 22%)}
-/* 14/12: moldura pela raridade (mesmas cores dos Baús de Raridade); Lendário e Mítico brilham */
-.rl-comum{--c:#8a8a96;--c2:rgba(190,190,200,.22)}
-.rl-incomum{--c:#3cc850;--c2:rgba(60,200,80,.3)}
-.rl-raro{--c:#2f6aff;--c2:rgba(47,106,255,.35)}
-.rl-epico{--c:#8700ff;--c2:rgba(135,0,255,.4)}
-.rl-lendario{--c:#ffc83d;--c2:rgba(255,200,61,.45);border-color:#ffd970;box-shadow:inset 0 -6px 0 #ffc83d,inset 0 0 22px rgba(255,200,61,.55),0 0 14px rgba(255,200,61,.7)}
-.rl-mitico{--c:#ff7a1a;--c2:rgba(255,100,20,.5);border-color:#ffa04a;box-shadow:inset 0 -6px 0 #ff7a1a,inset 0 0 22px rgba(255,100,20,.6),0 0 16px rgba(255,100,20,.8)}
-.rl-lendario::after,.rl-mitico::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);background-size:250% 100%;animation:rl-brilho 1.6s linear infinite;pointer-events:none}
+/* 18/12: moldura pelo tipo do prêmio, cores no estilo das caixas de CS: azul Cash, roxo Points, rosa Rubini Coins/boosts,
+   vermelho outfits/addons/auras, dourado (brilha) Ferumbras Hat, Golden Full e addons de Assassin/Warrior */
+.rl-azul{--c:#4b69ff;--c2:rgba(75,105,255,.35)}
+.rl-roxo{--c:#8847ff;--c2:rgba(136,71,255,.4)}
+.rl-rosa{--c:#d32ce6;--c2:rgba(211,44,230,.4)}
+.rl-vermelho{--c:#eb4b4b;--c2:rgba(235,75,75,.42)}
+.rl-dourado{--c:#e4ae39;--c2:rgba(255,215,0,.45);border-color:#ffd700;box-shadow:inset 0 -6px 0 #e4ae39,inset 0 0 22px rgba(255,215,0,.55),0 0 14px rgba(255,200,40,.75)}
+.rl-dourado::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);background-size:250% 100%;animation:rl-brilho 1.6s linear infinite;pointer-events:none}
 @keyframes rl-brilho{from{background-position:150% 0}to{background-position:-100% 0}}
 .rl-seta{position:absolute;top:0;bottom:0;left:50%;width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 10px var(--magenta),0 0 18px var(--magenta);pointer-events:none}
 .rl-seta::before,.rl-seta::after{content:"";position:absolute;left:50%;margin-left:-9px;border:9px solid transparent}
@@ -192,6 +184,5 @@
 .prd-txt b{font:400 34px/1 var(--f-titulo);text-transform:uppercase;color:#fff;letter-spacing:.02em;text-shadow:0 0 14px rgba(193,60,255,.9),0 0 2px #c13cff}
 .prd-txt i{font:400 20px/1.2 var(--f-script);font-style:normal;color:var(--magenta-brilho)}
 .prd-txt small{color:var(--texto-suave);font-size:12px;margin-top:2px}
-.pr-destaque .rar-tag{align-self:flex-end;margin-bottom:2px}
 body.leve .pr-destaque::before,body.leve .pr-destaque::after,body.leve .prd-of{animation:none}
 @media (max-width:640px){.pr-destaque{gap:10px;padding:26px 12px 12px 6px}.prd-of{width:76px;height:76px}.prd-txt b{font-size:26px}.prd-txt i{font-size:17px}}

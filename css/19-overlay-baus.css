@@ -23,10 +23,9 @@ html.modo-overlay .ov-baus{display:block;position:fixed;top:0;left:0;right:0;pad
 .ov-palco .rl-res{display:none}
 .ov-ganhou{text-align:center;margin-top:12px;font:400 30px/1.1 var(--f-titulo);text-transform:uppercase;color:#fff;letter-spacing:.5px;animation:ov-sobe .45s ease-out}
 .ov-ganhou b{font-weight:400}
-.ov-cor-comum{color:#d4d4dc;text-shadow:0 0 10px rgba(200,200,210,.5)}
-.ov-cor-incomum{color:#6ade72;text-shadow:0 0 12px rgba(60,210,80,.7)}
-.ov-cor-raro{color:#6c9aff;text-shadow:0 0 12px rgba(47,106,255,.7)}
-.ov-cor-epico{color:#b47aff;text-shadow:0 0 12px rgba(135,0,255,.8)}
-.ov-cor-lendario{color:#ffd23a;text-shadow:0 0 14px rgba(255,200,61,.8)}
-.ov-cor-mitico{color:#ff8a3a;text-shadow:0 0 14px rgba(255,100,20,.9)}
+.ov-cor-azul{color:#7d93ff;text-shadow:0 0 12px rgba(75,105,255,.75)}
+.ov-cor-roxo{color:#a77aff;text-shadow:0 0 12px rgba(136,71,255,.8)}
+.ov-cor-rosa{color:#e266f0;text-shadow:0 0 12px rgba(211,44,230,.8)}
+.ov-cor-vermelho{color:#ff6b6b;text-shadow:0 0 12px rgba(235,75,75,.85)}
+.ov-cor-dourado{color:#ffd700;text-shadow:0 0 14px rgba(255,200,40,.9)}
 @keyframes ov-sobe{from{opacity:0;transform:translateY(10px) scale(.9)}to{opacity:1;transform:none}}
