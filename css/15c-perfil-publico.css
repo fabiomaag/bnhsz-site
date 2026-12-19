@@ -275,3 +275,12 @@
 .pp-g.pp-usa{border-color:var(--magenta);box-shadow:inset 0 0 14px rgba(193,60,255,.35)}
 .pp-g:hover,.pp-g:focus-visible{border-color:var(--magenta);transform:translateY(-2px);box-shadow:0 0 12px rgba(193,60,255,.4)}
 @media (max-width:460px){.pp-grade{gap:5px}}
+/* 19/12: emblemas equipados do perfil público sempre cabem na janela, em qualquer tela:
+   o tamanho segue a largura da janela E a altura da tela (no máximo 100px), e a lista de cima rola por dentro em vez de passar por baixo dos emblemas */
+.pp-emb-eq{gap:clamp(6px,2vw,18px);margin-top:10px;padding:10px clamp(0px,2vw,16px) 4px;border-top:1px solid var(--roxo-sombra)}
+.pp-emb-q{flex:0 1 100px;width:auto;height:auto;min-width:0;max-width:min(100px,11vh);aspect-ratio:1}
+.pp-emb-q .emb-img{width:100%;height:100%;filter:drop-shadow(0 0 6px rgba(193,60,255,.5))}
+@media (min-width:721px){.pp-janela .iv-lista{overflow-y:auto;overflow-x:hidden}}
+@media (max-width:720px){.pp-emb-q{max-width:min(80px,10vh)}}
+.pp-quem p{overflow-wrap:anywhere}
+@media (max-width:400px){.pp-cab{gap:10px}.pp-foto{width:58px;height:58px}.pp-lv{padding:6px 10px}.pp-lv b{font-size:24px}}
