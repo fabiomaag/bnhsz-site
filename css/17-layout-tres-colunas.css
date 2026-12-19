@@ -232,3 +232,33 @@ footer .foot :is(nav,.copy){text-shadow:0 1px 3px rgba(0,0,0,.8)}
 }
 /* aba BOOSTS: 4 cartões por fileira; em telas menores, 2 por linha (nunca 3+1) */
 @media (max-width:760px){#loja .lj-grade.lj-grade-boosts{grid-template-columns:repeat(2,minmax(0,1fr))}#loja .bst-fileira{padding:12px 10px 2px}}
+
+/* ===== 19/12: alinhamento em qualquer tela ===== */
+/* colunas da esquerda e da direita com a mesma largura: a caixa do meio fica bem no centro, embaixo do logo */
+:root{--col-esq:244px;--col-dir:244px}
+/* monitor grande (Full HD pra cima): o site usa mais da largura */
+@media (min-width:1800px){:root{--max-site:1600px;--col-esq:264px;--col-dir:264px}}
+/* notebook (2 colunas): logo centralizado em cima da caixa do meio, não da tela toda */
+@media (min-width:1024px) and (max-width:1279px){
+  :root{--col-esq:236px}
+  .topo{padding-left:calc(20px + var(--col-esq) + var(--gap))}
+}
+/* abas de Rankings e Mercado: todas numa linha, do mesmo tamanho (sem aba sobrando sozinha embaixo) */
+@media (min-width:641px){
+  .lj-abas.rk-abas,.lj-abas.mk-abas{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+  .lj-abas.rk-abas button,.lj-abas.mk-abas button{justify-content:center;text-align:center;white-space:normal;line-height:1.2;padding-left:8px;padding-right:8px}
+  .lj-abas.rk-abas button[hidden],.lj-abas.mk-abas button[hidden]{display:none}
+}
+/* celular: abas da Loja, Rankings e Mercado em 2 colunas iguais (a última, se sobrar, ocupa a linha toda) */
+@media (max-width:640px){
+  #loja>.wrap>.lj-abas,.lj-abas.rk-abas,.lj-abas.mk-abas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #loja>.wrap>.lj-abas>button,.lj-abas.rk-abas button,.lj-abas.mk-abas button{justify-content:center;text-align:center;min-width:0;padding:10px 6px;font-size:11px;letter-spacing:.04em}
+  #loja>.wrap>.lj-abas>button:last-child:nth-child(odd),.lj-abas.rk-abas button:last-child:nth-child(odd),.lj-abas.mk-abas button:last-child:nth-child(odd){grid-column:1/-1}
+}
+/* Guias > hunt no celular: nome da hunt grande não sai da caixa */
+@media (max-width:560px){
+  .gh-topo{gap:12px}
+  .gh-topo-gif{width:76px;height:76px}
+  .gh-topo .cabeca{min-width:0}
+  .gh-topo .cabeca h2{font-size:clamp(28px,9vw,40px);overflow-wrap:anywhere}
+}
