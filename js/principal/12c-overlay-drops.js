@@ -11,7 +11,7 @@
     function icone(item){return addonDe(item)?'<canvas class="od-of" width="96" height="96" aria-hidden="true"></canvas>':itemIcoHtml(item)}
     function montar(d){
       clearTimeout(escondeT);
-      caixa.innerHTML='<div class="od-card"><div class="od-titulo">Drop em 60 segundos</div>'+
+      caixa.innerHTML='<div class="od-card"><div class="od-titulo">'+(d.plat==='kick'?'Drop na Kick em 60 segundos':'Drop em 60 segundos')+'</div>'+
         '<div class="od-ico">'+icone(d.item)+'</div><strong class="od-nome">'+esc(d.nome)+'</strong>'+
         '<div class="od-cmd">!resgatar</div></div>';
       var a=addonDe(d.item),cv=caixa.querySelector('.od-of');
@@ -23,8 +23,9 @@
       var card=caixa.querySelector('.od-card');if(!card)return;
       card.className='od-card od-'+d.fase;
       var t=caixa.querySelector('.od-titulo');
-      if(d.fase==='preparando')t.textContent='Drop em 60 segundos';
-      else if(d.fase==='aberto')t.textContent='Dropou! Digite no chat';
+      var k=d.plat==='kick';// 21/12: drops também no chat da Kick
+      if(d.fase==='preparando')t.textContent=k?'Drop na Kick em 60 segundos':'Drop em 60 segundos';
+      else if(d.fase==='aberto')t.textContent=k?'Dropou! Digite no chat da Kick':'Dropou! Digite no chat';
       else if(d.fase==='ganhou'){
         t.textContent='Resgatado!';
         var cmd=caixa.querySelector('.od-cmd');if(cmd)cmd.innerHTML='<b>'+esc(d.ganhador)+'</b> Resgatou';
