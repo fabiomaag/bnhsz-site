@@ -6,7 +6,7 @@
 .cf-cabeca p{margin:12px auto 0}
 
 /* 3 passos */
-.cf-passos{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 22px;padding:0;counter-reset:none}
+.cf-passos{list-style:none;display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:0 0 22px;padding:0;counter-reset:none}
 .cf-passos li{display:flex;gap:12px;align-items:flex-start;padding:16px;background:linear-gradient(180deg,rgba(135,0,255,.16),rgba(135,0,255,.05));border:1px solid rgba(193,60,255,.32);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
 .cf-passos li>b{flex:none;width:36px;height:36px;display:grid;place-items:center;background:var(--roxo);font:400 22px var(--f-titulo);color:#fff;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
 .cf-passos h3{font:400 18px var(--f-titulo);text-transform:uppercase;letter-spacing:.02em;line-height:1.1}
@@ -44,6 +44,30 @@
 .cf-final{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin-top:26px;padding:22px;text-align:center;background:linear-gradient(90deg,rgba(135,0,255,.05),rgba(135,0,255,.2),rgba(135,0,255,.05));border:1px solid rgba(193,60,255,.3)}
 .cf-final p{width:100%;font:400 26px var(--f-titulo);text-transform:uppercase}
 .cf-final [data-entrar][hidden]{display:none}
+
+/* 21/12: passo da Kick (verde) e bloco "Farme em dobro" (Twitch + Kick) */
+.cf-passos li.cf-passo-kick{background:linear-gradient(180deg,rgba(83,252,24,.14),rgba(83,252,24,.04));border-color:rgba(83,252,24,.45)}
+.cf-passos li.cf-passo-kick>b{background:#53fc18;color:#0b1a05}
+.cf-dobro{margin:0 0 22px;padding:22px;border:1px solid rgba(193,60,255,.35);background:linear-gradient(100deg,rgba(135,0,255,.18),rgba(20,12,24,.85) 45%,rgba(20,12,24,.85) 55%,rgba(83,252,24,.12))}
+.cf-dobro-topo{text-align:center;margin-bottom:16px}
+.cf-dobro-topo .script{margin-left:0}
+.cf-dobro-topo h3{font:400 clamp(32px,4.4vw,48px)/1 var(--f-titulo);text-transform:uppercase;letter-spacing:.02em;margin-top:2px}
+.cf-dobro-topo p{color:var(--texto-suave);font-size:14px;line-height:1.5;max-width:620px;margin:8px auto 0}
+.cf-dobro-topo b,.cf-dobro b{color:#fff}
+.cf-dobro-lados{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch}
+.cf-lado{--cor:var(--magenta);display:flex;flex-direction:column;gap:10px;padding:16px 18px;background:rgba(20,12,24,.8);border:1px solid var(--cor);border-top-width:3px}
+.cf-lado-kick{--cor:#53fc18}
+.cf-lado-tit{display:flex;align-items:center;gap:10px;font:400 26px/1 var(--f-titulo);text-transform:uppercase;color:var(--cor)}
+.cf-plat{flex:none;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--cor);color:var(--cor);background:rgba(0,0,0,.35)}
+.cf-plat svg{width:20px;height:20px}
+.cf-lado ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.cf-lado li{position:relative;padding-left:16px;font-size:14px;line-height:1.45;color:var(--texto-suave)}
+.cf-lado li::before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;background:var(--cor)}
+.cf-lado .cf-link{color:var(--cor)}
+.cf-lado .cf-link:hover{color:#fff}
+.cf-mais{align-self:center;font:400 56px/1 var(--f-titulo);color:#fff;text-shadow:0 0 18px rgba(193,60,255,.8)}
+.cf-exemplo{margin-top:14px;padding:10px 14px;font-size:14px;line-height:1.5;color:var(--texto-suave);background:rgba(135,0,255,.16);border-left:3px solid var(--magenta)}
+@media (max-width:760px){.cf-dobro{padding:16px}.cf-dobro-lados{grid-template-columns:1fr}.cf-mais{justify-self:center;font-size:36px}}
 
 @media (max-width:760px){
   .cf-passos{grid-template-columns:1fr}
