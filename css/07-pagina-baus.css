@@ -108,5 +108,5 @@
 .bs-kick .bs-kick-card .bs-grande{filter:drop-shadow(0 0 6px var(--bs-l1)) drop-shadow(0 0 18px var(--bs-l2)) drop-shadow(0 8px 12px rgba(0,0,0,.55))}
 .bs-kick .bs-kick-card{box-shadow:0 0 0 1px #0b3a1a,0 0 34px var(--bs-luz)}
 .bs-hr-card.aberto .bs-grande{animation:none;filter:grayscale(.55) brightness(.8) drop-shadow(0 8px 12px rgba(0,0,0,.55))}
-.bs-hr-card.aberto .bs-grande::before,.bs-hr-card.aberto .bs-grande::after{display:none}
+.bs-hr-card.aberto .bs-grande::before{display:none}
 @media (prefers-reduced-motion:reduce){.bs-hr-card .bs-grande,.bs-hr-card .bs-grande::before,.bs-hr-card .bs-grande::after{animation:none}}
