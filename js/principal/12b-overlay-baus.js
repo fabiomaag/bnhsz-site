@@ -12,6 +12,7 @@
       if(id==='diario')return BAU_DIARIO;
       if(id==='semanal')return {id:'semanal',nome:'Baú Semanal',porHoras:true};
       if(id==='mensal')return {id:'mensal',nome:'Baú Mensal',porHoras:true};
+      if(/^kick-(diario|semanal|mensal)$/.test(id))return bauHorasObj(id);
       if(BAUS_RAR[id])return bauRaridade(id);
       var l=(bausLoja||BAUS_PADRAO).filter(function(x){return x.id===id})[0];
       return l||{id:id,nome:'Baú'};

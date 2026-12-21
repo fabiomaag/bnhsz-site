@@ -198,7 +198,7 @@
   }
   // nome do baú e do que veio dentro (usa os nomes da página Baús)
   function extNomeBau(id){
-    if(id==='diario')return 'Baú Diário';if(id==='semanal')return 'Baú Semanal';if(id==='mensal')return 'Baú Mensal';if(id==='twitch')return 'Baú da Twitch';if(typeof BAUS_RAR!=='undefined'&&BAUS_RAR[id])return BAUS_RAR[id];
+    if(id==='diario')return 'Baú Diário';if(id==='semanal')return 'Baú Semanal';if(id==='mensal')return 'Baú Mensal';if(id==='kick-diario')return 'Baú Diário Kick';if(id==='kick-semanal')return 'Baú Semanal Kick';if(id==='kick-mensal')return 'Baú Mensal Kick';if(id==='twitch')return 'Baú da Twitch';if(typeof BAUS_RAR!=='undefined'&&BAUS_RAR[id])return BAUS_RAR[id];
     var l=(bausLoja&&bausLoja.length?bausLoja:BAUS_PADRAO);for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i].nome;
     return 'Baú '+id;
   }
@@ -215,7 +215,7 @@
       var dir=linhaExtrato('Abriu '+extNomeBau(a.bau_id),a.aberto_em,alvo),q=Number(a.quantidade)||0,t=a.tipo;
       if(t==='gold_coins'||t==='points'||t==='rubini_coins'){dir.appendChild(pedacoMoeda(q,t));return}
       var b=document.createElement('b');b.className='mais';
-      if(t==='addon'){var sx=(a.bau_id==='twitch'&&a.addon===2)||a.bau_id==='semanal'||a.bau_id==='mensal'?(a.outfit==='mage'?'male':a.outfit==='summoner'?'female':null):null;b.textContent=addonTxt({addon:a.addon,outfit:a.outfit,sexo:sx})}
+      if(t==='addon'){var sx=(a.bau_id==='twitch'&&a.addon===2)||a.bau_id==='semanal'||a.bau_id==='mensal'||a.bau_id==='kick-semanal'||a.bau_id==='kick-mensal'?(a.outfit==='mage'?'male':a.outfit==='summoner'?'female':null):null;b.textContent=addonTxt({addon:a.addon,outfit:a.outfit,sexo:sx})}
       else if(t==='outfit')b.textContent=(/Outfit$/.test(outfitNome(a.outfit))?'':'Outfit ')+outfitNome(a.outfit);
       else b.textContent='+'+(q>1?q:1)+' '+extNomeItem(t);
       if(a.repetido){b.className='mc-ext-rep';b.textContent+=' (repetido)';dir.appendChild(b);if(q)dir.appendChild(pedacoMoeda(q,'gold_coins'));return}

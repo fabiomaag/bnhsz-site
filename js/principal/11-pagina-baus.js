@@ -11,7 +11,8 @@
   /* ===== Baú Diário, Semanal e Mensal (07/12, supabase/baus-por-horas.sql) =====
      Abrem sem chave com horas de live assistidas no dia / semana (seg a dom) / mês, em Brasília.
      As horas vêm do mesmo contador do Assista e ganhe; quem confere tudo e sorteia é o banco (abrir_bau_horas). */
-  var BAUS_HORAS_PADRAO=[{id:'diario',nome:'Baú Diário',horas:3},{id:'semanal',nome:'Baú Semanal',horas:30},{id:'mensal',nome:'Baú Mensal',horas:100}];
+  var BAUS_HORAS_PADRAO=[{id:'diario',nome:'Baú Diário',horas:3},{id:'semanal',nome:'Baú Semanal',horas:30},{id:'mensal',nome:'Baú Mensal',horas:100},
+    {id:'kick-diario',nome:'Baú Diário Kick',horas:3},{id:'kick-semanal',nome:'Baú Semanal Kick',horas:30},{id:'kick-mensal',nome:'Baú Mensal Kick',horas:100}];
   var bausHoras=null,bausHorasEm=0,bausHorasPronto=true;
   function horasTxt(min){min=Math.max(0,Math.floor(min||0));var h=Math.floor(min/60),m=min%60;return h?h+'h'+(m?String(m).padStart(2,'0'):''):m?m+' min':'0h'}
   function viraTxt(seg){seg=Math.max(0,seg);var d=Math.floor(seg/86400),h=Math.floor(seg%86400/3600),m=Math.floor(seg%3600/60);return d?d+(d===1?' dia':' dias')+(h?' e '+h+'h':''):h?h+'h'+(m?String(m).padStart(2,'0'):''):Math.max(1,m)+' min'}
@@ -37,7 +38,7 @@
     if(!bausHorasPronto)return;bausHorasPronto=false;
     sb.rpc('meus_baus_horas').then(function(r){bausHorasPronto=true;var d=r.data;if(r.error||!d||!d.ok){bausHoras=null;desenharBausHoras();return}bausHoras=d.baus||[];bausHorasEm=Date.now();desenharBausHoras()},function(){bausHorasPronto=true});
   }
-  function bauHorasObj(id){var b=(bausHoras||BAUS_HORAS_PADRAO).filter(function(x){return x.id===id})[0]||{id:id};return {id:id,nome:b.nome||(id==='diario'?'Baú Diário':id==='semanal'?'Baú Semanal':'Baú Mensal'),porHoras:true,diario:id==='diario'}}
+  function bauHorasObj(id){var b=(bausHoras||BAUS_HORAS_PADRAO).filter(function(x){return x.id===id})[0]||(BAUS_HORAS_PADRAO.filter(function(x){return x.id===id})[0])||{id:id};var base=id.replace(/^kick-/,'');return {id:id,base:base,nome:b.nome||(base==='diario'?'Baú Diário':base==='semanal'?'Baú Semanal':'Baú Mensal'),porHoras:true,diario:base==='diario'}}
   document.querySelectorAll('[data-bau-horas] [data-hr="botao"]').forEach(function(bt){
     bt.addEventListener('click',function(){if(!usuario)return login();abrirBau(bauHorasObj(bt.closest('[data-bau-horas]').getAttribute('data-bau-horas')))});
   });

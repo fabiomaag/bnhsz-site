@@ -198,8 +198,9 @@
      Cor da moldura = tipo do prêmio (18/12, cores no estilo das caixas de CS): azul = Cash (e baús/chaves), roxo = Points,
      rosa = Rubini Coins e boosts, vermelho = outfits, addons e auras, dourado (brilha) = Ferumbras Hat (Mage male/Summoner female),
      Golden Outfit Full e addons de Assassin e Warrior. Quem sorteia é sempre o banco. ===== */
-  function rlLista(b){return b.raridade?(raridadePremios&&raridadePremios[b.id]):b.id==='diario'?diarioPremios:(b.id==='semanal'||b.id==='mensal')?(periodoPremios&&periodoPremios[b.id]):bauPremios[b.id]}
-  function rlCarregar(b){if(b.raridade)carregarRaridadePremios();else if(b.id==='diario')carregarDiarioPremios();else if(b.porHoras)carregarPeriodoPremios()}
+  function rlBase(b){return b.base||b.id}
+  function rlLista(b){var id=rlBase(b);return b.raridade?(raridadePremios&&raridadePremios[id]):id==='diario'?diarioPremios:(id==='semanal'||id==='mensal')?(periodoPremios&&periodoPremios[id]):bauPremios[id]}
+  function rlCarregar(b){if(b.raridade)carregarRaridadePremios();else if(rlBase(b)==='diario')carregarDiarioPremios();else if(b.porHoras)carregarPeriodoPremios()}
   var RL_CORES=['azul','roxo','rosa','vermelho','dourado'];
   function rlCorIdx(c){var i=RL_CORES.indexOf(c);return i<0?0:i}
   function rlCor(p){
@@ -256,7 +257,7 @@
   // palco: onde a roleta aparece (padrão: janela de abrir baú; o overlay da live passa o dele)
   function rlGirar(b,d,fim,deNovo,palco,semente){
     var l=rlLista(b),pc=palco||$('ab-palco'),rnd=semente?rlAleatorio(semente):Math.random;
-    if((b.porHoras||b.raridade)&&!l&&!deNovo){(b.raridade?carregarRaridadePremios:b.id==='diario'?carregarDiarioPremios:carregarPeriodoPremios)(function(){rlGirar(b,d,fim,true,palco,semente)});return}
+    if((b.porHoras||b.raridade)&&!l&&!deNovo){(b.raridade?carregarRaridadePremios:rlBase(b)==='diario'?carregarDiarioPremios:carregarPeriodoPremios)(function(){rlGirar(b,d,fim,true,palco,semente)});return}
     if(!l||!l.length){fim();return}
     rlCores(l);
     var ganhou=rlAchar(l,d)||{tipo:d.tipo,quantidade:d.quantidade,outfit:d.outfit,addon:d.addon,sexo:d.sexo,item:d.item,item_nome:d.item_nome};ganhou._cor=ganhou._cor||rlCor(ganhou);
@@ -330,7 +331,14 @@
   abJanela.addEventListener('click',function(e){if(e.target===abJanela)fecharAbrirBau()});
   abJanela.addEventListener('cancel',function(e){if(abOcupado)e.preventDefault()});
   var prJanela=$('pr-janela');
+  // 21/12: Baús da Kick (kick-diario/kick-semanal/kick-mensal) têm os mesmos prêmios dos da Twitch
   function verPremios(id){
+    var k=/^kick-(diario|semanal|mensal)$/.exec(id);if(!k)return verPremiosBau(id);
+    verPremiosBau(k[1]);
+    $('pr-tit').textContent+=' Kick';$('pr-ico').style.backgroundImage='var(--bau-'+id+')';
+    $('pr-dica').textContent=$('pr-dica').textContent.replace('de live assistidas','de live assistidas na Kick')+' Mesmos prêmios do baú da Twitch.';
+  }
+  function verPremiosBau(id){
     if(id==='diario'){
       $('pr-tit').textContent='Baú Diário';$('pr-ico').className='bs-ico';$('pr-ico').style.backgroundImage='var(--bau-diario)';
       $('pr-dica').textContent='Abre 1 vez por dia, sem chave, com 3 horas de live assistidas no dia. Baús, chaves, boosts e outfits Retro vão pro seu Inventário. Boost você liga quando quiser; outfit libera male e female ao aplicar.';
