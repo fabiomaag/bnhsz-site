@@ -76,3 +76,22 @@ a.gu-box:hover .hd-mini{border-color:var(--roxo)}
   .hd-cartas{gap:6px}
   .hd-info b{font-size:20px}
 }
+/* 21/12 tarde: gold coins, magia ativável e ranking */
+.hd-gold b{display:inline-flex;align-items:center;gap:2px}
+.hd-gold img{width:40px;height:40px;image-rendering:pixelated;margin:-10px -8px -10px -12px}
+.hd-gold em{font-style:normal;color:#ffd23f}
+.hd-ativ{position:absolute;right:10px;bottom:10px;width:74px;height:74px;padding:0;border-radius:12px;border:2px solid var(--roxo-profundo);background:rgba(15,9,19,.85);color:#fff;cursor:pointer;overflow:hidden;line-height:1;z-index:2}
+.hd-ativ[hidden]{display:none}
+.hd-ativ img{position:absolute;inset:6px 6px 16px;width:calc(100% - 12px);height:calc(100% - 22px);object-fit:contain;image-rendering:pixelated}
+.hd-ativ-cd{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);pointer-events:none}
+.hd-ativ-seg{position:absolute;inset:0;display:grid;place-items:center;font:400 26px var(--f-titulo);text-shadow:0 1px 3px #000}
+.hd-ativ-nome{position:absolute;left:-200px}
+.hd-ativ small{position:absolute;left:0;right:0;bottom:3px;font:800 9px var(--f-texto);text-transform:uppercase;letter-spacing:.08em;color:var(--texto-suave);text-align:center}
+.hd-ativ.pronto{border-color:var(--magenta);box-shadow:0 0 18px rgba(193,60,255,.8);animation:hdAtiv 1s ease-in-out infinite alternate}
+.hd-ativ.pronto small{color:var(--magenta-brilho)}
+@keyframes hdAtiv{to{box-shadow:0 0 28px rgba(193,60,255,1)}}
+.hd-carta-ativ{border-color:var(--roxo)}
+.hd-carta-ativ em{color:#ffd23f}
+.hd-ranking{margin-top:18px}
+.hd-res{flex-wrap:wrap;justify-content:center}
+@media (max-width:560px){.hd-ativ{width:60px;height:60px;right:6px;bottom:6px}.hd-info{gap:8px}.hd-gold img{width:20px;height:20px}}
