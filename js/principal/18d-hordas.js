@@ -674,9 +674,9 @@
   // ===== desenho =====
   function hdTamanho(){
     var dpr=Math.min(2,window.devicePixelRatio||1),w=hdCv.clientWidth||672,W=Math.round(w*dpr),H,S;
-    if(hd.cheio){H=Math.round((hdCv.clientHeight||window.innerHeight)*dpr);S=Math.min(Math.max(W,H)/(21*HD_T),Math.min(W,H)/(9*HD_T))}
+    if(hd.cheio){H=Math.round((hdCv.clientHeight||window.innerHeight)*dpr);S=Math.min(Math.max(W,H)/(25.2*HD_T),Math.min(W,H)/(10.8*HD_T))}
     else{H=Math.round(W*HD_VH/HD_VW);S=W/(HD_VW*HD_T)}
-    S=Math.max(16,Math.floor(S*HD_T))/HD_T;// sqm com um número inteiro de pixels (sem risquinhos entre os pedaços do chão)
+    S=Math.max(13,Math.floor(S*HD_T))/HD_T;// sqm com um número inteiro de pixels (sem risquinhos entre os pedaços do chão)
     if(hdCv.width!==W||hdCv.height!==H){hdCv.width=W;hdCv.height=H}
     hd.vw=W/S;hd.vh=H/S;return S;
   }
