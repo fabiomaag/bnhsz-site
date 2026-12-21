@@ -99,25 +99,9 @@ end;
 $$;
 revoke execute on function public.entregar_fh_god() from public, anon, authenticated;
 
--- Toda vez que uma partida termina, confere quem é o top 1
-create or replace function public.gatilho_fh_god()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  perform public.entregar_fh_god();
-  return null;
-end;
-$$;
-revoke execute on function public.gatilho_fh_god() from public, anon, authenticated;
+-- 21/12: Fast Hands God DESLIGADO a pedido (vai funcionar diferente depois). O gatilho foi apagado
+-- e ninguém ganha. Para religar, recrie o gatilho conferir_fh_god (veja o histórico do git).
 drop trigger if exists conferir_fh_god on public.fh_partidas;
-create trigger conferir_fh_god after update of pontos on public.fh_partidas
-  for each statement execute function public.gatilho_fh_god();
-
--- Entrega agora para o top 1 atual
-select public.entregar_fh_god();
 
 notify pgrst, 'reload schema';
 

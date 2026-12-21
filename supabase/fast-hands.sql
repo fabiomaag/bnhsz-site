@@ -26,6 +26,13 @@
 --    e sem o tempo acabar). Emblemas de partidas (1..500; partida com pelo menos 1 ponto).
 --    Cumulativos: quem chega no II continua com o I.
 --  * Sem login dá pra jogar, mas não ganha nada e não tem "continuar".
+--  * 21/12: DOIS RANKINGS, computador e celular. O site diz no começo da partida em qual aparelho
+--    a pessoa está (coluna aparelho: 'pc' ou 'cel'). No celular o +10 s vem a cada 50 pontos.
+--    Emblemas: computador = fh-pontos-1..10 (20..3000 pontos numa partida, sem errar);
+--    celular = fh-jogos-1..10 (50, 100, 500, 1.000, 2.000, 5.000, 10.000, 20.000, 50.000, 100.000
+--    pontos numa partida, sem errar). Partidas jogadas continuam contadas, mas não dão emblema.
+--    Partidas antigas (antes de 21/12, sem aparelho) não entram em nenhum ranking nem emblema.
+--    Fast Hands God (fh-god) DESLIGADO por enquanto (ninguém ganha).
 -- =====================================================================
 
 -- 1) Partidas
@@ -41,38 +48,41 @@ create table if not exists public.fh_partidas (
 );
 alter table public.fh_partidas add column if not exists continuacoes integer not null default 0;
 alter table public.fh_partidas add column if not exists pontos_sem_erro integer;
+alter table public.fh_partidas add column if not exists aparelho text;
+create index if not exists fh_partidas_aparelho on public.fh_partidas (aparelho, pontos desc) where pontos is not null;
 create index if not exists fh_partidas_perfil on public.fh_partidas (perfil_id, iniciada_em desc);
 create index if not exists fh_partidas_pontos on public.fh_partidas (pontos desc) where pontos is not null;
 alter table public.fh_partidas enable row level security;
 revoke all on public.fh_partidas from anon, authenticated;
 
--- 2) Os 20 emblemas
+-- 2) Os 20 emblemas (21/12: fh-pontos = computador, fh-jogos = celular)
 insert into public.emblemas (id, nome, descricao, numero, ordem) values
-  ('fh-pontos-1',  'Fast Hands I',    'Fiz 20 pontos numa partida do Fast Hands sem errar.',    'I',    72),
-  ('fh-pontos-2',  'Fast Hands II',   'Fiz 60 pontos numa partida do Fast Hands sem errar.',    'II',   73),
-  ('fh-pontos-3',  'Fast Hands III',  'Fiz 100 pontos numa partida do Fast Hands sem errar.',   'III',  74),
-  ('fh-pontos-4',  'Fast Hands IV',   'Fiz 200 pontos numa partida do Fast Hands sem errar.',   'IV',   75),
-  ('fh-pontos-5',  'Fast Hands V',    'Fiz 400 pontos numa partida do Fast Hands sem errar.',   'V',    76),
-  ('fh-pontos-6',  'Fast Hands VI',   'Fiz 600 pontos numa partida do Fast Hands sem errar.',   'VI',   77),
-  ('fh-pontos-7',  'Fast Hands VII',  'Fiz 1.000 pontos numa partida do Fast Hands sem errar.', 'VII',  78),
-  ('fh-pontos-8',  'Fast Hands VIII', 'Fiz 1.500 pontos numa partida do Fast Hands sem errar.', 'VIII', 79),
-  ('fh-pontos-9',  'Fast Hands IX',   'Fiz 2.000 pontos numa partida do Fast Hands sem errar.', 'IX',   80),
-  ('fh-pontos-10', 'Fast Hands X',    'Fiz 3.000 pontos numa partida do Fast Hands sem errar.', 'X',    81),
-  ('fh-jogos-1',   'Viciado no Fast Hands I',    'Joguei Fast Hands pela primeira vez.', 'I',    82),
-  ('fh-jogos-2',   'Viciado no Fast Hands II',   'Joguei Fast Hands 5 vezes.',           'II',   83),
-  ('fh-jogos-3',   'Viciado no Fast Hands III',  'Joguei Fast Hands 10 vezes.',          'III',  84),
-  ('fh-jogos-4',   'Viciado no Fast Hands IV',   'Joguei Fast Hands 25 vezes.',          'IV',   85),
-  ('fh-jogos-5',   'Viciado no Fast Hands V',    'Joguei Fast Hands 50 vezes.',          'V',    86),
-  ('fh-jogos-6',   'Viciado no Fast Hands VI',   'Joguei Fast Hands 75 vezes.',          'VI',   87),
-  ('fh-jogos-7',   'Viciado no Fast Hands VII',  'Joguei Fast Hands 100 vezes.',         'VII',  88),
-  ('fh-jogos-8',   'Viciado no Fast Hands VIII', 'Joguei Fast Hands 150 vezes.',         'VIII', 89),
-  ('fh-jogos-9',   'Viciado no Fast Hands IX',   'Joguei Fast Hands 200 vezes.',         'IX',   90),
-  ('fh-jogos-10',  'Viciado no Fast Hands X',    'Joguei Fast Hands 500 vezes.',         'X',    91)
+  ('fh-pontos-1', 'Fast Hands PC I', 'Fiz 20 pontos numa partida do Fast Hands no computador, sem errar.', 'I', 72),
+  ('fh-pontos-2', 'Fast Hands PC II', 'Fiz 60 pontos numa partida do Fast Hands no computador, sem errar.', 'II', 73),
+  ('fh-pontos-3', 'Fast Hands PC III', 'Fiz 100 pontos numa partida do Fast Hands no computador, sem errar.', 'III', 74),
+  ('fh-pontos-4', 'Fast Hands PC IV', 'Fiz 200 pontos numa partida do Fast Hands no computador, sem errar.', 'IV', 75),
+  ('fh-pontos-5', 'Fast Hands PC V', 'Fiz 400 pontos numa partida do Fast Hands no computador, sem errar.', 'V', 76),
+  ('fh-pontos-6', 'Fast Hands PC VI', 'Fiz 600 pontos numa partida do Fast Hands no computador, sem errar.', 'VI', 77),
+  ('fh-pontos-7', 'Fast Hands PC VII', 'Fiz 1.000 pontos numa partida do Fast Hands no computador, sem errar.', 'VII', 78),
+  ('fh-pontos-8', 'Fast Hands PC VIII', 'Fiz 1.500 pontos numa partida do Fast Hands no computador, sem errar.', 'VIII', 79),
+  ('fh-pontos-9', 'Fast Hands PC IX', 'Fiz 2.000 pontos numa partida do Fast Hands no computador, sem errar.', 'IX', 80),
+  ('fh-pontos-10', 'Fast Hands PC X', 'Fiz 3.000 pontos numa partida do Fast Hands no computador, sem errar.', 'X', 81),
+  ('fh-jogos-1', 'Fast Hands Mobile I', 'Fiz 50 pontos numa partida do Fast Hands no celular, sem errar.', 'I', 82),
+  ('fh-jogos-2', 'Fast Hands Mobile II', 'Fiz 100 pontos numa partida do Fast Hands no celular, sem errar.', 'II', 83),
+  ('fh-jogos-3', 'Fast Hands Mobile III', 'Fiz 500 pontos numa partida do Fast Hands no celular, sem errar.', 'III', 84),
+  ('fh-jogos-4', 'Fast Hands Mobile IV', 'Fiz 1.000 pontos numa partida do Fast Hands no celular, sem errar.', 'IV', 85),
+  ('fh-jogos-5', 'Fast Hands Mobile V', 'Fiz 2.000 pontos numa partida do Fast Hands no celular, sem errar.', 'V', 86),
+  ('fh-jogos-6', 'Fast Hands Mobile VI', 'Fiz 5.000 pontos numa partida do Fast Hands no celular, sem errar.', 'VI', 87),
+  ('fh-jogos-7', 'Fast Hands Mobile VII', 'Fiz 10.000 pontos numa partida do Fast Hands no celular, sem errar.', 'VII', 88),
+  ('fh-jogos-8', 'Fast Hands Mobile VIII', 'Fiz 20.000 pontos numa partida do Fast Hands no celular, sem errar.', 'VIII', 89),
+  ('fh-jogos-9', 'Fast Hands Mobile IX', 'Fiz 50.000 pontos numa partida do Fast Hands no celular, sem errar.', 'IX', 90),
+  ('fh-jogos-10', 'Fast Hands Mobile X', 'Fiz 100.000 pontos numa partida do Fast Hands no celular, sem errar.', 'X', 91)
 on conflict (id) do update set nome = excluded.nome, descricao = excluded.descricao,
                                numero = excluded.numero, ordem = excluded.ordem;
 
 -- 3) Começar uma partida (abandona a que estiver aberta)
-create or replace function public.fh_iniciar()
+drop function if exists public.fh_iniciar();
+create or replace function public.fh_iniciar(p_aparelho text default 'pc')
 returns jsonb
 language plpgsql
 security definer
@@ -83,6 +93,7 @@ declare
   ultima timestamptz;
   s integer;
   novo bigint;
+  ap text := case when p_aparelho = 'cel' then 'cel' else 'pc' end;
 begin
   if eu is null then return jsonb_build_object('ok', false, 'erro', 'Entre com a Twitch para ganhar prêmios.'); end if;
   select max(iniciada_em) into ultima from public.fh_partidas where perfil_id = eu;
@@ -93,12 +104,13 @@ begin
   update public.fh_partidas set terminada_em = now(), pontos = 0, pontos_sem_erro = 0, cash = 0
    where perfil_id = eu and terminada_em is null;
   s := 1 + floor(random() * 2147483645)::integer;
-  insert into public.fh_partidas (perfil_id, semente) values (eu, s) returning id into novo;
-  return jsonb_build_object('ok', true, 'id', novo, 'semente', s);
+  insert into public.fh_partidas (perfil_id, semente, aparelho) values (eu, s, ap) returning id into novo;
+  return jsonb_build_object('ok', true, 'id', novo, 'semente', s, 'aparelho', ap,
+                            'a_cada', case when ap = 'cel' then 50 else 40 end);
 end;
 $$;
-revoke execute on function public.fh_iniciar() from public, anon;
-grant execute on function public.fh_iniciar() to authenticated;
+revoke execute on function public.fh_iniciar(text) from public, anon;
+grant execute on function public.fh_iniciar(text) to authenticated;
 
 -- 4) Refaz a partida a partir dos cliques. Devolve {pontos, pontos antes do 1º erro, bônus de Cash}.
 --    Regras IGUAIS às do jogo no site (js/principal/18c-fast-hands.js, entre MOTOR-INICIO e MOTOR-FIM):
@@ -127,7 +139,9 @@ revoke execute on function public.fh_lim(integer, integer, text) from public, an
 revoke execute on function public.fh_livres(integer[], integer, integer) from public, anon, authenticated;
 
 drop function if exists public.fh_contar(integer, integer[], integer[]);
-create or replace function public.fh_contar(p_semente integer, p_tempos integer[], p_casas integer[], p_continuar integer)
+drop function if exists public.fh_contar(integer, integer[], integer[], integer);
+-- p_a_cada: +10 s a cada quantos pontos (40 no computador, 50 no celular)
+create or replace function public.fh_contar(p_semente integer, p_tempos integer[], p_casas integer[], p_continuar integer, p_a_cada integer default 40)
 returns integer[]
 language plpgsql
 immutable
@@ -191,7 +205,7 @@ begin
       continue;
     end if;
     pts := pts + 1;
-    if (pts - b40) % 40 = 0 then resta := resta + 10000; end if;
+    if (pts - b40) % p_a_cada = 0 then resta := resta + 10000; end if;
     if c = ouro then ouro := -1; resta := resta + 2000; bonus := bonus + 100; end if;
     ativos := array_remove(ativos, c); novo := -1;
     if chuva then
@@ -230,7 +244,7 @@ begin
   return array[pts, coalesce(sem, pts), bonus];
 end;
 $$;
-revoke execute on function public.fh_contar(integer, integer[], integer[], integer) from public, anon, authenticated;
+revoke execute on function public.fh_contar(integer, integer[], integer[], integer, integer) from public, anon, authenticated;
 
 -- 4b) Pagar Points para continuar depois de perder (100, 250, 500)
 create or replace function public.fh_continuar(p_id bigint)
@@ -262,7 +276,8 @@ $$;
 revoke execute on function public.fh_continuar(bigint) from public, anon;
 grant execute on function public.fh_continuar(bigint) to authenticated;
 
--- 5) Emblemas de uma pessoa (pontos = melhor partida SEM ERRAR; partidas = quantas com pelo menos 1 ponto)
+-- 5) Emblemas de uma pessoa (21/12): melhor partida SEM ERRAR em cada aparelho.
+--    Computador -> fh-pontos-1..10; celular -> fh-jogos-1..10. Partidas jogadas não dão emblema.
 create or replace function public.atualizar_emblemas_fh(p_id uuid)
 returns void
 language plpgsql
@@ -270,21 +285,22 @@ security definer
 set search_path = ''
 as $$
 declare
-  rec integer; jogos bigint;
+  rec_pc integer; rec_cel integer;
 begin
-  -- 15/12: a conta admin joga como todo mundo (ganha os emblemas do Fast Hands jogando)
+  -- a conta admin joga como todo mundo (ganha os emblemas do Fast Hands jogando)
   if p_id is null then return; end if;
-  select coalesce(max(pontos_sem_erro), 0), count(*) filter (where pontos > 0)
-    into rec, jogos from public.fh_partidas where perfil_id = p_id;
+  select coalesce(max(pontos_sem_erro) filter (where aparelho = 'pc'), 0),
+         coalesce(max(pontos_sem_erro) filter (where aparelho = 'cel'), 0)
+    into rec_pc, rec_cel from public.fh_partidas where perfil_id = p_id;
   insert into public.perfil_emblemas (perfil_id, emblema, motivo)
-  select p_id, 'fh-pontos-' || l.nivel, 'Fez ' || l.alvo || ' pontos no Fast Hands'
+  select p_id, 'fh-pontos-' || l.nivel, 'Fez ' || l.alvo || ' pontos no Fast Hands (computador)'
     from (values (1,20),(2,60),(3,100),(4,200),(5,400),(6,600),(7,1000),(8,1500),(9,2000),(10,3000)) as l(nivel, alvo)
-   where l.alvo <= rec order by l.nivel
+   where l.alvo <= rec_pc order by l.nivel
   on conflict (perfil_id, emblema) do nothing;
   insert into public.perfil_emblemas (perfil_id, emblema, motivo)
-  select p_id, 'fh-jogos-' || l.nivel, 'Jogou Fast Hands ' || l.alvo || (case when l.alvo = 1 then ' vez' else ' vezes' end)
-    from (values (1,1),(2,5),(3,10),(4,25),(5,50),(6,75),(7,100),(8,150),(9,200),(10,500)) as l(nivel, alvo)
-   where l.alvo <= jogos order by l.nivel
+  select p_id, 'fh-jogos-' || l.nivel, 'Fez ' || l.alvo || ' pontos no Fast Hands (celular)'
+    from (values (1,50),(2,100),(3,500),(4,1000),(5,2000),(6,5000),(7,10000),(8,20000),(9,50000),(10,100000)) as l(nivel, alvo)
+   where l.alvo <= rec_cel order by l.nivel
   on conflict (perfil_id, emblema) do nothing;
 end;
 $$;
@@ -311,7 +327,7 @@ begin
   if not found then return jsonb_build_object('ok', false, 'erro', 'Partida não encontrada.'); end if;
   if pt.terminada_em is not null then return jsonb_build_object('ok', false, 'erro', 'Essa partida já foi contada.'); end if;
 
-  r := public.fh_contar(pt.semente, p_tempos, p_casas, pt.continuacoes);
+  r := public.fh_contar(pt.semente, p_tempos, p_casas, pt.continuacoes, case when pt.aparelho = 'cel' then 50 else 40 end);
   pts := r[1]; sem := r[2]; bonus := coalesce(r[3], 0);
   dur := coalesce(p_tempos[array_length(p_tempos, 1)], 0);
   real_ms := floor(extract(epoch from (now() - pt.iniciada_em)) * 1000)::bigint;
@@ -337,16 +353,18 @@ begin
    where pe.perfil_id = eu and pe.emblema like 'fh-%' and not (pe.emblema = any(coalesce(antes, '{}')));
 
   select gold_coins into saldo from public.perfis where id = eu;
-  select coalesce(max(pontos), 0) into rec from public.fh_partidas where perfil_id = eu;
-  return jsonb_build_object('ok', true, 'pontos', pts, 'sem_erro', sem, 'cash', pago, 'gold_coins', saldo, 'recorde', rec,
+  select coalesce(max(pontos), 0) into rec from public.fh_partidas
+   where perfil_id = eu and aparelho is not distinct from pt.aparelho;
+  return jsonb_build_object('ok', true, 'aparelho', pt.aparelho, 'pontos', pts, 'sem_erro', sem, 'cash', pago, 'gold_coins', saldo, 'recorde', rec,
     'cash_hoje', hoje_cash + pago, 'limite', limite, 'emblemas', novos);
 end;
 $$;
 revoke execute on function public.fh_terminar(bigint, integer[], integer[]) from public, anon;
 grant execute on function public.fh_terminar(bigint, integer[], integer[]) to authenticated;
 
--- 7) Meus números + top 10 recordes (desde 15/12 a conta do BNH também entra no top)
-create or replace function public.fh_placar()
+-- 7) Meus números + top recordes de UM aparelho ('pc' ou 'cel'; desde 15/12 a conta do BNH também entra no top)
+drop function if exists public.fh_placar();
+create or replace function public.fh_placar(p_aparelho text default 'pc')
 returns jsonb
 language plpgsql
 stable
@@ -357,6 +375,7 @@ declare
   eu uuid := auth.uid();
   hoje date := (now() at time zone 'America/Sao_Paulo')::date;
   meu jsonb; top jsonb;
+  ap text := case when p_aparelho = 'cel' then 'cel' else 'pc' end;
 begin
   -- ranking: recorde (maior pontuação numa partida); empate = quem chegou primeiro.
   -- Vai os 50 primeiros e, se a pessoa logada estiver mais abaixo, a linha dela no fim.
@@ -370,13 +389,13 @@ begin
             from (select f.perfil_id, max(f.pontos) as rec, max(f.pontos_sem_erro) as sem_erro,
                          count(*) filter (where f.pontos > 0) as jogos,
                          (select min(g.terminada_em) from public.fh_partidas g
-                           where g.perfil_id = f.perfil_id and g.pontos = max(f.pontos)) as quando
-                    from public.fh_partidas f where f.pontos > 0 group by f.perfil_id) x
+                           where g.perfil_id = f.perfil_id and g.aparelho = ap and g.pontos = max(f.pontos)) as quando
+                    from public.fh_partidas f where f.pontos > 0 and f.aparelho = ap group by f.perfil_id) x
             join public.perfis p on p.id = x.perfil_id) t
    where posicao <= 50 or id = eu;
   if eu is not null then
-    select jsonb_build_object('recorde', coalesce(max(pontos), 0),
-             'partidas', count(*) filter (where pontos > 0),
+    select jsonb_build_object('recorde', coalesce(max(pontos) filter (where aparelho = ap), 0),
+             'partidas', count(*) filter (where pontos > 0 and aparelho = ap),
              'cash_hoje', coalesce(sum(cash) filter (where (iniciada_em at time zone 'America/Sao_Paulo')::date = hoje), 0),
              'limite', 1000000)
       into meu from public.fh_partidas where perfil_id = eu;
@@ -384,10 +403,10 @@ begin
   return jsonb_build_object('top', top, 'meu', meu);
 end;
 $$;
-revoke execute on function public.fh_placar() from public;
-grant execute on function public.fh_placar() to anon, authenticated;
+revoke execute on function public.fh_placar(text) from public;
+grant execute on function public.fh_placar(text) to anon, authenticated;
 
 notify pgrst, 'reload schema';
 
 -- Conferência: os 20 emblemas
-select id, nome, descricao from public.emblemas where id like 'fh-%' order by ordem;
+select id, nome, descricao from public.emblemas where id like 'fh-%' and id <> 'fh-god' order by ordem;
