@@ -174,7 +174,7 @@
   function hdMenu(){
     hd.estado='menu';hdCheio(false);$('hd-hud').hidden=true;$('hd-barra').hidden=true;$('hd-magias').innerHTML='';$('hd-ativ').hidden=true;hdRecs();
     var logado=!!usuario;$('hd-tela').classList.add('hd-tela-menu');
-    hdTela('<h3 class="hd-t">Hordas</h3><p class="hd-sub">Sobreviva o máximo que conseguir</p>'+
+    hdTela('<h3 class="hd-t">Endless Respawn</h3><p class="hd-sub">Sobreviva o máximo que conseguir</p>'+
       '<button type="button" class="btn btn-roxo hd-jogar" data-hd="jogar">Jogar</button>'+
       (logado?'<p class="hd-dica">Cada monstro morto vale 1 ponto. Quando você morre, os pontos da partida vão para o ranking.</p>':'<p class="hd-dica">Entre com a Twitch para jogar com o seu outfit e para os seus pontos irem para o ranking. Sem entrar, você joga de Citizen e só por diversão.</p>'));
     hdDesenharFundo();
