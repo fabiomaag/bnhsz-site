@@ -87,7 +87,8 @@
 .bs-kick .bs-kick-card{--bs-cor:#53fc18;--bs-luz:rgba(83,252,24,.22)}
 .bs-kick .bs-kick-card .bs-grande{filter:grayscale(.35) drop-shadow(0 0 14px rgba(83,252,24,.35)) drop-shadow(0 8px 12px rgba(0,0,0,.55))}
 .bs-kick .bs-hr-estado{background:#53fc18;color:#0b1a05}
-.bs-kick .bs-abrir{background:var(--roxo-sombra);color:var(--texto-suave);cursor:default}
+.bs-kick .bs-abrir{background:linear-gradient(180deg,#53fc18,#2fb80c);color:#05200a}
+.bs-kick .bs-abrir:disabled{background:var(--roxo-sombra);color:var(--texto-suave);cursor:default}
 /* 21/12: Baús da Twitch (roxos) e da Kick (verdes), detalhes bronze/prata/ouro e brilho saindo do baú */
 .bs-plat-h3{display:flex;align-items:center;gap:10px}
 .bs-tw-ico{display:inline-grid;place-items:center;width:30px;height:30px;background:#1c0533;border:1px solid #9146ff;color:#b98bff}
