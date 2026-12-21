@@ -88,3 +88,25 @@
 .bs-kick .bs-kick-card .bs-grande{filter:grayscale(.35) drop-shadow(0 0 14px rgba(83,252,24,.35)) drop-shadow(0 8px 12px rgba(0,0,0,.55))}
 .bs-kick .bs-hr-estado{background:#53fc18;color:#0b1a05}
 .bs-kick .bs-abrir{background:var(--roxo-sombra);color:var(--texto-suave);cursor:default}
+/* 21/12: Baús da Twitch (roxos) e da Kick (verdes), detalhes bronze/prata/ouro e brilho saindo do baú */
+.bs-plat-h3{display:flex;align-items:center;gap:10px}
+.bs-tw-ico{display:inline-grid;place-items:center;width:30px;height:30px;background:#1c0533;border:1px solid #9146ff;color:#b98bff}
+.bs-tw-ico svg{width:16px;height:16px}
+#bs-horas .bs-hr-card,.bs-kick .bs-kick-card{--bs-l1:rgba(135,0,255,.75);--bs-l2:rgba(255,60,200,.7);--bs-luz:rgba(170,40,255,.4);--bs-barra:linear-gradient(90deg,var(--roxo),var(--magenta))}
+.bs-kick .bs-kick-card{--bs-l1:rgba(83,252,24,.75);--bs-l2:rgba(0,230,190,.7);--bs-luz:rgba(60,240,120,.32);--bs-barra:linear-gradient(90deg,#2fd10e,#00e6be)}
+.bs-hr-diario{--bs-cor:#c77a35}
+.bs-hr-semanal{--bs-cor:#b9c6d2}
+.bs-hr-mensal{--bs-cor:#ffcf2e}
+.bs-hr-card::before{background:radial-gradient(ellipse at 50% 30%,var(--bs-luz),transparent 62%)}
+.bs-hr-card .bs-grande{position:relative;z-index:0;filter:drop-shadow(0 0 6px var(--bs-l1)) drop-shadow(0 0 18px var(--bs-l2)) drop-shadow(0 8px 12px rgba(0,0,0,.55));animation:bs-flutua 3.2s ease-in-out infinite,bs-pulsa 2.4s ease-in-out infinite}
+.bs-hr-card .bs-grande{background-size:0 0}
+.bs-hr-card .bs-grande::before,.bs-hr-card .bs-grande::after{content:"";position:absolute;pointer-events:none}
+.bs-hr-card .bs-grande::after{inset:0;z-index:1;background:inherit;background-size:100% 100%}
+.bs-hr-card .bs-grande::before{left:50%;top:50%;width:220%;height:220%;margin:-110% 0 0 -110%;border-radius:50%;background:radial-gradient(circle,var(--bs-l2) 0,var(--bs-l1) 22%,transparent 46%),repeating-conic-gradient(from 0deg,var(--bs-l1) 0 6deg,transparent 6deg 22deg,var(--bs-l2) 22deg 28deg,transparent 28deg 45deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);opacity:.7;animation:bs-raios 14s linear infinite}
+@keyframes bs-raios{to{transform:rotate(360deg)}}
+@keyframes bs-pulsa{0%,100%{filter:drop-shadow(0 0 5px var(--bs-l1)) drop-shadow(0 0 14px var(--bs-l2)) drop-shadow(0 8px 12px rgba(0,0,0,.55))}50%{filter:drop-shadow(0 0 9px var(--bs-l2)) drop-shadow(0 0 26px var(--bs-l1)) drop-shadow(0 8px 12px rgba(0,0,0,.55))}}
+.bs-kick .bs-kick-card .bs-grande{filter:drop-shadow(0 0 6px var(--bs-l1)) drop-shadow(0 0 18px var(--bs-l2)) drop-shadow(0 8px 12px rgba(0,0,0,.55))}
+.bs-kick .bs-kick-card{box-shadow:0 0 0 1px #0b3a1a,0 0 34px var(--bs-luz)}
+.bs-hr-card.aberto .bs-grande{animation:none;filter:grayscale(.55) brightness(.8) drop-shadow(0 8px 12px rgba(0,0,0,.55))}
+.bs-hr-card.aberto .bs-grande::before,.bs-hr-card.aberto .bs-grande::after{display:none}
+@media (prefers-reduced-motion:reduce){.bs-hr-card .bs-grande,.bs-hr-card .bs-grande::before,.bs-hr-card .bs-grande::after{animation:none}}
