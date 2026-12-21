@@ -473,7 +473,8 @@ async function assinarChatKick() {
     const bnh = await chaveKickBnh().catch(() => null); // com a autorização do BNH (se tiver), senão com a chave do app
     const tk = bnh ? bnh.access_token : null;
     const j = await kickApi('events/subscriptions?broadcaster_user_id=' + liveKick.broadcasterId, {}, tk);
-    const tem = (j && j.data || []).find((x) => x.event === 'chat.message.sent');
+    farmKick.assinaturas = (j && j.data || []).map((x) => ({ id: x.id, evento: x.event, canal: x.broadcaster_user_id, metodo: x.method, criada: x.created_at }));
+    const tem = (j && j.data || []).find((x) => x.event === 'chat.message.sent' && String(x.broadcaster_user_id) === String(liveKick.broadcasterId));
     if (tem) { farmKick.assinatura = tem.id || true; farmKick.assinaturaErro = ''; return; }
     const r = await kickApi('events/subscriptions', { method: 'POST', body: JSON.stringify({ broadcaster_user_id: Number(liveKick.broadcasterId), events: [{ name: 'chat.message.sent', version: 1 }], method: 'webhook' }) }, tk);
     const d = r && r.data && r.data[0];
@@ -1166,7 +1167,8 @@ async function rotear(req, res) {
         if (!ok) ok = conferirAssinaturaKick(await chaveKickPublica(true), id, quando, corpo, sig); // a Kick pode ter trocado a chave
       } catch (e) { log('erro na chave da Kick:', e.message); }
     }
-    if (!ok) return json(res, 401, { erro: 'assinatura' });
+    farmKick.chegaram = (farmKick.chegaram || 0) + 1;
+    if (!ok) { farmKick.recusados = (farmKick.recusados || 0) + 1; return json(res, 401, { erro: 'assinatura' }); }
     if (req.headers['kick-event-type'] === 'chat.message.sent') { try { lerMensagemKick(JSON.parse(corpo)); } catch {} }
     return json(res, 200, { ok: true });
   }
@@ -1250,7 +1252,8 @@ async function rotear(req, res) {
       anuncios: Object.fromEntries(ANUNCIOS.map((c) => { const e = anuncio.porId[c.id]; return [c.id, { ligado: c.ligado, feitos: e.feitos, ultimo_ha_min: e.ultimoEm ? Math.round((Date.now() - e.ultimoEm) / 60000) : null, proximo_em_min: live.aoVivo && e.proximo ? Math.max(0, Math.round((e.proximo - Date.now()) / 60000)) : null, erro: e.erro || undefined }]; })),
       espectadores: { kick_configurada: !!(KICK_ID && KICK_SEGREDO), twitch: { ok: espect.twitch.ok, erro: espect.twitch.erro || undefined }, kick: { ok: espect.kick.ok, erro: espect.kick.erro || undefined }, atualizado_ha_seg: espect.em ? Math.round((Date.now() - espect.em) / 1000) : null },
       kick: { configurada: kickConfigurada(), bnh_autorizou_chat: kickPodeEscrever(), ao_vivo: liveKick.aoVivo, live_id: liveKick.id, erro: liveKick.erro || undefined,
-        chat_assinado: !!farmKick.assinatura, erro_assinatura: farmKick.assinaturaErro || undefined,
+        chat_assinado: !!farmKick.assinatura, erro_assinatura: farmKick.assinaturaErro || undefined, assinaturas: farmKick.assinaturas, canal_id: liveKick.broadcasterId,
+        webhooks_chegaram: farmKick.chegaram || 0, webhooks_recusados: farmKick.recusados || 0,
         mensagens_recebidas: farmKick.eventos, ultima_mensagem_ha_seg: farmKick.eventoEm ? Math.round((Date.now() - farmKick.eventoEm) / 1000) : null,
         farm: { ha_seg: farmKick.em ? Math.round((Date.now() - farmKick.em) / 1000) : null, falaram_no_chat: farmKick.chat, com_extensao: farmKick.ext, contas: farmKick.contas, contaram: farmKick.contaram, erro: farmKick.erro || undefined } },
       subs_na_lista: subs.size, extensoes_ativas: [...extAtivaEm.values()].filter((t) => Date.now() - t < EXT_JANELA).length, conferido_ha_seg: live.conferidoEm ? Math.round((Date.now() - live.conferidoEm) / 1000) : null,
