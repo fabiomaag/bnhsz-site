@@ -17,7 +17,7 @@
   var FH_AP=(/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&window.matchMedia&&matchMedia('(pointer:coarse)').matches))?'cel':'pc';
   var FH_A_CADA={pc:40,cel:50};
   // emblemas (pontos numa partida, sem errar): computador = fh-pontos-1..10, celular = fh-jogos-1..10 (as imagens antigas de partidas)
-  var FH_PONTOS=[20,60,100,200,400,600,1000,1500,2000,3000],FH_PONTOS_CEL=[50,100,500,1000,2000,5000,10000,20000,50000,100000];
+  var FH_PONTOS=[20,60,100,200,400,600,1000,1500,2000,3000],FH_PONTOS_CEL=[50,100,500,1000,2000,5000,7500,10000,15000,20000];
   var FH_EMB={pc:{tipo:'pontos',alvos:FH_PONTOS},cel:{tipo:'jogos',alvos:FH_PONTOS_CEL}};
   var fh={aba:FH_AP,estado:'parado',jogo:null,partida:null,meu:null,top:null,ult:null,pedindo:false,raf:0,espera:0};
   // MOTOR-INICIO: regras puras do jogo (o banco repete tudo em fh_contar; mudou aqui, mude lá)

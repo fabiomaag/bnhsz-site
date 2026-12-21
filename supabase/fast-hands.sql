@@ -29,7 +29,7 @@
 --  * 21/12: DOIS RANKINGS, computador e celular. O site diz no começo da partida em qual aparelho
 --    a pessoa está (coluna aparelho: 'pc' ou 'cel'). No celular o +10 s vem a cada 50 pontos.
 --    Emblemas: computador = fh-pontos-1..10 (20..3000 pontos numa partida, sem errar);
---    celular = fh-jogos-1..10 (50, 100, 500, 1.000, 2.000, 5.000, 10.000, 20.000, 50.000, 100.000
+--    celular = fh-jogos-1..10 (50, 100, 500, 1.000, 2.000, 5.000, 7.500, 10.000, 15.000, 20.000
 --    pontos numa partida, sem errar). Partidas jogadas continuam contadas, mas não dão emblema.
 --    Partidas antigas (antes de 21/12, sem aparelho) não entram em nenhum ranking nem emblema.
 --    Fast Hands God (fh-god) DESLIGADO por enquanto (ninguém ganha).
@@ -73,10 +73,10 @@ insert into public.emblemas (id, nome, descricao, numero, ordem) values
   ('fh-jogos-4', 'Fast Hands Mobile IV', 'Fiz 1.000 pontos numa partida do Fast Hands no celular, sem errar.', 'IV', 85),
   ('fh-jogos-5', 'Fast Hands Mobile V', 'Fiz 2.000 pontos numa partida do Fast Hands no celular, sem errar.', 'V', 86),
   ('fh-jogos-6', 'Fast Hands Mobile VI', 'Fiz 5.000 pontos numa partida do Fast Hands no celular, sem errar.', 'VI', 87),
-  ('fh-jogos-7', 'Fast Hands Mobile VII', 'Fiz 10.000 pontos numa partida do Fast Hands no celular, sem errar.', 'VII', 88),
-  ('fh-jogos-8', 'Fast Hands Mobile VIII', 'Fiz 20.000 pontos numa partida do Fast Hands no celular, sem errar.', 'VIII', 89),
-  ('fh-jogos-9', 'Fast Hands Mobile IX', 'Fiz 50.000 pontos numa partida do Fast Hands no celular, sem errar.', 'IX', 90),
-  ('fh-jogos-10', 'Fast Hands Mobile X', 'Fiz 100.000 pontos numa partida do Fast Hands no celular, sem errar.', 'X', 91)
+  ('fh-jogos-7', 'Fast Hands Mobile VII', 'Fiz 7.500 pontos numa partida do Fast Hands no celular, sem errar.', 'VII', 88),
+  ('fh-jogos-8', 'Fast Hands Mobile VIII', 'Fiz 10.000 pontos numa partida do Fast Hands no celular, sem errar.', 'VIII', 89),
+  ('fh-jogos-9', 'Fast Hands Mobile IX', 'Fiz 15.000 pontos numa partida do Fast Hands no celular, sem errar.', 'IX', 90),
+  ('fh-jogos-10', 'Fast Hands Mobile X', 'Fiz 20.000 pontos numa partida do Fast Hands no celular, sem errar.', 'X', 91)
 on conflict (id) do update set nome = excluded.nome, descricao = excluded.descricao,
                                numero = excluded.numero, ordem = excluded.ordem;
 
@@ -299,7 +299,7 @@ begin
   on conflict (perfil_id, emblema) do nothing;
   insert into public.perfil_emblemas (perfil_id, emblema, motivo)
   select p_id, 'fh-jogos-' || l.nivel, 'Fez ' || l.alvo || ' pontos no Fast Hands (celular)'
-    from (values (1,50),(2,100),(3,500),(4,1000),(5,2000),(6,5000),(7,10000),(8,20000),(9,50000),(10,100000)) as l(nivel, alvo)
+    from (values (1,50),(2,100),(3,500),(4,1000),(5,2000),(6,5000),(7,7500),(8,10000),(9,15000),(10,20000)) as l(nivel, alvo)
    where l.alvo <= rec_cel order by l.nivel
   on conflict (perfil_id, emblema) do nothing;
 end;
