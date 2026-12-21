@@ -106,11 +106,11 @@ declare
   top jsonb;
 begin
   select coalesce(jsonb_agg(jsonb_build_object('posicao', posicao, 'nome', nome, 'login', twitch_login, 'foto', foto_url,
-                                               'pontos', pontos, 'segundos', segundos, 'vocacao', vocacao, 'eu', perfil_id = eu) order by posicao), '[]'::jsonb)
+                                               'pontos', pontos, 'segundos', segundos, 'level', level, 'vocacao', vocacao, 'eu', perfil_id = eu) order by posicao), '[]'::jsonb)
     into top
     from (select b.*, coalesce(nullif(p.nome, ''), p.twitch_login, 'Sem nome') as nome, p.twitch_login, p.foto_url,
                  row_number() over (order by b.pontos desc, b.terminada_em asc) as posicao
-            from (select distinct on (h.perfil_id) h.perfil_id, h.pontos, h.segundos, h.vocacao, h.terminada_em
+            from (select distinct on (h.perfil_id) h.perfil_id, h.pontos, h.segundos, h.level, h.vocacao, h.terminada_em
                     from public.hd_partidas h where h.pontos > 0
                    order by h.perfil_id, h.pontos desc, h.terminada_em asc) b
             join public.perfis p on p.id = b.perfil_id) t
