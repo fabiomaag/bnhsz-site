@@ -1,6 +1,6 @@
   /* ===== 14/12 Games > Fast Hands (#fast-hands, supabase/fast-hands.sql) =====
      Grade 4x4 com 3 quadrados roxos. Clicou num roxo: +1 ponto e ele pula pra outro lugar.
-     Começa com 10 s; a cada 40 pontos +10 s. Clicou fora de um roxo (até nas divisórias entre os quadrados) ou o tempo acabou: perdeu.
+     Começa com 10 s; a cada 40 pontos +10 s (21/12: no celular a cada 50; ranking e emblemas separados por aparelho). Clicou fora de um roxo (até nas divisórias entre os quadrados) ou o tempo acabou: perdeu.
      Em cada centena de pontos (15/12): CHUVA DE ROXOS (os 16 ficam roxos num ponto entre o 60 e o 99; limpou todos, volta ao normal),
      1 quadrado DOURADO (+2 s e +100 Cash; aparece num ponto entre o 10 e o 54) e 1 BOMBA (quadrado vermelho: clicou perde 2 s e
      100 Cash, não é erro; aparece entre o 10 e o 54 e some sozinha depois de 15 pontos). Tudo sorteado pela semente.
@@ -11,21 +11,27 @@
      MESMAS regras daqui (fh_contar): se mudar alguma regra aqui, mude lá também. Sem login: joga sem prêmio. */
   // 15/12: continuar pagando foi DESLIGADO a pedido (perdeu, perdeu). O código fica, só não aparece; o banco também recusa (fh_continuar).
   var FH_CONTINUAR=false;
-  var FH_INI=10000,FH_MAIS=10000,FH_A_CADA=40,FH_LIMITE=1000000,FH_PRECOS=[100,250,500],FH_CASH=5;
-  var FH_PONTOS=[20,60,100,200,400,600,1000,1500,2000,3000],FH_JOGOS=[1,5,10,25,50,75,100,150,200,500];
-  var fh={estado:'parado',jogo:null,partida:null,meu:null,top:null,ult:null,pedindo:false,raf:0,espera:0};
+  var FH_INI=10000,FH_MAIS=10000,FH_LIMITE=1000000,FH_PRECOS=[100,250,500],FH_CASH=5;
+  // 21/12: dois rankings, COMPUTADOR ('pc') e CELULAR ('cel'). O aparelho é decidido aqui no começo da partida e o banco guarda.
+  // No celular o +10 s vem a cada 50 pontos (no computador, a cada 40).
+  var FH_AP=(/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&window.matchMedia&&matchMedia('(pointer:coarse)').matches))?'cel':'pc';
+  var FH_A_CADA={pc:40,cel:50};
+  // emblemas (pontos numa partida, sem errar): computador = fh-pontos-1..10, celular = fh-jogos-1..10 (as imagens antigas de partidas)
+  var FH_PONTOS=[20,60,100,200,400,600,1000,1500,2000,3000],FH_PONTOS_CEL=[50,100,500,1000,2000,5000,10000,20000,50000,100000];
+  var FH_EMB={pc:{tipo:'pontos',alvos:FH_PONTOS},cel:{tipo:'jogos',alvos:FH_PONTOS_CEL}};
+  var fh={aba:FH_AP,estado:'parado',jogo:null,partida:null,meu:null,top:null,ult:null,pedindo:false,raf:0,espera:0};
   // MOTOR-INICIO: regras puras do jogo (o banco repete tudo em fh_contar; mudou aqui, mude lá)
   function fhH(sem,b,k){var x=((sem%1000003)*7+b*7919+k*104729+1)%2147483647;x=(x*48271)%2147483647;x=(x*48271)%2147483647;return x}
   function fhLimF(j,b){return 100*b+60+fhH(j.s0,b,1)%40}
   function fhLimO(j,b){return 100*b+10+fhH(j.s0,b,2)%45}
   function fhLimB(j,b){var x=100*b+10+fhH(j.s0,b,3)%45;return x===fhLimO(j,b)?x+5:x}
   function fhSorteia(j,c){j.s=(j.s*48271)%2147483647;var l=[];for(var g=0;g<16;g++)if(j.at.indexOf(g)<0&&g!==c&&g!==j.bomba)l.push(g);return l[j.s%l.length]}
-  function fhNovoJogo(sem){var j={s:sem,s0:sem,at:[],resta:FH_INI,pts:0,sem:null,perdas:0,pagos:0,livre:false,t:[],c:[],base:0,ult:0,ouro:-1,bomba:-1,bombaAte:0,chuva:false,bf:0,bo:0,bb:0,bonus:0,b40:0};for(var k=0;k<3;k++)j.at.push(fhSorteia(j,-1));return j}
+  function fhNovoJogo(sem,ac){var j={ac:ac||40,s:sem,s0:sem,at:[],resta:FH_INI,pts:0,sem:null,perdas:0,pagos:0,livre:false,t:[],c:[],base:0,ult:0,ouro:-1,bomba:-1,bombaAte:0,chuva:false,bf:0,bo:0,bb:0,bonus:0,b40:0};for(var k=0;k<3;k++)j.at.push(fhSorteia(j,-1));return j}
   // um clique que já passou pela regra do tempo: 'ponto', 'ouro', 'bomba', 'bomba-tempo' (a bomba zerou o tempo) ou 'erro'
   function fhToque(j,i){
     if(i>=0&&i===j.bomba){j.bomba=-1;j.bonus-=100;j.resta-=2000;return j.resta<=0?'bomba-tempo':'bomba'}
     var k=j.at.indexOf(i);if(k<0)return 'erro';
-    var r='ponto',novo=-1;j.pts++;if((j.pts-j.b40)%FH_A_CADA===0)j.resta+=FH_MAIS;
+    var r='ponto',novo=-1;j.pts++;if((j.pts-j.b40)%j.ac===0)j.resta+=FH_MAIS;
     if(i===j.ouro){j.ouro=-1;j.resta+=2000;j.bonus+=100;r='ouro'}
     j.at.splice(k,1);
     if(j.chuva){if(!j.at.length){j.chuva=false;for(var n=0;n<3;n++){novo=fhSorteia(j,i);j.at.push(novo)}}}
@@ -83,15 +89,20 @@
     tab.addEventListener('contextmenu',function(ev){ev.preventDefault()});
     // emblemas da lateral
     function lista(el,ids,alvos,txt){if(!el)return;el.innerHTML=alvos.map(function(a,i){return '<span class="fh-emb" title="'+txt(a)+'">'+embImg('fh-'+ids+'-'+(i+1))+'<small>'+fmt(a)+'</small></span>'}).join('')}
-    lista($('fh-embs-pontos'),'pontos',FH_PONTOS,function(a){return 'Fazer '+fmt(a)+' pontos numa partida'});
-    lista($('fh-embs-jogos'),'jogos',FH_JOGOS,function(a){return 'Jogar '+fmt(a)+(a===1?' partida':' partidas')});
+    lista($('fh-embs-pontos'),'pontos',FH_PONTOS,function(a){return 'Fazer '+fmt(a)+' pontos numa partida no computador, sem errar'});
+    lista($('fh-embs-jogos'),'jogos',FH_PONTOS_CEL,function(a){return 'Fazer '+fmt(a)+' pontos numa partida no celular, sem errar'});
+    var ac=$('fh-regra-ac');if(ac)ac.textContent=FH_A_CADA[FH_AP]+' pontos';var px=$('fh-prox');if(px)px.textContent='+10s em '+FH_A_CADA[FH_AP]+' pontos';
+    // abas do ranking: Computador | Celular (começa na do aparelho da pessoa)
+    [].forEach.call(document.querySelectorAll('[data-fhrk]'),function(b){b.addEventListener('click',function(){if(fh.aba===b.getAttribute('data-fhrk'))return;fh.aba=b.getAttribute('data-fhrk');fhAbas();fhTop(undefined);fhCarregarPlacar(true)})});
+    fhAbas();
     var pb=$('fh-pip-btn');if(pb){if(fhPipPode())pb.addEventListener('click',fhPip);else pb.hidden=true}
     fhTela();fhCarregarPlacar();
   })();
 
+  function fhAbas(){[].forEach.call(document.querySelectorAll('[data-fhrk]'),function(b){var on=b.getAttribute('data-fhrk')===fh.aba;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')})}
   function fhDesenharTab(){var j=fh.jogo;$('fh-tab').classList.toggle('chuva',!!j&&j.chuva);[].forEach.call($('fh-tab').querySelectorAll('.fh-q'),function(b,i){b.classList.toggle('on',!!j&&j.at.indexOf(i)>=0);b.classList.toggle('ouro',!!j&&j.ouro===i);b.classList.toggle('bomba',!!j&&j.bomba===i)})}
   function fhAtualizaNum(){$('fh-pts').textContent=fmt(fh.jogo?fh.jogo.pts:0);$('fh-rec').textContent=fmt(fh.meu?fh.meu.recorde:fhRecLocal())}
-  function fhRecLocal(){try{return Number(localStorage.getItem('bnh-fh-rec'))||0}catch(e){return 0}}
+  function fhRecLocal(){try{return Number(localStorage.getItem('bnh-fh-rec-'+FH_AP))||0}catch(e){return 0}}
 
   function fhClique(i,b){
     var j=fh.jogo;if(fh.estado!=='pronto'&&fh.estado!=='jogando')return;
@@ -112,7 +123,7 @@
     if(r==='erro'){if(b)b.classList.add('erro');else $('fh-tab').classList.add('erro-borda');fhPerdeu('erro');return}
     if(r==='bomba'||r==='bomba-tempo'){if(b){b.classList.remove('explodiu');void b.offsetWidth;b.classList.add('explodiu')}fhMais('-2s · -100 Cash','ruim');fhDesenharTab();if(r==='bomba-tempo')fhPerdeu('bomba');return}
     if(b){b.classList.remove('pegou','pegou-ouro');void b.offsetWidth;b.classList.add(r==='ouro'?'pegou-ouro':'pegou')}
-    if(r==='ouro')fhMais('+2s · +100 Cash','ouro');else if((j.pts-j.b40)%FH_A_CADA===0)fhMais('+10s');
+    if(r==='ouro')fhMais('+2s · +100 Cash','ouro');else if((j.pts-j.b40)%j.ac===0)fhMais('+10s');
     if(j.chuva&&!chuvaAntes)fhMais('Chuva de roxos!','chuva');
     fhDesenharTab();fhAtualizaNum();
   }
@@ -122,7 +133,7 @@
     $('fh-seg').textContent=(f/1000).toFixed(1).replace('.',',')+'s';
     $('fh-energia').style.transform='scaleX('+Math.min(1,f/FH_INI)+')';
     $('fh-energia').classList.toggle('baixa',f<3000);$('fh-seg').classList.toggle('baixa',f<3000);
-    var faltam=FH_A_CADA-((j?j.pts-j.b40:0)%FH_A_CADA);$('fh-prox').textContent='+10s em '+faltam+(faltam===1?' ponto':' pontos');
+    var ac=j?j.ac:FH_A_CADA[FH_AP],faltam=ac-((j?j.pts-j.b40:0)%ac);$('fh-prox').textContent='+10s em '+faltam+(faltam===1?' ponto':' pontos');
   }
   function fhLoop(){
     // cada chamada começa uma volta nova; a anterior (talvez na outra janela) para sozinha
@@ -168,7 +179,7 @@
     var j=fh.jogo;fh.estado='fim';(fh.pip||window).cancelAnimationFrame(fh.raf);clearInterval(fh.espera);fh.pausa=null;
     $('fh-tab').classList.add('acabou');
     fh.ult={pts:j.pts,motivo:motivo,cash:null,emblemas:[],erro:''};
-    if(!fh.partida){var r=fhRecLocal();if(j.pts>r)try{localStorage.setItem('bnh-fh-rec',j.pts)}catch(e){}fhAtualizaNum();setTimeout(fhTela,450);return}
+    if(!fh.partida){var r=fhRecLocal();if(j.pts>r)try{localStorage.setItem('bnh-fh-rec-'+FH_AP,j.pts)}catch(e){}fhAtualizaNum();setTimeout(fhTela,450);return}
     var id=fh.partida;fh.partida=null;fh.ult.enviando=true;setTimeout(fhTela,450);
     sb.rpc('fh_terminar',{p_id:id,p_tempos:j.t,p_casas:j.c}).then(function(r){
       var d=r.data||{};fh.ult.enviando=false;
@@ -179,7 +190,7 @@
         if(d.pontos>0)fh.meu.partidas=(fh.meu.partidas||0)+1;
         if(d.gold_coins!=null)mostrarGold(d.gold_coins);
         if(d.cash>0)carregarExtrato(0);
-        fhCarregarPlacar(true); // o ranking mostra partidas e emblemas: atualiza depois de toda partida
+        if(fh.aba!==FH_AP){fh.aba=FH_AP;fhAbas()}fhCarregarPlacar(true); // o ranking mostra partidas e emblemas: atualiza depois de toda partida
       }
       fhAtualizaNum();if(fh.estado==='fim')fhTela();
     },function(){fh.ult.enviando=false;fh.ult.erro='Não deu pra registrar a partida agora.';if(fh.estado==='fim')fhTela()});
@@ -190,17 +201,17 @@
   // apertou Jogar: logado pede a partida ao banco; sem login sorteia aqui
   function fhJogar(){
     if(fh.pedindo)return;
-    function comecar(sem){fh.jogo=fhNovoJogo(sem);fh.estado='pronto';$('fh-tab').classList.remove('acabou','erro-borda');[].forEach.call($('fh-tab').querySelectorAll('.fh-q'),function(b){b.classList.remove('erro','pegou','pegou-ouro','explodiu')});
+    function comecar(sem,ac){fh.jogo=fhNovoJogo(sem,ac||FH_A_CADA[FH_AP]);fh.estado='pronto';$('fh-tab').classList.remove('acabou','erro-borda');[].forEach.call($('fh-tab').querySelectorAll('.fh-q'),function(b){b.classList.remove('erro','pegou','pegou-ouro','explodiu')});
       fhDesenharTab();fhRelogio();fhAtualizaNum();fhTela()}
     if(!usuario){fh.partida=null;comecar(1+Math.floor(Math.random()*2147483645));return}
     fh.pedindo=true;fhTela();
-    sb.rpc('fh_iniciar').then(function(r){
+    sb.rpc('fh_iniciar',{p_aparelho:FH_AP}).then(function(r){
       fh.pedindo=false;var d=r.data||{};
       if(r.error||!d.ok){
         var msg=(d&&d.erro)||'';
         if(/2 segundinhos/.test(msg)){fh.pedindo=true;setTimeout(function(){fh.pedindo=false;fhJogar()},2100);return}
         fh.aviso=msg||'O jogo ainda não está ligado no site. Dá pra treinar, mas sem prêmio por enquanto.';fh.partida=null;comecar(1+Math.floor(Math.random()*2147483645));return}
-      fh.aviso='';fh.partida=d.id;comecar(d.semente);
+      fh.aviso='';fh.partida=d.id;comecar(d.semente,d.a_cada);
     },function(){fh.pedindo=false;fh.aviso='Sem conexão: jogando sem prêmio.';fh.partida=null;comecar(1+Math.floor(Math.random()*2147483645))});
   }
 
@@ -248,28 +259,32 @@
     if(!usuario){el.innerHTML='Você está jogando sem prêmio. <button type="button" class="fh-link" data-entrar-fh>Entre com a Twitch</button> para ganhar Cash e emblemas.';var b=el.querySelector('[data-entrar-fh]');if(b)b.addEventListener('click',function(){entrar.click()});return}
     if(fh.aviso){el.textContent=fh.aviso;return}
     var m=fh.meu;if(!m){el.textContent='';return}
-    el.innerHTML='Cash de hoje: <b>'+fmt(m.cash_hoje||0)+'</b> de '+fmt(m.limite||FH_LIMITE)+' · Partidas jogadas: <b>'+fmt(m.partidas||0)+'</b>';
+    el.innerHTML='Jogando no <b>'+(FH_AP==='cel'?'celular':'computador')+'</b> · Cash de hoje: <b>'+fmt(m.cash_hoje||0)+'</b> de '+fmt(m.limite||FH_LIMITE)+' · Partidas jogadas: <b>'+fmt(m.partidas||0)+'</b>';
   }
   // 15/12: o placar só é pedido ao banco com a página do Fast Hands aberta (antes era em toda visita ao site)
   function fhCarregarPlacar(forcar){
     if(!forcar&&location.hash!=='#fast-hands'){fh.placarVelho=true;return}
     fh.placarVelho=false;
-    sb.rpc('fh_placar').then(function(r){
+    var aba=fh.aba;
+    sb.rpc('fh_placar',{p_aparelho:aba}).then(function(r){
+      if(aba!==fh.aba)return; // trocou de aba enquanto carregava
       var d=r.data;if(r.error||!d){fhTop(null);return}
-      fh.top=d.top||[];if(d.meu)fh.meu=d.meu;fhTop(fh.top);fhAtualizaNum();if(fh.estado!=='jogando')fhConta();
+      fh.top=d.top||[];if(d.meu&&aba===FH_AP)fh.meu=d.meu;fhTop(fh.top);fhAtualizaNum();if(fh.estado!=='jogando')fhConta();
     },function(){fhTop(null)});
   }
   function fhTop(l){
     var ol=$('fh-top');if(!ol)return;
+    if(l===undefined){ol.innerHTML='<li class="vazio">Carregando...</li>';return}
     if(!l){ol.innerHTML='<li class="vazio">O placar aparece aqui assim que o jogo estiver ligado.</li>';return}
-    if(!l.length){ol.innerHTML='<li class="vazio">Ninguém jogou ainda. Seja o primeiro!</li>';return}
+    if(!l.length){ol.innerHTML='<li class="vazio">Ninguém jogou no '+(fh.aba==='cel'?'celular':'computador')+' ainda. Seja o primeiro!</li>';return}
+    var E=FH_EMB[fh.aba]||FH_EMB.pc,onde=fh.aba==='cel'?' no celular':' no computador';
     // nível mais alto de cada emblema (são cumulativos: quantos alvos a pessoa já passou)
     function nivel(alvos,v){var n=0;alvos.forEach(function(a){if((v||0)>=a)n++});return n}
     function emb(tipo,alvos,v,txt){var n=nivel(alvos,v);if(!n)return '<span class="fh-rk-emb vazio" title="Ainda sem emblema"></span>';return '<span class="fh-rk-emb" title="'+txt(alvos[n-1])+'">'+embImg('fh-'+tipo+'-'+n)+'</span>'}
     ol.innerHTML=l.map(function(x){
       var nome=x.login?'<button type="button" class="fh-top-nome" data-perfil="'+ppEsc(x.login)+'">'+ppEsc(x.nome)+'</button>':'<span class="fh-top-nome">'+ppEsc(x.nome)+'</span>';
       return '<li'+(x.eu?' class="eu"':'')+'><span class="fh-top-pos">'+x.posicao+'</span><span class="fh-rk-quem">'+(x.foto?'<img src="'+ppEsc(x.foto)+'" alt="" loading="lazy">':'<i></i>')+nome+'</span>'
-        +'<span class="fh-rk-embs">'+emb('pontos',FH_PONTOS,x.sem_erro,function(a){return 'Fez '+fmt(a)+' pontos numa partida'})+emb('jogos',FH_JOGOS,x.partidas,function(a){return 'Jogou '+fmt(a)+(a===1?' partida':' partidas')})+'</span>'
+        +'<span class="fh-rk-embs">'+emb(E.tipo,E.alvos,x.sem_erro,function(a){return 'Fez '+fmt(a)+' pontos numa partida'+onde})+'</span>'
         +'<span class="fh-rk-num" data-rot="Partidas">'+fmt(x.partidas||0)+'</span><b class="fh-rk-num" data-rot="Recorde">'+fmt(x.pontos)+'</b></li>'}).join('');
   }
   // chamado no login/logout (19-rankings-e-inicio)

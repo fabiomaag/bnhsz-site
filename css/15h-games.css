@@ -93,7 +93,8 @@ a.gu-box:hover .fh-mini i.on{animation:fhMini .7s ease-in-out infinite alternate
 .fh-embs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
 .fh-emb{display:flex;flex-direction:column;align-items:center;font:700 10.5px var(--f-texto);color:var(--texto-suave)}
 .fh-emb .emb-img{width:44px;height:44px}
-/* ranking embaixo da página inteira */
+/* ranking embaixo da página inteira (21/12: abas Computador / Celular) */
+.lj-abas.fh-rk-abas{margin-bottom:14px}
 .fh-ranking{margin-top:24px}
 .fh-rk-cab,.fh-top li:not(.vazio){display:grid;grid-template-columns:36px minmax(0,1fr) 96px 90px 100px;align-items:center;gap:10px}
 .fh-rk-cab{padding:0 10px 6px;border-bottom:1px solid var(--roxo-sombra);margin-bottom:6px;font:800 11px var(--f-texto);text-transform:uppercase;letter-spacing:.1em;color:var(--texto-suave)}
