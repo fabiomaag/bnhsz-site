@@ -114,11 +114,11 @@
       if(sessao){
         if(sessao.user&&sessao.user.id===contaCarregada&&(perfilCarregado||Date.now()-contaCarregadaEm<30000)){usuario=sessao.user;return}
         contaCarregada=sessao.user?sessao.user.id:null;contaCarregadaEm=Date.now();
-        mostrarLogado(sessao);limparEndereco();window.bnhRankingsConta(true);dvConta(true);mkConta(true);fhContaMudou(true);
+        mostrarLogado(sessao);limparEndereco();window.bnhRankingsConta(true);dvConta(true);mkConta(true);fhContaMudou(true);hdContaMudou(true);
         var voltar=false;try{voltar=sessionStorage.getItem('bnh-pos-login')==='1';sessionStorage.removeItem('bnh-pos-login')}catch(e){}
         if(voltar&&location.hash!=='#minha-conta')location.hash='#minha-conta';
       }else if(evento!=='INITIAL_SESSION'||!new URLSearchParams(location.search).get('code')){
-        contaCarregada=null;mostrarDeslogado();window.bnhRankingsConta(false);dvConta(false);mkConta(false);fhContaMudou(false);
+        contaCarregada=null;mostrarDeslogado();window.bnhRankingsConta(false);dvConta(false);mkConta(false);fhContaMudou(false);hdContaMudou(false);
       }
     },0);
   });
