@@ -9,7 +9,7 @@
 //    está no chat da live (mesmo calado) e soma os ganhos de quem tem conta no site
 //  - ainda aceita o aviso da extensão antiga (quem já tem instalada); as duas formas
 //    usam a mesma trava, então ninguém ganha em dobro
-//  - DROPS NO CHAT (09/12): durante a live, 4 drops por hora em horários aleatórios
+//  - DROPS NO CHAT (09/12; 21/12: 3 por hora na Twitch + 3 na Kick, com /api/kick/autorizar): durante a live, drops em horários aleatórios
 //    (baús e chaves Madeira..Diamante, baús e chaves de raridade Comum..Mítico, addons do Jester).
 //    Todos "no chão": anunciados 60 s antes (contador no overlay ?overlay=drops) e o primeiro
 //    !resgatar depois que cai leva.
@@ -423,13 +423,13 @@ const farmKick = { em: 0, chat: 0, ext: 0, contas: 0, contaram: 0, erro: '', eve
 const kickConfigurada = () => !!(KICK_ID && KICK_SEGREDO);
 const kickExtAtiva = (perfilId) => Date.now() - (kickExtEm.get(perfilId) || 0) < EXT_JANELA;
 
-async function kickApi(caminho, opcoes = {}) {
+async function kickApi(caminho, opcoes = {}, tokenUsuario = null) {
   const pedir = async () => fetch('https://api.kick.com/public/v1/' + caminho, {
     ...opcoes,
-    headers: { Authorization: 'Bearer ' + await chaveKick(), Accept: 'application/json', ...(opcoes.body ? { 'Content-Type': 'application/json' } : {}), ...(opcoes.headers || {}) },
+    headers: { Authorization: 'Bearer ' + (tokenUsuario || await chaveKick()), Accept: 'application/json', ...(opcoes.body ? { 'Content-Type': 'application/json' } : {}), ...(opcoes.headers || {}) },
   });
   let r = await pedir();
-  if (r.status === 401) { tokenKick = null; r = await pedir(); }
+  if (r.status === 401 && !tokenUsuario) { tokenKick = null; r = await pedir(); }
   const txt = await r.text();
   if (!r.ok) throw new Error('kick ' + caminho.split('?')[0] + ' ' + r.status + ' ' + txt.slice(0, 150));
   return txt ? JSON.parse(txt) : null;
@@ -470,10 +470,12 @@ async function conferirLiveKick() {
 async function assinarChatKick() {
   if (TESTE || !kickConfigurada() || !liveKick.broadcasterId) return;
   try {
-    const j = await kickApi('events/subscriptions?broadcaster_user_id=' + liveKick.broadcasterId);
+    const bnh = await chaveKickBnh().catch(() => null); // com a autorização do BNH (se tiver), senão com a chave do app
+    const tk = bnh ? bnh.access_token : null;
+    const j = await kickApi('events/subscriptions?broadcaster_user_id=' + liveKick.broadcasterId, {}, tk);
     const tem = (j && j.data || []).find((x) => x.event === 'chat.message.sent');
     if (tem) { farmKick.assinatura = tem.id || true; farmKick.assinaturaErro = ''; return; }
-    const r = await kickApi('events/subscriptions', { method: 'POST', body: JSON.stringify({ broadcaster_user_id: Number(liveKick.broadcasterId), events: [{ name: 'chat.message.sent', version: 1 }], method: 'webhook' }) });
+    const r = await kickApi('events/subscriptions', { method: 'POST', body: JSON.stringify({ broadcaster_user_id: Number(liveKick.broadcasterId), events: [{ name: 'chat.message.sent', version: 1 }], method: 'webhook' }) }, tk);
     const d = r && r.data && r.data[0];
     if (d && d.error) throw new Error(d.error);
     farmKick.assinatura = (d && d.subscription_id) || true; farmKick.assinaturaErro = '';
@@ -506,6 +508,7 @@ export function lerMensagemKick(ev, agora = Date.now()) {
   const selos = (s.identity && s.identity.badges) || [];
   if (selos.some((b) => /^(subscriber|founder|og)$/.test(String(b.type || '')))) subKick.set(id, agora);
   farmKick.eventos++; farmKick.eventoEm = agora;
+  if (/^!resgatar\b/i.test(String(ev.content || '').trim())) resgatarDoChat(id, s.username || '', 'kick').catch((e) => log('erro no !resgatar (Kick):', e.message));
   return true;
 }
 const ehSubKick = (kickId) => { const t = subKick.get(String(kickId)); return !!t && Date.now() - t < 12 * 3600 * 1000; };
@@ -555,6 +558,34 @@ export async function farmarNaKick() {
   finally { farmKickRodando = false; }
 }
 
+// ---------- autorização do BNH na Kick (pra mandar os avisos de drop no chat da Kick) ----------
+const ARQ_KICK = PASTA_DADOS + '/kick-bnh.json';
+const ESCOPOS_KICK_BNH = 'user:read channel:read chat:write events:subscribe';
+function lerAutorizacaoKick() { try { return JSON.parse(fs.readFileSync(ARQ_KICK, 'utf8')); } catch { return null; } }
+function salvarAutorizacaoKick(d) { fs.mkdirSync(PASTA_DADOS, { recursive: true }); fs.writeFileSync(ARQ_KICK, JSON.stringify(d), { mode: 0o600 }); }
+async function chaveKickBnh() {
+  const a = lerAutorizacaoKick();
+  if (!a) return null;
+  if (a.access_token && Date.now() < (a.expira || 0) - 60000) return a;
+  const r = await fetch('https://id.kick.com/oauth/token', {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ grant_type: 'refresh_token', client_id: KICK_ID, client_secret: KICK_SEGREDO, refresh_token: a.refresh_token }),
+  });
+  if (!r.ok) { log('autorização do BNH na Kick expirou (' + r.status + '), precisa autorizar de novo em /api/kick/autorizar'); return null; }
+  const j = await r.json();
+  const novo = { ...a, access_token: j.access_token, refresh_token: j.refresh_token || a.refresh_token, expira: Date.now() + (Number(j.expires_in) || 3600) * 1000 };
+  salvarAutorizacaoKick(novo);
+  return novo;
+}
+const kickPodeEscrever = () => { const a = lerAutorizacaoKick(); return !!(a && String(a.escopos || '').includes('chat:write')); };
+async function enviarKick(mensagem) {
+  if (TESTE) { log('[teste] chat da Kick:', mensagem); return; }
+  const a = await chaveKickBnh();
+  if (!a) throw new Error('o BNH ainda não autorizou a Kick');
+  const id = Number(liveKick.broadcasterId || a.user_id);
+  await kickApi('chat', { method: 'POST', body: JSON.stringify({ broadcaster_user_id: id, content: mensagem.slice(0, 500), type: 'user' }) }, a.access_token);
+}
+
 // ---------- ligar a conta da Kick na conta do site (OAuth da Kick, com PKCE) ----------
 const estadosKick = new Map(); // estado -> { perfil, verificador, em }
 async function contaKickDoToken(tokenUsuario) {
@@ -588,12 +619,13 @@ export const CHANCES_DROP = [
 // quando a contagem acaba, o primeiro !resgatar de quem tem conta no site leva.
 const CORRIDA_AVISO_SEG = 60;    // preparação: 60 s até poder digitar !resgatar
 const CORRIDA_ABERTA_SEG = 60;   // depois que cai, fica 60 s esperando alguém digitar !resgatar
-const DROPS_POR_HORA = 4;
+const DROPS_POR_HORA = 6; // 21/12: 3 na Twitch + 3 na Kick (se a Kick estiver fora do ar, os dela não acontecem)
 const drops = { plano: null, ganhouEm: new Map(), corrida: null, fim: null, feitos: 0, resgatados: 0, ultimo: null, erro: '' };
 export const _drops = drops;
 export const _live = live;
 const dropsDeps = {
-  rest: (...a) => rest(...a), enviar: (m) => enviarChat(m), anunciar: (m, cor) => anunciarChat(m, cor),
+  rest: (...a) => rest(...a), enviar: (m) => enviarChat(m), anunciar: (m, cor) => anunciarChat(m, cor), enviarKick: (m) => enviarKick(m),
+  kickAutorizou: () => TESTE || kickPodeEscrever(),
   autorizou: () => { const a = lerAutorizacao(); return !!(a && (a.escopos || []).includes('user:write:chat')); },
   agendar: (f, ms) => setTimeout(f, ms), agora: () => Date.now(),
 };
@@ -610,14 +642,17 @@ export function sortearItem(rnd = Math.random) {
 }
 // plano da hora: 4 horários aleatórios, com pelo menos 8 min entre um e outro
 export function planoDaHora(inicio, rnd = Math.random) {
-  const MIN = 60000, GAP = 8 * 60000, ULT = 56 * 60000, N = DROPS_POR_HORA;
+  const MIN = 60000, GAP = 6 * 60000, ULT = 56 * 60000, N = DROPS_POR_HORA;
   let tempos = null;
   for (let t = 0; t < 300 && !tempos; t++) {
     const x = Array.from({ length: N }, () => MIN + rnd() * (ULT - MIN)).sort((a, b) => a - b);
     if (x.every((v, i) => i === 0 || v - x[i - 1] >= GAP)) tempos = x;
   }
   if (!tempos) tempos = Array.from({ length: N }, (_, i) => MIN + i * (ULT - MIN) / (N - 1));
-  return { inicio, fim: inicio + 3600000, itens: tempos.map((em) => ({ tipo: 'corrida', em: Math.round(inicio + em), feito: false })) };
+  // metade Twitch, metade Kick, em ordem sorteada
+  const plats = Array.from({ length: N }, (_, i) => (i < N / 2 ? 'twitch' : 'kick'));
+  for (let i = plats.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [plats[i], plats[j]] = [plats[j], plats[i]]; }
+  return { inicio, fim: inicio + 3600000, itens: tempos.map((em, i) => ({ tipo: 'corrida', plat: plats[i], em: Math.round(inicio + em), feito: false })) };
 }
 async function enviarChat(mensagem) {
   const a = await chaveBnh();
@@ -650,16 +685,19 @@ async function anunciarChat(mensagem, cor = 'purple') {
   return enviarChat(mensagem);
 }
 // drop "no chão": avisa, conta 60 s; quando cai, o primeiro !resgatar (de quem tem conta) ganha
-async function fazerCorrida() {
+// 21/12: avisos no chat da plataforma do drop (Twitch = anúncio colorido; Kick = mensagem normal)
+function avisarDrop(c, msg, cor) { return c.plat === 'kick' ? dropsDeps.enviarKick(msg) : dropsDeps.anunciar(msg, cor); }
+function falarDrop(c, msg) { return c.plat === 'kick' ? dropsDeps.enviarKick(msg) : dropsDeps.enviar(msg); }
+async function fazerCorrida(plat = 'twitch') {
   const it = sortearItem();
   const agora = dropsDeps.agora();
-  const c = { ...it, abre: agora + CORRIDA_AVISO_SEG * 1000, fecha: agora + (CORRIDA_AVISO_SEG + CORRIDA_ABERTA_SEG) * 1000, aberta: false, fila: [], vistos: new Set(), acabou: false, rodando: false, n: drops.feitos + 1 };
+  const c = { ...it, plat, abre: agora + CORRIDA_AVISO_SEG * 1000, fecha: agora + (CORRIDA_AVISO_SEG + CORRIDA_ABERTA_SEG) * 1000, aberta: false, fila: [], vistos: new Set(), acabou: false, rodando: false, n: drops.feitos + 1 };
   drops.corrida = c; drops.fim = null;
   try {
-    await dropsDeps.anunciar('Atenção, chat! Em ' + CORRIDA_AVISO_SEG + ' segundos vai dropar ' + it.artigo + ' "' + it.nome + '". Quando aparecer o DROPOU! aqui no chat, quem digitar !resgatar primeiro leva!', 'purple');
+    await avisarDrop(c, 'Atenção, chat! Em ' + CORRIDA_AVISO_SEG + ' segundos vai dropar ' + it.artigo + ' "' + it.nome + '". Quando aparecer o DROPOU! aqui no chat, quem digitar !resgatar primeiro leva!' + (plat === 'kick' ? ' (precisa conectar a Kick em bnhsz.com.br, no Assista e ganhe)' : ''), 'purple');
   } catch (e) { if (drops.corrida === c) drops.corrida = null; throw e; }
   drops.feitos++;
-  log('DROP corrida anunciado:', it.item);
+  log('DROP corrida anunciado (' + plat + '):', it.item);
   carregarContasDoChat(c).catch((e) => log('erro ao buscar contas do chat:', e.message));
   dropsDeps.agendar(() => abrirCorrida(c).catch((e) => log('erro ao abrir drop:', e.message)), Math.max(0, c.abre - dropsDeps.agora()));
   return true;
@@ -667,6 +705,15 @@ async function fazerCorrida() {
 // durante a preparação, já busca no banco as contas de quem está no chat (pra o resgate sair na hora)
 async function carregarContasDoChat(c) {
   const agora = Date.now(), ids = new Set();
+  if (c.plat === 'kick') {
+    const kids = [...falouKick].filter(([, t]) => agora - t < 30 * 60000).map(([id]) => id).filter((id) => /^\d+$/.test(id));
+    c.contas = new Map();
+    for (let i = 0; i < kids.length; i += 100) {
+      const r = await dropsDeps.rest('perfis?select=id,kick_id,kick_login,twitch_login&kick_id=in.(' + kids.slice(i, i + 100).join(',') + ')');
+      for (const x of r || []) c.contas.set(String(x.kick_id), x);
+    }
+    return;
+  }
   for (const [id, t] of vistoNoChat) if (agora - t < 10 * 60000) ids.add(id);
   for (const [id, t] of falouEm) if (agora - t < 30 * 60000) ids.add(id);
   const lista = [...ids].filter((id) => /^\d+$/.test(id));
@@ -683,7 +730,10 @@ async function abrirCorrida(c) {
   if (drops.corrida !== c || c.aberta || c.esperandoChat) return;
   c.esperandoChat = true;
   dropsDeps.agendar(() => liberarCorrida(c, 'sem ver a mensagem no chat'), 4000);
-  try { await dropsDeps.anunciar('DROPOU! ' + (it2(c)) + ' está no chão. Digite !resgatar agora, o primeiro leva!', 'orange'); }
+  try {
+    await avisarDrop(c, 'DROPOU! ' + (it2(c)) + ' está no chão. Digite !resgatar agora, o primeiro leva!', 'orange');
+    if (c.plat === 'kick') liberarCorrida(c, ''); // na Kick a mensagem saiu: abre na hora
+  }
   catch (e) { log('erro ao avisar DROPOU:', e.message); liberarCorrida(c, 'aviso falhou'); }
 }
 function liberarCorrida(c, motivo) {
@@ -697,34 +747,36 @@ function it2(c) { return (c.artigo === 'uma' ? 'A ' : 'O ') + '"' + c.nome + '"'
 function terminar(c, ganhador) {
   c.acabou = true;
   if (drops.corrida === c) drops.corrida = null;
-  drops.fim = { n: c.n, item: c.item, nome: c.nome, ganhador: ganhador || null, em: dropsDeps.agora() };
+  drops.fim = { n: c.n, plat: c.plat, item: c.item, nome: c.nome, ganhador: ganhador || null, em: dropsDeps.agora() };
 }
 async function processarCorrida(c) {
   if (c.rodando) return;
   c.rodando = true;
   try {
     while (c.fila.length && !c.acabou) {
-      const { twitchId, nome } = c.fila.shift();
+      const { twitchId, nome } = c.fila.shift(); // na Kick, twitchId = número da conta da Kick
       const a = lerAutorizacao();
-      if (a && twitchId === a.user_id) continue; // o BNH não participa
+      if (c.plat !== 'kick' && a && twitchId === a.user_id) continue; // o BNH não participa
       // 09/12: conta já buscada durante os 60 s de preparação (instantâneo); se não estava lá, pergunta ao banco
       let conta = c.contas && c.contas.get(twitchId);
       if (conta === undefined) {
-        const r = await dropsDeps.rest('perfis?select=id,twitch_id,twitch_login&twitch_id=eq.' + encodeURIComponent(twitchId));
+        const r = c.plat === 'kick'
+          ? await dropsDeps.rest('perfis?select=id,kick_id,kick_login,twitch_login&kick_id=eq.' + encodeURIComponent(twitchId))
+          : await dropsDeps.rest('perfis?select=id,twitch_id,twitch_login&twitch_id=eq.' + encodeURIComponent(twitchId));
         conta = (r && r[0]) || null;
       }
       if (!conta || (conta.twitch_login || '').toLowerCase() === CANAL) {
-        if (!conta) dropsDeps.enviar('@' + nome + ', você precisa entrar em bnhsz.com.br com a sua Twitch para ganhar os drops.').catch(() => {});
+        if (!conta) falarDrop(c, '@' + nome + (c.plat === 'kick' ? ', conecte a sua Kick em bnhsz.com.br (no Assista e ganhe) para ganhar os drops.' : ', você precisa entrar em bnhsz.com.br com a sua Twitch para ganhar os drops.')).catch(() => {});
         continue;
       }
       // avisa NA HORA (mensagem normal: anúncio logo depois do DROPOU! a Twitch costuma recusar e atrasa); grava o item depois
-      terminar(c, nome || conta.twitch_login);
+      terminar(c, nome || conta.kick_login || conta.twitch_login);
       drops.ganhouEm.set(twitchId, dropsDeps.agora());
-      drops.ultimo = { item: c.item, login: conta.twitch_login, em: dropsDeps.agora() };
-      dropsDeps.enviar('@' + (nome || conta.twitch_login) + ' resgatou o drop! ' + it2(c) + ' foi para o seu Inventário em bnhsz.com.br!').catch((e) => log('erro ao avisar resgate:', e.message));
+      drops.ultimo = { item: c.item, login: conta.twitch_login, plat: c.plat, em: dropsDeps.agora() };
+      falarDrop(c, '@' + (nome || conta.kick_login || conta.twitch_login) + ' resgatou o drop! ' + it2(c) + ' foi para o seu Inventário em bnhsz.com.br!').catch((e) => log('erro ao avisar resgate:', e.message));
       log('DROP corrida ganho:', c.item, 'por', conta.twitch_login);
       try {
-        const id = await dropsDeps.rest('rpc/criar_drop', { method: 'POST', body: JSON.stringify({ p_perfil: conta.id, p_item: c.item, p_live_id: live.id || null, p_login: conta.twitch_login, p_segundos: 60 }) });
+        const id = await dropsDeps.rest('rpc/criar_drop', { method: 'POST', body: JSON.stringify({ p_perfil: conta.id, p_item: c.item, p_live_id: (c.plat === 'kick' ? liveKick.id : live.id) || null, p_login: conta.twitch_login, p_segundos: 60 }) });
         const g = await dropsDeps.rest('rpc/resgatar_drop', { method: 'POST', body: JSON.stringify({ p_id: id }) });
         if (g && g.ok) drops.resgatados++;
         else log('DROP corrida: resgate recusado', JSON.stringify(g));
@@ -732,9 +784,9 @@ async function processarCorrida(c) {
     }
   } finally { c.rodando = false; }
 }
-export async function resgatarDoChat(twitchId, nome) {
+export async function resgatarDoChat(twitchId, nome, plat = 'twitch') {
   const c = drops.corrida;
-  if (!c || !c.aberta || c.acabou || c.vistos.has(twitchId) || dropsDeps.agora() > c.fecha + 5000) return; // antes de cair (ou depois de fechar) não vale
+  if (!c || (c.plat || 'twitch') !== plat || !c.aberta || c.acabou || c.vistos.has(twitchId) || dropsDeps.agora() > c.fecha + 5000) return; // antes de cair (ou depois de fechar) não vale
   c.vistos.add(twitchId);
   c.fila.push({ twitchId, nome });
   await processarCorrida(c);
@@ -742,9 +794,9 @@ export async function resgatarDoChat(twitchId, nome) {
 // o que o overlay da live (?overlay=drops) precisa saber: o drop de agora e quanto falta
 export function dropAgora(agora = dropsDeps.agora()) {
   const c = drops.corrida;
-  if (c && !c.acabou) return { n: c.n, fase: c.aberta ? 'aberto' : 'preparando', item: c.item, nome: c.nome, falta_ms: Math.max(0, (c.aberta ? c.fecha : c.abre) - agora), total_ms: (c.aberta ? CORRIDA_ABERTA_SEG : CORRIDA_AVISO_SEG) * 1000 };
+  if (c && !c.acabou) return { n: c.n, plat: c.plat || 'twitch', fase: c.aberta ? 'aberto' : 'preparando', item: c.item, nome: c.nome, falta_ms: Math.max(0, (c.aberta ? c.fecha : c.abre) - agora), total_ms: (c.aberta ? CORRIDA_ABERTA_SEG : CORRIDA_AVISO_SEG) * 1000 };
   const f = drops.fim;
-  if (f && agora - f.em < 12000) return { n: f.n, fase: f.ganhador ? 'ganhou' : 'ninguem', item: f.item, nome: f.nome, ganhador: f.ganhador };
+  if (f && agora - f.em < 12000) return { n: f.n, plat: f.plat || 'twitch', fase: f.ganhador ? 'ganhou' : 'ninguem', item: f.item, nome: f.nome, ganhador: f.ganhador };
   return { fase: 'nada' };
 }
 let dropRodando = false;
@@ -756,23 +808,30 @@ export async function cuidarDosDrops(agora = dropsDeps.agora()) {
     if (c && !c.rodando && !c.fila.length && c.aberta && agora > c.fecha + 3000) {
       terminar(c, null);
       log('DROP corrida sem ganhador:', c.item);
-      await dropsDeps.anunciar('Ninguém resgatou ' + it2(c).replace(/^./, (x) => x.toLowerCase()) + ' a tempo. Fica pro próximo drop!', 'primary').catch(() => {});
+      await avisarDrop(c, 'Ninguém resgatou ' + it2(c).replace(/^./, (x) => x.toLowerCase()) + ' a tempo. Fica pro próximo drop!', 'primary').catch(() => {});
     }
-    if (!DROPS_LIGADOS || !live.aoVivo || !live.id) { drops.plano = null; return; }
-    if (!dropsDeps.autorizou()) { drops.erro = 'o BNH precisa autorizar de novo em /api/twitch/autorizar (permissão de escrever no chat)'; return; }
+    const twitchOk = live.aoVivo && !!live.id, kickOk = liveKick.aoVivo && !!liveKick.id;
+    if (!DROPS_LIGADOS || (!twitchOk && !kickOk)) { drops.plano = null; return; }
+    // 21/12: cada plataforma só dropa se estiver ao vivo e com a autorização de escrever no chat
+    const pode = { twitch: twitchOk && dropsDeps.autorizou(), kick: kickOk && dropsDeps.kickAutorizou() };
+    drops.erro = twitchOk && !pode.twitch ? 'o BNH precisa autorizar de novo em /api/twitch/autorizar (permissão de escrever no chat)'
+      : kickOk && !pode.kick ? 'o BNH precisa autorizar a Kick em /api/kick/autorizar (drops na Kick)' : '';
     if (!drops.plano || agora >= drops.plano.fim) drops.plano = planoDaHora(agora);
     if (drops.corrida) return; // um drop por vez
     // drop extra pedido pelo BNH (secret DROP_AGORA = horário em ms; vale por 10 min depois de mudar)
     if (drops.forcar && agora > drops.forcar) drops.forcar = 0;
     if (drops.forcar) {
-      try { await fazerCorrida(); drops.forcar = 0; drops.erro = ''; log('DROP extra pedido pelo BNH'); }
+      if (!pode.twitch && !pode.kick) return;
+      try { await fazerCorrida(pode.twitch ? 'twitch' : 'kick'); drops.forcar = 0; drops.erro = ''; log('DROP extra pedido pelo BNH'); }
       catch (e) { drops.erro = e.message; log('erro no drop extra:', e.message); }
       return;
     }
     const prox = drops.plano.itens.find((x) => !x.feito && x.em <= agora);
     if (!prox) return;
+    const plat = prox.plat || 'twitch';
+    if (!pode[plat]) { prox.feito = true; prox.pulou = true; return; } // plataforma fora do ar: esse drop não acontece
     try {
-      await fazerCorrida(); prox.feito = true; drops.erro = '';
+      await fazerCorrida(plat); prox.feito = true;
     } catch (e) {
       drops.erro = e.message; log('erro no drop:', e.message);
       if (agora > prox.em + 5 * 60000) prox.feito = true;
@@ -1049,6 +1108,17 @@ async function rotear(req, res) {
       code_challenge: crypto.createHash('sha256').update(verificador).digest('base64url'), code_challenge_method: 'S256' });
     return json(res, 200, { url: 'https://id.kick.com/oauth/authorize?' + q });
   }
+  // o BNH autoriza o site a escrever no chat da Kick pela conta dele (avisos dos drops). Uma vez só.
+  if (p === '/api/kick/autorizar') {
+    if (!kickConfigurada()) return html(res, 500, 'Falta configurar', 'O app da Kick ainda não foi colocado no servidor.');
+    const estado = crypto.randomBytes(16).toString('hex');
+    const verificador = crypto.randomBytes(32).toString('base64url');
+    estadosKick.set(estado, { bnh: true, verificador, em: Date.now() });
+    const q = new URLSearchParams({ response_type: 'code', client_id: KICK_ID, redirect_uri: SITE + '/api/kick/retorno', scope: ESCOPOS_KICK_BNH, state: estado,
+      code_challenge: crypto.createHash('sha256').update(verificador).digest('base64url'), code_challenge_method: 'S256' });
+    res.writeHead(302, { Location: 'https://id.kick.com/oauth/authorize?' + q });
+    return res.end();
+  }
   if (p === '/api/kick/retorno') {
     const estado = url.searchParams.get('state'), code = url.searchParams.get('code');
     const e = estado && estadosKick.get(estado);
@@ -1063,6 +1133,13 @@ async function rotear(req, res) {
       if (!r.ok) throw new Error('kick token ' + r.status);
       const j = await r.json();
       const k = await contaKickDoToken(j.access_token);
+      if (e.bnh) {
+        if (k.login.toLowerCase() !== KICK_CANAL) return html(res, 403, 'Conta errada', 'Só a conta da Kick do canal ' + KICK_CANAL + ' pode autorizar. Saia da Kick e entre com a conta certa.');
+        salvarAutorizacaoKick({ user_id: k.id, login: k.login, access_token: j.access_token, refresh_token: j.refresh_token, expira: Date.now() + (Number(j.expires_in) || 3600) * 1000, escopos: j.scope || ESCOPOS_KICK_BNH });
+        farmKick.assinatura = null; assinarChatKick();
+        log('BNH autorizou a Kick');
+        return html(res, 200, 'Pronto!', 'O site agora consegue mandar os avisos dos drops no chat da Kick pela sua conta e ler o chat da Kick.');
+      }
       const g = await rest('rpc/ligar_kick', { method: 'POST', body: JSON.stringify({ p_perfil: e.perfil, p_kick_id: Number(k.id), p_kick_login: k.login }) });
       if (!g || !g.ok) {
         if (g && g.erro === 'outra_conta') return html(res, 409, 'Kick já ligada', 'Essa conta da Kick (' + k.login.replace(/[<>&"]/g, '') + ') já está ligada em outra conta do site. Cada conta da Kick só pode ficar em uma conta do site.');
@@ -1172,7 +1249,7 @@ async function rotear(req, res) {
         faltam_nesta_hora: drops.plano ? drops.plano.itens.filter((x) => !x.feito).length : null, ultimo: drops.ultimo ? { item: drops.ultimo.item, para: drops.ultimo.login, ha_seg: Math.round((Date.now() - drops.ultimo.em) / 1000) } : null, erro: drops.erro || undefined },
       anuncios: Object.fromEntries(ANUNCIOS.map((c) => { const e = anuncio.porId[c.id]; return [c.id, { ligado: c.ligado, feitos: e.feitos, ultimo_ha_min: e.ultimoEm ? Math.round((Date.now() - e.ultimoEm) / 60000) : null, proximo_em_min: live.aoVivo && e.proximo ? Math.max(0, Math.round((e.proximo - Date.now()) / 60000)) : null, erro: e.erro || undefined }]; })),
       espectadores: { kick_configurada: !!(KICK_ID && KICK_SEGREDO), twitch: { ok: espect.twitch.ok, erro: espect.twitch.erro || undefined }, kick: { ok: espect.kick.ok, erro: espect.kick.erro || undefined }, atualizado_ha_seg: espect.em ? Math.round((Date.now() - espect.em) / 1000) : null },
-      kick: { configurada: kickConfigurada(), ao_vivo: liveKick.aoVivo, live_id: liveKick.id, erro: liveKick.erro || undefined,
+      kick: { configurada: kickConfigurada(), bnh_autorizou_chat: kickPodeEscrever(), ao_vivo: liveKick.aoVivo, live_id: liveKick.id, erro: liveKick.erro || undefined,
         chat_assinado: !!farmKick.assinatura, erro_assinatura: farmKick.assinaturaErro || undefined,
         mensagens_recebidas: farmKick.eventos, ultima_mensagem_ha_seg: farmKick.eventoEm ? Math.round((Date.now() - farmKick.eventoEm) / 1000) : null,
         farm: { ha_seg: farmKick.em ? Math.round((Date.now() - farmKick.em) / 1000) : null, falaram_no_chat: farmKick.chat, com_extensao: farmKick.ext, contas: farmKick.contas, contaram: farmKick.contaram, erro: farmKick.erro || undefined } },
