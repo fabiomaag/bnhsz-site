@@ -91,7 +91,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 .ex-topo .btn{flex:none;margin-left:auto}
 .ex-topo .ex-estado{margin-top:8px;font-weight:700;color:var(--magenta-brilho)}
 .ex-topo .ex-estado.ok{color:#3ee6a0}
-.ex-beneficios{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:8px 0 40px}
+.ex-beneficios{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:8px 0 40px}
 .ex-beneficios strong{color:#fff}
 .ex-bola{flex:none;width:18px;height:18px;margin:0 6px 0 4px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 0 6px rgba(255,59,92,.22),0 0 18px #ff3b5c;animation:exPulsa 1.6s ease-in-out infinite}
 @keyframes exPulsa{50%{box-shadow:0 0 0 10px rgba(255,59,92,.08),0 0 24px #ff3b5c}}
@@ -109,3 +109,29 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 .pvp-dl:hover .pvp-monstro,.pvp-dl:focus-visible .pvp-monstro{transform:translateY(-4px);filter:drop-shadow(0 0 18px rgba(135,0,255,.7)) drop-shadow(0 6px 10px rgba(0,0,0,.6))}
 .pvp-dl:hover .pvp-preset,.pvp-dl:focus-visible .pvp-preset{transform:translateY(-6px) rotate(0deg) scale(1.05);filter:drop-shadow(0 4px 8px rgba(0,0,0,.7)) drop-shadow(0 0 16px rgba(193,60,255,.8))}
 .pvp-dl .pvp-nome{margin-top:6px}
+/* ===== 21/12: Assista e ganhe > Kick (verde da Kick só nos detalhes) ===== */
+.ag-kick{--kick:#53fc18;margin-top:28px;padding:24px;border:1px solid rgba(83,252,24,.45);background:linear-gradient(180deg,rgba(83,252,24,.07),rgba(20,12,24,.0) 60%),var(--fundo-elevado);box-shadow:0 0 34px rgba(83,252,24,.08)}
+.ag-kick-topo{display:flex;gap:18px;align-items:center;margin-bottom:16px}
+.ag-kick-ico{flex:none;display:grid;place-items:center;width:64px;height:64px;background:#0b1a05;border:1px solid var(--kick);color:var(--kick)}
+.ag-kick-ico svg{width:34px;height:34px}
+.ag-kick-topo .script{display:inline-block;font-size:28px;line-height:1.1;margin:0 0 -4px .2em}
+.ag-kick-tit{display:block;font:400 40px/1 var(--f-titulo);text-transform:uppercase;color:var(--kick);margin:0 0 6px;letter-spacing:.02em}
+.ag-kick-topo p{color:var(--texto-suave);font-size:14.5px}
+.ag-kick-topo p b{color:#fff}
+.ag-kick-conta{padding:14px 16px;border:1px solid var(--roxo-sombra);background:var(--fundo);margin-bottom:18px}
+.ag-kick-conta p{font-size:14.5px;color:var(--texto-suave);margin:0 0 10px}
+.ag-kick-conta p b{color:#fff}
+.ag-kick-conta p .ok{color:var(--kick);font-weight:800}
+.ag-kick-conta p .vivo{color:#ff4d5e;font-weight:800}
+.ag-kick-bts{display:flex;flex-wrap:wrap;gap:8px}
+.ag-kick-bt{background:var(--kick);color:#0b1a05;border-color:var(--kick)}
+.ag-kick-bt:hover{background:#6dff3a;color:#0b1a05}
+.ag-kick-h4{font:800 14px var(--f-texto);text-transform:uppercase;letter-spacing:.06em;margin:4px 0 10px;color:#fff}
+.ag-kick .ag-bonus-item{border-color:rgba(83,252,24,.6);background:rgba(83,252,24,.08)}
+.ag-kick .ag-bonus-item b{color:var(--kick)}
+.ag-kick-jeitos{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 12px}
+.ag-kick-jeitos .ag-ganho b{font-size:24px}
+.ag-kick-aviso{font-size:13px;color:var(--texto-suave);margin:0 0 12px;padding-left:12px;border-left:3px solid var(--kick)}
+@media(max-width:900px){.ag-kick{padding:18px 14px}.ag-kick-jeitos{grid-template-columns:1fr}.ag-kick-tit{font-size:34px}}
+.ex-kick{flex:none;display:grid;place-items:center;width:32px;height:32px;background:#0b1a05;border:1px solid #53fc18;color:#53fc18}.ex-kick svg{width:18px;height:18px}
+.ag-kick-jeitos strong{color:#fff}

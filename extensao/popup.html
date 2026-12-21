@@ -33,6 +33,11 @@ label input{accent-color:var(--roxo);margin-top:2px}
 .conta.fora{border-color:var(--magenta)}
 .conta .btn{margin-top:8px;padding:8px 12px}
 [hidden]{display:none!important}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn.verde{background:#53fc18;color:#0b1a05}
+.btn.verde:hover{background:#6dff3a}
+label.kick input{accent-color:#53fc18}
+.status.kick-on .bolinha{background:#53fc18;box-shadow:0 0 0 4px #53fc1833}
 </style>
 </head>
 <body>
@@ -40,10 +45,11 @@ label input{accent-color:var(--roxo);margin-top:2px}
 <main>
   <div class="status" id="status"><span class="bolinha"></span><span id="status-txt">Conferindo a live…</span></div>
   <p class="info" id="titulo"></p>
-  <label><input type="checkbox" id="auto"> <span>Abrir a live sozinha quando o BNH ficar online</span></label>
+  <label><input type="checkbox" id="auto"> <span>Abrir a live da <b>Twitch</b> sozinha quando o BNH ficar online</span></label>
+  <label class="kick"><input type="checkbox" id="auto-kick"> <span>Abrir a live da <b>Kick</b> sozinha quando o BNH ficar online</span></label>
   <div class="conta" id="conta"></div>
-  <p class="info">Pra ganhar no site, entre na Twitch com a sua conta e deixe o chat da live aparecendo.</p>
-  <a class="btn" id="abrir-live" href="#">Abrir a live</a>
+  <p class="info">Na Twitch: entre com a sua conta e deixe o chat aparecendo. Na Kick: deixe a aba da live aberta (com a extensão conectada) ou converse no chat com a Kick ligada no site.</p>
+  <div class="dois"><a class="btn" id="abrir-live" href="#">Abrir na Twitch</a><a class="btn verde" id="abrir-kick" href="#">Abrir na Kick</a></div>
   <a class="btn linha" id="site" href="#">Ver o Assista e ganhe no site</a>
 </main>
 <script src="popup.js"></script>
