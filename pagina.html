@@ -468,6 +468,50 @@
         <span class="gu-txt"><span class="gu-nome">Fast Hands</span><span class="gu-desc">Jogue esse jogo para treinar a velocidade do seu mouse no Tibia. Fique cada vez mais fast hands e ainda receba recompensas por isso.</span></span>
         <span class="gu-seta" aria-hidden="true">›</span>
       </a>
+      <a class="gu-box" href="#hordas">
+        <span class="gu-ico"><img class="hd-mini" src="@embutir/img/hordas-mini.webp" alt="" aria-hidden="true"></span>
+        <span class="gu-txt"><span class="gu-nome">Hordas</span><span class="gu-desc">Escolha sua vocação e sobreviva às hordas de monstros do Tibia com o seu outfit. Cada level que você sobe, escolhe uma magia ou melhoria nova pra montar a sua build.</span></span>
+        <span class="gu-seta" aria-hidden="true">›</span>
+      </a>
+    </div>
+  </div>
+</section>
+<section class="bloco pagina" id="hordas" aria-labelledby="hd-tit">
+  <div class="wrap">
+    <a class="voltar" href="#games">Voltar para Games</a>
+    <div class="cabeca"><span class="script">Games</span><h2 class="titulo" id="hd-tit">Hordas</h2>
+      <p>Escolha sua vocação, ande pelo gramado e sobreviva às hordas de monstros do Tibia. Seu personagem ataca sozinho: você só precisa andar e escolher a build a cada level.</p></div>
+    <div class="hd-area">
+      <div class="hd-jogo" id="hd-jogo">
+        <div class="hd-hud" id="hd-hud" hidden>
+          <div class="hd-barras">
+            <div class="hd-b hd-b-vida"><i id="hd-vida-i"></i><span id="hd-vida-t">0 / 0</span></div>
+            <div class="hd-b hd-b-xp"><i id="hd-xp-i"></i><span id="hd-xp-t">Level 1</span></div>
+          </div>
+          <div class="hd-info"><span><small>Tempo</small><b id="hd-tempo">0:00</b></span><span><small>Monstros</small><b id="hd-mortos">0</b></span><button type="button" class="hd-pausa-btn" id="hd-pausa-btn" title="Pausar (Esc)" aria-label="Pausar">II</button></div>
+        </div>
+        <div class="hd-palco"><canvas id="hd-canvas" width="672" height="480" aria-label="Jogo Hordas"></canvas>
+          <div class="hd-tela" id="hd-tela"><div class="hd-tela-in" id="hd-tela-in"></div></div>
+        </div>
+        <div class="hd-magias" id="hd-magias"></div>
+      </div>
+      <div class="hd-lado">
+        <div class="fh-cx">
+          <h3>Como jogar</h3>
+          <ul class="fh-regras">
+            <li>Ande com <b>W A S D</b> ou as <b>setas</b>. No celular, arraste o dedo na tela.</li>
+            <li>Seu personagem <b>ataca sozinho</b> o monstro mais perto.</li>
+            <li>Matou monstro, ganhou <b>experiência</b>. A cada level, escolha <b>1 de 3</b> magias ou melhorias da sua vocação.</li>
+            <li>Os monstros ficam <b>mais fortes</b> com o tempo e a cada minuto chega uma <b>horda</b>. Aos 10 minutos aparece um <b>Demon</b>.</li>
+            <li>Pegue as <b>poções</b> que caem dos monstros para recuperar vida. <b>Esc</b> pausa o jogo.</li>
+          </ul>
+        </div>
+        <div class="fh-cx">
+          <h3>Seus recordes</h3>
+          <div class="hd-recs" id="hd-recs"></div>
+          <p class="hd-obs">Por enquanto o jogo é só por diversão: ranking e recompensas vêm depois.</p>
+        </div>
+      </div>
     </div>
   </div>
 </section>

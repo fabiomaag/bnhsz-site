@@ -1,0 +1,78 @@
+/* ===== 21/12 Games > Hordas (#hordas): jogo de sobreviver às hordas de monstros do Tibia ===== */
+.hd-mini{width:104px;height:104px;image-rendering:pixelated;border:2px solid var(--roxo-profundo);border-radius:10px;transform:rotate(-5deg);box-shadow:0 0 22px rgba(135,0,255,.35)}
+a.gu-box:hover .hd-mini{border-color:var(--roxo)}
+.hd-area{display:grid;grid-template-columns:1fr;gap:18px}
+.hd-lado{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.hd-jogo{position:relative;background:linear-gradient(180deg,rgba(135,0,255,.12),rgba(34,20,43,.92) 40%);border:2px solid var(--roxo-profundo);border-radius:14px;padding:14px}
+.hd-palco{position:relative;border-radius:10px;overflow:hidden;border:2px solid #0f0913;background:#2e5a1c;line-height:0}
+#hd-canvas{display:block;width:100%;height:auto;aspect-ratio:17/12;image-rendering:pixelated;touch-action:none;user-select:none;-webkit-user-select:none}
+/* barras de vida e experiência, tempo e monstros mortos */
+.hd-hud{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+.hd-hud[hidden]{display:none}
+.hd-barras{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.hd-b{position:relative;height:18px;border-radius:5px;background:#0f0913;border:1px solid var(--roxo-profundo);overflow:hidden}
+.hd-b i{position:absolute;left:0;top:0;bottom:0;transition:width .15s}
+.hd-b-vida i{background:linear-gradient(180deg,#e0353a,#9b0f16)}
+.hd-b-xp{height:12px}.hd-b-xp i{background:linear-gradient(90deg,var(--roxo),var(--magenta));box-shadow:0 0 8px rgba(193,60,255,.7)}
+.hd-b span{position:relative;display:block;text-align:center;font:800 11px/18px var(--f-texto);color:#fff;text-shadow:0 1px 2px #000}
+.hd-b-xp span{line-height:12px;font-size:10px}
+.hd-info{display:flex;gap:14px;align-items:center}
+.hd-info span{text-align:center}
+.hd-info small{display:block;font:700 10px var(--f-texto);text-transform:uppercase;letter-spacing:.1em;color:var(--texto-suave)}
+.hd-info b{font:400 26px/1 var(--f-titulo);color:var(--branco);font-variant-numeric:tabular-nums}
+.hd-pausa-btn{width:34px;height:34px;border-radius:8px;border:0;background:var(--fundo-elevado);color:#fff;font:800 13px var(--f-texto);box-shadow:inset 0 0 0 2px var(--roxo);cursor:pointer}
+.hd-pausa-btn:hover{filter:brightness(1.3)}
+/* magias que você já tem, embaixo do jogo */
+.hd-magias{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-height:0}
+.hd-mg{position:relative;width:40px;height:40px;border-radius:8px;background:#0f0913;border:1px solid var(--roxo-profundo)}
+.hd-mg img{width:100%;height:100%;image-rendering:pixelated}
+.hd-mg b{position:absolute;right:-4px;bottom:-4px;min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:var(--roxo);font:800 10px/16px var(--f-texto);text-align:center}
+/* telas por cima do jogo */
+.hd-tela{position:absolute;inset:0;display:grid;place-items:safe center;background:rgba(20,12,24,.78);backdrop-filter:blur(2px);text-align:center;padding:14px;line-height:1.4;overflow:auto}
+.hd-tela[hidden]{display:none}
+.hd-tela-menu{background:radial-gradient(circle,rgba(20,12,24,.72) 30%,rgba(20,12,24,.35));backdrop-filter:none}
+.hd-tela-in{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:100%}
+.hd-t{font:400 clamp(34px,6vw,64px)/1 var(--f-titulo);text-transform:uppercase;color:#fff;text-shadow:var(--glow);margin:0}
+.hd-t-p{font-size:clamp(24px,3.6vw,38px)}
+.hd-t-morte{color:#ff6b7f;text-shadow:0 0 18px rgba(255,59,92,.7)}
+.hd-sub{font:400 clamp(16px,2vw,22px) var(--f-script);color:var(--magenta-brilho);margin:0}
+.hd-dica,.hd-obs{max-width:420px;font-size:13px;color:var(--texto-suave);margin:0}
+.hd-novo{font:800 14px var(--f-texto);color:#ffd23f;margin:0}
+.hd-sair{margin-top:-2px}
+.hd-cartas{display:grid;grid-template-columns:repeat(3,minmax(0,170px));gap:10px;justify-content:center}
+.hd-cartas-4{grid-template-columns:repeat(4,minmax(0,150px))}
+.hd-carta{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 10px;border-radius:12px;background:linear-gradient(180deg,#2a1636,#140c18);border:2px solid var(--roxo-profundo);color:#fff;cursor:pointer;font-family:var(--f-texto);transition:transform .15s,border-color .15s,box-shadow .15s}
+.hd-carta:hover,.hd-carta:focus-visible{transform:translateY(-3px);border-color:var(--magenta);box-shadow:0 0 22px rgba(193,60,255,.5)}
+.hd-carta img{width:56px;height:56px;image-rendering:pixelated;background:#0f0913;border-radius:10px;border:1px solid var(--roxo-profundo)}
+.hd-carta b{font:400 20px/1.1 var(--f-titulo);text-transform:uppercase;letter-spacing:.02em}
+.hd-carta em{font:800 11px var(--f-texto);font-style:normal;text-transform:uppercase;letter-spacing:.08em;color:var(--magenta-brilho)}
+.hd-carta span{font-size:12px;color:var(--texto-suave);line-height:1.35}
+.hd-carta small{font-size:11px;color:var(--magenta-brilho)}
+.hd-res{display:flex;gap:22px}
+.hd-res small{display:block;font:700 11px var(--f-texto);text-transform:uppercase;letter-spacing:.1em;color:var(--texto-suave)}
+.hd-res b{font:400 36px/1 var(--f-titulo)}
+.hd-recs{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.hd-recs div{display:flex;justify-content:space-between;padding:6px 10px;border-radius:8px;background:#0f0913;font-size:13px}
+.hd-recs span{color:var(--magenta-brilho);font-weight:700}
+@media (max-width:900px){
+  .hd-lado{grid-template-columns:1fr}
+  .hd-cartas-4{grid-template-columns:repeat(2,minmax(0,150px))}
+}
+@media (max-width:560px){
+  .hd-jogo{padding:8px}
+  .hd-cartas{grid-template-columns:1fr;width:100%}
+  .hd-carta{flex-direction:row;text-align:left;padding:8px}
+  .hd-carta img{width:40px;height:40px;flex:0 0 40px}
+  .hd-carta span,.hd-carta small{display:none}
+  .hd-cartas-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hd-cartas-4 .hd-carta{flex-direction:row;text-align:left;gap:8px}
+  .hd-cartas-4 .hd-carta img{width:32px;height:32px;flex-basis:32px}
+  .hd-carta b{font-size:16px}
+  .hd-carta em{font-size:10px}
+  .hd-tela{padding:8px}
+  .hd-tela-in{gap:8px}
+  .hd-t-p{font-size:22px}
+  .hd-sub{font-size:15px}
+  .hd-cartas{gap:6px}
+  .hd-info b{font-size:20px}
+}
