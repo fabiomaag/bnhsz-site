@@ -1,5 +1,5 @@
 -- =====================================================================
--- 21/12  Games > Hordas: partidas e ranking
+-- 21/12  Games > Hordas (nome no site: Endless Respawn): partidas, ranking, Cash/Points do chão e roletar
 -- Pontos = monstros mortos (1 por monstro). A partida não tem fim: quando a pessoa morre,
 -- o site manda os pontos (hd_terminar) e eles entram no ranking (hd_placar = melhor partida de cada um).
 -- O banco anota a hora em que a partida começou (hd_iniciar) e não aceita mais pontos do que
@@ -19,6 +19,10 @@ create table if not exists public.hd_partidas (
   level        integer,
   gold         integer
 );
+-- 22/12: Cash e Points pegos no chão durante a partida e quantas vezes roletou as melhorias
+alter table public.hd_partidas add column if not exists cash integer not null default 0;
+alter table public.hd_partidas add column if not exists points integer not null default 0;
+alter table public.hd_partidas add column if not exists roletadas integer not null default 0;
 create index if not exists hd_partidas_pontos on public.hd_partidas (pontos desc) where pontos is not null;
 create index if not exists hd_partidas_perfil on public.hd_partidas (perfil_id, iniciada_em desc);
 alter table public.hd_partidas enable row level security;
@@ -52,8 +56,13 @@ $$;
 revoke execute on function public.hd_iniciar(text) from public, anon;
 grant execute on function public.hd_iniciar(text) to authenticated;
 
--- 3) Terminar (morreu ou desistiu): guarda os pontos e devolve o recorde e a posição no ranking
-create or replace function public.hd_terminar(p_id bigint, p_pontos integer, p_segundos integer, p_level integer default 1, p_gold integer default 0)
+-- 3) Terminar (morreu ou desistiu): guarda os pontos, paga o Cash e os Points pegos no chão
+--    e devolve o recorde e a posição no ranking.
+--    Cash: cai em média 1.000 por minuto (moedas de 100) -> o banco aceita no máximo 1 moeda a cada 6 s de partida.
+--    Points: 1 a cada 10 minutos -> no máximo 1 a cada 600 s de partida.
+drop function if exists public.hd_terminar(bigint, integer, integer, integer, integer);
+create or replace function public.hd_terminar(p_id bigint, p_pontos integer, p_segundos integer, p_level integer default 1,
+                                              p_cash integer default 0, p_points integer default 0)
 returns jsonb
 language plpgsql
 security definer
@@ -65,8 +74,12 @@ declare
   real_seg integer;
   seg integer;
   pts integer;
+  v_cash integer;
+  pp integer;
   rec integer;
   pos bigint;
+  saldo_cash bigint;
+  saldo_pts bigint;
 begin
   if eu is null then return jsonb_build_object('ok', false, 'erro', 'Entre com a Twitch para entrar no ranking.'); end if;
   select * into pt from public.hd_partidas where id = p_id and perfil_id = eu for update;
@@ -79,19 +92,56 @@ begin
     update public.hd_partidas set terminada_em = now(), pontos = 0, segundos = seg where id = p_id;
     return jsonb_build_object('ok', false, 'erro', 'Os pontos não bateram com o tempo da partida.');
   end if;
+  v_cash := case when pts > 0 then least(greatest(0, coalesce(p_cash, 0)) / 100, seg / 6) * 100 else 0 end;
+  pp := case when pts > 0 then least(greatest(0, coalesce(p_points, 0)), seg / 600) else 0 end;
   update public.hd_partidas
      set terminada_em = now(), pontos = pts, segundos = seg,
-         level = greatest(1, least(coalesce(p_level, 1), 1000)), gold = greatest(0, least(coalesce(p_gold, 0), 15 * seg + 1000))
+         level = greatest(1, least(coalesce(p_level, 1), 1000)), cash = v_cash, points = pp
    where id = p_id;
+  if v_cash > 0 then
+    update public.perfis set gold_coins = gold_coins + v_cash where id = eu;
+    insert into public.extrato (perfil_id, moeda, quantidade, motivo) values (eu, 'gold_coins', v_cash, 'Endless Respawn: Cash pego no chão');
+  end if;
+  if pp > 0 then
+    update public.perfis set points = points + pp where id = eu;
+    insert into public.extrato (perfil_id, moeda, quantidade, motivo) values (eu, 'points', pp, 'Endless Respawn: Points pegos no chão');
+  end if;
+  select gold_coins, points into saldo_cash, saldo_pts from public.perfis where id = eu;
   select max(pontos) into rec from public.hd_partidas where perfil_id = eu and pontos > 0;
   select count(*) + 1 into pos
     from (select perfil_id, max(pontos) as m from public.hd_partidas where pontos > 0 group by perfil_id) x
    where x.m > coalesce(rec, 0);
-  return jsonb_build_object('ok', true, 'pontos', pts, 'recorde', coalesce(rec, 0), 'posicao', case when coalesce(rec, 0) > 0 then pos end);
+  return jsonb_build_object('ok', true, 'pontos', pts, 'recorde', coalesce(rec, 0), 'posicao', case when coalesce(rec, 0) > 0 then pos end,
+                            'cash', v_cash, 'points', pp, 'gold_coins', saldo_cash, 'saldo_points', saldo_pts);
 end;
 $$;
-revoke execute on function public.hd_terminar(bigint, integer, integer, integer, integer) from public, anon;
-grant execute on function public.hd_terminar(bigint, integer, integer, integer, integer) to authenticated;
+revoke execute on function public.hd_terminar(bigint, integer, integer, integer, integer, integer) from public, anon;
+grant execute on function public.hd_terminar(bigint, integer, integer, integer, integer, integer) to authenticated;
+
+-- 3b) Roletar as melhorias do level: custa 1 Point (só na partida aberta de quem está jogando)
+create or replace function public.hd_roletar(p_id bigint)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  eu uuid := auth.uid();
+  saldo bigint;
+begin
+  if eu is null then return jsonb_build_object('ok', false, 'erro', 'Entre com a Twitch para roletar.'); end if;
+  perform 1 from public.hd_partidas where id = p_id and perfil_id = eu and terminada_em is null;
+  if not found then return jsonb_build_object('ok', false, 'erro', 'Partida não encontrada.'); end if;
+  select points into saldo from public.perfis where id = eu for update;
+  if coalesce(saldo, 0) < 1 then return jsonb_build_object('ok', false, 'erro', 'Você não tem Points para roletar.', 'points', coalesce(saldo, 0)); end if;
+  update public.perfis set points = points - 1 where id = eu returning points into saldo;
+  update public.hd_partidas set roletadas = roletadas + 1 where id = p_id;
+  insert into public.extrato (perfil_id, moeda, quantidade, motivo) values (eu, 'points', -1, 'Endless Respawn: roletar melhorias');
+  return jsonb_build_object('ok', true, 'points', saldo);
+end;
+$$;
+revoke execute on function public.hd_roletar(bigint) from public, anon;
+grant execute on function public.hd_roletar(bigint) to authenticated;
 
 -- 4) Ranking: a melhor partida de cada pessoa (empate = quem fez primeiro). Top 50 + a linha de quem está logado.
 create or replace function public.hd_placar()

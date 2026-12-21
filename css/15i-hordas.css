@@ -118,3 +118,22 @@ html.hd-travar,html.hd-travar body{overflow:hidden!important;overscroll-behavior
   .hd-bi span{font-size:11px}
 }
 @media (pointer:coarse){.hd-ativ small{display:none}.hd-ativ img{inset:4px;height:calc(100% - 8px)}}
+/* 21/12: selo Beta, Cash/Points pegos no chão, Roletar opções */
+.hd-beta{display:inline-block;vertical-align:middle;margin-left:6px;padding:2px 7px 3px;border-radius:6px;background:linear-gradient(180deg,#c13cff,#8700ff);color:#fff;font:700 11px/1.2 var(--f-texto);letter-spacing:.12em;text-transform:uppercase;box-shadow:0 0 10px rgba(193,60,255,.6);transform:translateY(-3px)}
+.titulo .hd-beta{font-size:14px;transform:translateY(-6px)}
+.hd-t .hd-beta{font-size:12px;transform:translateY(-5px)}
+.hd-moedas{position:absolute;right:14px;top:72px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.hd-moedas span{display:flex;align-items:center;gap:5px;padding:2px 8px 2px 4px;border-radius:999px;background:rgba(20,12,24,.6)}
+.hd-moedas img{width:20px;height:20px}
+.hd-moedas b{font:400 16px/1 var(--f-titulo);color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #000}
+.hd-m-pt b{color:#e3b8ff}
+.hd-res-cash b{color:#ffd75a}.hd-res-pt b{color:#d38bff}
+.hd-rol{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:14px}
+.hd-roletar{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;border:2px solid var(--roxo);background:rgba(135,0,255,.18);color:#fff;font:700 14px var(--f-texto);cursor:pointer;transition:background .15s,transform .15s}
+.hd-roletar:hover:not(:disabled){background:rgba(135,0,255,.4);transform:translateY(-1px)}
+.hd-roletar:disabled{opacity:.5;cursor:default}
+.hd-roletar img{width:22px;height:22px}
+.hd-roletar b{padding:1px 8px;border-radius:999px;background:var(--roxo);font-size:12px}
+.hd-rol-saldo{font:600 12px var(--f-texto);color:var(--texto-suave)}
+.hd-rol-msg{font:700 13px var(--f-texto);color:#ff8a8a}
+@media (max-width:700px){.hd-moedas{top:58px;right:10px}.hd-moedas img{width:16px;height:16px}.hd-moedas b{font-size:13px}.hd-rol{margin-top:8px}.hd-roletar{padding:6px 12px;font-size:13px}}

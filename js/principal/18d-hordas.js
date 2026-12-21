@@ -38,7 +38,6 @@
   // mapa.webp: para cada desenho [primeira célula, largura e altura do padrão] (o Tibia escolhe a variação pela posição do sqm)
   var HD_MP={grama:[[0,2,2],[4,4,4]],gramaX:[[20,1,1],[21,1,1],[22,1,1],[23,1,1],[24,1,1],[25,1,1],[26,1,1],[27,1,1],[28,1,1],[29,1,1],[30,1,1],[31,1,1],[32,1,1],[33,1,1],[34,1,1]],pedra:[[35,1,1],[36,1,1],[37,1,1],[38,1,1],[39,1,1],[40,1,1],[41,1,1],[42,1,1],[43,1,1],[44,1,1]],areia:[[45,4,4],[61,4,4],[77,4,4]],agua:[[93,1,1],[94,1,1],[95,1,1],[96,1,1],[97,1,1],[98,1,1],[99,1,1],[100,1,1]],bGrama:[[101,2,1],[103,1,2],[105,2,1],[107,1,2],[109,2,1],[111,2,1],[113,2,1],[115,2,1],[117,1,1],[118,1,1],[119,1,1],[120,1,1]],bAreia:[[121,2,1],[123,2,1],[125,1,1],[126,1,1],[127,1,1],[128,1,1],[129,1,1],[130,1,1],[131,1,1],[132,1,1],[133,1,1],[134,1,1]],bAgua:[[135,3,1],[138,1,3],[141,3,1],[144,1,3],[147,1,1],[148,1,1],[149,1,1],[150,1,1],[151,1,1],[152,1,1],[153,1,1],[154,1,1]],bAreiaAgua:[[155,1,1],[156,1,1],[157,1,1],[158,1,1],[159,1,1],[160,1,1],[161,1,1],[162,1,1],[163,1,1],[164,1,1],[165,1,1],[166,1,1]],rocha:[[167,1,1],[168,1,1]],monte:[[169,1,1],[170,1,1],[171,1,1],[172,1,1],[173,1,1],[174,1,1]],rocha4:[[175,1,1],[176,1,1],[177,1,1],[178,1,1],[179,1,1],[180,1,1],[181,1,1],[182,1,1]],cacto:[[183,1,1],[184,1,1],[185,1,1]],seixo:[[186,1,1],[187,1,1],[188,1,1]],flor:[[189,1,1],[190,1,1],[191,1,1],[192,1,1],[193,1,1],[194,1,1],[195,1,1],[196,1,1],[197,1,1],[198,2,2],[202,2,2],[206,2,2],[210,2,2],[214,1,1],[215,1,1],[216,1,1]],pedrinha:[[217,1,1],[218,1,1],[219,1,1],[220,1,1],[221,1,1]],gema:[[222,5,1],[227,5,1],[232,5,1],[237,5,1],[242,5,1]]};
   var HD_CH=16,HD_RIO=1.4,HD_SEMENTE_MENU=20261221,HD_COLETA=2.5;// pedaço do mapa = 16x16 sqm; largura dos rios (sqm); área de coleta = 2,5 sqm
-  var HD_GEMA_COR=['#4a7dff','#3ddc5c','#ff4a5a','#b04cff','#ffffff'];
   var HD_HUNT_SEG=45;// uma hunt nova a cada 45 s (as 24 do Leveling = 18 minutos), depois os monstros só ficam mais fortes
   // efeitos: [linha no efeitos.webp, quadros]; mísseis: linha (9 direções, a do meio vazia)
   var HD_EF={sangue:[0,6],paralisa:[1,12],puff:[2,8],bloq:[3,9],explo:[4,8],fogoArea:[5,14],golpe:[6,8],azul:[7,22],vermelho:[8,22],fogo:[9,9],morte:[10,11],santo:[11,7],geloArea:[12,17],gelo:[13,12],terra:[14,12],energia:[15,17],veneno:[16,12]};
@@ -52,63 +51,63 @@
     druid:{nome:'Druid',vida:140,porLv:8,desc:'Gelo e terra, e paralisa os monstros.',auto:{nome:'Bola de gelo',mi:'geloP',ef:'gelo',el:'gelo',dano:12,cd:.72},ico:['m','geloP']}
   };
   function hdN(a,b){return function(n){return a+b*(n-1)}}
-  // magias e melhorias de cada vocação (nível 1 a 5).
+  function hdC(a,b){return function(n){return Math.max(a*.4,a+b*(n-1))}}// recarga: cai a cada nível, até 40% da inicial
+  function hdQ(n){return n<3?1:n<5?2:n<8?3:4}
+  // magias e melhorias de cada vocação (nível 1 a 10; dano e área sobem a cada nível).
   // tipos: tiro (míssil no mais perto), area (em volta de você), onda (na frente), alvoArea (míssil + área no monstro; eco = 2ª área 1 s depois),
-  // corrente (pula de monstro em monstro), granada (marca no chão que explode depois); ativavel (botão/Espaço);
-  // passivas: vida, vel (velocidade), atk (velocidade do ataque automático), forca (+dano), escudo (-dano recebido)
-  var HD_SP={
-    'kn-hur':{voc:'knight',nome:'Exori Hur',tipo:'tiro',el:'fisico',mi:'machado',ef:'sangue',cd:hdN(2.4,-.15),dano:hdN(26,9),qtd:function(n){return n<3?1:n<5?2:3},fura:hdN(2,0),txt:'Whirlwind Throw: arremessa a arma com força'},
-    'kn-gran':{voc:'knight',nome:'Exori Gran',tipo:'area',el:'fisico',ef:'golpe',cd:hdN(5,-.35),dano:hdN(30,11),raio:hdN(1.7,.15),txt:'Fierce Berserk: golpe forte em todos em volta'},
-    'kn-mas':{voc:'knight',nome:'Exori Mas',tipo:'area',el:'fisico',ef:'explo',cd:hdN(8,-.6),dano:hdN(26,10),raio:hdN(3.4,.2),txt:'Groundshaker: treme o chão numa área grande'},
-    'kn-amp':{voc:'knight',nome:'Exori Amp Kor',tipo:'corrente',el:'fisico',mi:'espada',ef:'sangue',cd:hdN(10,-1),dano:hdN(34,12),pulos:function(n){return 1+n},execu:function(n){return 2+.25*(n-1)},txt:'Executioner\'s Throw: a arma ricocheteia e dá dano extra em quem tem menos de 30% de vida'},
-    'kn-utamo':{voc:'knight',nome:'Utamo Tempo',tipo:'ativavel',cd:hdN(35,-3),dur:hdN(5,1),txt:'Ativável: fica muito tank (85% menos dano) por alguns segundos'},
-    'kn-arm':{voc:'knight',nome:'Pontos de Armadura',tipo:'escudo',val:.07,txt:'-7% de dano recebido'},
-    'kn-vida':{voc:'knight',nome:'Pontos de HP',tipo:'vida',val:40,txt:'+40 de vida máxima'},
-    'kn-vel':{voc:'knight',nome:'Velocidade',tipo:'vel',val:.08,txt:'+8% de velocidade'},
-    'kn-atk':{voc:'knight',nome:'Velocidade de ataque',tipo:'atk',val:.09,txt:'Machado 9% mais rápido'},
-    'kn-col':{voc:'knight',nome:'Área de coleta',tipo:'coleta',val:.5,txt:'Pega a experiência do chão de mais longe (+50%)'},
+  // corrente (pula de monstro em monstro), granada (marca no chão que explode depois);
+  // automáticas: buff (Utamo Tempo / Utito Tempo San de vez em quando), paralisa (Paralyze em área), expoe (monstros tomam mais dano);
+  // ativavel = Doom da vocação (botão/Espaço); passivas: vida, vel, atk, forca (+dano), escudo (-dano recebido), coleta (área de coleta)
+  function hdComuns(v,pre,vida,atkTxt,forca){
+    var o={};
+    o[pre+'-doom']={voc:v,nome:'Doom',tipo:'ativavel',el:forca.el,ef:forca.doomEf,cor:forca.cor,cd:hdC(45,-3),dano:hdN(200,60),ico:['e',forca.doomEf],txt:'Ativável: bate em todos os monstros da tela com o maior dano do jogo'};
+    o[pre+'-forca']={voc:v,nome:forca.nome,tipo:'forca',val:.1,ico:forca.ico,txt:'+10% de dano'};
+    o[pre+'-arm']={voc:v,nome:'Pontos de Armadura',tipo:'escudo',val:.05,txt:'-5% de dano recebido'};
+    o[pre+'-vida']={voc:v,nome:'Pontos de HP',tipo:'vida',val:vida,txt:'+'+vida+' de vida máxima'};
+    o[pre+'-vel']={voc:v,nome:'Velocidade',tipo:'vel',val:.05,txt:'+5% de velocidade'};
+    o[pre+'-atk']={voc:v,nome:'Velocidade de ataque',tipo:'atk',val:.06,txt:atkTxt+' 6% mais rápido'};
+    o[pre+'-col']={voc:v,nome:'Área de coleta',tipo:'coleta',val:.3,txt:'Pega a experiência e as moedas de mais longe (+30%)'};
+    return o;
+  }
+  var HD_SP=Object.assign({
+    'kn-hur':{voc:'knight',nome:'Exori Hur',tipo:'tiro',el:'fisico',mi:'machado',ef:'sangue',cd:hdC(2.4,-.12),dano:hdN(26,8),qtd:hdQ,fura:hdN(2,0),txt:'Whirlwind Throw: arremessa a arma com força'},
+    'kn-gran':{voc:'knight',nome:'Exori Gran',tipo:'area',el:'fisico',ef:'golpe',cd:hdC(5,-.3),dano:hdN(30,10),raio:hdN(1.7,.15),txt:'Fierce Berserk: golpe forte em todos em volta'},
+    'kn-mas':{voc:'knight',nome:'Exori Mas',tipo:'area',el:'fisico',ef:'explo',cd:hdC(8,-.5),dano:hdN(26,9),raio:hdN(3.4,.2),txt:'Groundshaker: treme o chão numa área grande'},
+    'kn-amp':{voc:'knight',nome:'Exori Amp Kor',tipo:'corrente',el:'fisico',mi:'espada',ef:'sangue',cd:hdC(10,-.7),dano:hdN(34,11),pulos:function(n){return 1+n},execu:function(n){return 2+.2*(n-1)},txt:'Executioner\'s Throw: a arma ricocheteia e dá dano extra em quem tem menos de 30% de vida'},
+    'kn-utamo':{voc:'knight',nome:'Utamo Tempo',tipo:'buff',buff:'utamo',ef:'azul',cd:hdC(24,-1.3),dur:hdN(3,.4),ico:['e','azul'],txt:'Automático: de vez em quando fica muito tank (85% menos dano) por alguns segundos'},
 
-    'pa-gcon':{voc:'paladin',nome:'Exori Gran Con',tipo:'tiro',el:'fisico',mi:'eterea',ef:'bloq',cd:hdN(3.6,-.25),dano:hdN(48,16),qtd:hdN(1,0),fura:hdN(1,0),grande:1,txt:'Strong Ethereal Spear: lança fortíssima no monstro mais perto'},
-    'pa-caldera':{voc:'paladin',nome:'Exevo Mas San',tipo:'area',el:'santo',ef:'santo',cd:hdN(6,-.4),dano:hdN(30,10),raio:hdN(2.6,.2),txt:'Divine Caldera: luz sagrada em volta de você'},
-    'pa-moe':{voc:'paladin',nome:'Exori Dir Moe',tipo:'alvoArea',el:'fisico',mi:'eterea',ef:'bloq',cd:hdN(4,-.25),dano:hdN(22,8),raio:hdN(1.5,.1),qtd:function(n){return n<4?1:2},txt:'Ethereal Barrage: rajada no monstro e em volta dele'},
-    'pa-grenade':{voc:'paladin',nome:'Exevo Tempo Mas San',tipo:'granada',el:'santo',ef:'santo',cd:hdN(14,-1.5),dano:hdN(80,28),raio:hdN(2.2,.2),txt:'Divine Grenade: marca o chão e explode depois de 3 segundos'},
-    'pa-utito':{voc:'paladin',nome:'Utito Tempo San',tipo:'ativavel',cd:hdN(35,-3),dur:hdN(6,1),txt:'Ativável: dobra todo o seu dano por alguns segundos'},
-    'pa-dist':{voc:'paladin',nome:'Distance Fighting',tipo:'forca',val:.13,txt:'+13% de dano'},
-    'pa-vida':{voc:'paladin',nome:'Pontos de HP',tipo:'vida',val:28,txt:'+28 de vida máxima'},
-    'pa-vel':{voc:'paladin',nome:'Velocidade',tipo:'vel',val:.08,txt:'+8% de velocidade'},
-    'pa-atk':{voc:'paladin',nome:'Velocidade de ataque',tipo:'atk',val:.09,txt:'Flechas 9% mais rápidas'},
-    'pa-col':{voc:'paladin',nome:'Área de coleta',tipo:'coleta',val:.5,txt:'Pega a experiência do chão de mais longe (+50%)'},
+    'pa-gcon':{voc:'paladin',nome:'Exori Gran Con',tipo:'tiro',el:'fisico',mi:'eterea',ef:'bloq',cd:hdC(3.6,-.2),dano:hdN(48,15),qtd:function(n){return n<6?1:2},fura:hdN(1,0),grande:1,txt:'Strong Ethereal Spear: lança fortíssima no monstro mais perto'},
+    'pa-caldera':{voc:'paladin',nome:'Exevo Mas San',tipo:'area',el:'santo',ef:'santo',cd:hdC(6,-.35),dano:hdN(30,9),raio:hdN(2.6,.18),txt:'Divine Caldera: luz sagrada em volta de você'},
+    'pa-moe':{voc:'paladin',nome:'Exori Dir Moe',tipo:'alvoArea',el:'fisico',mi:'eterea',ef:'bloq',cd:hdC(4,-.2),dano:hdN(22,7),raio:hdN(1.5,.1),qtd:function(n){return n<4?1:n<8?2:3},txt:'Ethereal Barrage: rajada no monstro e em volta dele'},
+    'pa-grenade':{voc:'paladin',nome:'Exevo Tempo Mas San',tipo:'granada',el:'santo',ef:'santo',cd:hdC(14,-1),dano:hdN(80,25),raio:hdN(2.2,.18),txt:'Divine Grenade: marca o chão e explode depois de 3 segundos'},
+    'pa-utito':{voc:'paladin',nome:'Utito Tempo San',tipo:'buff',buff:'utito',ef:'vermelho',cd:hdC(24,-1.3),dur:hdN(3,.4),ico:['e','vermelho'],txt:'Automático: de vez em quando dobra todo o seu dano por alguns segundos'},
 
-    'so-maxflam':{voc:'sorcerer',nome:'Exori Max Flam',tipo:'tiro',el:'fogo',mi:'fogo',ef:'fogoArea',cd:hdN(5,-.4),dano:hdN(60,20),qtd:hdN(1,0),fura:hdN(1,0),grande:1,txt:'Ultimate Flame Strike: fogo fortíssimo no monstro mais perto'},
-    'so-gfw':{voc:'sorcerer',nome:'Exevo Gran Flam Hur',tipo:'onda',el:'fogo',ef:'fogo',cd:hdN(5,-.35),dano:hdN(30,11),alc:hdN(4,.4),txt:'Great Fire Wave: onda de fogo na frente'},
-    'so-echo':{voc:'sorcerer',nome:'Death Echo',tipo:'alvoArea',el:'morte',mi:'morte',ef:'morte',cd:hdN(6,-.4),dano:hdN(24,9),raio:hdN(1.3,.1),eco:2.4,qtd:hdN(1,0),txt:'Death Echo: morte numa área e, 1 segundo depois, numa área maior com 50% a mais'},
-    'so-hell':{voc:'sorcerer',nome:'Exevo Gran Mas Flam',tipo:'area',el:'fogo',ef:'fogoArea',cd:hdN(14,-1),dano:hdN(45,16),raio:hdN(4,.25),txt:'Hell\'s Core: explosão de fogo enorme em volta'},
-    'so-doom':{voc:'sorcerer',nome:'Doom',tipo:'ativavel',cd:hdN(45,-4),dano:hdN(220,90),txt:'Ativável: magia que bate na tela toda com o maior dano do jogo'},
-    'so-ml':{voc:'sorcerer',nome:'Pontos de magia',tipo:'forca',val:.13,txt:'+13% de dano'},
-    'so-vida':{voc:'sorcerer',nome:'Pontos de HP',tipo:'vida',val:18,txt:'+18 de vida máxima'},
-    'so-vel':{voc:'sorcerer',nome:'Velocidade',tipo:'vel',val:.08,txt:'+8% de velocidade'},
-    'so-atk':{voc:'sorcerer',nome:'Velocidade de ataque',tipo:'atk',val:.09,txt:'Bolas de fogo 9% mais rápidas'},
-    'so-col':{voc:'sorcerer',nome:'Área de coleta',tipo:'coleta',val:.5,txt:'Pega a experiência do chão de mais longe (+50%)'},
+    'so-maxflam':{voc:'sorcerer',nome:'Exori Max Flam',tipo:'tiro',el:'fogo',mi:'fogo',ef:'fogoArea',cd:hdC(5,-.3),dano:hdN(60,18),qtd:function(n){return n<6?1:2},fura:hdN(1,0),grande:1,txt:'Ultimate Flame Strike: fogo fortíssimo no monstro mais perto'},
+    'so-gfw':{voc:'sorcerer',nome:'Exevo Gran Flam Hur',tipo:'onda',el:'fogo',ef:'fogo',cd:hdC(5,-.3),dano:hdN(30,10),alc:hdN(4,.35),txt:'Great Fire Wave: onda de fogo na frente'},
+    'so-echo':{voc:'sorcerer',nome:'Death Echo',tipo:'alvoArea',el:'morte',mi:'morte',ef:'morte',cd:hdC(6,-.35),dano:hdN(24,8),raio:hdN(1.3,.1),eco:2.4,qtd:function(n){return n<6?1:2},txt:'Death Echo: morte numa área e, 1 segundo depois, numa área maior com 50% a mais'},
+    'so-hell':{voc:'sorcerer',nome:'Exevo Gran Mas Flam',tipo:'area',el:'fogo',ef:'fogoArea',cd:hdC(14,-.9),dano:hdN(45,14),raio:hdN(4,.22),txt:'Hell\'s Core: explosão de fogo enorme em volta'},
+    'so-expoe':{voc:'sorcerer',nome:'Expose Weakness',tipo:'expoe',ef:'energia',cd:hdC(9,-.4),raio:hdN(3,.25),dur:hdN(4,.3),val:hdN(.15,.03),ico:['e','energia'],txt:'Automático: os monstros em volta tomam mais dano por alguns segundos'},
 
-    'dr-maxfrigo':{voc:'druid',nome:'Exori Max Frigo',tipo:'tiro',el:'gelo',mi:'gelo',ef:'gelo',cd:hdN(5,-.4),dano:hdN(58,19),qtd:hdN(1,0),fura:hdN(1,0),grande:1,txt:'Ultimate Ice Strike: gelo fortíssimo no monstro mais perto'},
-    'dr-terra':{voc:'druid',nome:'Exevo Tera Hur',tipo:'onda',el:'terra',ef:'terra',cd:hdN(5,-.35),dano:hdN(28,10),alc:hdN(4,.4),txt:'Terra Wave: onda de terra na frente'},
-    'dr-fork':{voc:'druid',nome:'Exevo Fur Frigo',tipo:'corrente',el:'gelo',mi:'geloP',ef:'gelo',cd:hdN(6,-.4),dano:hdN(22,8),pulos:function(n){return 1+n},txt:'Forked Glacier: o gelo pula do monstro para os que estão perto'},
-    'dr-winter':{voc:'druid',nome:'Exevo Gran Mas Frigo',tipo:'area',el:'gelo',ef:'geloArea',cd:hdN(14,-1),dano:hdN(43,15),raio:hdN(4,.25),txt:'Eternal Winter: tempestade de gelo enorme em volta'},
-    'dr-para':{voc:'druid',nome:'Paralyze',tipo:'ativavel',cd:hdN(35,-3),raio:hdN(4,.5),dur:hdN(3,.6),txt:'Ativável: runa Paralyze em área, os monstros ficam parados alguns segundos'},
-    'dr-ml':{voc:'druid',nome:'Pontos de magia',tipo:'forca',val:.13,txt:'+13% de dano'},
-    'dr-vida':{voc:'druid',nome:'Pontos de HP',tipo:'vida',val:20,txt:'+20 de vida máxima'},
-    'dr-vel':{voc:'druid',nome:'Velocidade',tipo:'vel',val:.08,txt:'+8% de velocidade'},
-    'dr-atk':{voc:'druid',nome:'Velocidade de ataque',tipo:'atk',val:.09,txt:'Bolas de gelo 9% mais rápidas'},
-    'dr-col':{voc:'druid',nome:'Área de coleta',tipo:'coleta',val:.5,txt:'Pega a experiência do chão de mais longe (+50%)'}
-  };
-  var HD_ICO={vida:['p'],forca:['e','vermelho'],escudo:['e','bloq'],vel:['e','puff'],atk:null,coleta:['x']};
-  var HD_ATIV_ICO={'kn-utamo':['e','azul'],'pa-utito':['e','vermelho'],'so-doom':['e','morte'],'dr-para':['e','paralisa']};
-  var HD_MAX=5;
-  var HD_IMGS={mapa:'mapa.webp',monstros:'monstros.webp',efeitos:'efeitos.webp',pocao:'pocao.png'},HD_NIMG=4;
+    'dr-maxfrigo':{voc:'druid',nome:'Exori Max Frigo',tipo:'tiro',el:'gelo',mi:'gelo',ef:'gelo',cd:hdC(5,-.3),dano:hdN(58,17),qtd:function(n){return n<6?1:2},fura:hdN(1,0),grande:1,txt:'Ultimate Ice Strike: gelo fortíssimo no monstro mais perto'},
+    'dr-terra':{voc:'druid',nome:'Exevo Tera Hur',tipo:'onda',el:'terra',ef:'terra',cd:hdC(5,-.3),dano:hdN(28,9),alc:hdN(4,.35),txt:'Terra Wave: onda de terra na frente'},
+    'dr-fork':{voc:'druid',nome:'Exevo Fur Frigo',tipo:'corrente',el:'gelo',mi:'geloP',ef:'gelo',cd:hdC(6,-.35),dano:hdN(22,7),pulos:function(n){return 1+n},txt:'Forked Glacier: o gelo pula do monstro para os que estão perto'},
+    'dr-winter':{voc:'druid',nome:'Exevo Gran Mas Frigo',tipo:'area',el:'gelo',ef:'geloArea',cd:hdC(14,-.9),dano:hdN(43,13),raio:hdN(4,.22),txt:'Eternal Winter: tempestade de gelo enorme em volta'},
+    'dr-para':{voc:'druid',nome:'Paralyze',tipo:'paralisa',ef:'paralisa',cd:hdC(14,-.8),raio:hdN(2.6,.3),dur:hdN(1.6,.2),ico:['e','paralisa'],txt:'Automático: runa Paralyze em área, os monstros em volta ficam parados'}
+  },
+    hdComuns('knight','kn',30,'Machado',{nome:'Melee Fighting',ico:['m','espada'],el:'fisico',doomEf:'golpe',cor:'200,30,30'}),
+    hdComuns('paladin','pa',24,'Flechas',{nome:'Distance Fighting',ico:['m','flecha'],el:'santo',doomEf:'santo',cor:'255,225,80'}),
+    hdComuns('sorcerer','so',16,'Bolas de fogo',{nome:'Pontos de magia',ico:['e','vermelho'],el:'morte',doomEf:'morte',cor:'120,40,200'}),
+    hdComuns('druid','dr',18,'Bolas de gelo',{nome:'Pontos de magia',ico:['e','azul'],el:'gelo',doomEf:'geloArea',cor:'60,160,255'}));
+  var HD_ICO={vida:['p'],forca:['e','vermelho'],escudo:['i',1],vel:['i',0],atk:null,coleta:['x']};
+  var HD_MAX=10;
+  var HD_IMGS={mapa:'mapa.webp',monstros:'monstros.webp',efeitos:'efeitos.webp',pocao:'pocao.png',itens:'itens.png'},HD_NIMG=5;
+  // moedas que caem no chão: Cash (100 cada, ~1.000 por minuto) e Points (1 a cada 10 minutos); desenho das moedas do site
+  var HD_CASH=new Image(),HD_PT=new Image();HD_CASH.src='@embutir/img/moeda-gold.png';HD_PT.src='@embutir/img/moeda-points.png';
+  var HD_CASH_SEG=6,HD_PT_SEG=600;
   var hd={estado:'menu',img:{},pronto:0,raf:0,teclas:{},toque:null,top:null};
   Object.keys(HD_IMGS).forEach(function(n){var i=new Image();i.onload=function(){hd.pronto++;if(hd.estado==='menu')setTimeout(hdMenu,30);if(hd.pronto===HD_NIMG&&hd.estado==='espera')hdVocacoes()};hd.img[n]=i});
   var hdCarregou=false;
-  function hdCarregar(){if(hdCarregou)return;hdCarregou=true;Object.keys(HD_IMGS).forEach(function(n){hd.img[n].src='hordas/'+HD_IMGS[n]+'?v=2'})}
+  function hdCarregar(){if(hdCarregou)return;hdCarregou=true;Object.keys(HD_IMGS).forEach(function(n){hd.img[n].src='hordas/'+HD_IMGS[n]+'?v=3'})}
   var hdCv=$('hd-canvas'),hdCtx=hdCv.getContext('2d');
   function hdXpPara(l){return 7+Math.floor(3.4*Math.pow(l,1.7))}
   function hdRec(){try{return JSON.parse(localStorage.getItem('bnh-hordas-rec2'))||{}}catch(e){return{}}}
@@ -160,13 +159,14 @@
     var ef=hd.img.efeitos;
     if(!ico){}
     else if(ico[0]==='p'){x.drawImage(hd.img.pocao,0,0,32,32,8,8,48,48)}
-    else if(ico[0]==='x'){var n=HD_MP.gema[3][0]+4;x.drawImage(hd.img.mapa,(n%16)*64+24,Math.floor(n/16)*64+24,40,40,0,0,64,64)}
+    else if(ico[0]==='i'){x.drawImage(hd.img.itens,ico[1]*32,0,32,32,4,4,56,56)}
+    else if(ico[0]==='x'){[[22,24],[42,30],[30,44]].forEach(function(p,k){var r=k?9:12,g=x.createRadialGradient(p[0],p[1],0,p[0],p[1],r*2);g.addColorStop(0,'#fff');g.addColorStop(.3,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(220,230,255,0)');x.fillStyle=g;x.beginPath();x.arc(p[0],p[1],r*2,0,7);x.fill()})}
     else if(ico[0]==='m'){x.drawImage(ef,5*64+26,HD_MI[ico[1]]*64+26,44,44,0,0,64,64)}
     else{var e=HD_EF[ico[1]];x.drawImage(ef,Math.floor(e[1]/2)*64+20,e[0]*64+20,44,44,0,0,64,64)}
     return c.toDataURL();
   }
   function hdIcoSp(id){
-    var s=HD_SP[id];if(s.tipo==='ativavel')return HD_ATIV_ICO[id];
+    var s=HD_SP[id];if(s.ico)return s.ico;
     if(s.tipo==='atk')return['m',HD_VOC[s.voc].auto.mi];
     if(HD_ICO.hasOwnProperty(s.tipo))return HD_ICO[s.tipo];
     return s.mi&&s.tipo!=='area'?['m',s.mi]:['e',s.ef];
@@ -174,7 +174,7 @@
   function hdMenu(){
     hd.estado='menu';hdCheio(false);$('hd-hud').hidden=true;$('hd-barra').hidden=true;$('hd-magias').innerHTML='';$('hd-ativ').hidden=true;hdRecs();
     var logado=!!usuario;$('hd-tela').classList.add('hd-tela-menu');
-    hdTela('<h3 class="hd-t">Endless Respawn</h3><p class="hd-sub">Sobreviva o máximo que conseguir</p>'+
+    hdTela('<h3 class="hd-t">Endless Respawn <span class="hd-beta">Beta</span></h3><p class="hd-sub">Sobreviva o máximo que conseguir</p>'+
       '<button type="button" class="btn btn-roxo hd-jogar" data-hd="jogar">Jogar</button>'+
       (logado?'<p class="hd-dica">Cada monstro morto vale 1 ponto. Quando você morre, os pontos da partida vão para o ranking.</p>':'<p class="hd-dica">Entre com a Twitch para jogar com o seu outfit e para os seus pontos irem para o ranking. Sem entrar, você joga de Citizen e só por diversão.</p>'));
     hdDesenharFundo();
@@ -193,22 +193,26 @@
       h+='<button type="button" class="hd-carta" data-voc="'+k+'"><img src="'+hdIco(v.ico)+'" alt=""><b>'+v.nome+'</b><span>'+v.desc+'</span><small>'+v.vida+' de vida · ataque: '+v.auto.nome.toLowerCase()+'</small></button>'});
     hdTela(h+'</div>');
   }
-  function hdNivel(){
+  function hdNivel(msg){
     hd.estado='nivel';var j=hd.j,pool=Object.keys(HD_SP).filter(function(id){return HD_SP[id].voc===j.voc&&(j.sp[id]||0)<HD_MAX});
     var op=[];while(op.length<3&&pool.length){op.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}
     var h='<h3 class="hd-t hd-t-p">Level '+j.lv+'!</h3><p class="hd-sub">Escolha uma melhoria</p><div class="hd-cartas">';
     op.forEach(function(id){var s=HD_SP[id],n=(j.sp[id]||0)+1;
       h+='<button type="button" class="hd-carta'+(s.tipo==='ativavel'?' hd-carta-ativ':'')+'" data-sp="'+id+'"><img src="'+hdIco(hdIcoSp(id))+'" alt=""><b>'+s.nome+'</b><em>'+(n===1?'Nova!':'Nível '+n)+'</em><span>'+hdDesc(id,n)+'</span></button>'});
     if(!op.length)h+='<button type="button" class="hd-carta" data-sp="pocao"><img src="'+hdIco(['p'])+'" alt=""><b>Poção</b><span>Recupera toda a vida</span></button>';
-    hdTela(h+'</div>');
+    // roletar: troca as 3 opções por outras, 1 Point cada vez (só logado)
+    var rol=usuario?'<button type="button" class="hd-roletar" data-hd="roletar"'+(hd.roletando?' disabled':'')+'><img src="@embutir/img/moeda-points.png" alt=""> Roletar opções <b>1 Point</b></button><small class="hd-rol-saldo">Você tem '+hdMil(saldoPoints)+' Points</small>'
+      :'<small class="hd-rol-saldo">Entre com a Twitch para roletar as opções (1 Point cada).</small>';
+    hdTela(h+'</div><div class="hd-rol">'+rol+(msg?'<small class="hd-rol-msg">'+hdEsc(msg)+'</small>':'')+'</div>');
   }
   function hdDesc(id,n){
     var s=HD_SP[id];
     if(s.tipo==='ativavel'){
-      if(n===1)return s.txt+(id==='so-doom'?' ('+Math.round(s.dano(1))+' de dano)':'')+'. Use com Espaço ou no botão.';
-      var d=['recarrega em '+Math.round(s.cd(n))+' s'];if(s.dur)d.push('dura '+(+s.dur(n).toFixed(1)).toLocaleString('pt-BR')+' s');if(s.dano)d.push('dano '+Math.round(s.dano(n)));if(s.raio)d.push('área maior');return d.join(', ');
+      if(n===1)return s.txt+' ('+Math.round(s.dano(1))+' de dano). Use com Espaço ou no botão.';
+      return 'dano '+Math.round(s.dano(n-1))+' → '+Math.round(s.dano(n))+', recarrega em '+Math.round(s.cd(n))+' s';
     }
     if(!s.cd)return s.txt;var t=s.txt;
+    if(!s.dano)return n===1?t:hdDescAtual(id,n);
     if(n>1){var d2=[];var a=Math.round(s.dano(n)),b=Math.round(s.dano(n-1));if(a!==b)d2.push('dano '+b+' → '+a);
       if(s.qtd&&s.qtd(n)!==s.qtd(n-1))d2.push(s.qtd(n)+' alvos');if(s.pulos&&s.pulos(n)!==s.pulos(n-1))d2.push('pula em '+s.pulos(n)+' monstros');
       if((s.raio||s.alc)&&n>1)d2.push('área maior');if(s.cd(n)<s.cd(n-1))d2.push('mais rápido');t=d2.join(', ')}
@@ -223,7 +227,8 @@
     if(s.tipo==='atk')return 'ataque automático '+pc(s.val)+' mais rápido';
     if(s.tipo==='forca')return '+'+pc(s.val)+' de dano';
     if(s.tipo==='escudo')return '-'+pc(s.val)+' de dano recebido';
-    if(s.tipo==='coleta')return 'pega a experiência '+pc(s.val)+' mais longe';
+    if(s.tipo==='coleta')return 'pega a experiência e as moedas '+pc(s.val)+' mais longe';
+    if(s.tipo==='expoe')return '+'+Math.round(s.val(n)*100)+'% de dano nos monstros · dura '+(+s.dur(n).toFixed(1)).toLocaleString('pt-BR')+' s · a cada '+(+s.cd(n).toFixed(1)).toLocaleString('pt-BR')+' s';
     var d=[];if(s.dano)d.push('dano '+Math.round(s.dano(n)));if(s.dur)d.push('dura '+(+s.dur(n).toFixed(1)).toLocaleString('pt-BR')+' s');
     if(s.qtd&&s.qtd(n)>1)d.push(s.qtd(n)+' alvos');if(s.pulos)d.push('pula em '+s.pulos(n)+' monstros');
     d.push((s.tipo==='ativavel'?'recarrega em ':'a cada ')+(+s.cd(n).toFixed(1)).toLocaleString('pt-BR')+' s');
@@ -242,7 +247,8 @@
     if(!r[j.voc]||j.mortos>r[j.voc].p){r[j.voc]={p:j.mortos,t:Math.floor(j.t),lv:j.lv};novo=true;try{localStorage.setItem('bnh-hordas-rec2',JSON.stringify(r))}catch(e){}}
     hdRecs();
     hdTela('<h3 class="hd-t hd-t-morte">Você morreu</h3>'+(novo?'<p class="hd-novo">Seu melhor de '+HD_VOC[j.voc].nome+'!</p>':'')+
-      '<div class="hd-res"><span><small>Pontos</small><b>'+hdMil(j.mortos)+'</b></span><span><small>Level</small><b>'+j.lv+'</b></span></div>'+
+      '<div class="hd-res"><span><small>Pontos</small><b>'+hdMil(j.mortos)+'</b></span><span><small>Level</small><b>'+j.lv+'</b></span><span class="hd-res-cash"><small>Cash</small><b>'+hdMil(j.cash)+'</b></span>'+(j.pts?'<span class="hd-res-pt"><small>Points</small><b>'+j.pts+'</b></span>':'')+'</div>'+
+      (!usuario&&(j.cash||j.pts)?'<p class="hd-dica">Entre com a Twitch para o Cash e os Points pegos no chão irem para a sua conta.</p>':'')+
       '<p class="hd-dica" id="hd-envio">'+(usuario?(hd.partida?'Mandando seus pontos para o ranking...':'Seus pontos não foram para o ranking: a partida não foi registrada no começo.'):'Entre com a Twitch para seus pontos irem para o ranking.')+'</p>'+
       '<div class="hd-bts"><button type="button" class="btn btn-roxo" data-hd="jogar">Jogar de novo</button><button type="button" class="btn btn-linha" data-hd="fechar">Ver o ranking</button></div>');
     hdTerminar();
@@ -253,6 +259,7 @@
     if(b.dataset.hd==='jogar'){hdCarregar();hdMontarBoneco();hdVocacoes()}
     else if(b.dataset.hd==='voltar'){hdVolta()}
     else if(b.dataset.hd==='sair'){hdMorreu()}
+    else if(b.dataset.hd==='roletar'){hdRoletar()}
     else if(b.dataset.hd==='fechar'){hd.j=null;hdMenu();var rk=document.querySelector('.hd-ranking');if(rk)rk.scrollIntoView({behavior:'smooth',block:'start'})}
     else if(b.dataset.voc){hdComecar(b.dataset.voc)}
     else if(b.dataset.sp){hdEscolher(b.dataset.sp)}
@@ -268,12 +275,26 @@
   }
   function hdTerminar(){
     var j=hd.j,id=hd.partida,el;hd.partida=null;if(!id||!usuario)return;
-    sb.rpc('hd_terminar',{p_id:id,p_pontos:j.mortos,p_segundos:Math.floor(j.t),p_level:j.lv,p_gold:0}).then(function(r){
+    sb.rpc('hd_terminar',{p_id:id,p_pontos:j.mortos,p_segundos:Math.floor(j.t),p_level:j.lv,p_cash:j.cash,p_points:j.pts}).then(function(r){
       el=$('hd-envio');var d=r.data;
       if(r.error||!d||!d.ok){if(el)el.textContent=(d&&d.erro)||'Não deu pra mandar os pontos agora.';return}
-      if(el)el.innerHTML='Pontos no ranking! Seu recorde: <b>'+hdMil(d.recorde)+'</b>'+(d.posicao?' · '+d.posicao+'º lugar':'');
+      if(el)el.innerHTML='Pontos no ranking! Seu recorde: <b>'+hdMil(d.recorde)+'</b>'+(d.posicao?' · '+d.posicao+'º lugar':'')+
+        (d.cash||d.points?'<br>Foi para a sua conta: '+(d.cash?'<b>'+hdMil(d.cash)+' Cash</b>':'')+(d.cash&&d.points?' e ':'')+(d.points?'<b>'+d.points+' Point'+(d.points>1?'s':'')+'</b>':''):'');
+      if(d.gold_coins!=null||d.saldo_points!=null){try{atualizarSaldos(d.saldo_points,null,d.gold_coins)}catch(e){}}
       hdCarregarPlacar(true);
     },function(){el=$('hd-envio');if(el)el.textContent='Não deu pra mandar os pontos agora.'});
+  }
+  function hdRoletar(){
+    if(hd.estado!=='nivel'||hd.roletando)return;
+    if(!usuario||!hd.partida){hdNivel(usuario?'A partida não foi registrada no começo, então não dá para roletar.':'');return}
+    if(saldoPoints<1){hdNivel('Você não tem Points para roletar.');return}
+    hd.roletando=true;var b=document.querySelector('.hd-roletar');if(b)b.disabled=true;
+    sb.rpc('hd_roletar',{p_id:hd.partida}).then(function(r){hd.roletando=false;var d=r.data;
+      if(d&&d.points!=null){try{atualizarSaldos(d.points,null,null)}catch(e){}}
+      if(hd.estado!=='nivel')return;
+      if(r.error||!d||!d.ok){hdNivel((d&&d.erro)||'Não deu pra roletar agora.');return}
+      hdNivel();
+    },function(){hd.roletando=false;if(hd.estado==='nivel')hdNivel('Não deu pra roletar agora.')});
   }
   function hdCarregarPlacar(forcar){
     if(!forcar&&location.hash!=='#hordas'){hd.placarVelho=true;return}
@@ -298,7 +319,7 @@
     var v=HD_VOC[voc];
     hdNovoMapa(Math.floor(Math.random()*1e9));// um mapa novo a cada partida
     hd.j={voc:voc,t:0,lv:1,xp:0,mortos:0,sp:{},cds:{auto:0},vida:v.vida,vidaMax:v.vida,x:HD_T/2,y:HD_T/2,dir:2,anda:0,
-      mon:[],tiros:[],efs:[],txts:[],itens:[],marcas:[],ecos:[],spawn:0,horda:60,chefe:300,niveis:0,banner:null,ativ:null,ativCd:0,utamo:0,utito:0,clarao:0};
+      mon:[],tiros:[],efs:[],txts:[],itens:[],marcas:[],ecos:[],spawn:0,horda:60,chefe:300,niveis:0,banner:null,ativ:null,ativCd:0,utamo:0,utito:0,clarao:0,cash:0,pts:0,cashB:0,ptB:0};
     hdCheio(true);hdTela('');$('hd-hud').hidden=false;$('hd-barra').hidden=false;hd.estado='jogando';hdTamanho();hdMagias();hdIniciar(voc);hd.ult=performance.now();hdLoop();
   }
   function hdEscolher(id){
@@ -312,7 +333,7 @@
     // embaixo, no meio da tela: ataque automático + cada melhoria com o nível dela
     var j=hd.j,v=HD_VOC[j.voc],h='<span class="hd-mg hd-mg-auto" title="Ataque automático: '+v.auto.nome+'"><img src="'+hdIco(['m',v.auto.mi])+'" alt=""></span>';
     Object.keys(j.sp).forEach(function(id){if(HD_SP[id].tipo==='ativavel')return;h+='<span class="hd-mg" title="'+hdEsc(HD_SP[id].nome)+' (nível '+j.sp[id]+')"><img src="'+hdIco(hdIcoSp(id))+'" alt=""><b>'+j.sp[id]+'</b></span>'});$('hd-magias').innerHTML=h;
-    var a=$('hd-ativ');a.hidden=!j.ativ;if(j.ativ){a.querySelector('img').src=hdIco(HD_ATIV_ICO[j.ativ]);a.querySelector('.hd-ativ-nome').textContent=HD_SP[j.ativ].nome+' ('+j.sp[j.ativ]+')';hdAtivHud()}
+    var a=$('hd-ativ');a.hidden=!j.ativ;if(j.ativ){a.querySelector('img').src=hdIco(hdIcoSp(j.ativ));a.querySelector('.hd-ativ-nome').textContent=HD_SP[j.ativ].nome+' ('+j.sp[j.ativ]+')';hdAtivHud()}
   }
   function hdAtivHud(){
     var j=hd.j,a=$('hd-ativ');if(!j||!j.ativ)return;var s=HD_SP[j.ativ],tot=s.cd(j.sp[j.ativ]),p=Math.max(0,j.ativCd)/tot;
@@ -321,15 +342,10 @@
   function hdAtivar(){
     var j=hd.j;if(!j||hd.estado!=='jogando'||!j.ativ||j.ativCd>0)return;
     var id=j.ativ,s=HD_SP[id],n=j.sp[id];j.ativCd=s.cd(n);
-    if(id==='kn-utamo'){j.utamo=s.dur(n);hdEf(j.x,j.y,'azul')}
-    else if(id==='pa-utito'){j.utito=s.dur(n);hdEf(j.x,j.y,'vermelho')}
-    else if(id==='dr-para'){var R=s.raio(n)*HD_T;j.mon.forEach(function(m){if(Math.hypot(m.x-j.x,m.y-j.y)<=R+m.r){m.para=s.dur(n);hdEf(m.x,m.y,'paralisa')}});hdAreaEf(j.x,j.y,s.raio(n),'paralisa',.35)}
-    else if(id==='so-doom'){
-      // bate em todos os monstros que estão na tela
-      var w=hd.vw/2+20,h=hd.vh/2+20,qa=Math.ceil(hd.vw/HD_T/2),qb=Math.ceil(hd.vh/HD_T/2);j.clarao=.5;
-      for(var a=-qa;a<=qa;a++)for(var b=-qb;b<=qb;b++)if((a+b)%2===0)hdEf(hdTile(j.x)+a*HD_T,hdTile(j.y)+b*HD_T,'morte');
-      j.mon.slice().forEach(function(m){if(Math.abs(m.x-j.x)<=w&&Math.abs(m.y-j.y)<=h)hdBate(m,hdDano(s.dano(n)),'morte')});
-    }
+    // Doom (todas as vocações, com o efeito da vocação): bate em todos os monstros que estão na tela
+    var w=hd.vw/2+20,h=hd.vh/2+20,qa=Math.ceil(hd.vw/HD_T/2),qb=Math.ceil(hd.vh/HD_T/2);j.clarao=.5;j.claraoCor=s.cor;
+    for(var a=-qa;a<=qa;a++)for(var b=-qb;b<=qb;b++)if((a+b)%2===0)hdEf(hdTile(j.x)+a*HD_T,hdTile(j.y)+b*HD_T,s.ef);
+    j.mon.slice().forEach(function(m){if(Math.abs(m.x-j.x)<=w&&Math.abs(m.y-j.y)<=h)hdBate(m,hdDano(s.dano(n)),s.el)});
     hdAtivHud();
   }
 
@@ -366,12 +382,15 @@
   }
   function hdDano(base){var j=hd.j;return base*(1+hdSoma('forca'))*(1+.03*(j.lv-1))*(j.utito>0?2:1)*(.85+Math.random()*.3)}
   function hdBate(m,d,el){
-    var j=hd.j;if(m.hp<=0)return;d=Math.max(1,Math.round(d));m.hp-=d;m.pisca=.12;
+    var j=hd.j;if(m.hp<=0)return;if(m.expo>0)d*=1+m.expoVal;d=Math.max(1,Math.round(d));m.hp-=d;m.pisca=.12;
     j.txts.push({x:m.x,y:m.y-m.alto,t:0,dur:.8,txt:d,cor:HD_COR[el]||'#fff'});
     if(m.hp<=0){
       j.mortos++;j.efs.push({x:m.x,y:m.y,ef:'puff',t:0});
       hdSoltaXp(m.x,m.y,m.xp);// a experiência fica no chão: tem que passar perto para pegar
       if(m.chefe||Math.random()<.012){var px=hdBloqP(m.x+12,m.y+6)?m.x:m.x+12;j.itens.push({x:px,y:m.y+(px===m.x?0:6)})}
+      // Cash (1 moeda de 100 a cada ~6 s de jogo) e Points (1 a cada 10 minutos) caem de monstros mortos
+      if(j.cashB>=1){j.cashB--;j.itens.push({x:m.x,y:m.y,moeda:'cash',z:26,vz:0,f:0})}
+      if(j.ptB>=1){j.ptB--;j.itens.push({x:m.x,y:m.y,moeda:'pt',z:30,vz:0,f:0})}
     }
   }
   function hdEf(x,y,ef,esc){hd.j.efs.push({x:x,y:y,ef:ef,t:0,esc:esc||1})}
@@ -382,7 +401,7 @@
   function hdTiro(o){var j=hd.j,dx=o.ax-j.x,dy=o.ay-j.y,l=Math.hypot(dx,dy)||1;o.x=j.x;o.y=j.y-6;o.vx=dx/l*440;o.vy=dy/l*440;if(o.vida==null)o.vida=1.5;o.ja=[];j.tiros.push(o)}
   function hdVira(dx,dy){var j=hd.j;if(Math.abs(dx)>Math.abs(dy))j.dir=dx>0?1:3;else j.dir=dy>0?2:0}
   function hdLanca(id,n){
-    var j=hd.j,s=HD_SP[id],dano=s.dano(n),alc=9*HD_T;
+    var j=hd.j,s=HD_SP[id],dano=s.dano?s.dano(n):0,alc=9*HD_T;
     if(s.tipo==='tiro'){
       var alvos=[];for(var k=0;k<s.qtd(n);k++){var a=hdPerto(j.x,j.y,alc,alvos);if(!a)break;alvos.push(a);hdTiro({ax:a.x,ay:a.y,dano:dano,el:s.el,mi:s.mi,ef:s.ef,fura:s.fura(n),esc:s.grande?1.6:1})}
       return alvos.length>0;
@@ -400,6 +419,13 @@
       for(var c=1;c<s.pulos(n)+1;c++){var prox=hdPerto(ult.x,ult.y,3.5*HD_T,cad);if(!prox)break;cad.push(prox);ult=prox}
       var ox=j.x,oy=j.y;cad.forEach(function(m,i){j.ecos.push({t:i*.12,de:{x:ox,y:oy},m:m,dano:dano,el:s.el,mi:s.mi,ef:s.ef,execu:s.execu?s.execu(n):0});ox=m.x;oy=m.y});
       return true;
+    }
+    // automáticas
+    if(s.tipo==='buff'){if(!hdPerto(j.x,j.y,5*HD_T))return false;j[s.buff]=s.dur(n);hdEf(j.x,j.y,s.ef);return true}
+    if(s.tipo==='paralisa'||s.tipo==='expoe'){
+      var R=s.raio(n)*HD_T,ac=0;j.mon.forEach(function(m){if(Math.hypot(m.x-j.x,m.y-j.y)<=R+m.r){ac++;
+        if(s.tipo==='paralisa'){m.para=Math.max(m.para,s.dur(n));hdEf(m.x,m.y,'paralisa')}else{m.expo=s.dur(n);m.expoVal=s.val(n)}}});
+      if(!ac)return false;hdAreaEf(j.x,j.y,s.raio(n),s.ef,.35);return true;
     }
     if(s.tipo==='onda'){
       var alvo=hdPerto(j.x,j.y,(s.alc(n)+1)*HD_T);if(!alvo)return false;var fx=alvo.x-j.x,fy=alvo.y-j.y,fl=Math.hypot(fx,fy)||1;fx/=fl;fy/=fl;hdVira(fx,fy);
@@ -566,6 +592,7 @@
     if(j.utito>0){j.utito-=dt;if(Math.floor(j.utito*2)!==Math.floor((j.utito+dt)*2))hdEf(j.x,j.y,'vermelho')}
     if(j.clarao>0)j.clarao-=dt;
     // ataque automático (de longe, no monstro mais perto)
+    j.cashB+=dt/HD_CASH_SEG;j.ptB+=dt/HD_PT_SEG;// Cash e Points que vão cair dos próximos monstros mortos
     var V=HD_VOC[j.voc];j.cds.auto-=dt;
     if(j.cds.auto<=0){var al=hdPerto(j.x,j.y,9*HD_T);if(al){hdTiro({ax:al.x,ay:al.y,dano:V.auto.dano,el:V.auto.el,mi:V.auto.mi,ef:V.auto.ef,fura:1});if(!j.andando)hdVira(al.x-j.x,al.y-j.y);j.cds.auto=V.auto.cd*Math.max(.35,1-hdSoma('atk'))}else j.cds.auto=.1}
     // magias (cada uma no seu tempo)
@@ -583,7 +610,7 @@
       m=j.mon[i];var dx=j.x-m.x,dy=j.y-m.y,d=Math.hypot(dx,dy)||1,cd=hdCampoD(f,m.x,m.y);
       // longe demais ou preso onde não dá para chegar: volta para perto
       if((d>diag*.9&&!m.chefe)||(cd===-1&&(Math.abs(dx)>hd.vw/2+40||Math.abs(dy)>hd.vh/2+40))){var p=hdLugar(Math.atan2(-dy,-dx)+(Math.random()-.5),dist);if(p){m.x=p.x;m.y=p.y}continue}
-      m.pisca-=dt;
+      m.pisca-=dt;if(m.expo>0)m.expo-=dt;
       if(m.para>0){m.para-=dt;continue}
       var sx=0,sy=0,gx=Math.floor(m.x/G),gy=Math.floor(m.y/G);
       for(var a=-1;a<=1;a++)for(var b=-1;b<=1;b++){var cel=grade[(gx+a)+','+(gy+b)];if(!cel)continue;for(var c=0;c<cel.length;c++){var o=cel[c];if(o===m)continue;var ox=m.x-o.x,oy=m.y-o.y,od=ox*ox+oy*oy,mr=m.r+o.r;if(od<mr*mr&&od>.01){od=Math.sqrt(od);sx+=ox/od*(mr-od);sy+=oy/od*(mr-od)}}}
@@ -621,9 +648,12 @@
     // experiência e poções no chão: passe perto para pegar (a experiência dentro da área de coleta voa até você)
     var raio=HD_COLETA*HD_T*(1+hdSoma('coleta'));
     for(i=j.itens.length-1;i>=0;i--){var it=j.itens[i],ix2=j.x-it.x,iy2=j.y-it.y,id2=Math.hypot(ix2,iy2);
-      if(it.xp){it.f+=dt;if(!it.puxa&&id2<raio)it.puxa=1;if(it.puxa){it.puxa+=dt*1400;var vv=Math.min(id2,(120+it.puxa)*dt);it.x+=ix2/(id2||1)*vv;it.y+=iy2/(id2||1)*vv;id2-=vv}}
+      if(it.moeda){it.f+=dt;if(it.z>0||it.vz){it.vz-=520*dt;it.z+=it.vz*dt;if(it.z<=0){it.z=0;it.vz=it.vz<-60?-it.vz*.35:0}}}// moeda caindo e quicando
+      if(it.xp||(it.moeda&&!it.z)){it.f+=dt;if(!it.puxa&&id2<raio)it.puxa=1;if(it.puxa){it.puxa+=dt*1400;var vv=Math.min(id2,(120+it.puxa)*dt);it.x+=ix2/(id2||1)*vv;it.y+=iy2/(id2||1)*vv;id2-=vv}}
       if(id2<14){j.itens.splice(i,1);
         if(it.xp){j.xp+=it.xp;while(j.xp>=hdXpPara(j.lv+j.niveis)){j.xp-=hdXpPara(j.lv+j.niveis);j.niveis++}continue}
+        if(it.moeda==='cash'){j.cash+=100;j.txts.push({x:j.x,y:j.y-34,t:0,dur:1,txt:'+100 Cash',cor:'#ffd75a'});continue}
+        if(it.moeda==='pt'){j.pts+=1;j.txts.push({x:j.x,y:j.y-34,t:0,dur:1.6,txt:'+1 Point',cor:'#d38bff'});j.banner={txt:'Você pegou 1 Point!',t:0,cor:'#d38bff'};continue}
         var cu=Math.round(j.vidaMax*.3);j.vida=Math.min(j.vidaMax,j.vida+cu);hdEf(j.x,j.y,'azul');j.txts.push({x:j.x,y:j.y-30,t:0,dur:1,txt:cu,cor:'#5cff5c'})}}
     // efeitos e textos
     for(i=j.efs.length-1;i>=0;i--){j.efs[i].t+=dt;var E=HD_EF[j.efs[i].ef];if(j.efs[i].t>=E[1]*(E[1]>18?.05:.1))j.efs.splice(i,1)}
@@ -638,7 +668,7 @@
   function hdHud(){
     var j=hd.j;$('hd-vida-i').style.width=(j.vida/j.vidaMax*100)+'%';$('hd-vida-t').textContent=Math.ceil(j.vida)+' / '+j.vidaMax;
     var p=hdXpPara(j.lv);$('hd-xp-i').style.width=Math.min(100,j.xp/p*100)+'%';$('hd-xp-t').textContent='Level '+j.lv;
-    $('hd-mortos').textContent=hdMil(j.mortos);
+    $('hd-mortos').textContent=hdMil(j.mortos);$('hd-cash').textContent=hdMil(j.cash);$('hd-pts').textContent=hdMil(j.pts);
   }
 
   // ===== desenho =====
@@ -672,8 +702,16 @@
     var I=hd.img,i;
     // experiência (com um brilho para achar no chão) e poções
     for(i=0;i<j.itens.length;i++){var it=j.itens[i];if(Math.abs(it.x-j.x)>vw||Math.abs(it.y-j.y)>vh)continue;
-      if(it.xp){var gx=Math.round(it.x),gy=Math.round(it.y);c.globalAlpha=.35+.2*Math.sin(it.f*5);c.fillStyle=HD_GEMA_COR[it.g];c.beginPath();c.arc(gx,gy,7+it.g,0,7);c.fill();c.globalAlpha=1;
-        var n=HD_MP.gema[it.g][0]+it.g;c.drawImage(I.mapa,(n%16)*64,Math.floor(n/16)*64,64,64,gx-48,gy-46,64,64)}
+      if(it.xp){// experiência = brilhozinho branco (maior quanto mais experiência)
+        var rr=(2.2+it.g*.7)*(1+.15*Math.sin(it.f*6+it.x)),gr=c.createRadialGradient(it.x,it.y,0,it.x,it.y,rr*3.2);
+        gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.3,'rgba(255,255,255,.75)');gr.addColorStop(1,'rgba(220,230,255,0)');
+        c.fillStyle=gr;c.beginPath();c.arc(it.x,it.y,rr*3.2,0,7);c.fill()}
+      else if(it.moeda){// Cash e Points: moeda caindo e quicando, com brilho
+        var mz=it.z||0,pt=it.moeda==='pt',mr=pt?13:10,gl=c.createRadialGradient(it.x,it.y-mz,0,it.x,it.y-mz,mr*2.2);
+        gl.addColorStop(0,pt?'rgba(200,120,255,.55)':'rgba(255,215,90,.45)');gl.addColorStop(1,'rgba(0,0,0,0)');
+        c.save();c.imageSmoothingEnabled=true;c.globalAlpha=.35;c.fillStyle='#000';c.beginPath();c.ellipse(it.x,it.y+mr*.7,mr*.8,mr*.3,0,0,7);c.fill();c.globalAlpha=1;
+        c.fillStyle=gl;c.beginPath();c.arc(it.x,it.y-mz,mr*2.2,0,7);c.fill();
+        var lw=mr*2*Math.max(.25,Math.abs(Math.cos(it.f*3)));c.drawImage(pt?HD_PT:HD_CASH,it.x-lw/2,it.y-mz-mr,lw,mr*2);c.restore()}
       else c.drawImage(I.pocao,Math.round(it.x)-16,Math.round(it.y)-16)}
     // marcas da Divine Grenade piscando no chão
     for(i=0;i<j.marcas.length;i++){var mk=j.marcas[i];if(mk.eco)continue;c.globalAlpha=.35+.25*Math.sin(j.t*12);c.strokeStyle='#ffe14d';c.lineWidth=2;c.beginPath();c.arc(mk.x,mk.y,mk.r*HD_T,0,7);c.stroke();c.globalAlpha=1;var E0=HD_EF.santo;c.drawImage(I.efeitos,(Math.floor(j.t*10)%E0[1])*64,E0[0]*64,64,64,mk.x-48,mk.y-48,64,64)}
@@ -688,6 +726,11 @@
         continue;
       }
       var M=HD_MON[m.t],q=Math.floor(m.f)%M[2];if(m.para>0)q=0;
+      if(m.chefe){// chefe: brilho vermelho em volta para chamar atenção
+        var ar=34*(m.esc||1)*(1+.12*Math.sin(j.t*4)),ag=c.createRadialGradient(m.x,m.y-14,ar*.2,m.x,m.y-14,ar);
+        ag.addColorStop(0,'rgba(255,20,20,.6)');ag.addColorStop(.55,'rgba(230,0,0,.35)');ag.addColorStop(1,'rgba(200,0,0,0)');
+        c.save();c.fillStyle=ag;c.beginPath();c.arc(m.x,m.y-14,ar,0,7);c.fill();c.restore()}
+      if(m.expo>0){c.save();c.globalAlpha=.35;c.fillStyle='#b48cff';c.beginPath();c.ellipse(m.x,m.y+4,m.r+4,(m.r+4)*.45,0,0,7);c.fill();c.restore()}
       if(m.pisca>0)c.globalAlpha=.75;
       if(m.esc!==1){c.save();c.translate(Math.round(m.x),Math.round(m.y));c.scale(m.esc,m.esc);c.drawImage(I.monstros,(m.dir*8+q)*64,m.t*64,64,64,-48,-50,64,64);c.restore()}
       else c.drawImage(I.monstros,(m.dir*8+q)*64,m.t*64,64,64,Math.round(m.x)-48,Math.round(m.y)-50,64,64);
@@ -704,7 +747,7 @@
     c.globalAlpha=1;
     // mensagens no meio da tela
     var VW=hd.vw,VH=hd.vh;c.setTransform(S,0,0,S,0,0);
-    if(j.clarao>0){c.fillStyle='rgba(120,40,200,'+(j.clarao*.6)+')';c.fillRect(0,0,VW,VH)}
+    if(j.clarao>0){c.fillStyle='rgba('+(j.claraoCor||'120,40,200')+','+(j.clarao*.6)+')';c.fillRect(0,0,VW,VH)}
     if(j.utamo>0||j.utito>0){c.fillStyle=j.utamo>0?'rgba(60,140,255,.08)':'rgba(255,60,60,.08)';c.fillRect(0,0,VW,VH)}
     if(j.banner){c.globalAlpha=Math.min(1,(3.5-j.banner.t)*2);c.font='bold 15px Verdana,Tahoma,sans-serif';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#000';c.strokeText(j.banner.txt,VW/2,74);c.fillStyle=j.banner.cor||'#ff9a1f';c.fillText(j.banner.txt,VW/2,74);c.globalAlpha=1}
     if(j.subiu){c.font='bold 13px Verdana,Tahoma,sans-serif';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#000';var msg='Você subiu do Level '+j.subiu.de+' para o Level '+j.lv+'.';c.strokeText(msg,VW/2,VH/2-44);c.fillStyle='#fff';c.fillText(msg,VW/2,VH/2-44)}
