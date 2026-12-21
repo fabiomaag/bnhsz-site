@@ -108,7 +108,7 @@
   var hd={estado:'menu',img:{},pronto:0,raf:0,teclas:{},toque:null,top:null};
   Object.keys(HD_IMGS).forEach(function(n){var i=new Image();i.onload=function(){hd.pronto++;if(hd.estado==='menu')setTimeout(hdMenu,30);if(hd.pronto===HD_NIMG&&hd.estado==='espera')hdVocacoes()};hd.img[n]=i});
   var hdCarregou=false;
-  function hdCarregar(){if(hdCarregou)return;hdCarregou=true;Object.keys(HD_IMGS).forEach(function(n){hd.img[n].src='hordas/'+HD_IMGS[n]})}
+  function hdCarregar(){if(hdCarregou)return;hdCarregou=true;Object.keys(HD_IMGS).forEach(function(n){hd.img[n].src='hordas/'+HD_IMGS[n]+'?v=2'})}
   var hdCv=$('hd-canvas'),hdCtx=hdCv.getContext('2d');
   function hdXpPara(l){return 7+Math.floor(3.4*Math.pow(l,1.7))}
   function hdRec(){try{return JSON.parse(localStorage.getItem('bnh-hordas-rec2'))||{}}catch(e){return{}}}
