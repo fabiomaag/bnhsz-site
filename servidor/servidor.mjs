@@ -621,7 +621,7 @@ export const CHANCES_DROP = [
 const CORRIDA_AVISO_SEG = 60;    // preparação: 60 s até poder digitar !resgatar
 const CORRIDA_ABERTA_SEG = 60;   // depois que cai, fica 60 s esperando alguém digitar !resgatar
 const DROPS_POR_HORA = 6; // 21/12: 3 na Twitch + 3 na Kick (se a Kick estiver fora do ar, os dela não acontecem)
-const drops = { plano: null, ganhouEm: new Map(), corrida: null, fim: null, feitos: 0, resgatados: 0, ultimo: null, erro: '' };
+const drops = { historico: [], plano: null, ganhouEm: new Map(), corrida: null, fim: null, feitos: 0, resgatados: 0, ultimo: null, erro: '' };
 export const _drops = drops;
 export const _live = live;
 const dropsDeps = {
@@ -748,6 +748,7 @@ function it2(c) { return (c.artigo === 'uma' ? 'A ' : 'O ') + '"' + c.nome + '"'
 function terminar(c, ganhador) {
   c.acabou = true;
   if (drops.corrida === c) drops.corrida = null;
+  drops.historico.push({ plat: c.plat, fim: new Date().toISOString(), item: c.item, ganhador: ganhador || null, digitaram_resgatar: c.vistos.size }); drops.historico = drops.historico.slice(-10);
   drops.fim = { n: c.n, plat: c.plat, item: c.item, nome: c.nome, ganhador: ganhador || null, em: dropsDeps.agora() };
 }
 async function processarCorrida(c) {
@@ -833,8 +834,10 @@ export async function cuidarDosDrops(agora = dropsDeps.agora()) {
     if (!pode[plat]) { prox.feito = true; prox.pulou = true; return; } // plataforma fora do ar: esse drop não acontece
     try {
       await fazerCorrida(plat); prox.feito = true;
+      drops.historico.push({ plat, em: new Date(agora).toISOString(), item: drops.corrida && drops.corrida.item }); drops.historico = drops.historico.slice(-10);
     } catch (e) {
-      drops.erro = e.message; log('erro no drop:', e.message);
+      drops.erro = e.message; log('erro no drop (' + plat + '):', e.message);
+      prox.erro = e.message; drops.historico.push({ plat, em: new Date(agora).toISOString(), erro: e.message }); drops.historico = drops.historico.slice(-10);
       if (agora > prox.em + 5 * 60000) prox.feito = true;
     }
   } finally { dropRodando = false; }
@@ -1248,6 +1251,8 @@ async function rotear(req, res) {
       lista_do_chat: { ok: leituraChat.ok, ha_seg: leituraChat.em ? Math.round((Date.now() - leituraChat.em) / 1000) : null, no_chat: leituraChat.total, com_conta: leituraChat.comConta, contaram: leituraChat.contaram, erro: leituraChat.erro || undefined },
       chat_conectado: !!ws && ws.readyState === 1, ao_vivo: live.aoVivo,
       drops: { ligados: DROPS_LIGADOS, bnh_autorizou_escrever_no_chat: !!(a && (a.escopos || []).includes('user:write:chat')), bnh_autorizou_anuncios: !!(a && (a.escopos || []).includes('moderator:manage:announcements')), feitos: drops.feitos, resgatados: drops.resgatados, corrida: drops.corrida ? { item: drops.corrida.item, caiu: drops.corrida.aberta } : null,
+        plano: drops.plano ? drops.plano.itens.map((x) => ({ plat: x.plat, em_min: Math.round((x.em - Date.now()) / 60000), feito: x.feito, pulou: x.pulou || undefined, erro: x.erro || undefined })) : null,
+        historico: drops.historico,
         faltam_nesta_hora: drops.plano ? drops.plano.itens.filter((x) => !x.feito).length : null, ultimo: drops.ultimo ? { item: drops.ultimo.item, para: drops.ultimo.login, ha_seg: Math.round((Date.now() - drops.ultimo.em) / 1000) } : null, erro: drops.erro || undefined },
       anuncios: Object.fromEntries(ANUNCIOS.map((c) => { const e = anuncio.porId[c.id]; return [c.id, { ligado: c.ligado, feitos: e.feitos, ultimo_ha_min: e.ultimoEm ? Math.round((Date.now() - e.ultimoEm) / 60000) : null, proximo_em_min: live.aoVivo && e.proximo ? Math.max(0, Math.round((e.proximo - Date.now()) / 60000)) : null, erro: e.erro || undefined }]; })),
       espectadores: { kick_configurada: !!(KICK_ID && KICK_SEGREDO), twitch: { ok: espect.twitch.ok, erro: espect.twitch.erro || undefined }, kick: { ok: espect.kick.ok, erro: espect.kick.erro || undefined }, atualizado_ha_seg: espect.em ? Math.round((Date.now() - espect.em) / 1000) : null },
