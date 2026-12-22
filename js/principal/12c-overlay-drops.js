@@ -1,7 +1,7 @@
   /* ===== Overlay dos drops do chat (09/12): bnhsz.com.br/?overlay=drops, aberto no OBS como "Navegador".
      Fundo transparente; quando o servidor anuncia um drop "no chão" aparece um cartão pequeno: "DROP EM 60 SEGUNDOS",
      o ícone do item e "Vai ter sorteio" embaixo (sem contador, a pedido 09/12). Quando o DROPOU! sai no chat: o comando
-     do drop (muda sempre, ex.: !RW74F3; 22/12), 10 s pra mandar, "Sorteando" e quem ganhou.
+     do drop (muda sempre, ex.: !RW74F3; 22/12), 20 s pra mandar, "Sorteando" e quem ganhou.
      Os dados vêm de /api/drop-agora (servidor/servidor.mjs), perguntado a cada 1 segundo.
      ?overlay=drops&teste=1 mostra drops de mentira (pra posicionar no OBS sem esperar a live). ===== */
   if(/[?&]overlay=drops\b/.test(location.search))(function(){
@@ -57,8 +57,8 @@
         var passo=function(){
           var e=Date.now()-t0;
           if(e<PREP*1000)receber({n:id,fase:'preparando',item:it[0],nome:it[1],falta_ms:PREP*1000-e,total_ms:PREP*1000});
-          else if(e<PREP*1000+10000)receber({n:id,fase:'aberto',item:it[0],nome:it[1],comando:'!RW74F3',falta_ms:PREP*1000+10000-e,total_ms:10000});
-          else if(e<PREP*1000+12500)receber({n:id,fase:'sorteando',item:it[0],nome:it[1]});
+          else if(e<PREP*1000+20000)receber({n:id,fase:'aberto',item:it[0],nome:it[1],comando:'!RW74F3',falta_ms:PREP*1000+20000-e,total_ms:20000});
+          else if(e<PREP*1000+22500)receber({n:id,fase:'sorteando',item:it[0],nome:it[1]});
           else{receber({n:id,fase:'ganhou',item:it[0],nome:it[1],ganhador:'Fulano'});setTimeout(ciclo,12000);return}
           setTimeout(passo,500);
         };passo();
