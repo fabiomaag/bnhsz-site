@@ -13,7 +13,11 @@ html.modo-overlay .ov-drops{display:block;position:fixed;top:0;left:0;padding:14
 .od-of{width:104px;height:104px;image-rendering:pixelated}
 .od-nome{font:400 22px/1.05 var(--f-titulo);text-transform:uppercase;color:#ffd970;letter-spacing:.5px;text-align:center;text-shadow:0 0 10px rgba(255,200,61,.55)}
 .od-cmd{margin-top:4px;font:400 32px/1 var(--f-titulo);color:#fff;letter-spacing:.5px;padding:7px 18px 8px;border-radius:10px;background:rgba(135,0,255,.35);border:1px solid rgba(193,60,255,.7);text-shadow:0 0 10px rgba(193,60,255,.9)}
+.od-preparando .od-cmd{font-size:38px;letter-spacing:2px}
 .od-espera{font-size:24px}
+/* embaixo do comando, só durante o aviso de 60 s: ainda não vale mandar */
+.od-aviso{display:none;font:400 20px/1 var(--f-titulo);text-transform:uppercase;color:#ffd970;letter-spacing:.5px}
+.od-preparando .od-aviso{display:block}
 /* caiu (DROPOU! no chat): tudo dourado e o comando do drop pisca */
 .od-aberto{border-color:#ffc83d;box-shadow:0 0 16px rgba(255,200,61,.8),0 0 34px rgba(255,200,61,.35),inset 0 0 30px rgba(255,200,61,.15)}
 .od-aberto .od-cmd{background:#ffc83d;color:#140c18;border-color:#ffe39a;text-shadow:none;animation:od-pisca .6s ease-in-out infinite alternate}

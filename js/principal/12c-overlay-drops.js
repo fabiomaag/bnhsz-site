@@ -1,7 +1,7 @@
   /* ===== Overlay dos drops do chat (09/12): bnhsz.com.br/?overlay=drops, aberto no OBS como "Navegador".
      Fundo transparente; quando o servidor anuncia um drop "no chão" aparece um cartão pequeno: "DROP EM 60 SEGUNDOS",
-     o ícone do item e "Vai ter sorteio" embaixo (sem contador, a pedido 09/12). Quando o DROPOU! sai no chat: o comando
-     do drop (muda sempre, ex.: !RW74F3; 22/12), 20 s pra mandar, "Sorteando" e quem ganhou.
+     o ícone do item e o comando do drop embaixo (muda sempre, ex.: !RW74F3; 22/12), com "Espere o DROPOU!" (sem contador, a pedido 09/12).
+     Quando o DROPOU! sai no chat: 20 s pra mandar, "Sorteando" e quem ganhou.
      Os dados vêm de /api/drop-agora (servidor/servidor.mjs), perguntado a cada 1 segundo.
      ?overlay=drops&teste=1 mostra drops de mentira (pra posicionar no OBS sem esperar a live). ===== */
   if(/[?&]overlay=drops\b/.test(location.search))(function(){
@@ -14,7 +14,7 @@
       clearTimeout(escondeT);
       caixa.innerHTML='<div class="od-card"><div class="od-titulo">'+(d.plat==='kick'?'Drop na Kick em 60 segundos':'Drop em 60 segundos')+'</div>'+
         '<div class="od-ico">'+icone(d.item)+'</div><strong class="od-nome">'+esc(d.nome)+'</strong>'+
-        '<div class="od-cmd od-espera">Vai ter sorteio</div></div>';
+        '<div class="od-cmd">'+esc(d.comando)+'</div><div class="od-aviso">Espere o DROPOU!</div></div>';
       var a=addonDe(d.item),cv=caixa.querySelector('.od-of');
       if(a&&cv&&typeof ofDesenhar==='function'){ofMeu=Object.assign({},OF_PADRAO);ofDesenhar(cv,premioDesenho(a,{centrar:true}))}
       requestAnimationFrame(function(){caixa.classList.add('od-on')});
@@ -56,7 +56,7 @@
         var fx=/[?&]item=([a-z0-9-]+)/.exec(location.search),it=fx?[fx[1],decodeURIComponent((/[?&]nome=([^&]+)/.exec(location.search)||[0,fx[1]])[1])]:ITENS[n%ITENS.length],id=++n,t0=Date.now();
         var passo=function(){
           var e=Date.now()-t0;
-          if(e<PREP*1000)receber({n:id,fase:'preparando',item:it[0],nome:it[1],falta_ms:PREP*1000-e,total_ms:PREP*1000});
+          if(e<PREP*1000)receber({n:id,fase:'preparando',item:it[0],nome:it[1],comando:'!RW74F3',falta_ms:PREP*1000-e,total_ms:PREP*1000});
           else if(e<PREP*1000+20000)receber({n:id,fase:'aberto',item:it[0],nome:it[1],comando:'!RW74F3',falta_ms:PREP*1000+20000-e,total_ms:20000});
           else if(e<PREP*1000+22500)receber({n:id,fase:'sorteando',item:it[0],nome:it[1]});
           else{receber({n:id,fase:'ganhou',item:it[0],nome:it[1],ganhador:'Fulano'});setTimeout(ciclo,12000);return}

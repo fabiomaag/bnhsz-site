@@ -11,8 +11,8 @@
 //    usam a mesma trava, então ninguém ganha em dobro
 //  - DROPS NO CHAT (09/12; 21/12: 3 por hora na Twitch + 3 na Kick, com /api/kick/autorizar): durante a live, drops em horários aleatórios
 //    (baús e chaves Madeira..Diamante, baús e chaves de raridade Comum..Mítico, addons do Jester).
-//    Todos "no chão": anunciados 60 s antes (overlay ?overlay=drops); quando cai, a mensagem
-//    traz um comando novo (ex.: !RW74F3), quem mandar em 20 s entra no sorteio e um deles leva (22/12).
+//    Todos "no chão": anunciados 60 s antes (overlay ?overlay=drops) já com o comando do drop
+//    (muda sempre, ex.: !RW74F3); quando cai (DROPOU!), quem mandar em 20 s entra no sorteio e um deles leva (22/12).
 //    Os avisos saem no chat pela conta do BNH; o item cai no Inventário (supabase/drops-twitch.sql)
 //  - EMBLEMAS DO CHAT (14/12): conta as mensagens de cada pessoa no chat durante a live e soma no
 //    banco de minuto em minuto (supabase/emblemas-chat.sql); o banco entrega os emblemas Tagarela I..X
@@ -682,7 +682,7 @@ export const CHANCES_DROP = [
   ['boost-cash-50-1h', 'Boost +50% Cash (1 hora)', 2, 'item', 'uma'], ['boost-cash-100-1h', 'Boost +100% Cash (1 hora)', 1, 'item', 'uma'],
 ];
 // Todos os drops são "no chão": avisa no chat e espera 60 s (o overlay ?overlay=drops mostra o item).
-// 22/12: SORTEIO no lugar do "primeiro que digitar leva". A mensagem DROPOU! traz um comando novo a cada drop
+// 22/12: SORTEIO no lugar do "primeiro que digitar leva". Cada drop tem um comando novo, mostrado no aviso e no DROPOU!
 // (3 letras e 3 números misturados, ex.: !RW74F3; assim macro não adianta). Quem mandar esse comando em
 // 20 s entra no sorteio, e um deles (com conta no site) leva o item.
 const DROP_AVISO_SEG = 60;     // preparação: 60 s até cair
@@ -772,7 +772,7 @@ async function fazerCorrida(plat = 'twitch') {
   const c = { ...it, plat, abre: agora + DROP_AVISO_SEG * 1000, fecha: agora + (DROP_AVISO_SEG + DROP_INSCRICAO_SEG) * 1000, codigo: novoCodigo(), aberta: false, inscritos: new Map(), acabou: false, sorteando: false, n: drops.feitos + 1 };
   drops.corrida = c; drops.fim = null;
   try {
-    await avisarDrop(c, 'Atenção, chat! Em ' + DROP_AVISO_SEG + ' segundos vai dropar ' + it.artigo + ' "' + it.nome + '". Quando cair, vai aparecer aqui no chat um comando novo: quem mandar em até ' + DROP_INSCRICAO_SEG + ' segundos entra no sorteio!' + (plat === 'kick' ? ' (precisa conectar a Kick em bnhsz.com.br, no Assista e ganhe)' : ''), 'purple');
+    await avisarDrop(c, 'Atenção, chat! Em ' + DROP_AVISO_SEG + ' segundos vai dropar ' + it.artigo + ' "' + it.nome + '". O comando é !' + c.codigo + ' mas só vale depois que aparecer o DROPOU! aqui no chat: aí você tem ' + DROP_INSCRICAO_SEG + ' segundos para mandar e entrar no sorteio!' + (plat === 'kick' ? ' (precisa conectar a Kick em bnhsz.com.br, no Assista e ganhe)' : ''), 'purple');
   } catch (e) { if (drops.corrida === c) drops.corrida = null; throw e; }
   drops.feitos++;
   log('DROP corrida anunciado (' + plat + '):', it.item);
@@ -831,7 +831,7 @@ function terminar(c, ganhador) {
 // alguém falou no chat: se for o comando do drop de agora, entra no sorteio (uma vez só por pessoa)
 export function participarDoDrop(texto, idNaPlataforma, nome, plat = 'twitch') {
   const c = drops.corrida;
-  if (!c || c.plat !== plat || c.sorteando || c.acabou || !(c.aberta || c.esperandoChat)) return false; // o comando só existe depois do DROPOU!
+  if (!c || c.plat !== plat || c.sorteando || c.acabou || !(c.aberta || c.esperandoChat)) return false; // o comando aparece desde o aviso, mas só vale depois do DROPOU!
   const m = /^!([a-z0-9]+)/i.exec(texto);
   if (!m || m[1].toUpperCase() !== c.codigo) return false;
   if (c.aberta && dropsDeps.agora() > c.fecha + DROP_FOLGA_MS) return false;
@@ -897,7 +897,7 @@ export function dropAgora(agora = dropsDeps.agora()) {
   if (c && !c.acabou) {
     const sorteio = c.sorteando || (c.aberta && agora >= c.fecha);
     return { n: c.n, plat: c.plat, fase: sorteio ? 'sorteando' : c.aberta ? 'aberto' : 'preparando', item: c.item, nome: c.nome,
-      comando: c.aberta ? '!' + c.codigo : undefined, // só depois que caiu
+      comando: '!' + c.codigo, // aparece já no aviso de 60 s (22/12), mas só vale depois que cai
       falta_ms: Math.max(0, (c.aberta ? c.fecha : c.abre) - agora), total_ms: (c.aberta ? DROP_INSCRICAO_SEG : DROP_AVISO_SEG) * 1000 };
   }
   const f = drops.fim;
