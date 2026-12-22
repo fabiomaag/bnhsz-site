@@ -59,7 +59,7 @@ const ultimoAviso = new Map(); // perfil -> horário (trava rápida antes do ban
 const cachePerfil = new Map(); // perfil -> { twitch_id, login, nome, em }
 const vistoNoChat = new Map();  // twitch_id -> última vez que apareceu na lista do chat da live
 const contouEm = new Map();     // perfil -> última vez que o tempo contou (pelo chat)
-const extAtivaEm = new Map();   // perfil -> último sinal da extensão conectada (dá +1 Point a cada 10 min)
+const extAtivaEm = new Map();   // perfil -> último sinal da extensão conectada (só diagnóstico: o +1 Point saiu em 22/12)
 const EXT_JANELA = 6 * 60000;   // a extensão avisa de 2 em 2 min; sem sinal por 6 min = desligada
 const extAtiva = (perfilId) => Date.now() - (extAtivaEm.get(perfilId) || 0) < EXT_JANELA;
 const leituraChat = { ok: null, em: 0, total: 0, comConta: 0, contaram: 0, erro: '' };
@@ -392,7 +392,7 @@ export async function farmarPeloChat(lerLista = listaDoChat) {
         ultimoAviso.set(c.id, Date.now());
         const falou = (Date.now() - (falouEm.get(c.twitch_id) || 0)) < 5.5 * 60000;
         try {
-          const r = await registrar(c.id, ehSub(c.twitch_id), falou, extAtiva(c.id));
+          const r = await registrar(c.id, ehSub(c.twitch_id), falou, false); // extensão não dá mais +1 Point (22/12)
           if (r) { if (r.contou !== false) contaram++; contouEm.set(c.id, Date.now()); }
         } catch (e) { ultimoAviso.delete(c.id); log('erro ao registrar (chat):', e.message); }
       }
@@ -1062,7 +1062,7 @@ async function registrarEmLote(contas, contou) {
   for (let i = 0; i < contas.length; i += LOTE) {
     const parte = contas.slice(i, i + LOTE);
     for (const c of parte) ultimoAviso.set(c.id, Date.now());
-    const lista = parte.map((c) => ({ p: c.id, sub: ehSub(c.twitch_id), falou: (Date.now() - (falouEm.get(c.twitch_id) || 0)) < 5.5 * 60000, ext: !!extAtiva(c.id) }));
+    const lista = parte.map((c) => ({ p: c.id, sub: ehSub(c.twitch_id), falou: (Date.now() - (falouEm.get(c.twitch_id) || 0)) < 5.5 * 60000, ext: false }));
     let res;
     try {
       res = TESTE
@@ -1162,7 +1162,7 @@ async function rotear(req, res) {
   }
 
   // a extensão conectada avisa "estou ligada" (de 2 em 2 min). Não conta tempo sozinha:
-  // o tempo conta pelo chat da Twitch; isso só dá o bônus de +1 Point a cada 10 min.
+  // o tempo conta pelo chat da Twitch; desde 22/12 não dá mais bônus (só as versões até a 2.1.0 ainda mandam).
   // /api/assistindo é o endereço da extensão antiga (1.0), que agora também só vale como sinal.
   if ((p === '/api/extensao/ativa' || p === '/api/assistindo') && req.method === 'POST') {
     const c = conferirCracha(bearer(req));

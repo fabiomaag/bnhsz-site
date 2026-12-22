@@ -19,9 +19,9 @@
   function loginTwitch(){return (farm.dados&&farm.dados.login)||($('mc-login').textContent||'').replace('twitch.tv/','')||$('mc-nome').textContent||''}
 
 
-  // ===== Extensão do BNH (opcional): abre a live sozinha e dá +1 Point a cada 10 min =====
+  // ===== Extensão do BNH (opcional): abre a live sozinha (o +1 Point saiu em 22/12) =====
   // A extensão avisa que está instalada; se a pessoa está logada, o site conecta a extensão
-  // à conta sozinho (sem botão). O servidor dá o bônus pra quem está no chat E com a extensão ligada.
+  // à conta sozinho (sem botão). A conta ligada serve pra contar o tempo na Kick.
   var ext={instalada:false,conectada:false,id:'',nome:''},extConectando=false,extTentativas=0;
   window.addEventListener('message',function(e){
     if(e.source!==window||!e.data||e.data.tipo!=='bnh-extensao')return;
@@ -49,7 +49,7 @@
     est.className='ag-dica-estado'+(ok?' ok':'');
     if(!ext.instalada){est.hidden=true;return}
     est.hidden=false;
-    est.textContent=ok?'Extensão conectada na sua conta. Você ganha +1 Point a cada 10 minutos em que estiver na live.'
+    est.textContent=ok?'Extensão conectada na sua conta. Está tudo certo!'
       :!usuario?'Extensão instalada. Entre com a Twitch (passo 1) pra ela se conectar à sua conta.'
       :extConectando?'Conectando a extensão à sua conta…'
       :'Não deu pra conectar a extensão agora. Recarregue a página pra tentar de novo.';
