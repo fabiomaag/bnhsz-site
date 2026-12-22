@@ -682,6 +682,8 @@ export const CHANCES_DROP = [
 // avisa no chat e começa a contagem de 60 s (o overlay ?overlay=drops mostra o item e o contador);
 // quando a contagem acaba, o primeiro !resgatar de quem tem conta no site leva.
 const CORRIDA_AVISO_SEG = 60;    // preparação: 60 s até poder digitar !resgatar
+// 22/12: o chat da Kick chega atrasado (até no Streamer.bot); espera mais 45 s pelos !resgatar atrasados antes de dizer "ninguém resgatou"
+const KICK_ATRASO_MS = 45000;
 const CORRIDA_ABERTA_SEG = 60;   // depois que cai, fica 60 s esperando alguém digitar !resgatar
 const DROPS_POR_HORA = 6; // 21/12: 3 na Twitch + 3 na Kick (se a Kick estiver fora do ar, os dela não acontecem)
 const drops = { historico: [], plano: null, ganhouEm: new Map(), corrida: null, fim: null, feitos: 0, resgatados: 0, ultimo: null, erro: '' };
@@ -851,7 +853,7 @@ async function processarCorrida(c) {
 }
 export async function resgatarDoChat(twitchId, nome, plat = 'twitch') {
   const c = drops.corrida;
-  if (!c || (c.plat || 'twitch') !== plat || !c.aberta || c.acabou || c.vistos.has(twitchId) || dropsDeps.agora() > c.fecha + 5000) return; // antes de cair (ou depois de fechar) não vale
+  if (!c || (c.plat || 'twitch') !== plat || !c.aberta || c.acabou || c.vistos.has(twitchId) || dropsDeps.agora() > c.fecha + (plat === 'kick' ? KICK_ATRASO_MS : 5000)) return; // antes de cair (ou depois de fechar) não vale
   c.vistos.add(twitchId);
   c.fila.push({ twitchId, nome });
   await processarCorrida(c);
@@ -870,7 +872,7 @@ export async function cuidarDosDrops(agora = dropsDeps.agora()) {
   dropRodando = true;
   try {
     const c = drops.corrida;
-    if (c && !c.rodando && !c.fila.length && c.aberta && agora > c.fecha + 3000) {
+    if (c && !c.rodando && !c.fila.length && c.aberta && agora > c.fecha + ((c.plat === 'kick') ? KICK_ATRASO_MS : 3000)) {
       terminar(c, null);
       log('DROP corrida sem ganhador:', c.item);
       await avisarDrop(c, 'Ninguém resgatou ' + it2(c).replace(/^./, (x) => x.toLowerCase()) + ' a tempo. Fica pro próximo drop!', 'primary').catch(() => {});
