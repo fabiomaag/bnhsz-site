@@ -531,7 +531,7 @@ export function lerMensagemKick(ev, agora = Date.now(), origem = 'webhook') {
 // Twitch: só lê. Precisa do número da sala do chat (chatroom): pega em kick.com/api/v2/channels/<canal> ou no secret
 // KICK_CHATROOM_ID da Fly.
 const PUSHER_URL = 'wss://ws-us2.pusher.com/app/32cbd69e4b950bf97679?protocol=7&client=js&version=8.4.0-rc2&flash=false';
-const chatKick = { sala: process.env.KICK_CHATROOM_ID || null, ligado: false, erro: '', msgs: 0, tentativas: 0 };
+const chatKick = { sala: process.env.KICK_CHATROOM_ID || '93521963', ligado: false, erro: '', msgs: 0, tentativas: 0 };
 let wsKick = null;
 async function acharSalaKick() {
   if (chatKick.sala) return chatKick.sala;
