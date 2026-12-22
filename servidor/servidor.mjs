@@ -530,7 +530,7 @@ export function lerMensagemKick(ev, agora = Date.now(), origem = 'webhook') {
 // O webhook oficial da Kick deixou mensagens pelo caminho (inclusive !resgatar). Este leitor é como o "justinfan" da
 // Twitch: só lê. Precisa do número da sala do chat (chatroom): pega em kick.com/api/v2/channels/<canal> ou no secret
 // KICK_CHATROOM_ID da Fly.
-const PUSHER_URL = 'wss://ws-us2.pusher.com/app/32cbd69e4b950bf97679?protocol=7&client=js&version=8.4.0-rc2&flash=false';
+const PUSHER_URL = 'wss://ws-us2.pusher.com/app/' + (process.env.KICK_PUSHER_KEY || '34bf7a0ff419a2a775b9') + '?protocol=7&client=js&version=8.4.0-rc2&flash=false';
 const chatKick = { sala: process.env.KICK_CHATROOM_ID || '93521963', ligado: false, erro: '', msgs: 0, tentativas: 0 };
 let wsKick = null;
 async function acharSalaKick() {
