@@ -12,7 +12,7 @@
 //  - DROPS NO CHAT (09/12; 21/12: 3 por hora na Twitch + 3 na Kick, com /api/kick/autorizar): durante a live, drops em horários aleatórios
 //    (baús e chaves Madeira..Diamante, baús e chaves de raridade Comum..Mítico, addons do Jester).
 //    Todos "no chão": anunciados 60 s antes (overlay ?overlay=drops); quando cai, a mensagem
-//    traz um comando novo (ex.: !RW74F3), quem mandar em 10 s entra no sorteio e um deles leva (22/12).
+//    traz um comando novo (ex.: !RW74F3), quem mandar em 20 s entra no sorteio e um deles leva (22/12).
 //    Os avisos saem no chat pela conta do BNH; o item cai no Inventário (supabase/drops-twitch.sql)
 //  - EMBLEMAS DO CHAT (14/12): conta as mensagens de cada pessoa no chat durante a live e soma no
 //    banco de minuto em minuto (supabase/emblemas-chat.sql); o banco entrega os emblemas Tagarela I..X
@@ -684,9 +684,9 @@ export const CHANCES_DROP = [
 // Todos os drops são "no chão": avisa no chat e espera 60 s (o overlay ?overlay=drops mostra o item).
 // 22/12: SORTEIO no lugar do "primeiro que digitar leva". A mensagem DROPOU! traz um comando novo a cada drop
 // (3 letras e 3 números misturados, ex.: !RW74F3; assim macro não adianta). Quem mandar esse comando em
-// 10 s entra no sorteio, e um deles (com conta no site) leva o item.
+// 20 s entra no sorteio, e um deles (com conta no site) leva o item.
 const DROP_AVISO_SEG = 60;     // preparação: 60 s até cair
-const DROP_INSCRICAO_SEG = 10; // depois que cai, 10 s pra mandar o comando
+const DROP_INSCRICAO_SEG = 20; // depois que cai, 20 s pra mandar o comando
 const DROP_FOLGA_MS = 2000;    // folga pra mensagem mandada no último segundo chegar até aqui
 const DROPS_POR_HORA = 6; // 21/12: 3 na Twitch + 3 na Kick (se a Kick estiver fora do ar, os dela não acontecem)
 const drops = { historico: [], plano: null, ganhouEm: new Map(), corrida: null, fim: null, feitos: 0, resgatados: 0, ultimo: null, erro: '' };
@@ -762,7 +762,7 @@ async function anunciarChat(mensagem, cor = 'purple') {
   log('anúncio recusado (' + r.status + ' ' + (j.message || '') + '), mandando como mensagem normal');
   return enviarChat(mensagem);
 }
-// drop "no chão": avisa, conta 60 s, cai com o comando novo, junta quem mandou em 10 s e sorteia um
+// drop "no chão": avisa, conta 60 s, cai com o comando novo, junta quem mandou em 20 s e sorteia um
 // 21/12: avisos no chat da plataforma do drop (Twitch = anúncio colorido; Kick = mensagem normal)
 function avisarDrop(c, msg, cor) { return c.plat === 'kick' ? dropsDeps.enviarKick(msg) : dropsDeps.anunciar(msg, cor); }
 function falarDrop(c, msg) { return c.plat === 'kick' ? dropsDeps.enviarKick(msg) : dropsDeps.enviar(msg); }
@@ -801,7 +801,7 @@ async function carregarContasDoChat(c) {
     for (const x of r || []) c.contas.set(String(x.twitch_id), x);
   }
 }
-// Os 10 s contam a partir da hora em que a mensagem "DROPOU!" aparece no chat (o servidor lê o chat também).
+// Os 20 s contam a partir da hora em que a mensagem "DROPOU!" aparece no chat (o servidor lê o chat também).
 // Se por algum motivo ela não for vista no chat em 4 s, começa a contar assim mesmo (pra não travar o drop).
 async function abrirCorrida(c) {
   if (drops.corrida !== c || c.aberta || c.esperandoChat) return;
