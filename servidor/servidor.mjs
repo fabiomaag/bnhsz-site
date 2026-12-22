@@ -11,8 +11,8 @@
 //    usam a mesma trava, então ninguém ganha em dobro
 //  - DROPS NO CHAT (09/12; 21/12: 3 por hora na Twitch + 3 na Kick, com /api/kick/autorizar): durante a live, drops em horários aleatórios
 //    (baús e chaves Madeira..Diamante, baús e chaves de raridade Comum..Mítico, addons do Jester).
-//    Todos "no chão": anunciados 60 s antes (overlay ?overlay=drops) já com o comando do drop
-//    (muda sempre, ex.: !RW74F3); quando cai (DROPOU!), quem mandar em 20 s entra no sorteio e um deles leva (22/12).
+//    SORTEIO (22/12): um aviso só, com o comando do drop (muda sempre, ex.: !RW74F3; aparece também no
+//    overlay ?overlay=drops). Quem mandar o comando em 60 s concorre e um deles leva.
 //    Os avisos saem no chat pela conta do BNH; o item cai no Inventário (supabase/drops-twitch.sql)
 //  - EMBLEMAS DO CHAT (14/12): conta as mensagens de cada pessoa no chat durante a live e soma no
 //    banco de minuto em minuto (supabase/emblemas-chat.sql); o banco entrega os emblemas Tagarela I..X
@@ -257,7 +257,6 @@ function ligarChat() {
       if (!linha) continue;
       if (linha.startsWith('PING')) { ws.send('PONG :tmi.twitch.tv'); continue; }
       if (linha.includes(' PRIVMSG #')) lerMensagem(linha);
-      else if (linha.includes(' USERNOTICE #') && /[@;]msg-id=announcement[; ]/.test(linha) && /USERNOTICE #\S+ :DROPOU!/.test(linha)) dropouNoChat();
     }
   };
   ws.onclose = () => {
@@ -284,7 +283,6 @@ export function lerMensagem(linha) {
   const ini = linha.indexOf(' PRIVMSG #');
   const doisPontos = ini >= 0 ? linha.indexOf(' :', ini) : -1;
   const texto = doisPontos >= 0 ? linha.slice(doisPontos + 2).trim() : '';
-  if (/^DROPOU!/.test(texto) && ((tags['display-name'] || '').toLowerCase() === CANAL || id === (lerAutorizacao() || {}).user_id)) dropouNoChat();
   participarDoDrop(texto, id, tags['display-name'] || '');
   if (/^!cadeira\b/i.test(texto)) registrarCadeira(id, (prefixo && prefixo[1]) || tags['display-name'] || '');
   const selos = (tags['badges'] || '') + ',' + (tags['badge-info'] || '');
@@ -681,12 +679,10 @@ export const CHANCES_DROP = [
   ['boost-exp-50-1h', 'Boost +50% EXP (1 hora)', 2, 'item', 'uma'], ['boost-exp-100-1h', 'Boost +100% EXP (1 hora)', 1, 'item', 'uma'],
   ['boost-cash-50-1h', 'Boost +50% Cash (1 hora)', 2, 'item', 'uma'], ['boost-cash-100-1h', 'Boost +100% Cash (1 hora)', 1, 'item', 'uma'],
 ];
-// Todos os drops são "no chão": avisa no chat e espera 60 s (o overlay ?overlay=drops mostra o item).
-// 22/12: SORTEIO no lugar do "primeiro que digitar leva". Cada drop tem um comando novo, mostrado no aviso e no DROPOU!
-// (3 letras e 3 números misturados, ex.: !RW74F3; assim macro não adianta). Quem mandar esse comando em
-// 20 s entra no sorteio, e um deles (com conta no site) leva o item.
-const DROP_AVISO_SEG = 60;     // preparação: 60 s até cair
-const DROP_INSCRICAO_SEG = 20; // depois que cai, 20 s pra mandar o comando
+// 22/12: SORTEIO no lugar do "primeiro que digitar leva". Sai um aviso só no chat, com um comando novo a cada drop
+// (3 letras e 3 números misturados, ex.: !RW74F3; assim macro não adianta). Quem mandar esse comando em 60 s
+// concorre, e um deles (com conta no site) leva o item, todos com a mesma chance.
+const DROP_INSCRICAO_SEG = 60; // tempo pra mandar o comando
 const DROP_FOLGA_MS = 2000;    // folga pra mensagem mandada no último segundo chegar até aqui
 const DROPS_POR_HORA = 6; // 21/12: 3 na Twitch + 3 na Kick (se a Kick estiver fora do ar, os dela não acontecem)
 const drops = { historico: [], plano: null, ganhouEm: new Map(), corrida: null, fim: null, feitos: 0, resgatados: 0, ultimo: null, erro: '' };
@@ -762,25 +758,27 @@ async function anunciarChat(mensagem, cor = 'purple') {
   log('anúncio recusado (' + r.status + ' ' + (j.message || '') + '), mandando como mensagem normal');
   return enviarChat(mensagem);
 }
-// drop "no chão": avisa, conta 60 s, cai com o comando novo, junta quem mandou em 20 s e sorteia um
+// avisa no chat com o comando novo, junta quem mandou em 60 s e sorteia um
 // 21/12: avisos no chat da plataforma do drop (Twitch = anúncio colorido; Kick = mensagem normal)
 function avisarDrop(c, msg, cor) { return c.plat === 'kick' ? dropsDeps.enviarKick(msg) : dropsDeps.anunciar(msg, cor); }
 function falarDrop(c, msg) { return c.plat === 'kick' ? dropsDeps.enviarKick(msg) : dropsDeps.enviar(msg); }
 async function fazerCorrida(plat = 'twitch') {
   const it = sortearItem();
   const agora = dropsDeps.agora();
-  const c = { ...it, plat, abre: agora + DROP_AVISO_SEG * 1000, fecha: agora + (DROP_AVISO_SEG + DROP_INSCRICAO_SEG) * 1000, codigo: novoCodigo(), aberta: false, inscritos: new Map(), acabou: false, sorteando: false, n: drops.feitos + 1 };
+  const c = { ...it, plat, fecha: agora + DROP_INSCRICAO_SEG * 1000, codigo: novoCodigo(), aberta: false, inscritos: new Map(), acabou: false, sorteando: false, n: drops.feitos + 1 };
   drops.corrida = c; drops.fim = null;
   try {
-    await avisarDrop(c, 'Atenção, chat! Em ' + DROP_AVISO_SEG + ' segundos vai dropar ' + it.artigo + ' "' + it.nome + '". O comando é !' + c.codigo + ' mas só vale depois que aparecer o DROPOU! aqui no chat: aí você tem ' + DROP_INSCRICAO_SEG + ' segundos para mandar e entrar no sorteio!' + (plat === 'kick' ? ' (precisa conectar a Kick em bnhsz.com.br, no Assista e ganhe)' : ''), 'purple');
+    await avisarDrop(c, 'Atenção, chat! Tem drop de ' + it.artigo + ' "' + it.nome + '"! Mande !' + c.codigo + ' aqui no chat nos próximos ' + DROP_INSCRICAO_SEG + ' segundos para entrar no sorteio!' + (plat === 'kick' ? ' (precisa conectar a Kick em bnhsz.com.br, no Assista e ganhe)' : ''), 'purple');
   } catch (e) { if (drops.corrida === c) drops.corrida = null; throw e; }
   drops.feitos++;
   log('DROP corrida anunciado (' + plat + '):', it.item);
   carregarContasDoChat(c).catch((e) => log('erro ao buscar contas do chat:', e.message));
-  dropsDeps.agendar(() => abrirCorrida(c).catch((e) => log('erro ao abrir drop:', e.message)), Math.max(0, c.abre - dropsDeps.agora()));
+  // os 60 s contam a partir da hora em que o aviso saiu no chat
+  c.aberta = true; c.fecha = dropsDeps.agora() + DROP_INSCRICAO_SEG * 1000;
+  dropsDeps.agendar(() => sortearGanhador(c).catch((e) => log('erro no sorteio do drop:', e.message)), DROP_INSCRICAO_SEG * 1000 + DROP_FOLGA_MS);
   return true;
 }
-// durante a preparação, já busca no banco as contas de quem está no chat (pra o sorteio sair na hora)
+// durante os 60 s, já busca no banco as contas de quem está no chat (pra o sorteio sair na hora)
 async function carregarContasDoChat(c) {
   const agora = Date.now(), ids = new Set();
   if (c.plat === 'kick') {
@@ -801,26 +799,6 @@ async function carregarContasDoChat(c) {
     for (const x of r || []) c.contas.set(String(x.twitch_id), x);
   }
 }
-// Os 20 s contam a partir da hora em que a mensagem "DROPOU!" aparece no chat (o servidor lê o chat também).
-// Se por algum motivo ela não for vista no chat em 4 s, começa a contar assim mesmo (pra não travar o drop).
-async function abrirCorrida(c) {
-  if (drops.corrida !== c || c.aberta || c.esperandoChat) return;
-  c.esperandoChat = true;
-  dropsDeps.agendar(() => liberarCorrida(c, 'sem ver a mensagem no chat'), 4000);
-  try {
-    await avisarDrop(c, 'DROPOU! ' + (it2(c)) + ' está no chão. Mande !' + c.codigo + ' em até ' + DROP_INSCRICAO_SEG + ' segundos para entrar no sorteio!', 'orange');
-    if (c.plat === 'kick') liberarCorrida(c, ''); // na Kick a mensagem saiu: abre na hora
-  }
-  catch (e) { log('erro ao avisar DROPOU:', e.message); liberarCorrida(c, 'aviso falhou'); }
-}
-function liberarCorrida(c, motivo) {
-  if (drops.corrida !== c || c.aberta || c.acabou) return;
-  c.aberta = true; c.esperandoChat = false;
-  c.abre = dropsDeps.agora(); c.fecha = c.abre + DROP_INSCRICAO_SEG * 1000;
-  dropsDeps.agendar(() => sortearGanhador(c).catch((e) => log('erro no sorteio do drop:', e.message)), DROP_INSCRICAO_SEG * 1000 + DROP_FOLGA_MS);
-  if (motivo) log('DROP aberto ' + motivo);
-}
-export function dropouNoChat() { const c = drops.corrida; if (c && c.esperandoChat) liberarCorrida(c, ''); }
 function it2(c) { return (c.artigo === 'uma' ? 'A ' : 'O ') + '"' + c.nome + '"'; }
 function terminar(c, ganhador) {
   c.acabou = true;
@@ -831,14 +809,14 @@ function terminar(c, ganhador) {
 // alguém falou no chat: se for o comando do drop de agora, entra no sorteio (uma vez só por pessoa)
 export function participarDoDrop(texto, idNaPlataforma, nome, plat = 'twitch') {
   const c = drops.corrida;
-  if (!c || c.plat !== plat || c.sorteando || c.acabou || !(c.aberta || c.esperandoChat)) return false; // o comando aparece desde o aviso, mas só vale depois do DROPOU!
+  if (!c || c.plat !== plat || c.sorteando || c.acabou) return false;
   const m = /^!([a-z0-9]+)/i.exec(texto);
   if (!m || m[1].toUpperCase() !== c.codigo) return false;
   if (c.aberta && dropsDeps.agora() > c.fecha + DROP_FOLGA_MS) return false;
   if (!c.inscritos.has(idNaPlataforma)) c.inscritos.set(idNaPlataforma, nome);
   return true;
 }
-// contas do site de quem entrou no sorteio (quase todas já vieram na preparação; as que faltam, pergunta ao banco)
+// contas do site de quem entrou no sorteio (quase todas já vieram durante os 60 s; as que faltam, pergunta ao banco)
 async function contasDosInscritos(c) {
   const kick = c.plat === 'kick', coluna = kick ? 'kick_id' : 'twitch_id';
   const contas = new Map(c.contas || []);
@@ -896,9 +874,9 @@ export function dropAgora(agora = dropsDeps.agora()) {
   const c = drops.corrida;
   if (c && !c.acabou) {
     const sorteio = c.sorteando || (c.aberta && agora >= c.fecha);
-    return { n: c.n, plat: c.plat, fase: sorteio ? 'sorteando' : c.aberta ? 'aberto' : 'preparando', item: c.item, nome: c.nome,
-      comando: '!' + c.codigo, // aparece já no aviso de 60 s (22/12), mas só vale depois que cai
-      falta_ms: Math.max(0, (c.aberta ? c.fecha : c.abre) - agora), total_ms: (c.aberta ? DROP_INSCRICAO_SEG : DROP_AVISO_SEG) * 1000 };
+    return { n: c.n, plat: c.plat, fase: sorteio ? 'sorteando' : 'aberto', item: c.item, nome: c.nome,
+      comando: '!' + c.codigo,
+      falta_ms: Math.max(0, c.fecha - agora), total_ms: DROP_INSCRICAO_SEG * 1000 };
   }
   const f = drops.fim;
   if (f && agora - f.em < 12000) return { n: f.n, plat: f.plat || 'twitch', fase: f.ganhador ? 'ganhou' : 'ninguem', item: f.item, nome: f.nome, ganhador: f.ganhador };
