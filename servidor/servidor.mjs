@@ -554,9 +554,11 @@ async function ligarChatKick() {
     chatKick.erro = e.message;
     return setTimeout(ligarChatKick, 10 * 60000); // tenta de novo em 10 min
   }
-  try { wsKick = new WebSocket(PUSHER_URL); } catch (e) { return setTimeout(ligarChatKick, 30000); }
+  try { wsKick = new WebSocket(PUSHER_URL); } catch (e) { chatKick.erro = 'ws: ' + e.message; return setTimeout(ligarChatKick, 30000); }
+  wsKick.onopen = () => { chatKick.abriu = (chatKick.abriu || 0) + 1; };
   wsKick.onmessage = (ev) => {
     let m; try { m = JSON.parse(String(ev.data)); } catch { return; }
+    chatKick.ultimo = String(m.event || '') + (m.event === 'pusher:error' ? ' ' + JSON.stringify(m.data).slice(0, 120) : '');
     if (m.event === 'pusher:connection_established') {
       wsKick.send(JSON.stringify({ event: 'pusher:subscribe', data: { auth: '', channel: 'chatrooms.' + sala + '.v2' } }));
     } else if (m.event === 'pusher_internal:subscription_succeeded') {
@@ -569,11 +571,12 @@ async function ligarChatKick() {
       lerMensagemKick(d, Date.now(), 'tempo-real');
     }
   };
-  wsKick.onclose = () => {
+  wsKick.onclose = (e) => {
+    chatKick.fechou = (e && e.code) + ' ' + ((e && e.reason) || '');
     chatKick.ligado = false; chatKick.tentativas++;
     setTimeout(ligarChatKick, Math.min(60000, 2000 * chatKick.tentativas));
   };
-  wsKick.onerror = () => {};
+  wsKick.onerror = (e) => { chatKick.erro = 'ws: ' + ((e && (e.message || (e.error && e.error.message))) || 'erro'); };
 }
 const ehSubKick = (kickId) => { const t = subKick.get(String(kickId)); return !!t && Date.now() - t < 12 * 3600 * 1000; };
 
@@ -1323,7 +1326,7 @@ async function rotear(req, res) {
       espectadores: { kick_configurada: !!(KICK_ID && KICK_SEGREDO), twitch: { ok: espect.twitch.ok, erro: espect.twitch.erro || undefined }, kick: { ok: espect.kick.ok, erro: espect.kick.erro || undefined }, atualizado_ha_seg: espect.em ? Math.round((Date.now() - espect.em) / 1000) : null },
       kick: { configurada: kickConfigurada(), bnh_autorizou_chat: kickPodeEscrever(), ao_vivo: liveKick.aoVivo, live_id: liveKick.id, erro: liveKick.erro || undefined,
         chat_assinado: !!farmKick.assinatura, erro_assinatura: farmKick.assinaturaErro || undefined, assinaturas: farmKick.assinaturas, canal_id: liveKick.broadcasterId,
-        chat_tempo_real: { ligado: chatKick.ligado, sala: chatKick.sala, mensagens: chatKick.msgs, erro: chatKick.erro || undefined }, ultimas_mensagens: ultimasKick,
+        chat_tempo_real: { ligado: chatKick.ligado, sala: chatKick.sala, mensagens: chatKick.msgs, erro: chatKick.erro || undefined, abriu: chatKick.abriu || 0, tentativas: chatKick.tentativas, ultimo_evento: chatKick.ultimo, fechou: chatKick.fechou }, ultimas_mensagens: ultimasKick,
         webhooks_chegaram: farmKick.chegaram || 0, webhooks_recusados: farmKick.recusados || 0,
         mensagens_recebidas: farmKick.eventos, ultima_mensagem_ha_seg: farmKick.eventoEm ? Math.round((Date.now() - farmKick.eventoEm) / 1000) : null,
         farm: { ha_seg: farmKick.em ? Math.round((Date.now() - farmKick.em) / 1000) : null, falaram_no_chat: farmKick.chat, com_extensao: farmKick.ext, contas: farmKick.contas, contaram: farmKick.contaram, erro: farmKick.erro || undefined } },
