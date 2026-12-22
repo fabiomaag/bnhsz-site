@@ -1,5 +1,5 @@
-/* Página inicial: "Como funciona" (resumo do site embaixo do player da Twitch) */
-.cf{margin-top:56px}
+/* Página inicial: "Como funciona" (resumo do site; o player da Twitch saiu em 22/12) */
+.cf{margin-top:0}
 .cf-cabeca{text-align:center;margin-bottom:28px}
 .cf-cabeca .script{margin-left:0}
 .cf-cabeca h2{font-size:clamp(44px,6vw,72px)}

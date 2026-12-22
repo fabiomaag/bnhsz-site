@@ -1,13 +1,5 @@
 
 (function(){
-  // Twitch player (a Twitch exige o domínio do site no parâmetro "parent")
-  var host=location.hostname;
-  if(host && host.indexOf('.')>-1 && document.getElementById('twitch') && !/[?&]overlay=/.test(location.search)){
-    var f=document.createElement('iframe');
-    f.src='https://player.twitch.tv/?channel=bnhsz&muted=true&parent='+encodeURIComponent(host);
-    f.title='Live do bnhsz na Twitch';f.allowFullscreen=true;
-    document.getElementById('twitch').appendChild(f);
-  }
   // menu lateral
   var lat=document.getElementById('lateral'),b=document.querySelector('.menu-btn'),fundo=document.querySelector('.lat-fundo');
   function abrir(v){lat.classList.toggle('aberto',v);document.body.classList.toggle('menu-aberto',v);b.setAttribute('aria-expanded',v);if(v)lat.querySelector('.lat-fechar').focus()}

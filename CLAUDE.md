@@ -8,7 +8,7 @@ juntando as partes abaixo com `node montar.mjs` (o Dockerfile faz isso sozinho n
 
 - `pagina.html`: o HTML (topo com logo, menu lateral, caixa do meio `main.principal` com a
   página inicial `#inicio` e as páginas `#recompensas`, `#loja`, `#baus`, `#rankings`, `#parceiros`..., e os 4 painéis `aside.direita`).
-  Cada aba do menu abre uma página (`section.pagina`); a página inicial por enquanto só tem o espaço reservado.
+  Cada aba do menu abre uma página (`section.pagina`); a página inicial tem só o resumo "Como funciona" (o título "Assista a live" e o player da Twitch foram tirados em 22/12).
   As marcações `<!--@incluir ...-->` puxam o CSS e o JS; procure a seção pelo `id`.
 - `css/` (todos os arquivos viram um único `<style>`, em ordem alfabética; a ordem importa):
   `00-fontes-cores-e-base` (fontes, cores `--roxo` etc.), `01-pagina-inicial` (header, hero, Parceiros, Guias, rodapé; "Quem é o BNH" foi tirada em 05/12),
