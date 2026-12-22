@@ -20,10 +20,10 @@ async function mostrar() {
   const conta = $('conta');
   if (d.token) {
     conta.className = 'conta';
-    conta.innerHTML = '<b>Conectada</b>' + (d.nome ? ' na conta de ' + d.nome.replace(/[<>&"]/g, '') : '') + '. Você ganha <b>+1 Point</b> a cada 10 minutos de live na Twitch, e com a aba da Kick aberta o seu tempo na Kick conta também.';
+    conta.innerHTML = '<b>Conectada</b>' + (d.nome ? ' na conta de ' + d.nome.replace(/[<>&"]/g, '') : '') + '. Com a aba da live da Kick aberta, o seu tempo na Kick conta.';
   } else {
     conta.className = 'conta fora';
-    conta.innerHTML = 'Conecte à sua conta do site pra ganhar <b>+1 Point</b> a cada 10 minutos na Twitch e farmar na Kick.<a class="btn" id="conectar" href="#">Conectar minha conta</a>';
+    conta.innerHTML = 'Conecte à sua conta do site pra farmar na Kick com a aba da live aberta.<a class="btn" id="conectar" href="#">Conectar minha conta</a>';
     $('conectar').onclick = abrir(SITE + '/#extensao');
   }
 }

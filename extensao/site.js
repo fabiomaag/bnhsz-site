@@ -1,4 +1,4 @@
-// Roda no site bnhsz.com.br: liga a extensão à conta da pessoa (pro bônus de +1 Point).
+// Roda no site bnhsz.com.br: liga a extensão à conta da pessoa (pra contar o tempo na Kick).
 (function () {
   function contarEstado() {
     try {

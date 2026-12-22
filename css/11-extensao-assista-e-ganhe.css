@@ -91,7 +91,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 .ex-topo .btn{flex:none;margin-left:auto}
 .ex-topo .ex-estado{margin-top:8px;font-weight:700;color:var(--magenta-brilho)}
 .ex-topo .ex-estado.ok{color:#3ee6a0}
-.ex-beneficios{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:8px 0 40px}
+.ex-beneficios{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:8px 0 40px}
 .ex-beneficios strong{color:#fff}
 .ex-bola{flex:none;width:18px;height:18px;margin:0 6px 0 4px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 0 6px rgba(255,59,92,.22),0 0 18px #ff3b5c;animation:exPulsa 1.6s ease-in-out infinite}
 @keyframes exPulsa{50%{box-shadow:0 0 0 10px rgba(255,59,92,.08),0 0 24px #ff3b5c}}
