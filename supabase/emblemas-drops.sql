@@ -1,5 +1,5 @@
 -- =====================================================================
--- EMBLEMAS "PROFISSIONAL NO !RESGATAR" (14/12/2026)
+-- EMBLEMAS "PROFISSIONAL NOS DROPS" (14/12/2026)
 -- Rode este arquivo UMA vez no Supabase (SQL Editor > New query > colar > Run).
 -- Pode rodar de novo sem problema. Precisa ter rodado antes: emblemas.sql, drops-twitch.sql,
 -- emblemas-equipados.sql e emblemas-equipar-sozinho.sql.
@@ -15,9 +15,9 @@
 
 -- 1) Os 3 emblemas
 insert into public.emblemas (id, nome, descricao, numero, ordem) values
-  ('drops-1', 'Profissional no !resgatar I',   'Eu resgatei primeiro que todo mundo 10 vezes.',  'I',   61),
-  ('drops-2', 'Profissional no !resgatar II',  'Eu resgatei primeiro que todo mundo 30 vezes.',  'II',  62),
-  ('drops-3', 'Profissional no !resgatar III', 'Eu resgatei primeiro que todo mundo 100 vezes.', 'III', 63)
+  ('drops-1', 'Profissional nos Drops I',   'Resgatei o drop do chat 10 vezes.',  'I',   61),
+  ('drops-2', 'Profissional nos Drops II',  'Resgatei o drop do chat 30 vezes.',  'II',  62),
+  ('drops-3', 'Profissional nos Drops III', 'Resgatei o drop do chat 100 vezes.', 'III', 63)
 on conflict (id) do update set nome = excluded.nome, descricao = excluded.descricao,
                                numero = excluded.numero, ordem = excluded.ordem;
 
