@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "BNH - Live automática",
   "short_name": "BNH",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Abre a live do BNH na Twitch e na Kick sozinha quando ele fica online. Conectada à sua conta do site, dá Points a mais.",
   "icons": {
     "16": "icones/icone-16.png",
