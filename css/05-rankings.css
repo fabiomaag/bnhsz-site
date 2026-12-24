@@ -130,3 +130,23 @@
 .rk-embs-lista+.rk-valor{margin-left:0}
 @media (max-width:560px){.rk-emb .emb-img{width:20px;height:20px}.rk-embs-top .rk-emb .emb-img{width:19px;height:19px}.rk-embs{gap:1px}.rk-embs-lista{margin-right:6px}}
 @media (max-width:560px){.rk-lista li.rk-li-emb{flex-wrap:wrap;row-gap:4px}.rk-li-emb .rk-embs-lista{order:9;flex-basis:100%;justify-content:flex-start;margin:0 0 0 88px}.rk-li-emb .rk-embs-lista .emb-img{width:22px;height:22px}.rk-li-emb .rk-valor{margin-left:auto}}
+/* ===== 24/12: Leveling > Como upar mais rápido (10 min, Twitch roxa, Kick verde) ===== */
+.lv-up{--cor:var(--magenta);display:grid;gap:16px}
+.lv-up-cx{padding:22px 24px;border:1px solid var(--cor);border-left-width:4px;background:var(--fundo-elevado)}
+.lv-up-tempo{display:flex;align-items:center;gap:26px}
+.lv-up-min{flex:none;font-family:var(--f-titulo);font-weight:400;font-size:52px;line-height:1;text-transform:uppercase;white-space:nowrap;color:#fff;text-shadow:0 0 22px rgba(193,60,255,.65)}
+.lv-up-cx p{margin:0;font-size:15px;line-height:1.5;color:var(--texto-suave)}
+.lv-up-cx strong{color:#fff}
+.lv-up-cx .lv-up-bonus p{color:#e6dcef}
+.lv-up-txt{display:grid;gap:8px;min-width:0}
+.lv-up-txt .lv-up-nota{font-size:13px}
+.lv-up-tw{--cor:#9b5cff;background:linear-gradient(100deg,rgba(135,0,255,.38),rgba(135,0,255,.12)),var(--fundo-elevado);box-shadow:0 0 28px rgba(135,0,255,.2)}
+.lv-up-kick{--cor:#53fc18;background:linear-gradient(100deg,rgba(83,252,24,.24),rgba(83,252,24,.06)),var(--fundo-elevado);box-shadow:0 0 28px rgba(83,252,24,.12)}
+.lv-up-nome{display:flex;align-items:center;gap:12px;margin:0 0 16px;font-family:var(--f-titulo);font-weight:400;font-size:28px;line-height:1;text-transform:uppercase;color:#fff}
+.lv-up-ico{display:grid;color:var(--cor)}
+.lv-up-ico svg{width:28px;height:28px}
+.lv-up-bonus{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.lv-up-bonus>div{display:flex;align-items:center;gap:16px;min-width:0}
+.lv-up-bonus b{flex:none;font-family:var(--f-titulo);font-weight:400;font-size:42px;line-height:1;color:#fff}
+.lv-up-kick .lv-up-bonus b{color:var(--cor)}
+@media (max-width:760px){.lv-up-cx{padding:18px}.lv-up-tempo{flex-direction:column;align-items:flex-start;gap:12px}.lv-up-bonus{grid-template-columns:1fr;gap:14px}.lv-up-bonus b{min-width:92px}}
