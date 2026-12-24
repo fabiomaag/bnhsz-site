@@ -149,3 +149,9 @@
 .lv-up-bonus b{flex:none;font-family:var(--f-titulo);font-weight:400;font-size:42px;line-height:1;color:#fff}
 .lv-up-kick .lv-up-bonus b{color:var(--cor)}
 @media (max-width:760px){.lv-up-cx{padding:18px}.lv-up-tempo{flex-direction:column;align-items:flex-start;gap:12px}.lv-up-bonus{grid-template-columns:1fr;gap:14px}.lv-up-bonus b{min-width:92px}}
+/* nas outras categorias é 1 emblema só: o número tem largura mínima pra os emblemas ficarem um embaixo do outro */
+.rk-com-emb .rk-valor{min-width:112px}
+.rk-com-emb .rk-emb .emb-img{width:34px;height:34px}
+.rk-com-emb .rk-embs-lista{margin-block:-4px}
+/* no celular tudo mais junto, pra sobrar lugar pro nome */
+@media (max-width:560px){.rk-lista.rk-com-emb li{gap:7px;padding-inline:10px}.rk-lista.rk-com-emb .rk-n{width:24px}.rk-lista.rk-com-emb .rk-nome{font-size:14px}.rk-com-emb .rk-valor{width:88px;min-width:0;flex:none}.rk-lista.rk-com-emb .rk-sub{font-size:10px;white-space:normal}.rk-com-emb .rk-embs-lista{margin-right:0}.rk-com-emb .rk-emb .emb-img{width:26px;height:26px}}

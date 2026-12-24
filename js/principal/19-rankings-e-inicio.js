@@ -28,12 +28,47 @@
   }
   // aba Emblemas: os até 5 emblemas equipados no perfil (embImg vem do 15c-perfil-publico.js)
   function rkEmblemas(x,cls){var l=(x.emblemas||[]).slice(0,5);if(!l.length)return'';return '<span class="rk-embs '+cls+'">'+l.map(function(e){return '<span class="rk-emb" title="'+rkEsc(e.nome||'')+'">'+embImg(e.id)+'</span>'}).join('')+'</span>'}
+  // 24/12: nas outras categorias aparece UM emblema, o de nível mais alto daquela categoria (Points não tem emblema).
+  // Os limites são os mesmos dos SQL supabase/emblemas-*.sql: mudou lá, mude aqui
+  var RK_EMB={
+    nivel:{id:'level',nome:'Level',alvos:[20,50,100,200,300,500,750,1000,1500,2000]},
+    horas:{id:'horas',nome:'Horas de live',alvos:[10,30,50,100,200,500,1000,2000,5000,10000]},
+    baus:{id:'baus',nome:'Aff, fui scammado',alvos:[10,25,50,100,250,500,1000,2500,5000,10000]},
+    mensagens:{id:'chat',nome:'Tagarela',alvos:[10,50,100,250,500,1000,2500,5000,10000,20000]},
+    outfits:{id:'outfits',nome:'Colecionador de outfits',alvos:[1,3,5,7,10,15,20,30,50,100]}
+  },RK_ROMANOS=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+  // os emblemas de horas e de mensagens contam só a Twitch: fora do filtro Twitch, o número do ranking (que tem a Kick)
+  // não serve, e o nível vem do banco (emblemas_do_ranking, supabase/emblemas-nos-rankings.sql)
+  function rkEmbDoBanco(aba,plat){return plat!=='twitch'&&(aba==='horas'||aba==='mensagens')}
+  function rkEmbNivel(x,aba,d,plat){
+    var c=RK_EMB[aba];if(!c)return 0;
+    if(rkEmbDoBanco(aba,plat)){
+      var b=(d.niveisEmb||{})[aba];if(!b)return 0; // ainda carregando
+      if(b!=='erro')return Number(b[x.login])||0;
+      if(plat==='kick')return 0;
+    }
+    var v=aba==='nivel'?Number(x.level||0):aba==='horas'?Number(x.valor||0)/60:Number(x.valor||0);
+    return c.alvos.filter(function(a){return v>=a}).length;
+  }
+  function rkEmblemaDe(x,aba,d,plat,cls){
+    if(aba==='emblemas')return rkEmblemas(x,cls);
+    var n=rkEmbNivel(x,aba,d,plat),c=RK_EMB[aba];
+    return n?rkEmblemas({emblemas:[{id:c.id+'-'+n,nome:c.nome+' '+RK_ROMANOS[n-1]}]},cls):'';
+  }
+  function rkCarregarEmblemas(d,plat,aba,l){
+    var b=d.niveisEmb=d.niveisEmb||{},logins=l.map(function(x){return x.login}).filter(Boolean);
+    if(aba in b||!logins.length)return;b[aba]=null;
+    function fim(v){b[aba]=v;if(rk.dados[rk.plat]===d&&rk.aba===aba)rkDesenhar()}
+    sb.rpc('emblemas_do_ranking',{p_categoria:aba,p_logins:logins}).then(function(r){fim(r.error||!r.data?'erro':r.data)},function(){fim('erro')});
+  }
   function rkDesenhar(){
     var d=rk.dados[rk.plat],aba=rk.aba,podio=$('rk-podio'),lista=$('rk-lista'),msg=$('rk-msg');
     podio.innerHTML='';lista.innerHTML='';$('rk-nota').textContent='';rkPaginas(0);
     if(!d){return}
     if(RK_CONTA[aba]&&d[aba]===undefined){rkCarregarExtra(d,rk.plat,aba);return}
     var r=d[aba]||{lista:[]},l=(r.lista||[]).slice(0,RK_TOP);
+    if(rkEmbDoBanco(aba,rk.plat))rkCarregarEmblemas(d,rk.plat,aba,l);
+    lista.classList.toggle('rk-com-emb',!!RK_EMB[aba]);
     var vazio={emblemas:'Ninguém ganhou emblemas ainda. Assista a próxima live pra ser o primeiro!'};
     msg.textContent=l.length?'':(!d[aba]&&(RK_EXTRA[aba]||RK_CONTA[aba])?'Esse ranking ainda está sendo preparado. Volte daqui a pouco!':((rk.plat==='todas'&&vazio[aba])||'Ninguém entrou nesse ranking ainda. Assista a próxima live pra ser o primeiro!'));
     var top='',resto='',desenhar=[];
@@ -44,11 +79,11 @@
       var v=rkValor(x,aba),voce=x.eu?'<span class="rk-tag">Você</span>':'';
       var of=rkOutfit(x);
       if(x.posicao<=3){
-        var fim='<span class="rk-nome">'+rkEsc(x.nome)+'</span><span class="rk-valor">'+v.v+'</span><span class="rk-sub">'+v.s+'</span>'+(x.eu?'<span class="rk-tag">Você</span>':'')+(aba==='emblemas'?rkEmblemas(x,'rk-embs-top'):'');
+        var fim='<span class="rk-nome">'+rkEsc(x.nome)+'</span><span class="rk-valor">'+v.v+'</span><span class="rk-sub">'+v.s+'</span>'+(x.eu?'<span class="rk-tag">Você</span>':'')+rkEmblemaDe(x,aba,d,rk.plat,'rk-embs-top');
         var av=of?'<canvas width="192" height="192" data-rk-of="'+(desenhar.push([0,of])-1)+'" role="img" aria-label="Outfit de '+rkEsc(x.nome)+'"></canvas>':rkFoto(x);
         top+='<div class="rk-top p'+x.posicao+(x.eu?' rk-voce':'')+'"'+rkPerfil(x)+'><div class="rk-av'+auraCls(rkAura(x))+'"><div class="rk-av-in">'+av+'</div></div>'+fim+'<div class="rk-bloco"><img class="rk-trofeu" src="'+rkTrofeu(x.posicao)+'" alt=""><span class="rk-num">'+x.posicao+'</span></div></div>';
       }
-      else{var lc=(x.eu?'rk-voce':'')+(aba==='emblemas'?' rk-li-emb':'');resto+='<li'+(lc?' class="'+lc.trim()+'"':'')+rkPerfil(x)+'><span class="rk-n">'+x.posicao+'</span>'+auraEnvolve(of?'<canvas class="rk-boneco-mini" width="40" height="40" data-rk-of="'+(desenhar.push([0,of])-1)+'" role="img" aria-label="Outfit de '+rkEsc(x.nome)+'"></canvas>':rkFoto(x),rkAura(x),of?'aura-p':'aura-p aura-redonda')+'<span class="rk-nome">'+rkEsc(x.nome)+'</span>'+voce+(aba==='emblemas'?rkEmblemas(x,'rk-embs-lista'):'')+'<span class="rk-valor">'+v.v+'<span class="rk-sub">'+v.s+'</span></span></li>'}
+      else{var lc=(x.eu?'rk-voce':'')+(aba==='emblemas'?' rk-li-emb':'');resto+='<li'+(lc?' class="'+lc.trim()+'"':'')+rkPerfil(x)+'><span class="rk-n">'+x.posicao+'</span>'+auraEnvolve(of?'<canvas class="rk-boneco-mini" width="40" height="40" data-rk-of="'+(desenhar.push([0,of])-1)+'" role="img" aria-label="Outfit de '+rkEsc(x.nome)+'"></canvas>':rkFoto(x),rkAura(x),of?'aura-p':'aura-p aura-redonda')+'<span class="rk-nome">'+rkEsc(x.nome)+'</span>'+voce+rkEmblemaDe(x,aba,d,rk.plat,'rk-embs-lista')+'<span class="rk-valor">'+v.v+'<span class="rk-sub">'+v.s+'</span></span></li>'}
     });
     podio.innerHTML=top;lista.innerHTML=resto;rkPaginas(pags);
     [].forEach.call(document.querySelectorAll('[data-rk-of]'),function(cv){var it=desenhar[+cv.dataset.rkOf],o=it[1];ofDesenhar(cv,Object.assign({centrar:true},o))});
