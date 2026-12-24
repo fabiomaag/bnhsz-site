@@ -80,7 +80,7 @@ export function novoEvento(ev, chave, origem, agora = Date.now()) {
   espalhar('evento', e);
   return true;
 }
-function apagar(a) { // { plat, id } uma mensagem | { plat, uid } todas da pessoa | { plat, tudo } o chat todo
+export function apagar(a) { // { plat, id } uma mensagem | { plat, uid } todas da pessoa | { plat, tudo } o chat todo
   for (const m of mensagens) if (m.plat === a.plat && (a.tudo || (a.id && m.id === a.id) || (a.uid && m.uid === a.uid))) m.apagada = true;
   espalhar('apagar', a);
 }

@@ -55,6 +55,20 @@ svg{width:1em;height:1em;flex:none}
 .opcoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:0 12px}
 .opcoes label{display:flex;align-items:center;gap:9px;min-height:32px;cursor:pointer}
 .opcoes input{width:17px;height:17px;accent-color:var(--roxo)}
+/* menu do nome: timeout e ban */
+.moderar{inset:0 auto auto 0;width:min(292px,calc(100vw - 16px));max-height:calc(100dvh - 16px);padding:12px}
+.moderar h2{display:flex;align-items:center;gap:8px;margin:0;font:700 16px Montserrat,system-ui,sans-serif;text-transform:none;letter-spacing:0;overflow-wrap:anywhere}
+.moderar h2 span{min-width:0}
+.moderar[data-plat=twitch] h2 svg{color:var(--twitch)}.moderar[data-plat=kick] h2 svg{color:var(--kick)}
+.moderar h3{margin:10px 0 6px}
+.tempos{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#mod-acoes>.bt{width:100%;margin-top:6px}
+#mod-acoes>.bt-ban{margin-top:12px;background:#8f1734;border-color:#8f1734}
+#mod-acoes>.bt-ban:hover,#mod-acoes>.bt-ban.certeza{background:#c9204a;border-color:#ff8fa3}
+.mod-falta{margin-top:8px;color:var(--suave)}.mod-falta .bt{display:flex;margin-top:8px}
+.moderar .erro{margin-top:8px}
+.aviso{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid var(--linha);background:#3d1a5c;overflow-wrap:anywhere}
+.aviso span{flex:1;min-width:0}
 .rolo{flex:1;min-height:0;overflow-y:auto;overflow-anchor:none;padding:8px 0;scrollbar-color:var(--linha) transparent}
 .vazio{padding:20px 14px;color:var(--suave)}
 
@@ -65,6 +79,8 @@ svg{width:1em;height:1em;flex:none}
 .msg.kick>svg{color:var(--kick)}
 .msg time{margin-right:7px;color:#8f7d9b;font-size:.78em;font-variant-numeric:tabular-nums}
 .msg .nome{font-weight:700}
+.msg button.nome{display:inline;border:0;border-radius:0;background:none;font:inherit;font-weight:700;text-align:left;overflow-wrap:anywhere;cursor:pointer}
+.msg button.nome:hover{text-decoration:underline}
 .msg img{height:1.75em;width:auto;vertical-align:middle;margin:-.3em 1px}
 .msg a{color:var(--magenta)}
 .selo{display:inline-block;margin-right:5px;padding:0 5px;font-size:.68em;font-weight:700;line-height:1.6;vertical-align:.12em;background:#4a3559;color:#fff}

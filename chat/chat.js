@@ -134,7 +134,8 @@
     li.appendChild(el('time','',hora(m.em)));
     if(m.primeira)li.appendChild(el('span','selo nova','1ª mensagem'));
     (m.selos||[]).forEach(function(s){li.appendChild(insignia(s,m.imgs&&m.imgs[s]))});
-    var n=el('span','nome',m.nome);n.style.color=cor(m.cor,m.nome);li.appendChild(n);
+    var clica=m.uid&&(m.selos||[]).indexOf('dono')<0,n=el(clica?'button':'span','nome',m.nome);n.style.color=cor(m.cor,m.nome);li.appendChild(n);
+    if(clica){n.type='button';n.title='Dar timeout ou ban';n.addEventListener('click',function(){abrirMod(m,n)})}
     li.appendChild(document.createTextNode(': '));
     var c=el('span','corpo'),inteiro='';
     m.partes.forEach(function(p){
@@ -191,6 +192,7 @@
       c.title=x.aoVivo?'Pessoas assistindo agora':'';
     });
     $('autorizar').hidden=!s.faltaAutorizarTwitch;
+    podeMod=s.podeModerar||{};pintarMod();
   }
 
   // ---------- login ----------
@@ -244,6 +246,66 @@
       setTimeout(ligar,Math.min(15000,1000*tentativas));
     });
   }
+
+  // ---------- clicar no nome: timeout e ban ----------
+  var TEMPOS=[[1,'1 minuto'],[3,'3 minutos'],[5,'5 minutos'],[10,'10 minutos'],[30,'Meia hora'],[60,'1 hora'],[300,'5 horas'],[600,'10 horas'],[1440,'1 dia'],[10080,'1 semana']];
+  var menu=$('moderar'),alvo=null,podeMod={},ocupado=false,desfazer=null,sumir;
+  function site(p){return p==='kick'?'Kick':'Twitch'}
+  function certeza(sim){$('banir').classList.toggle('certeza',sim);$('banir').textContent=sim?'Clique de novo para banir':'Banir'}
+  function erroMod(t){$('mod-erro').textContent=t;$('mod-erro').hidden=!t}
+  function pintarMod(){
+    if(!alvo)return;
+    var pode=!!podeMod[alvo.plat],falta=$('mod-falta'),a=falta.querySelector('a');
+    $('mod-acoes').hidden=!pode;falta.hidden=pode;
+    falta.querySelector('span').textContent='Para dar timeout e ban na '+site(alvo.plat)+', você precisa liberar uma vez.';
+    a.textContent='Liberar na '+site(alvo.plat);a.href='/api/'+alvo.plat+'/autorizar';
+    menu.querySelectorAll('button').forEach(function(b){b.disabled=ocupado});
+  }
+  function abrirMod(m,nome){
+    alvo={plat:m.plat,uid:m.uid,nome:m.nome};
+    menu.dataset.plat=m.plat;menu.querySelector('use').setAttribute('href','#i-'+m.plat);
+    $('mod-nome').textContent=m.nome;certeza(false);erroMod('');pintarMod();
+    menu.showPopover();
+    // embaixo do nome; se não couber, sobe
+    var r=nome.getBoundingClientRect(),h=menu.offsetHeight,w=menu.offsetWidth;
+    menu.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';
+    menu.style.top=Math.max(8,Math.min(r.bottom+4,innerHeight-h-8))+'px';
+  }
+  function avisar(texto,quem){
+    clearTimeout(sumir);desfazer=quem;
+    $('aviso').querySelector('span').textContent=texto;$('desfazer').hidden=!quem;$('aviso').hidden=false;
+    sumir=setTimeout(function(){$('aviso').hidden=true},12000);
+  }
+  // minutos: 0 = ban, null = tirar
+  function moderar(quem,minutos,ok,falhou){
+    if(ocupado)return;
+    ocupado=true;pintarMod();
+    chave().then(function(k){
+      return fetch('/api/chat/moderar',{method:'POST',headers:{Authorization:'Bearer '+k,'Content-Type':'application/json'},body:JSON.stringify({plat:quem.plat,uid:quem.uid,minutos:minutos})});
+    }).then(function(r){return r.json().then(function(j){if(!r.ok)throw Object.assign(new Error(j.erro),{nosso:true})})})
+      .then(ok,function(e){falhou(e.nosso?e.message:'Não deu certo. Tente de novo.')})
+      .then(function(){ocupado=false;pintarMod()});
+  }
+  function agir(minutos,texto){
+    var quem=alvo;erroMod('');
+    moderar(quem,minutos,function(){
+      if(alvo===quem)menu.hidePopover();
+      avisar(quem.nome+' '+texto+' na '+site(quem.plat)+'.',minutos===null?null:quem);
+    },function(t){if(alvo===quem&&menu.matches(':popover-open'))erroMod(t);else avisar(quem.nome+': '+t,null)});
+  }
+  TEMPOS.forEach(function(t){
+    var b=el('button','bt',t[1]);b.type='button';$('tempos').appendChild(b);
+    b.addEventListener('click',function(){agir(t[0],'levou timeout de '+t[1].toLowerCase())});
+  });
+  $('banir').addEventListener('click',function(){
+    if(!this.classList.contains('certeza')){certeza(true);return}
+    agir(0,'levou ban');
+  });
+  $('tirar').addEventListener('click',function(){agir(null,'está sem timeout e sem ban')});
+  $('desfazer').addEventListener('click',function(){
+    var quem=desfazer;if(!quem)return;
+    moderar(quem,null,function(){avisar(quem.nome+' está sem timeout e sem ban na '+site(quem.plat)+'.',null)},function(t){avisar(quem.nome+': '+t,quem)});
+  });
 
   // ---------- escrever ----------
   var enviando=false;
