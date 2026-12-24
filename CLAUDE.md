@@ -11,7 +11,7 @@ juntando as partes abaixo com `node montar.mjs` (o Dockerfile faz isso sozinho n
   Cada aba do menu abre uma página (`section.pagina`); a página inicial tem só o resumo "Como funciona" (o título "Assista a live" e o player da Twitch foram tirados em 22/12).
   As marcações `<!--@incluir ...-->` puxam o CSS e o JS; procure a seção pelo `id`.
 - `css/` (todos os arquivos viram um único `<style>`, em ordem alfabética; a ordem importa):
-  (REGRA desde 24/12: o `.btn` é retângulo de cantos redondos, `border-radius:var(--raio-botao)`, com borda fina. QUADRADOS, a pedido: Minha conta/Sair/Entrar do menu, abrir baú, Twitch/Kick e Parcerias do painel direito, abas e TODO BOTÃO NOVO. Na diagonal, só o painel superior)
+  (REGRA desde 24/12: o `.btn` é retângulo de cantos redondos, `border-radius:var(--raio-botao)`, com borda fina. QUADRADOS, a pedido: Minha conta/Sair/Entrar do menu, abrir baú, todos os da Loja e das janelas de compra/resgate, Twitch/Kick e Parcerias do painel direito, abas e TODO BOTÃO NOVO. Na diagonal, só o painel superior)
   `00-fontes-cores-e-base` (fontes, cores `--roxo` etc.), `01-pagina-inicial` (header, hero, Guias; "Quem é o BNH" foi tirada em 05/12),
   `02-menu-lateral`, `03-login-minha-conta`, `04-level-hunts-leveling`, `05-rankings`, `06-loja-leveling-e-baus-da-loja`
   (+ imagens dos baús/chaves), `07-pagina-baus`, `09-foto-resgate-admin`,
