@@ -73,12 +73,12 @@
   // A pessoa liga a conta da Kick (o servidor faz o login da Kick e guarda kick_id/kick_login no perfil).
   // O estado ao vivo vem do /api/meu-farm (campo kick).
   function kickDoPerfil(p){
-    kickPerfil.login=(p&&p.kick_login)||null;desenharKick();brCanal('kick',{ligada:!!kickPerfil.login});
-    // clicou em "Conectar Kick" no painel de cima sem estar logado: acabou de entrar com a Twitch, agora segue pra Kick
+    kickPerfil.login=(p&&p.kick_login)||null;desenharKick();kickBotao(!kickPerfil.login);
+    // clicou em "Entrar com a Kick" no menu sem estar logado: acabou de entrar com a Twitch, agora segue pra Kick
     var em=0;try{em=Number(sessionStorage.getItem('bnh-kick-depois'))||0;sessionStorage.removeItem('bnh-kick-depois')}catch(e){}
-    if(em&&!kickPerfil.login&&Date.now()-em<10*60000)brLigarKick();
+    if(em&&!kickPerfil.login&&Date.now()-em<10*60000)kickLigar();
   }
-  // abre o login da Kick (usado aqui e no botão do painel de cima)
+  // abre o login da Kick (usado aqui e no botão do menu da esquerda)
   function ligarKick(){
     return sb.auth.getSession().then(function(r){
       var s=r.data&&r.data.session;if(!s)throw new Error('Entre com a Twitch primeiro.');
@@ -113,7 +113,7 @@
   $('ag-kick-desligar').addEventListener('click',function(){
     if(!confirm('Desconectar a sua conta da Kick do site? Você fica sem os bônus de sub e chat e sem os drops da Kick até ligar de novo.'))return;
     var bt=this;bt.disabled=true;
-    sb.rpc('desligar_kick').then(function(r){bt.disabled=false;if(r.data&&r.data.ok){kickPerfil.login=null;desenharKick();brCanal('kick',{ligada:false})}});
+    sb.rpc('desligar_kick').then(function(r){bt.disabled=false;if(r.data&&r.data.ok){kickPerfil.login=null;desenharKick();kickBotao(true)}});
   });
   // voltou da Kick depois de ligar a conta
   if(/[?&]kick=ok\b/.test(location.search)){

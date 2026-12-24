@@ -66,6 +66,13 @@
 .conta-dentro .bt-conta:hover{background:linear-gradient(180deg,#3d7fe6,#2459b8);border-color:#6a9cf0}
 .conta-dentro .bt-sair{background:linear-gradient(180deg,#b8343f,#8c1f2a);border-color:#c94550;color:var(--branco)}
 .conta-dentro .bt-sair:hover{background:linear-gradient(180deg,#cc404b,#9c2631);border-color:#e0707a}
+/* Entrar com a Kick: quadrado, no verde da Kick (#53fc18) com texto escuro */
+.conta-entrar.conta-kick{margin-top:8px}
+.conta-entrar.conta-kick,.conta-dentro .conta-acoes .conta-kick{background:#53fc18;border-color:#53fc18;color:#0b1a05}
+.conta-entrar.conta-kick:hover,.conta-dentro .conta-acoes .conta-kick:hover{background:#7bff4d;border-color:#7bff4d;filter:none}
+.conta-dentro .conta-acoes .conta-kick{white-space:nowrap;font-size:10.5px;font-weight:800;letter-spacing:.02em;gap:6px;padding:0 6px}
+.conta-dentro .conta-acoes .conta-kick[hidden]{display:none}
+.conta-kick svg{width:14px;height:14px;flex:none;fill:currentColor}
 .bt-sair svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .logado b{color:var(--branco);font-weight:800}
 .lat-fundo{position:fixed;inset:0;z-index:55;background:rgba(10,5,14,.72);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s}
