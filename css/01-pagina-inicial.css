@@ -15,7 +15,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(20,12,24,.86);backdrop-f
 .nav ul{display:flex;gap:22px;list-style:none;margin-left:auto}
 .nav ul a{font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--texto-suave);transition:color .2s}
 .nav ul a:hover{color:var(--branco)}
-.menu-btn{display:none;border-radius:var(--raio-botao);margin-left:auto;background:none;border:1px solid var(--roxo-sombra);color:var(--branco);padding:8px 12px;font:700 13px var(--f-texto);text-transform:uppercase;cursor:pointer}
+.menu-btn{display:none;margin-left:auto;background:none;border:1px solid var(--roxo-sombra);color:var(--branco);padding:8px 12px;font:700 13px var(--f-texto);text-transform:uppercase;cursor:pointer}
 
 /* botões */
 /* botões: retângulo de cantos redondos com borda fina (24/12: nada de botão na diagonal) */
