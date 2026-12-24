@@ -263,7 +263,6 @@
   {id:'darklight-core',nome:'Darklight Core',gif:'darklight-source',monstro:'Darklight Source',grupo:'Rotten Blood',
    protecoes:[['physical','Physical',50],['energy','Energy',30],['ice','Ice',20]],
    atencao:['Só entre nessa hunt se seu personagem for no mínimo level 800, caso você for abaixo você irá tomar muito mais dano.'],
-   protObs:'A hunt dá em média essa porcentagem de dano elemental, porém você vai apanhar também para agony e death dos mages, leve isso em consideração.',
    batem:[['Físico','50%'],['Energia','50%'],['Agony','Darkfield']],
    batemObs:'O Darkfield (campo escuro) dá Agony: 2% da sua vida máxima por segundo, por 11 segundos, e não tem defesa. Só sai com Destroy Field.',
    imb:['energia'],
@@ -280,7 +279,6 @@
   {id:'gloom-pillars',nome:'Gloom Pillars',gif:'wandering-pillar',monstro:'Wandering Pillar',grupo:'Rotten Blood',
    protecoes:[['physical','Physical',50],['holy','Holy',30],['fire','Fire',20]],
    atencao:['Só entre nessa hunt se seu personagem for no mínimo level 800, caso você for abaixo você irá tomar muito mais dano.'],
-   protObs:'A hunt dá em média essa porcentagem de dano elemental, e vem um pouco de Earth junto. Os monstros são fracos contra Physical, Death e Energy.',
    notas:{
      knight:['Sempre use montaria, vai te dar +10 de speed e dependendo do set que você tiver usando vai fazer muita diferença.','Você vai acumulando Dark Energy na hunt. Com 100 cargas sai uma explosão de Agony que pula pros jogadores perto e fica mais forte a cada pulo. Fique de olho nas cargas e não ande colado no time.','Os Converters são monstros Ranged, use isso pra sair de traps e se movimentar na hunt.','Corra sempre utilizando a magia Utamo Tempo.','Quando ficar trapado, utilize o Exori Scu sempre que possível.'],
      paladin:['Sempre use montaria, vai te dar +10 de speed e dependendo do set que você tiver usando vai fazer muita diferença.','Você vai acumulando Dark Energy na hunt. Com 100 cargas sai uma explosão de Agony que pula pros jogadores perto e fica mais forte a cada pulo. Fique de olho nas cargas e não ande colado no time.','Os Converters são monstros Ranged, use isso pra sair de traps e se movimentar na hunt.','Use o Utamo Tempo San pra fugir de trap: dá 80% de speed por 10 segundos e você continua atacando, só que com 30% menos dano.'],
@@ -376,7 +374,7 @@
       '<div class="gh-seletor"><span class="gh-rot">Escolha a sua vocação</span><div class="gh-vocs" role="tablist">'+tabs+'</div></div>'+
       (h.atencao?'<div class="gh-atencao"><h3 class="gh-h3">Atenção</h3><ul class="gh-avisos">'+h.atencao.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul></div>':'')+
       '<div class="gh-sec"><div class="gh-h3-linha"><h3 class="gh-h3">Presets</h3><span class="gh-h3-dica">Passe o mouse em cima do item para ver informações úteis.</span></div>'+presets+'</div>'+
-      '<div class="gh-sec"><h3 class="gh-h3">Proteções:</h3><div class="gh-card">'+(h.protecoes?'<div class="gh-prots">'+h.protecoes.map(function(e){return '<div class="gh-prot"><img src="mapa/elementos/'+e[0]+'.png?v=2" alt="">'+(e[2]?'<b>'+e[2]+'%</b><span>'+esc(e[1])+'</span>':'<b>'+esc(e[1])+'</b>')+'</div>'}).join('')+'</div><p class="gh-obs gh-prot-obs">'+esc(h.protObs||'')+'</p>':'<div class="gh-chips">'+batem+'</div><p class="gh-obs">'+esc(h.batemObs)+'</p>')+'</div></div>'+
+      '<div class="gh-sec"><h3 class="gh-h3">Proteções:</h3><div class="gh-card">'+(h.protecoes?'<div class="gh-prots">'+h.protecoes.map(function(e){return '<div class="gh-prot"><img src="mapa/elementos/'+e[0]+'.png?v=2" alt="">'+(e[2]?'<b>'+e[2]+'%</b><span>'+esc(e[1])+'</span>':'<b>'+esc(e[1])+'</b>')+'</div>'}).join('')+'</div>':'<div class="gh-chips">'+batem+'</div><p class="gh-obs">'+esc(h.batemObs)+'</p>')+'</div></div>'+
       '<div class="gh-sec"><h3 class="gh-h3">Monstros</h3><ul class="gh-mons">'+mon+'</ul></div>'+
       (notas?'<div class="gh-sec"><h3 class="gh-h3">Notas</h3>'+notas+'</div>':'')+
       '</div></section>';
