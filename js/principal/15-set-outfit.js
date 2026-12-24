@@ -215,7 +215,7 @@
     var b=ev.target.closest('button');if(!b||!ofEdit)return;
     if(b.dataset.ofTab){ofTab=b.dataset.ofTab;ofDesenharJanela();return}
     if(b.dataset.aura!=null){var au=b.dataset.aura||null;
-      if(au&&!ofAuras[au]){$('of-erro').textContent='A '+auraDe(au).nome+' '+auraOnde(au).replace(/^Sai/,'sai')+'. Quando ganhar, ela vai pro Inventário: clique em Aplicar na conta e escolha aqui.';return}
+      if(au&&!ofAuras[au])return; // aura que a pessoa não tem: sem mensagem (pedido 24/12); onde sai aparece ao passar o mouse
       $('of-erro').textContent='';ofEdit.aura=au;ofDesenharJanela();return}
     if(b.dataset.sexo){ofEdit.sexo=b.dataset.sexo;ofEdit.addons&=ofAddonsDe(ofEdit.outfit,ofEdit.sexo);ofDesenharJanela()}
     else if(b.dataset.parte!=null){ofParte=+b.dataset.parte;ofDesenharJanela()}
