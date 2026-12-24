@@ -22,7 +22,6 @@
   function rkValor(x,aba){
     if(aba==='nivel')return{v:'Level '+rkFmt(x.level),s:rkFmt(x.valor)+' EXP'};
     if(aba==='horas')return{v:rkHoras(x.valor),s:'assistidas'};
-    if(aba==='divulgadores'){var n=Number(x.valor||0);return{v:rkFmt(n)+(n===1?' pessoa':' pessoas'),s:'vincularam a Twitch'}}
     if(aba==='emblemas'){var e=Number(x.valor||0);return{v:rkFmt(e)+(e===1?' emblema':' emblemas'),s:'na conta'}}
     if(RK_CONTA[aba]){var q=Number(x.valor||0);return{v:rkFmt(q),s:RK_CONTA[aba][q===1?0:1]}}
     return{v:'<span class="rc pc" aria-hidden="true"></span>'+rkFmt(x.valor),s:'Points dropados'};
@@ -35,7 +34,7 @@
     if(!d){return}
     if(RK_CONTA[aba]&&d[aba]===undefined){rkCarregarExtra(d,rk.plat,aba);return}
     var r=d[aba]||{lista:[]},l=(r.lista||[]).slice(0,RK_TOP);
-    var vazio={divulgadores:'Ninguém trouxe amigos ainda. Mande o seu link do Divulgue e Ganhe pra ser o primeiro!',emblemas:'Ninguém ganhou emblemas ainda. Assista a próxima live pra ser o primeiro!'};
+    var vazio={emblemas:'Ninguém ganhou emblemas ainda. Assista a próxima live pra ser o primeiro!'};
     msg.textContent=l.length?'':(!d[aba]&&(RK_EXTRA[aba]||RK_CONTA[aba])?'Esse ranking ainda está sendo preparado. Volte daqui a pouco!':((rk.plat==='todas'&&vazio[aba])||'Ninguém entrou nesse ranking ainda. Assista a próxima live pra ser o primeiro!'));
     var top='',resto='',desenhar=[];
     var pags=Math.ceil(l.length/RK_POR_PAG);rk.pag=Math.max(1,Math.min(rk.pag,pags));
@@ -72,7 +71,7 @@
     // volta pro começo da lista, senão a pessoa fica no fim da página nova
     document.querySelector('#rankings .rk-filtros').scrollIntoView({block:'start'});
   });
-  // o que o filtro Plataforma mostra: horas e Points são os ganhos naquela live; nível, amigos e emblemas são da conta inteira
+  // o que o filtro Plataforma mostra: horas e Points são os ganhos naquela live; nível e emblemas são da conta inteira
   function rkNotaPlat(){
     if(rk.aba==='outfits'&&rk.plat==='todas')return ' Outfit completa = Addon 1 + Addon 2 na conta. Os Retro, que não têm addon, contam só de ter.';
     if(rk.aba==='mensagens'&&rk.plat==='todas')return ' Soma as mensagens dos chats da Twitch e da Kick durante a live, no máximo 1 a cada 3 segundos. As da Kick contam desde 24/12.';
@@ -84,7 +83,7 @@
     return ' Aqui aparece só quem já assistiu a live na '+n+'.';
   }
   // abas que só existem na página Rankings (o Top 5 da direita não mostra): cada uma vem de uma função própria do banco
-  var RK_EXTRA={divulgadores:['ranking_divulgadores',{p_limite:RK_TOP,p_tipo:'vinculou'}],emblemas:['ranking_emblemas',{p_limite:RK_TOP}]};
+  var RK_EXTRA={emblemas:['ranking_emblemas',{p_limite:RK_TOP}]};
   function rkBuscar(plat){
     if(plat!=='todas')return sb.rpc('rankings_plataforma',{p_plataforma:plat,p_limite:RK_TOP}).then(function(r){return r.error||!r.data?null:r.data});
     var extras=Object.keys(RK_EXTRA).map(function(k){return sb.rpc(RK_EXTRA[k][0],RK_EXTRA[k][1]).then(function(r){return r.error||!r.data?null:r.data},function(){return null})});
