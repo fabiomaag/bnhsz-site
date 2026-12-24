@@ -37,6 +37,6 @@
 /* ===== Página Leveling ===== */
 .lat-nav a.lat-link{text-decoration:none}
 .lat-item .lat-ico.lat-loja{filter:drop-shadow(0 0 6px rgba(40,200,90,.55))}
-.lat-item .lat-ico.lat-bau{--moeda-rubini:var(--bau-diamante);filter:drop-shadow(0 0 6px rgba(80,160,255,.6))}
+.lat-item .lat-ico.lat-bau{--moeda-rubini:var(--bau-ouro);filter:drop-shadow(0 0 6px rgba(255,190,40,.6))}
 .lat-item .lat-trofeu{image-rendering:pixelated;filter:drop-shadow(0 0 5px rgba(255,190,40,.55))}
 .lat-item.lat-breve{cursor:default}.lat-item.lat-breve:hover{background:none}
