@@ -202,6 +202,7 @@
       sb.from('bau_aberturas').select('id,bau_id,tipo,quantidade,outfit,addon,repetido,aberto_em',{count:'exact'}).eq('perfil_id',usuario.id).order('aberto_em',{ascending:false}).order('id',{ascending:false}).range(de,ate).then(function(r){chegou(r,extratoBaus)});
       return;
     }
+    if(aba==='games'){extJogos(usuario.id,pag,POR_PAGINA,function(r){chegou(r,extrato)});return}
     function pedir(cols){
       var q=sb.from('extrato').select(cols,{count:'exact'}).eq('perfil_id',usuario.id);
       q=extFiltro(q,aba);
@@ -211,6 +212,36 @@
       if(r.error&&extratoNovo){extratoNovo=false;carregarExtrato(pag);return}
       chegou(r,extrato);
     });
+  }
+  /* Aba Games (24/12): uma linha por jogo por dia (dia de Brasília), somando todas as partidas. O banco continua com uma linha por partida;
+     a soma é feita aqui, então vale também para as partidas antigas. Lê de 1000 em 1000 (limite do banco) e guarda para trocar de página sem pedir de novo.
+     Usado também no Extrato do painel ADMIN. cb recebe {data,count,error}, igual às outras abas. */
+  var extJogosGuarda=null,extDia=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric'});
+  function extJogosSomar(linhas){
+    var dias={},lista=[];
+    linhas.forEach(function(m){
+      var jogo=EXT_JOGOS.filter(function(j){return String(m.motivo||'').indexOf(j)===0})[0];if(!jogo)return;
+      jogo=extTitulo(jogo);
+      var dia=extDia.format(new Date(m.criado_em)),k=jogo+dia,g=dias[k],q=Number(m.quantidade)||0;
+      if(!g){g=dias[k]={motivo:jogo+' de '+dia.slice(0,5),criado_em:m.criado_em,moeda:'points',quantidade:0,cash:0};lista.push(g)}
+      if(m.moeda==='gold_coins')g.cash+=q;else if(m.moeda==='points')g.quantidade+=q;
+    });
+    return lista;
+  }
+  function extJogos(perfil,pag,por,cb){
+    function entregar(l){cb({data:l.slice(pag*por,(pag+1)*por),count:l.length})}
+    if(pag>0&&extJogosGuarda&&extJogosGuarda.perfil===perfil){entregar(extJogosGuarda.lista);return}
+    var tudo=[];
+    (function mais(antes){
+      var q=extFiltro(sb.from('extrato').select('id,moeda,quantidade,motivo,criado_em').eq('perfil_id',perfil),'games');
+      if(antes!=null)q=q.lt('id',antes);
+      q.order('id',{ascending:false}).limit(1000).then(function(r){
+        if(r.error){cb({data:null,error:r.error});return}
+        tudo=tudo.concat(r.data);
+        if(r.data.length===1000){mais(r.data[999].id);return}
+        var l=extJogosSomar(tudo);extJogosGuarda={perfil:perfil,lista:l};entregar(l);
+      });
+    })(null);
   }
   function pedacoMoeda(q,moeda){
     var sp=document.createElement('b');var txt=(q>0?'+':'')+fmt(q)+' '+(NOMES[moeda]||moeda);
@@ -265,6 +296,9 @@
     var alvo=ul||$('mc-extrato');alvo.textContent='';
     lista.forEach(function(a){
       var dir=linhaExtrato('Abriu '+extNomeBau(a.bau_id),a.aberto_em,alvo),q=Number(a.quantidade)||0,t=a.tipo;
+      // desenho do baú aberto à esquerda (24/12)
+      var ico=document.createElement('i');ico.className='ext-bau-ico';ico.setAttribute('aria-hidden','true');ico.style.backgroundImage='var(--bau-'+a.bau_id+')';
+      dir.parentNode.classList.add('ext-bau');dir.parentNode.insertBefore(ico,dir.parentNode.firstChild);
       if(t==='gold_coins'||t==='points'||t==='rubini_coins'){dir.appendChild(pedacoMoeda(q,t));return}
       var b=document.createElement('b');b.className='mais';
       if(t==='addon'){var sx=(a.bau_id==='twitch'&&a.addon===2)||a.bau_id==='semanal'||a.bau_id==='mensal'||a.bau_id==='kick-semanal'||a.bau_id==='kick-mensal'?(a.outfit==='mage'?'male':a.outfit==='summoner'?'female':null):null;b.textContent=addonTxt({addon:a.addon,outfit:a.outfit,sexo:sx})}
