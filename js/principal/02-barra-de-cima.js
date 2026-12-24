@@ -34,6 +34,8 @@
 
   // "Minha conta" funciona como uma página separada
   function rota(){
+    // o jogo mudou de nome em 24/12: o link antigo continua abrindo
+    if(location.hash==='#hordas')history.replaceState(null,'',location.pathname+location.search+'#tibia-survivors');
     var h=/^#[a-z][a-z0-9-]*$/.test(location.hash)?location.hash:'';
     var on=h==='#minha-conta',ad=h==='#admin-resgates';
     var pg=h?document.querySelector('main>section.pagina'+h):null,alvo=null;
@@ -42,7 +44,7 @@
     document.querySelectorAll('main>section.pagina.ativa').forEach(function(x){x.classList.remove('ativa')});if(pg)pg.classList.add('ativa');
     document.body.classList.toggle('pagina-extra',!!pg);document.body.classList.toggle('pagina-conta',on);document.body.classList.toggle('pagina-admin',ad);
     // marca no menu da esquerda a aba aberta (as páginas do Como correr hunt? ficam dentro de Guias)
-    var aba=pg?pg.id:'';if(/^pv[pe]/.test(aba))aba='guias';if(aba==='fast-hands'||aba==='hordas')aba='games';if(aba==='ag-twitch'||aba==='ag-kick'||aba==='extensao'||aba==='divulgacao')aba='recompensas';
+    var aba=pg?pg.id:'';if(/^pv[pe]/.test(aba))aba='guias';if(aba==='fast-hands'||aba==='tibia-survivors')aba='games';if(aba==='ag-twitch'||aba==='ag-kick'||aba==='extensao'||aba==='divulgacao')aba='recompensas';
     document.querySelectorAll('.lat-nav [data-sec]').forEach(function(i){i.classList.toggle('ativo',i.getAttribute('data-sec')===aba)});
     if(ad&&window.bnhAbrirAdmin)window.bnhAbrirAdmin();
     if(alvo){setTimeout(function(){alvo.scrollIntoView({block:'start'})},30);return}
@@ -153,10 +155,10 @@
   function comMoeda(elem,texto,moeda){elem.textContent='';var c=document.createElement('span');c.className=CLASSE_MOEDA[moeda]||'rc';c.setAttribute('aria-hidden','true');elem.appendChild(c);elem.appendChild(document.createTextNode(' '+texto))}
   /* Extrato em 5 abas (24/12): Recompensas (só as lives: Twitch e Kick), Games (ganhos nos jogos), Gastos (loja, boosts, mercado),
      Baús (tabela bau_aberturas) e Outros (o que entra e não é live, jogo nem baú: presente do dia, vendas no Mercado, enviado pelo BNH, resgates de Rubini Coins).
-     Jogo novo: pôr o começo do motivo dele em EXT_JOGOS. */
+     Jogo novo: pôr o começo do motivo dele em EXT_JOGOS ('Endless Respawn' = nome antigo do Tibia Survivors, é assim que o banco grava; linhaExtrato mostra o nome novo). */
   var POR_PAGINA=10,extratoPag=0,extratoTotal=0,extratoNovo=true,extratoAba='ganhos';
   var EXT_VAZIO={ganhos:'Nada por aqui ainda. O que você ganhar assistindo a live na Twitch e na Kick aparece nesta lista.',games:'Nada por aqui ainda. Tudo que você ganhar nos jogos da aba Games aparece nesta lista.',gastos:'Nada por aqui ainda. Compras na Loja (baús, chaves, boosts, Rubini Coins) e no Mercado aparecem nesta lista.',baus:'Você ainda não abriu nenhum baú. Cada baú aberto aparece aqui com o que veio dentro.',outros:'Nada por aqui ainda. Presentes do dia, vendas no Mercado, prêmios enviados pelo BNH e seus resgates de Rubini Coins aparecem nesta lista.'};
-  var EXT_LIVES=['Live de ','Live na Kick de ','Assistiu a live de '],EXT_JOGOS=['Fast Hands','Endless Respawn'];
+  var EXT_LIVES=['Live de ','Live na Kick de ','Assistiu a live de '],EXT_JOGOS=['Fast Hands','Endless Respawn','Tibia Survivors'];
   // escolhe as linhas de cada aba (usado também no Extrato do painel ADMIN)
   function extFiltro(q,aba){
     function como(l,nao){return l.map(function(t){return 'motivo.'+(nao?'not.':'')+'like."'+t+'*"'}).join(',')}
@@ -168,7 +170,7 @@
     return q;
   }
   // o banco escreve "Live de 24/12" na live da Twitch; na tela aparece "Live na Twitch de 24/12"
-  function extTitulo(t){return String(t==null?'':t).replace(/^(?:Live de|Assistiu a live de) /,'Live na Twitch de ').replace(/\[([a-z0-9-]+)\]/g,function(m,i){return mkNome(i)})}
+  function extTitulo(t){t=String(t||'').replace(/^Endless Respawn/,'Tibia Survivors');return String(t==null?'':t).replace(/^(?:Live de|Assistiu a live de) /,'Live na Twitch de ').replace(/\[([a-z0-9-]+)\]/g,function(m,i){return mkNome(i)})}
   function extVazio(){var ul=$('mc-extrato');ul.textContent='';var li=document.createElement('li');li.className='vazio';li.textContent=EXT_VAZIO[extratoAba];ul.appendChild(li);$('mc-extrato-pags').hidden=true}
   function carregarExtrato(pag){
     if(!usuario)return;pag=Math.max(0,pag||0);

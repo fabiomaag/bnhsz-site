@@ -1,4 +1,4 @@
-/* ===== 21/12 Games > Hordas (#hordas): jogo de sobreviver às hordas de monstros do Tibia ===== */
+/* ===== 21/12 Games > Hordas (Tibia Survivors, #tibia-survivors): jogo de sobreviver às hordas de monstros do Tibia ===== */
 .hd-mini{width:104px;height:104px;image-rendering:pixelated;border:2px solid var(--roxo-profundo);border-radius:10px;transform:rotate(-5deg);box-shadow:0 0 22px rgba(135,0,255,.35)}
 a.gu-box:hover .hd-mini{border-color:var(--roxo)}
 .hd-area{display:grid;grid-template-columns:1fr;gap:18px}
@@ -152,8 +152,8 @@ html.hd-travar,html.hd-travar body{overflow:hidden!important;overscroll-behavior
 /* 24/12: subir de level (animação no topo) e a escolha entre duas que se travam */
 .hd-tela-nivel{place-items:start center;grid-template-columns:minmax(0,1fr);overflow-x:hidden;padding-top:max(26px,3vh)}
 .hd-tela-nivel .hd-tela-in{min-height:100%;width:100%}
-.hd-esc{display:flex;flex-direction:column;align-items:center;gap:12px;margin:auto 0;width:100%}
-.hd-up{position:relative;display:flex;flex-direction:column;align-items:center;flex:0 0 auto;padding:6px 60px 14px;isolation:isolate}
+.hd-esc{display:flex;flex-direction:column;align-items:center;gap:12px;margin:0;width:100%}
+.hd-up{position:relative;display:flex;flex-direction:column;align-items:center;flex:0 0 auto;padding:6px 60px 4px;isolation:isolate}
 .hd-up-s{font:400 clamp(18px,2.6vw,28px)/1 var(--f-script);color:var(--magenta-brilho);text-shadow:0 0 12px rgba(193,60,255,.8)}
 .hd-up-n{font:400 clamp(46px,8vw,92px)/1.05 var(--f-titulo);text-transform:uppercase;background:linear-gradient(180deg,#fff 20%,#ffe9a0 50%,#ffb800 85%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #3a1250) drop-shadow(0 0 18px rgba(193,60,255,.9))}
 .hd-up-linha{height:3px;width:min(420px,70vw);background:linear-gradient(90deg,transparent,var(--magenta),#fff,var(--magenta),transparent);box-shadow:0 0 14px var(--magenta)}
