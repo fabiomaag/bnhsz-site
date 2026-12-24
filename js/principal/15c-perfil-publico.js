@@ -2,7 +2,7 @@
      Abre pela busca "Perfis" da página Rankings, clicando no nome no Rankings / Top 5.
      Dados: perfil_publico(login) e buscar_perfis(texto) em supabase/perfil-publico.sql (só o que é público; o saldo de todo mundo aparece desde 24/12, supabase/saldo-sempre-visivel.sql). */
   var ppJanela=$('pp-janela'),ppDados=null,ppAba='resumo',ppPedido=0,ppMeuLogin=null,ppPag=0,PP_POR=15;
-  var PP_RK=[['nivel','Nível da conta'],['horas','Horas assistidas'],['points','Points dropados']];
+  var PP_RK=[['nivel','Nível da conta'],['horas','Horas assistidas']];
   function ppEsc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function ppFotoUrl(f){return f&&/^https:\/\//.test(f)?f:''}
   function ppOutfit(o){if(!o||!o.outfit||!o.cores||o.cores.length!==4)return null;return{outfit:o.outfit,sexo:o.sexo==='female'?'female':'male',cores:o.cores.map(Number),addons:Number(o.addons)&3}}
@@ -73,7 +73,7 @@
       h+='<h4 class="pp-h4">Rankings</h4>';
       if(rk.admin)h+='<p class="iv-vazio">O BNH não participa dos rankings.</p>';
       else{h+='<div class="pp-rks">';PP_RK.forEach(function(k){var x=rk[k[0]];
-        h+='<button type="button" class="pp-rk'+(x&&x.posicao<=3?' pp-top p'+x.posicao:'')+'" data-pp-rk="'+k[0]+'"><small>'+k[1]+'</small>'+(x?'<b>#'+fmt(x.posicao)+'</b><em>'+(k[0]==='nivel'?fmt(x.valor)+' EXP':k[0]==='horas'?rkHoras(x.valor):fmt(x.valor)+' Points')+'</em>':'<b class="pp-fora">—</b><span>Ainda não entrou</span>')+'</button>'});
+        h+='<button type="button" class="pp-rk'+(x&&x.posicao<=3?' pp-top p'+x.posicao:'')+'" data-pp-rk="'+k[0]+'"><small>'+k[1]+'</small>'+(x?'<b>#'+fmt(x.posicao)+'</b><em>'+(k[0]==='nivel'?fmt(x.valor)+' EXP':rkHoras(x.valor))+'</em>':'<b class="pp-fora">—</b><span>Ainda não entrou</span>')+'</button>'});
         h+='</div>'}
       h+='<h4 class="pp-h4">Saldo</h4>';
       if(d.saldo){var s=d.saldo;h+='<div class="pp-saldos"><div class="pp-saldo"><span class="rc pc" aria-hidden="true"></span><small>Points</small><b>'+fmt(s.points)+'</b></div><div class="pp-saldo rubini"><span class="rc" aria-hidden="true"></span><small>Rubini Coins</small><b>'+fmt(s.rubini_coins)+'</b></div><div class="pp-saldo gold"><span class="rc gc" aria-hidden="true"></span><small>Cash</small><b>'+fmt(s.gold_coins)+'</b></div></div>'}

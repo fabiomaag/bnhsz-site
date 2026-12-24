@@ -22,13 +22,12 @@
   function rkValor(x,aba){
     if(aba==='nivel')return{v:'Level '+rkFmt(x.level),s:rkFmt(x.valor)+' EXP'};
     if(aba==='horas')return{v:rkHoras(x.valor),s:'assistidas'};
-    if(aba==='emblemas'){var e=Number(x.valor||0);return{v:rkFmt(e)+(e===1?' emblema':' emblemas'),s:'na conta'}}
     if(RK_CONTA[aba]){var q=Number(x.valor||0);return{v:rkFmt(q),s:RK_CONTA[aba][q===1?0:1]}}
-    return{v:'<span class="rc pc" aria-hidden="true"></span>'+rkFmt(x.valor),s:'Points dropados'};
+    var e=Number(x.valor||0);return{v:rkFmt(e)+(e===1?' emblema':' emblemas'),s:'na conta'};
   }
   // aba Emblemas: os até 5 emblemas equipados no perfil (embImg vem do 15c-perfil-publico.js)
   function rkEmblemas(x,cls){var l=(x.emblemas||[]).slice(0,5);if(!l.length)return'';return '<span class="rk-embs '+cls+'">'+l.map(function(e){return '<span class="rk-emb" title="'+rkEsc(e.nome||'')+'">'+embImg(e.id)+'</span>'}).join('')+'</span>'}
-  // 24/12: nas outras categorias aparece UM emblema, o de nível mais alto daquela categoria (Points não tem emblema).
+  // 24/12: nas outras categorias aparece UM emblema, o de nível mais alto daquela categoria.
   // Os limites são os mesmos dos SQL supabase/emblemas-*.sql: mudou lá, mude aqui
   var RK_EMB={
     nivel:{id:'level',nome:'Level',alvos:[20,50,100,200,300,500,750,1000,1500,2000]},
@@ -106,7 +105,7 @@
     // volta pro começo da lista, senão a pessoa fica no fim da página nova
     document.querySelector('#rankings .rk-filtros').scrollIntoView({block:'start'});
   });
-  // o que o filtro Plataforma mostra: horas e Points são os ganhos naquela live; nível e emblemas são da conta inteira
+  // o que o filtro Plataforma mostra: horas são as assistidas naquela live; nível e emblemas são da conta inteira
   function rkNotaPlat(){
     if(rk.aba==='outfits'&&rk.plat==='todas')return ' Outfit completa = Addon 1 + Addon 2 na conta. Os Retro, que não têm addon, contam só de ter.';
     if(rk.aba==='mensagens'&&rk.plat==='todas')return ' Soma as mensagens dos chats da Twitch e da Kick durante a live, no máximo 1 a cada 3 segundos. As da Kick contam desde 24/12.';
@@ -114,7 +113,6 @@
     var n=rk.plat==='kick'?'Kick':'Twitch';
     if(rk.aba==='horas')return ' Aqui contam só as horas assistidas na '+n+'.';
     if(rk.aba==='mensagens')return ' Aqui contam só as mensagens mandadas no chat da '+n+(n==='Kick'?', desde 24/12, por quem ligou a conta da Kick no site.':'.');
-    if(rk.aba==='points')return ' Aqui contam só os Points ganhos assistindo a live na '+n+'.';
     return ' Aqui aparece só quem já assistiu a live na '+n+'.';
   }
   // abas que só existem na página Rankings (o Top 5 da direita não mostra): cada uma vem de uma função própria do banco
