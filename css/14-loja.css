@@ -48,7 +48,17 @@
 .lj-aviso{color:var(--texto-suave);font-size:13.5px;margin-bottom:44px}
 .lj-aviso b{color:#fff}
 .lj-msg{background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);padding:20px;color:var(--texto-suave);grid-column:1/-1}
-.lj-passos{margin-top:8px}
+.principal .passos.lj-passos{grid-template-columns:1fr;gap:16px;margin-top:8px}
+.lj-passos .passo{position:relative;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);border-top:3px solid var(--roxo);padding:20px 20px 20px 84px}
+.lj-passos .passo::before{position:absolute;left:20px;top:16px;margin:0}
+.lj-passos .passo b{color:#fff}
+.lj-onde{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.lj-lista{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:l}
+.lj-lista li{display:flex;align-items:flex-start;gap:10px;font-size:14.5px;line-height:1.5;color:var(--texto-suave)}
+.lj-lista .rc{flex:none;width:24px;height:24px;vertical-align:0}
+.lj-lista-num li::before{counter-increment:l;content:counter(l);flex:none;width:24px;height:24px;display:grid;place-items:center;background:var(--roxo);color:#fff;font:800 13px var(--f-texto)}
+.lj-lista+p{margin-top:12px}
+@media (max-width:640px){.lj-passos .passo{padding:16px}.lj-passos .passo::before{position:static;margin-bottom:6px}.lj-onde{grid-template-columns:1fr}}
 .lj-passos .passo h3{display:flex;align-items:center;gap:8px}
 .lj-passos .passo h3 .rc{width:26px;height:26px;vertical-align:0}
 .lj-troca{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:6px 0 16px}
@@ -92,3 +102,5 @@
 .px-resumo{align-items:center}
 .pj-premio .px-nota-mini{display:inline-flex;width:56px;height:34px;font:400 15px var(--f-titulo);color:#d9ffe9;transform:rotate(-6deg);flex:none;margin:4px 6px}
 .px-nota-mini::before{inset:3px}
+/* 24/12: todos os botões da Loja (trocar, comprar, resgatar) e das janelas de confirmar são QUADRADOS, a pedido */
+#loja .btn,#loja-janela .btn,#boost-janela .btn,#bc-janela .btn,#premio-janela .btn,#pix-janela .btn,#resgate-janela .btn{border-radius:0}
