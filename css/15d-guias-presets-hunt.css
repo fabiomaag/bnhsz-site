@@ -189,7 +189,7 @@ a.gu-box:hover .gu-seta{transform:translateX(5px);color:var(--magenta-brilho)}
   .gu-desc{font-size:13px}
   .gu-seta{display:none}
 }
-@media (max-width:510px){.gu-box{min-height:182px}.gu-nome{font-size:22px}}
+@media (max-width:510px){.gu-box{min-height:198px}.gu-nome{font-size:22px}}
 @media (max-width:389px){.gu-box{min-height:246px}}
 @media (max-width:340px){.gu-box{min-height:310px}}
 @media (max-width:360px){.gh-voc{font-size:14px;padding:4px 4px 4px 2px}.gh-voc canvas{width:44px;height:44px}}
