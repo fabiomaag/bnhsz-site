@@ -76,7 +76,7 @@ body.leve .br-cal{box-shadow:0 0 10px rgba(255,200,50,.55)}
 .br-dias li.it-boost{border-color:#3a7a5c;background:linear-gradient(180deg,#13291f,#120c1c)}
 .br-dias li.it-twitch b,.br-dias li.it-mitico b,.br-dias li.it-lendario b,.br-dias li.it-prata b,.br-dias li.it-boost b{font-size:10px}
 .rc.br-it{background-size:contain;background-position:center}
-.br-dias li .rc.bau-prata,.br-total .rc.bau-prata,.br-info .rc.bau-prata,.br-val .rc.bau-prata{filter:grayscale(1) brightness(1.45) contrast(1.05)}
+.br-dias li .rc.bau-prata,.br-total .rc.bau-prata,.br-info .rc.bau-prata,.br-val .rc.bau-prata{filter:none}
 .br-tot-it{display:inline-flex;gap:2px;align-items:center;margin-left:auto}
 .br-tot-it .rc{margin-right:0}
 .br-dias li .rc.br-ch{width:32px;height:32px;margin:-5px 0}.br-info .rc.br-ch,.br-tot-it .rc.br-ch{transform:scale(1.4)}
