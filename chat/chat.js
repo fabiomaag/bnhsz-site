@@ -67,6 +67,7 @@
   function filtrarEv(){
     document.querySelectorAll('[data-ev]').forEach(function(c){c.checked=pref.semEv.indexOf(c.dataset.ev)<0});
     [].forEach.call(listaEv.querySelectorAll('.ev'),function(li){li.classList.toggle('fora',evFora(li.dataset))});
+    if(evColado)evFim();
   }
   document.querySelectorAll('[data-ev]').forEach(function(c){c.addEventListener('change',function(){
     pref.semEv=pref.semEv.filter(function(x){return x!==c.dataset.ev});if(!c.checked)pref.semEv.push(c.dataset.ev);
@@ -85,6 +86,17 @@
   descer.addEventListener('click',irFim);
   new ResizeObserver(function(){if(colado)irFim()}).observe(chat);
   chat.addEventListener('load',function(){if(colado)irFim()},true); // emote carregou e empurrou a linha
+
+  // os eventos rolam do mesmo jeito: o mais novo fica embaixo
+  var evColado=true,evAbaixo=0,evAltura=0,descerEv=$('descer-ev');
+  function evFim(){evColado=true;evAbaixo=0;descerEv.hidden=true;listaEv.scrollTop=listaEv.scrollHeight}
+  listaEv.addEventListener('scroll',function(){
+    if(listaEv.clientHeight!==evAltura)return; // foi a lista que mudou de tamanho, não você que rolou
+    evColado=listaEv.scrollHeight-listaEv.scrollTop-listaEv.clientHeight<40;
+    if(evColado){evAbaixo=0;descerEv.hidden=true}
+  });
+  descerEv.addEventListener('click',evFim);
+  new ResizeObserver(function(){evAltura=listaEv.clientHeight;if(evColado)evFim()}).observe(listaEv);
 
   // ---------- desenhar ----------
   function el(tag,classe,texto){var e=document.createElement(tag);if(classe)e.className=classe;if(texto!=null)e.textContent=texto;return e}
@@ -180,8 +192,9 @@
     var t=el('span');t.appendChild(el('b','',e.nome));t.appendChild(document.createTextNode(frase(e)));li.appendChild(t);
     li.appendChild(el('time','',hora(e.em,true)));
     if(e.texto)li.appendChild(el('q','',e.texto));
-    listaEv.insertBefore(li,listaEv.firstChild); // o mais novo fica em cima
-    while(listaEv.children.length>300)listaEv.lastChild.remove();
+    listaEv.appendChild(li); // o mais novo fica embaixo, como no chat
+    if(evColado){while(listaEv.children.length>300)listaEv.firstChild.remove();evFim()}
+    else if(!evFora(e)){evAbaixo++;descerEv.textContent=evAbaixo===1?'1 evento novo':evAbaixo+' eventos novos';descerEv.hidden=false}
     if(novo&&app.dataset.aba!=='eventos'&&!evFora(e)){evNovos++;$('novos-ev').textContent=evNovos;$('novos-ev').hidden=false}
   }
   function estado(s){

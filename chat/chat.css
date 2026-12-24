@@ -92,6 +92,7 @@ svg{width:1em;height:1em;flex:none}
 .msg.apagada .corpo{text-decoration:line-through;opacity:.45}
 .app[data-filtro=twitch] .msg.kick,.app[data-filtro=kick] .msg.twitch{display:none}
 .descer{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);box-shadow:0 4px 18px #000a}
+#descer-ev{bottom:14px}
 
 .escrever{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-top:1px solid var(--linha)}
 .para{display:flex;gap:6px}
