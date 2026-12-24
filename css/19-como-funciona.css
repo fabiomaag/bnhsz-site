@@ -82,7 +82,7 @@
 .cf-bgrupo ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .cf-bgrupo li{display:flex;align-items:center;gap:12px;font-size:13px;line-height:1.35;color:var(--texto-suave)}
 .cf-bgrupo li b{display:block;font-size:16px}
-.cf-bau-g{flex:none;width:72px;height:72px;background:center/contain no-repeat}
+.cf-bau-g{flex:none;width:72px;height:72px}
 .cf-bgrupo>p{margin-top:auto;padding-top:12px;border-top:1px solid rgba(193,60,255,.22);font-size:13px;line-height:1.5;color:var(--texto-suave)}
 @media (min-width:761px){.cf-num{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
 @media (max-width:760px){.cf-bgrupos{grid-template-columns:1fr}}
@@ -96,7 +96,6 @@
 .cf-dpremios{list-style:none;margin:0;padding:16px 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px;background:rgba(135,0,255,.1);border:1px solid rgba(193,60,255,.28)}
 .cf-dpremios li{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:13px;font-weight:700;line-height:1.25;color:#fff}
 .cf-dico,.cf-daura{width:72px;height:72px}
-.cf-dico{background:center/contain no-repeat}
 .cf-daura{display:grid;place-items:center}
 .cf-daura .au-ico{width:52px;height:52px}
 @media (max-width:760px){.cf-drops{grid-template-columns:1fr}.cf-dico,.cf-daura{width:60px;height:60px}.cf-daura .au-ico{width:44px;height:44px}.cf-dpremios li{font-size:12px}}
@@ -108,17 +107,17 @@
 .cf-dbonus li{flex-direction:row;gap:12px;text-align:left;font-size:14px;padding-left:6px}
 .cf-dbonus .cf-dico,.cf-dbonus .cf-daura{flex:none}
 .cf-dbonus small{display:block;margin-top:4px;font-size:13px;line-height:1.35;color:var(--magenta)}
-.cf-of-hunter{background-image:url(@embutir/img/home-hunter-full.png)}
-.cf-of-assassin{background-image:url(@embutir/img/home-assassin-full.png)}
-.cf-of-mage{background-image:url(@embutir/img/home-mage-full.png)}
+.cf-of-hunter{--i:url(@embutir/img/home-hunter-full.png)}
+.cf-of-assassin{--i:url(@embutir/img/home-assassin-full.png)}
+.cf-of-mage{--i:url(@embutir/img/home-mage-full.png)}
 @media (max-width:1439px){.cf-dbonus li{gap:8px;padding-left:0;font-size:13px}.cf-dbonus small{font-size:12px}.cf-dbonus .cf-dico,.cf-dbonus .cf-daura{width:56px;height:56px}.cf-dbonus .au-ico{width:44px;height:44px}}
 /* Baús: título, os 3 baús e a linha de baixo na mesma reta nos 3 grupos */
 @media (min-width:761px){.cf-bgrupo{display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:12px}.cf-bgrupo ul{display:grid;grid-row:span 3;grid-template-rows:subgrid}.cf-bgrupo>p{margin-top:0}}
 @media (max-width:480px){.cf-card{--cf-cx:450px}.cf-dbonus li{flex-direction:column;text-align:center;gap:4px}.cf-dbonus small{margin-top:2px}}
 /* outfits nas cores da conta (canvas, cfDesenharOutfits em 15-set-outfit); sem login fica a imagem roxa */
-.cf-dico canvas{display:block;width:100%;height:100%}
+.cf-dico canvas{position:relative;display:block;width:100%;height:100%}
 .cf-dico canvas[hidden]{display:none}
-.cf-dico.cf-of-conta{background-image:none}
+.cf-dico.cf-of-conta::after{display:none}
 /* 24/12: Leveling igual às outras caixas; à direita, 5 hunts da mais fácil pra mais difícil (valores = tabela hunts) */
 .cf-dhunts{grid-template-columns:minmax(0,1fr);gap:6px;padding:10px}
 .cf-dpremios.cf-dhunts li{flex-direction:row;gap:12px;height:100%;padding:0 12px 0 6px;text-align:left;background:rgba(20,12,24,.55);border-left:3px solid var(--roxo);transition:background .15s}
@@ -154,3 +153,17 @@
 .cf-dpassos .cf-num li>b{width:34px;height:34px;margin:0;border-radius:0;background:var(--roxo);border:0;font:400 20px var(--f-titulo)}
 .cf-dpassos .cf-comando{align-self:stretch;text-align:center;padding:10px 12px}
 @media (max-width:1439px){.cf-dpassos .cf-num li{gap:10px;padding:8px 10px;font-size:13.5px;line-height:1.45}.cf-dpassos .cf-num li>b{width:28px;height:28px;font-size:16px}}
+/* 24/12: brilho suave atrás de cada baú, chave e outfit, na cor do item (--br), respirando devagar */
+.cf{--br-diario:#f0964a;--br-semanal:#d3dcf2;--br-mensal:#ffcf3a;--br-incomum:#3ddc72;--br-raro:#4a86ff;--br-epico:#c13cff;--br-lendario:#ffcf3a;--br-mitico:#ff6a00;--br-ouro:#ff9a2a;--br-diamante:#4fc8ff;--br-obsidiana:#a04dff}
+.cf-bau-g,.cf-dico{position:relative}
+.cf-bau-g::before,.cf-dico::before{content:"";position:absolute;inset:-10%;border-radius:50%;background:radial-gradient(closest-side,var(--br,#a04dff),transparent);opacity:.4;animation:cf-brilho 3.6s ease-in-out infinite}
+.cf-bau-g::after,.cf-dico::after{content:"";position:absolute;inset:0;background:var(--i) center/contain no-repeat}
+@keyframes cf-brilho{0%,100%{opacity:.28}50%{opacity:.55}}
+.cf-bgrupo li:nth-child(2) .cf-bau-g::before,.cf-dpremios li:nth-child(3n+2) .cf-dico::before{animation-delay:-1.2s}
+.cf-bgrupo li:nth-child(3) .cf-bau-g::before{animation-delay:-2.4s}
+/* auras Safira, Boreal e Obsidiana com a moldura de verdade, girando igual na foto da pessoa */
+.cf-aura{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--cf-cor) 55%,transparent),color-mix(in srgb,var(--cf-cor) 12%,transparent) 60%,transparent),#140c18}
+.cf-aura-raro{--cf-cor:#4a86ff}.cf-aura-platina{--cf-cor:#7fffd4}.cf-aura-obsidiana{--cf-cor:#ff5cc8}
+.cf-aura.aura-obsidiana{--au-f:9px}
+@media (max-width:1439px){.cf-aura{width:36px;height:36px}.cf-aura.aura-obsidiana{--au-f:7px}}
+@media (prefers-reduced-motion:reduce){.cf-bau-g::before,.cf-dico::before{animation:none}}
