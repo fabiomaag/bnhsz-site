@@ -71,21 +71,14 @@
       return fetch('/api/kick/ligar',{method:'POST',headers:{Authorization:'Bearer '+s.access_token}}).then(function(x){return x.json()});
     }).then(function(j){if(!j||!j.url)throw new Error((j&&j.erro)||'Não deu pra abrir a Kick agora.');location.href=j.url});
   }
-  // página da Kick (#ag-kick): os 3 passos. O botão "Entrar com a Kick" é um [data-kick] (clique em 02-barra-de-cima)
+  // página da Kick (#ag-kick): os 3 passos em caixas, como os da Twitch (sem "Feito" e sem aviso online/offline). O botão "Entrar com a Kick" é um [data-kick] (clique em 02-barra-de-cima)
   function desenharKick(){
-    if(!$('ag-kick-txt'))return;
-    var k=usuario&&farm.dados&&farm.dados.kick,ligada=!!(usuario&&kickPerfil.login),naLive=!!(k&&k.extensao),extOk=extLigada()||naLive,ganhando=!!(k&&k.aoVivo&&k.extensao&&k.contando);
-    marcarPasso('ag-k1',ligada);$('ag-kick-ligar').hidden=ligada;$('ag-kick-desligar').hidden=!ligada;
-    passoTxt('ag-kick-txt',ligada?'Você entrou como '+kickPerfil.login+'.':'','ok');
-    marcarPasso('ag-k2',extOk);$('ag-kick-instalar').hidden=extOk;
+    if(!$('ag-kick-ligar'))return;
+    var k=usuario&&farm.dados&&farm.dados.kick,ligada=!!(usuario&&kickPerfil.login),extOk=extLigada()||!!(k&&k.extensao);
+    $('ag-kick-ligar').hidden=ligada;$('ag-kick-ligada').hidden=!ligada;$('ag-kick-desligar').hidden=!ligada;
+    $('ag-kick-instalar').hidden=extOk;$('ag-kick-ext-ok').hidden=!extOk;
     $('ag-kick-instalar').textContent=ext.instalada?'Ver a extensão':'Instalar a extensão';
-    passoTxt('ag-kick-ext',extOk?'Extensão ligada na sua conta.':ext.instalada?(usuario?'Extensão instalada, falta ligar na sua conta.':'Extensão instalada. Entre com a Twitch pra ligar na sua conta.'):'',extOk?'ok':'');
-    marcarPasso('ag-k3',ganhando);
-    if(!k)passoTxt('ag-kick-live','');
-    else if(ganhando)passoTxt('ag-kick-live','Você está ganhando na Kick agora. Boa live!','ok');
-    else if(k.aoVivo&&naLive)passoTxt('ag-kick-live','Vimos você na live! Os ganhos caem em até 10 minutos.','ok');
-    else if(k.aoVivo)passoTxt('ag-kick-live','O BNH está ao vivo na Kick!','vivo');
-    else passoTxt('ag-kick-live','O BNH está offline na Kick agora.');
+    passoTxt('ag-kick-ext',extOk||!ext.instalada?'':usuario?'Extensão instalada, falta ligar na sua conta.':'Extensão instalada. Entre com a Twitch pra ligar na sua conta.');
   }
   $('ag-kick-desligar').addEventListener('click',function(){
     if(!confirm('Desconectar a sua conta da Kick do site? Você fica sem os bônus de sub e chat e sem os drops da Kick até ligar de novo.'))return;

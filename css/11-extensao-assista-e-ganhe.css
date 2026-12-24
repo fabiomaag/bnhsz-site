@@ -152,3 +152,8 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 .principal .passos.ag-caixas{grid-template-columns:1fr}
 @media(min-width:701px){.principal .passos.ag-caixas{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,auto)}.ag-caixas .ag-passo{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0;align-content:start}}
 @media(min-width:701px) and (max-width:1439px){.ag-caixas .ag-passo{padding:16px 12px}.ag-caixas .ag-acao .btn{padding:12px 4px;font-size:12px;letter-spacing:0}}
+/* a mesma coisa na Kick, em verde */
+.ag-kick .ag-caixas .ag-passo{border-color:rgba(83,252,24,.22);border-top-color:var(--kick)}
+.ag-kick .ag-caixas .ag-passo:hover{border-color:rgba(83,252,24,.55);border-top-color:var(--kick)}
+.ag-kick .ag-caixas .ag-ligada,.ag-kick .ag-caixas .ag-ligada:hover{background:rgba(83,252,24,.14);border-color:#a6ff85}
+.ag-caixas .ag-kick-sair{margin:0 0 10px;font-size:14px;line-height:1.5}
