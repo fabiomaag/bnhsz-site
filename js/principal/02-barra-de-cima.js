@@ -157,19 +157,18 @@
 
   var NOMES={points:'Points',rubini_coins:'Rubini Coins',gold_coins:'Cash'};
   function comMoeda(elem,texto,moeda){elem.textContent='';var c=document.createElement('span');c.className=CLASSE_MOEDA[moeda]||'rc';c.setAttribute('aria-hidden','true');elem.appendChild(c);elem.appendChild(document.createTextNode(' '+texto))}
-  /* Extrato em 5 abas (24/12): Recompensas (só as lives: Twitch e Kick), Games (ganhos nos jogos), Gastos (loja, boosts, mercado),
-     Baús (tabela bau_aberturas) e Outros (o que entra e não é live, jogo nem baú: presente do dia, vendas no Mercado, enviado pelo BNH, resgates de Rubini Coins).
+  /* Extrato em 4 abas (24/12, nesta ordem): Ganhos ('ganhos', só as lives: Twitch e Kick), Baús (tabela bau_aberturas),
+     Jogos ('games', ganhos nos jogos) e Outros (o que entra e não é live, jogo nem baú: presente do dia, vendas no Mercado, enviado pelo BNH, resgates de Rubini Coins).
      Jogo novo: pôr o começo do motivo dele em EXT_JOGOS ('Endless Respawn' = nome antigo do Tibia Survivors, é assim que o banco grava; linhaExtrato mostra o nome novo). */
   var POR_PAGINA=10,extratoPag=0,extratoTotal=0,extratoNovo=true,extratoAba='ganhos';
-  var EXT_VAZIO={ganhos:'Nada por aqui ainda. O que você ganhar assistindo a live na Twitch e na Kick aparece nesta lista.',games:'Nada por aqui ainda. Tudo que você ganhar nos jogos da aba Games aparece nesta lista.',gastos:'Nada por aqui ainda. Compras na Loja (baús, chaves, boosts, Rubini Coins) e no Mercado aparecem nesta lista.',baus:'Você ainda não abriu nenhum baú. Cada baú aberto aparece aqui com o que veio dentro.',outros:'Nada por aqui ainda. Presentes do dia, vendas no Mercado, prêmios enviados pelo BNH e seus resgates de Rubini Coins aparecem nesta lista.'};
+  var EXT_VAZIO={ganhos:'Nada por aqui ainda. O que você ganhar assistindo a live na Twitch e na Kick aparece nesta lista.',games:'Nada por aqui ainda. Tudo que você ganhar nos jogos aparece nesta lista.',baus:'Você ainda não abriu nenhum baú. Cada baú aberto aparece aqui com o que veio dentro.',outros:'Nada por aqui ainda. Presentes do dia, vendas no Mercado, prêmios enviados pelo BNH e seus resgates de Rubini Coins aparecem nesta lista.'};
   var EXT_LIVES=['Live de ','Live na Kick de ','Assistiu a live de '],EXT_JOGOS=['Fast Hands','Endless Respawn','Tibia Survivors'];
   // escolhe as linhas de cada aba (usado também no Extrato do painel ADMIN)
   function extFiltro(q,aba){
     function como(l,nao){return l.map(function(t){return 'motivo.'+(nao?'not.':'')+'like."'+t+'*"'}).join(',')}
     if(aba==='ganhos')return q.gte('quantidade',0).or(como(EXT_LIVES));
     if(aba==='games')return q.gte('quantidade',0).or(como(EXT_JOGOS));
-    // Gastos = tudo que saiu (valor negativo, menos o resgate de Rubini Coins) + as Rubini Coins que entram junto com a compra do pacote + devoluções de prêmio
-    if(aba==='gastos')return q.or('and(quantidade.lt.0,or(motivo.is.null,motivo.not.like."Resgate para *")),motivo.eq."Compra na loja",motivo.like."Devolução*"');
+    // a aba Gastos saiu a pedido em 24/12: o que foi gasto continua gravado no banco, mas só aparece na aba Tudo do painel ADMIN
     if(aba==='outros')return q.or('and(quantidade.gte.0,motivo.neq."Compra na loja",'+como(EXT_LIVES.concat(EXT_JOGOS,['Devolução','Abriu ']),true)+'),motivo.like."Resgate para *"');
     return q;
   }
