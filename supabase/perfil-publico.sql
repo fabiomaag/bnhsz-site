@@ -3,6 +3,7 @@
 -- Rode este arquivo UMA vez no Supabase (SQL Editor > New query > colar > Run).
 -- Pode rodar de novo sem problema: não apaga nada.
 -- Precisa ter rodado antes: rankings.sql, auras.sql e baus-raridade-premios.sql.
+-- ATENÇÃO (24/12): ninguém mais esconde o saldo. Se rodar este arquivo de novo, rode saldo-sempre-visivel.sql depois.
 --
 -- O que muda:
 --  * Qualquer pessoa (mesmo sem entrar) pode abrir o perfil público de quem entrou no site com a Twitch:

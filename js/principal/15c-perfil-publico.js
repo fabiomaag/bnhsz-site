@@ -1,7 +1,7 @@
   /* ===== Perfil público (08/12): janela no estilo do Inventário que qualquer um abre =====
-     Abre pela busca "Perfis" da página Rankings, clicando no nome no Rankings / Top 5, ou "Ver meu perfil público" na Minha conta.
-     Dados: perfil_publico(login) e buscar_perfis(texto) em supabase/perfil-publico.sql (só o que é público; saldo some se a pessoa esconder). */
-  var ppJanela=$('pp-janela'),ppDados=null,ppAba='resumo',ppPedido=0,ppMeuLogin=null,ppSaldoVer=false,ppPag=0,PP_POR=15;
+     Abre pela busca "Perfis" da página Rankings, clicando no nome no Rankings / Top 5.
+     Dados: perfil_publico(login) e buscar_perfis(texto) em supabase/perfil-publico.sql (só o que é público; o saldo de todo mundo aparece desde 24/12, supabase/saldo-sempre-visivel.sql). */
+  var ppJanela=$('pp-janela'),ppDados=null,ppAba='resumo',ppPedido=0,ppMeuLogin=null,ppPag=0,PP_POR=15;
   var PP_RK=[['nivel','Nível da conta'],['horas','Horas assistidas'],['points','Points dropados']];
   function ppEsc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function ppFotoUrl(f){return f&&/^https:\/\//.test(f)?f:''}
@@ -37,7 +37,7 @@
   }
   function ppAbrir(login){
     if(!login)return;
-    ppAba='resumo';ppDados=null;ppSaldoVer=false;ppPag=0;var n=++ppPedido;
+    ppAba='resumo';ppDados=null;ppPag=0;var n=++ppPedido;
     if(!ppJanela.open){if(ppJanela.showModal)ppJanela.showModal();else ppJanela.setAttribute('open','')}
     $('pp-cab').innerHTML='<p class="pp-carregando">Carregando o perfil...</p>';$('pp-corpo').hidden=true;$('pp-emb-eq').hidden=true;$('pp-erro').textContent='';
     sb.rpc('perfil_publico',{p_login:login}).then(function(r){
@@ -76,12 +76,8 @@
         h+='<button type="button" class="pp-rk'+(x&&x.posicao<=3?' pp-top p'+x.posicao:'')+'" data-pp-rk="'+k[0]+'"><small>'+k[1]+'</small>'+(x?'<b>#'+fmt(x.posicao)+'</b><em>'+(k[0]==='nivel'?fmt(x.valor)+' EXP':k[0]==='horas'?rkHoras(x.valor):fmt(x.valor)+' Points')+'</em>':'<b class="pp-fora">—</b><span>Ainda não entrou</span>')+'</button>'});
         h+='</div>'}
       h+='<h4 class="pp-h4">Saldo</h4>';
-      // admin: saldo escondido pela pessoa abre oculto, com botão Mostrar/Ocultar (só o admin recebe o saldo nesse caso)
-      var adm=d.saldo&&d.saldo_escondido;
-      if(adm)h=h.replace(/<h4 class="pp-h4">Saldo<\/h4>$/,'<h4 class="pp-h4 pp-h4-bt">Saldo <button type="button" class="pp-ver-saldo" id="pp-ver-saldo">'+(ppSaldoVer?'Ocultar':'Mostrar')+'</button><span class="pp-so-adm">Só admin</span></h4>');
-      if(adm&&!ppSaldoVer)h+='<p class="pp-escondido"><span class="pp-cadeado" aria-hidden="true"></span>Essa pessoa escondeu o saldo. Clique em Mostrar pra ver (só você, admin).</p>';
-      else if(d.saldo){var s=d.saldo;h+='<div class="pp-saldos"><div class="pp-saldo"><span class="rc pc" aria-hidden="true"></span><small>Points</small><b>'+fmt(s.points)+'</b></div><div class="pp-saldo rubini"><span class="rc" aria-hidden="true"></span><small>Rubini Coins</small><b>'+fmt(s.rubini_coins)+'</b></div><div class="pp-saldo gold"><span class="rc gc" aria-hidden="true"></span><small>Cash</small><b>'+fmt(s.gold_coins)+'</b></div></div>'}
-      else h+='<p class="pp-escondido"><span class="pp-cadeado" aria-hidden="true"></span>'+(d.eu?'Você escondeu o seu saldo. Pra mostrar, desmarque a caixinha na Minha conta.':'Essa pessoa escondeu o saldo.')+'</p>';
+      if(d.saldo){var s=d.saldo;h+='<div class="pp-saldos"><div class="pp-saldo"><span class="rc pc" aria-hidden="true"></span><small>Points</small><b>'+fmt(s.points)+'</b></div><div class="pp-saldo rubini"><span class="rc" aria-hidden="true"></span><small>Rubini Coins</small><b>'+fmt(s.rubini_coins)+'</b></div><div class="pp-saldo gold"><span class="rc gc" aria-hidden="true"></span><small>Cash</small><b>'+fmt(s.gold_coins)+'</b></div></div>'}
+      else h+='<p class="iv-vazio">Não deu pra mostrar o saldo agora.</p>';
     }else if(ppAba==='outfits'){
       if(!outs.length)h='<p class="iv-vazio">'+(d.eu?'Você':'Essa pessoa')+' ainda não conquistou outfits nem addons. Eles saem nos baús e nos drops do chat da Twitch. Os outfits básicos, que todo mundo tem, não aparecem aqui.</p>';
       else h=ppGrade(outs.map(function(x,i){var nm=ofAchar(x.outfit).nome,sub=x.addons===3?'Completo (addon 1 e 2)':x.addons?ppAddonsTxt(x.addons):'Outfit sem addon';
@@ -108,7 +104,6 @@
     if(e.target===ppJanela)return ppFechar();
     var t=e.target.closest('[data-pp-aba]');if(t){ppAba=t.dataset.ppAba;ppPag=0;ppDesenhar();return}
     var ep=e.target.closest('[data-pp-pg]');if(ep){ppPag=Math.max(0,ppPag+(+ep.dataset.ppPg));ppDesenhar();return}
-    if(e.target.closest('#pp-ver-saldo')){ppSaldoVer=!ppSaldoVer;ppDesenhar();return}
     var r=e.target.closest('[data-pp-rk]');if(r){ppFechar();location.hash='#rankings';rkEscolherCat(r.dataset.ppRk)}
   });
   $('pp-fechar').addEventListener('click',ppFechar);
@@ -141,14 +136,14 @@
   document.addEventListener('click',function(e){if(!e.target.closest('.pp-menu'))ppRes.hidden=true});
   ppBusca.addEventListener('focus',function(){if(ppRes.innerHTML)ppRes.hidden=false});
 
-  // ===== Minha conta (14/12): na caixa da foto ficam "Adicionar comentário" (abre janela), "Ver meu perfil público" e "Esconder saldo";
+  // ===== Minha conta (14/12): na caixa da foto ficam os botões "Trocar foto" e "Editar comentário" (abre janela);
   //        embaixo do saldo, as caixas fechadas Emblemas (grade 5x5, equipa até 5) e Extrato =====
   var meLista=[],meEq=[],mePag=0,meSel=null,meSalvando=false,ME_POR=25,meCols=5;
   // a grade tem 5 linhas; se sobrar espaço à direita entram mais colunas (cada quadrado ~ do tamanho dos equipados)
   function meColunas(){var g=$('me-quadros'),w=g&&g.clientWidth;if(!w)return meCols;var lado=Math.max(64,Math.min(92,($('me-eq').clientWidth-24)/5||86));return Math.max(5,Math.floor((w+6)/(lado+6)))}
   addEventListener('resize',function(){if($('mc-emb-cx').open){var c=meColunas();if(c!==meCols){var primeiro=mePag*ME_POR;meCols=c;ME_POR=c*5;mePag=Math.floor(primeiro/ME_POR);meDesenhar()}}});
   $('mc-emb-cx').addEventListener('toggle',function(){if(this.open){meCols=meColunas();ME_POR=meCols*5;meDesenhar()}});
-  function ppMinhaConta(p){ppMeuLogin=p&&p.twitch_login||null;$('mc-coment-txt').value=p&&p.comentario||'';ppContar();ppBotaoComent();$('mc-esconder').checked=!!(p&&p.esconder_saldo);$('mc-pp').hidden=!ppMeuLogin;$('mc-coment-abrir').hidden=$('mc-ver-perfil').hidden=!ppMeuLogin;mcEmblemas()}
+  function ppMinhaConta(p){ppMeuLogin=p&&p.twitch_login||null;$('mc-coment-txt').value=p&&p.comentario||'';ppContar();ppBotaoComent();$('mc-coment-abrir').hidden=!ppMeuLogin;mcEmblemas()}
   function ppBotaoComent(){}
   function mcEmblemas(){
     var cx=$('mc-emb-cx');if(!ppMeuLogin){cx.hidden=true;return}
@@ -233,12 +228,4 @@
       if(r.error||!r.data||!r.data.ok){msg.className='mc-msg erro';msg.textContent=r.error&&/salvar_comentario|function|schema/i.test(r.error.message||'')?'O comentário ainda está sendo preparado. Tente mais tarde.':((r.data&&r.data.erro)||'Não deu pra salvar agora. Tente de novo.');return}
       $('mc-coment-txt').value=r.data.comentario||'';ppContar();ppBotaoComent();msg.className='mc-msg ok';msg.textContent=r.data.comentario?'Pronto: o comentário já aparece no seu perfil público.':'Pronto: o comentário foi apagado.';
     },function(){msg.className='mc-msg erro';msg.textContent='Não deu pra salvar agora. Tente de novo.'}).then(function(){bt.disabled=false});
-  });
-  $('mc-ver-perfil').addEventListener('click',function(){if(ppMeuLogin)ppAbrir(ppMeuLogin)});
-  $('mc-esconder').addEventListener('change',function(){
-    var cx=this,v=cx.checked,msg=$('mc-pp-msg');cx.disabled=true;msg.textContent='';msg.className='mc-msg';
-    sb.rpc('salvar_esconder_saldo',{p_esconder:v}).then(function(r){
-      if(r.error||!r.data||!r.data.ok){cx.checked=!v;msg.className='mc-msg erro';msg.textContent=r.error&&/salvar_esconder_saldo|function|schema/i.test(r.error.message||'')?'Essa opção ainda está sendo preparada. Tente mais tarde.':((r.data&&r.data.erro)||'Não deu pra salvar agora. Tente de novo.');return}
-      msg.textContent=v?'Pronto: ninguém mais vê o seu saldo no perfil público.':'Pronto: o seu saldo voltou a aparecer no perfil público.';
-    },function(){cx.checked=!v;msg.className='mc-msg erro';msg.textContent='Não deu pra salvar agora. Tente de novo.'}).then(function(){cx.disabled=false});
   });
