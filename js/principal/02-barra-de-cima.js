@@ -218,9 +218,16 @@
     sp.className=q<0?'menos':'mais';return sp;
   }
   function dataExtrato(d){return new Date(d).toLocaleString('pt-BR',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+  // símbolo da plataforma à esquerda das lives (24/12): "Live na Twitch de..." e "Live na Kick de..."
+  var EXT_PLAT={
+    Twitch:'M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0 1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z',
+    Kick:'M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z'
+  };
   function linhaExtrato(titulo,quando,ul){
     var li=document.createElement('li'),sp=document.createElement('span'),sm=document.createElement('small'),dir=document.createElement('div');
     sp.textContent=extTitulo(titulo);sm.textContent=dataExtrato(quando);sp.appendChild(sm);dir.className='mc-ext-valores';
+    var pl=/^Live na (Twitch|Kick) de /.exec(extTitulo(titulo));
+    if(pl){li.className='ext-live ext-live-'+pl[1].toLowerCase();li.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+EXT_PLAT[pl[1]]+'"/></svg>'}
     li.appendChild(sp);li.appendChild(dir);(ul||$('mc-extrato')).appendChild(li);return dir;
   }
   function paginasExtrato(){

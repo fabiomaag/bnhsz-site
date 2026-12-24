@@ -36,6 +36,10 @@ body.pagina-conta main>section:not(#minha-conta){display:none}
 .mc-ext-btn:hover:not(:disabled){border-color:var(--magenta)}
 .mc-ext-btn:disabled{opacity:.35;cursor:default}
 @media (max-width:560px){.mc-extrato li{flex-direction:column;gap:6px}.mc-ext-valores{justify-content:flex-start;max-width:none}}
+/* símbolo da Twitch/Kick à esquerda das lives no Extrato (24/12) */
+.mc-extrato li.ext-live{position:relative;padding-left:38px}
+.mc-extrato li.ext-live>svg{position:absolute;left:6px;top:22px;width:20px;height:20px;fill:currentColor}
+.mc-extrato li.ext-live-twitch>svg{color:#a970ff}.mc-extrato li.ext-live-kick>svg{color:#53fc18}
 .mc-futuro{color:var(--texto-suave);font-size:14.5px;margin-bottom:28px}
 .mc-futuro .tag{margin:0 8px 0 0}
 /* abas do extrato (24/12): Recompensas, Games, Gastos, Baús, Outros; no celular quebram em 2 linhas */
