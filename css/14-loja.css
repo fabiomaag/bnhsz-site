@@ -48,17 +48,28 @@
 .lj-aviso{color:var(--texto-suave);font-size:13.5px;margin-bottom:44px}
 .lj-aviso b{color:#fff}
 .lj-msg{background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);padding:20px;color:var(--texto-suave);grid-column:1/-1}
-.principal .passos.lj-passos{grid-template-columns:1fr;gap:16px;margin-top:8px}
-.lj-passos .passo{position:relative;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);border-top:3px solid var(--roxo);padding:20px 20px 20px 84px}
-.lj-passos .passo::before{position:absolute;left:20px;top:16px;margin:0}
-.lj-passos .passo b{color:#fff}
+/* Como funciona a loja: 3 caixas (details) que abrem ao clicar, uma de cada vez */
+.lj-passos{display:grid;gap:12px;margin-top:8px}
+.lj-passo{background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);border-left:4px solid var(--roxo);transition:border-color .2s,box-shadow .2s}
+.lj-passo:hover,.lj-passo[open]{border-color:var(--roxo-claro);box-shadow:0 0 18px rgba(135,0,255,.25)}
+.lj-passo summary{display:flex;align-items:center;gap:16px;padding:14px 20px;cursor:pointer;list-style:none}
+.lj-passo summary::-webkit-details-marker{display:none}
+.lj-passo summary:focus-visible{outline:2px solid var(--magenta);outline-offset:-2px}
+.lj-num{flex:none;min-width:46px;font:400 40px/1 var(--f-titulo);color:var(--magenta)}
+.lj-passo h3{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;text-transform:uppercase;letter-spacing:.04em}
+.lj-passo h3 .rc{flex:none;width:28px;height:28px;vertical-align:0}
+.lj-seta{flex:none;width:11px;height:11px;margin:-5px 4px 0 auto;border-right:3px solid var(--magenta);border-bottom:3px solid var(--magenta);transform:rotate(45deg);transition:transform .2s}
+.lj-passo[open] .lj-seta{transform:rotate(225deg);margin-top:6px}
+.lj-passo-txt{padding:14px 20px 20px;border-top:1px dashed var(--roxo-sombra)}
+.lj-passo-txt p{color:var(--texto-suave);font-size:14.5px}
+.lj-passo-txt b{color:#fff}
 .lj-onde{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 .lj-lista{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:l}
 .lj-lista li{display:flex;align-items:flex-start;gap:10px;font-size:14.5px;line-height:1.5;color:var(--texto-suave)}
 .lj-lista .rc{flex:none;width:24px;height:24px;vertical-align:0}
 .lj-lista-num li::before{counter-increment:l;content:counter(l);flex:none;width:24px;height:24px;display:grid;place-items:center;background:var(--roxo);color:#fff;font:800 13px var(--f-texto)}
 .lj-lista+p{margin-top:12px}
-@media (max-width:640px){.lj-passos .passo{padding:16px}.lj-passos .passo::before{position:static;margin-bottom:6px}.lj-onde{grid-template-columns:1fr}}
+@media (max-width:640px){.lj-passo summary{padding:12px 14px;gap:12px}.lj-num{min-width:36px;font-size:32px}.lj-passo-txt{padding:14px}.lj-onde{grid-template-columns:1fr}}
 .lj-passos .passo h3{display:flex;align-items:center;gap:8px}
 .lj-passos .passo h3 .rc{width:26px;height:26px;vertical-align:0}
 .lj-troca{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:6px 0 16px}
