@@ -4,9 +4,9 @@
 .rk-eu small{display:block;font:800 11px var(--f-texto);letter-spacing:.12em;text-transform:uppercase;color:var(--texto-suave)}
 .rk-eu b{font-weight:800}
 .rk-eu[hidden]{display:none}
-/* filtros Categoria e Plataforma: 2 caixas lado a lado (.sel = caixa de escolher, montada pelo selMontar do 19-rankings-e-inicio) */
-#rankings>.wrap{min-height:400px}
-.rk-filtros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:26px}
+/* busca de Perfis (css/15c), Categoria e Plataforma: 3 caixas lado a lado; no celular a busca fica em cima, na largura toda (.sel = caixa de escolher, montada pelo selMontar do 19-rankings-e-inicio) */
+#rankings>.wrap{min-height:450px}
+.rk-filtros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:26px}
 .sel{position:relative;min-width:0}
 .sel-rot{display:block;margin-bottom:7px;font:800 11px var(--f-texto);letter-spacing:.14em;text-transform:uppercase;color:var(--magenta-brilho)}
 .sel-bt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:12px 16px;background:linear-gradient(90deg,rgba(135,0,255,.2),rgba(135,0,255,.05)),var(--fundo-elevado);border:1px solid var(--roxo-sombra);border-left:3px solid var(--roxo);color:#fff;font:700 15px var(--f-texto);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .15s,box-shadow .15s}
@@ -20,7 +20,7 @@
 .sel-lista li{padding:12px;font:600 14.5px var(--f-texto);color:var(--texto-suave);cursor:pointer}
 .sel-lista li.foco{background:rgba(135,0,255,.28);color:#fff}
 .sel-lista li[aria-selected="true"]{color:#fff;font-weight:800;box-shadow:inset 3px 0 0 var(--magenta)}
-@media (max-width:560px){.rk-filtros{gap:10px}.sel-bt{padding:12px 11px;font-size:13.5px}.sel-lista li{padding:13px 9px;font-size:13.5px}}
+@media (max-width:560px){.rk-filtros{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}.rk-filtros .pp-menu{grid-column:1/-1}.sel-bt{padding:12px 11px;font-size:13.5px}.sel-lista li{padding:13px 9px;font-size:13.5px}}
 .rk-msg{color:var(--texto-suave)}
 .rk-msg:empty{display:none}
 /* pódio: cartão escuro com feixe de luz no 1º, outfit no círculo e 3 degraus embaixo */

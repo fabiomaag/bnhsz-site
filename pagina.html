@@ -71,11 +71,6 @@
       <div class="conta-acoes"><a class="bt-conta" href="#minha-conta">Minha conta</a><a class="bt-admin" href="#admin-resgates" id="lat-admin" hidden>Admin</a><button class="bt-sair" type="button" id="sair"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>Sair</button></div>
     </div>
   </div>
-  <div class="pp-menu" role="search">
-    <label class="lat-item pp-menu-tit" for="pp-busca"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Perfis</label>
-    <div class="pp-busca-cx"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="search" id="pp-busca" placeholder="Procurar pelo nome" autocomplete="off" spellcheck="false" aria-controls="pp-res"></div>
-    <ul class="pp-res" id="pp-res" hidden aria-live="polite"></ul>
-  </div>
   <p class="lat-rotulo">Navegue pelo site</p>
   <nav class="lat-nav" aria-label="Principal">
     <div class="grupo"><a class="lat-item lat-link" href="#recompensas" data-sec="recompensas"><span class="rc lat-ico" aria-hidden="true"></span>Assista e ganhe</a></div><div class="grupo"><a class="lat-item lat-link" href="#divulgacao" data-sec="divulgacao"><img class="lat-ico lat-gif lat-div" src="@embutir/img/menu-divulgacao.png" alt="" aria-hidden="true">Divulgue e Ganhe</a></div><div class="grupo"><a class="lat-item lat-link" href="#loja" data-sec="loja"><span class="rc lc lat-ico lat-loja" aria-hidden="true"></span>Loja</a></div><div class="grupo"><a class="lat-item lat-link" href="#baus" data-sec="baus"><span class="rc bau lat-ico lat-bau" aria-hidden="true"></span>Baús</a></div><div class="grupo"><a class="lat-item lat-link" href="#mercado" data-sec="mercado"><img class="lat-ico lat-gif lat-pixel lat-mk" src="@embutir/img/menu-mercado.png" alt="" aria-hidden="true">Mercado<i class="mk-bolinha" id="mk-bolinha" hidden></i></a></div><div class="grupo"><a class="lat-item lat-link" href="#leveling" data-sec="leveling"><img class="lat-ico lat-gif lat-xp" src="@embutir/img/menu-leveling.gif" alt="" aria-hidden="true">Leveling</a></div><div class="grupo"><a class="lat-item lat-link" href="#rankings" data-sec="rankings"><img class="lat-ico lat-gif lat-trofeu" src="@embutir/img/menu-rankings-trofeu.png" alt="" aria-hidden="true">Rankings</a></div><div class="grupo"><a class="lat-item lat-link" href="#guias" data-sec="guias"><img class="lat-ico lat-gif" src="@embutir/img/menu-guias.gif" alt="" aria-hidden="true">Guias</a></div><div class="grupo"><a class="lat-item lat-link" href="#games" data-sec="games"><img class="lat-ico lat-gif lat-pixel lat-games" src="@embutir/img/menu-games.gif" alt="" aria-hidden="true">Games</a></div>
@@ -577,6 +572,11 @@
   <div class="wrap">
     <div class="cabeca"><span class="script">Os melhores do</span><h2 class="titulo" id="rk-tit">Rankings</h2></div>
     <div class="rk-filtros">
+      <div class="sel pp-menu" role="search">
+        <label class="sel-rot" for="pp-busca">Perfis</label>
+        <div class="pp-busca-cx"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="search" id="pp-busca" placeholder="Procurar pelo nome" autocomplete="off" spellcheck="false" aria-controls="pp-res"></div>
+        <ul class="pp-res" id="pp-res" hidden aria-live="polite"></ul>
+      </div>
       <div class="sel" id="rk-cat">
         <span class="sel-rot" id="rk-cat-rot">Categoria</span>
         <button type="button" class="sel-bt" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="rk-cat-lista" aria-labelledby="rk-cat-rot rk-cat-txt"><span class="sel-txt" id="rk-cat-txt">Nível da conta</span><i class="sel-seta" aria-hidden="true"></i></button>

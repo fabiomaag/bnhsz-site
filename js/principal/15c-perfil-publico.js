@@ -1,5 +1,5 @@
   /* ===== Perfil público (08/12): janela no estilo do Inventário que qualquer um abre =====
-     Abre pela busca "Perfis" do menu lateral, clicando no nome no Rankings / Top 5, ou "Ver meu perfil público" na Minha conta.
+     Abre pela busca "Perfis" da página Rankings, clicando no nome no Rankings / Top 5, ou "Ver meu perfil público" na Minha conta.
      Dados: perfil_publico(login) e buscar_perfis(texto) em supabase/perfil-publico.sql (só o que é público; saldo some se a pessoa esconder). */
   var ppJanela=$('pp-janela'),ppDados=null,ppAba='resumo',ppPedido=0,ppMeuLogin=null,ppSaldoVer=false,ppPag=0,PP_POR=15;
   var PP_RK=[['nivel','Nível da conta'],['horas','Horas assistidas'],['points','Points dropados']];
@@ -117,7 +117,7 @@
   document.addEventListener('click',function(e){var a=ppDoAlvo(e);if(!a)return;e.preventDefault();ppAbrir(a.dataset.perfil)});
   document.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')return;var a=ppDoAlvo(e);if(!a||a.tagName==='BUTTON')return;e.preventDefault();ppAbrir(a.dataset.perfil)});
 
-  // ===== busca "Perfis" no menu lateral =====
+  // ===== busca "Perfis" na página Rankings, à esquerda de Categoria (24/12; antes ficava no menu lateral) =====
   var ppBusca=$('pp-busca'),ppRes=$('pp-res'),ppTimer=null,ppBuscaN=0;
   function ppMsg(t){ppRes.hidden=false;ppRes.innerHTML='<li class="pp-res-msg">'+t+'</li>'}
   function ppResultados(l){
@@ -136,7 +136,10 @@
     ppTimer=setTimeout(function(){sb.rpc('buscar_perfis',{p_texto:t}).then(function(r){if(n!==ppBuscaN)return;if(r.error)return ppMsg('A busca ainda está sendo preparada. Volte daqui a pouco!');ppResultados(r.data||[])},function(){if(n===ppBuscaN)ppMsg('Não deu pra procurar agora.')})},250);
   });
   ppBusca.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();var b=ppRes.querySelector('[data-perfil]');if(b)b.click()}else if(e.key==='Escape'){ppBusca.value='';ppRes.hidden=true;ppRes.innerHTML=''}});
-  ppRes.addEventListener('click',function(e){if(e.target.closest('[data-perfil]')){var l=document.querySelector('.lateral.aberta,.lateral.aberto');if(l){var f=l.querySelector('.lat-fechar');if(f)f.click()}}});
+  // a lista abre por cima da página: fecha ao escolher alguém ou clicar fora, e volta ao clicar no campo
+  ppRes.addEventListener('click',function(e){if(e.target.closest('[data-perfil]'))ppRes.hidden=true});
+  document.addEventListener('click',function(e){if(!e.target.closest('.pp-menu'))ppRes.hidden=true});
+  ppBusca.addEventListener('focus',function(){if(ppRes.innerHTML)ppRes.hidden=false});
 
   // ===== Minha conta (14/12): na caixa da foto ficam "Adicionar comentário" (abre janela), "Ver meu perfil público" e "Esconder saldo";
   //        embaixo do saldo, as caixas fechadas Emblemas (grade 5x5, equipa até 5) e Extrato =====
