@@ -175,7 +175,6 @@
     if(ofTab==='auras')ofDesenharAuras();
     [].forEach.call(ofJanela.querySelectorAll('[data-sexo]'),function(b){b.classList.toggle('ativo',b.dataset.sexo===e.sexo)});
     [1,2].forEach(function(n){var bit=n,tem=!!(pode&bit),cx=$('of-a'+n);cx.disabled=!tem;cx.checked=tem&&!!(e.addons&bit);$('of-a'+n+'-box').classList.toggle('trava',!tem);$('of-a'+n+'-trava').hidden=tem;$('of-a'+n+'-box').title=tem?'':(outro&bit)?'Esse addon é só no '+(e.sexo==='male'?'Female':'Male'):'Você ainda não conquistou esse addon'});
-    var bn=ofBonusTab[e.outfit+'|'+e.sexo]||ofBonusTab[e.outfit+'|'];$('of-bonus').hidden=!bn;if(bn)$('of-bonus').textContent=(bn.so?'Só de ter o outfit':'Com o Addon 1 e o Addon 2'+(bn.sexo?' no '+(bn.sexo==='male'?'Male':'Female'):''))+': '+ofTxtBonus(bn)+' a cada 10 min'+(ofBonusAtivos[e.outfit]?' (ativo ✓)':'');
     $('of-addon-dica').hidden=!(outro&~pode);$('of-addon-dica').textContent=(outro&~pode)?'O addon '+((outro&~pode)&2?2:1)+' do '+ofAchar(e.outfit).nome+' que você ganhou é só no '+(e.sexo==='male'?'Female':'Male')+'. Troque pra '+(e.sexo==='male'?'Female':'Male')+' pra usar.':'';
     [].forEach.call(ofJanela.querySelectorAll('[data-parte]'),function(b){var p=+b.dataset.parte;b.classList.toggle('ativo',p===ofParte);b.querySelector('i').style.background=ofHex(e.cores[p])});
     [].forEach.call($('of-cores').children,function(b){b.classList.toggle('ativo',+b.dataset.cor===e.cores[ofParte])});
@@ -185,26 +184,49 @@
       if(g[0]==='twitch'&&!OUTFITS.some(function(o){return o.g==='twitch'&&o.m&&ofPodeOutfit(o.id)}))return;
       h+='<p class="of-grupo">'+g[1]+' <span>'+g[2]+'</span></p><div class="of-itens">';
       OUTFITS.forEach(function(o){if(o.g!==g[0]||!o.m)return;var ok=ofPodeOutfit(o.id);if(o.g==='twitch'&&!ok)return;
-        h+='<button type="button" class="of-item'+(o.id===e.outfit?' ativo':'')+(ok?'':' trava')+'" data-outfit="'+o.id+'"'+(ok?'':' aria-disabled="true" title="'+(o.g==='sub'?'Só para subs do canal':o.g==='diario'?'Sai no Baú Diário (Lendário)':o.g==='obsidiana'?'Os addons saem no Baú de Obsidiana da Loja e liberam o outfit junto':o.g==='twitch'?'Sai no Baú da Twitch (Lendário)':'Em breve: conquiste no site')+'"')+'><canvas width="64" height="64"></canvas><span>'+o.nome+'</span>'+(ok?'':'<b aria-hidden="true">🔒</b>')+'</button>'});
+        h+='<button type="button" class="of-item'+(o.id===e.outfit?' ativo':'')+(ok?'':' trava')+'" data-outfit="'+o.id+'"'+(ok?'':' aria-disabled="true"')+'><canvas width="64" height="64"></canvas><span>'+o.nome+'</span>'+(ok?'':'<b aria-hidden="true">🔒</b>')+'</button>'});
       h+='</div>';
     });
     lista.innerHTML=h;
-    [].forEach.call(lista.querySelectorAll('.of-item'),function(b){ofDesenhar(b.querySelector('canvas'),{outfit:b.dataset.outfit,sexo:e.sexo,cores:e.cores,addons:0})});
+    [].forEach.call(lista.querySelectorAll('.of-item'),function(b){ofDesenhar(b.querySelector('canvas'),{outfit:b.dataset.outfit,sexo:e.sexo,cores:e.cores,addons:ofAddonsDe(b.dataset.outfit,e.sexo)})});
   }
   // aba Auras: Nenhuma + as 4 (as que a pessoa não tem ficam com cadeado)
   function ofDesenharAuras(){
     var e=ofEdit,h='<div class="au-itens">';
     h+='<button type="button" class="au-item'+(!e.aura?' ativo':'')+'" data-aura=""><span class="au-quadro au-nenhuma" aria-hidden="true">∅</span><span>Nenhuma</span></button>';
     AURAS.forEach(function(a){var ok=!!ofAuras[a.id];
-      h+='<button type="button" class="au-item'+(e.aura===a.id?' ativo':'')+(ok?'':' trava')+'" data-aura="'+a.id+'"'+(ok?(auraBonusTxt(a.id)?' title="Bônus: '+auraBonusTxt(a.id)+'"':''):' aria-disabled="true" title="'+auraOnde(a.id)+(auraBonusTxt(a.id)?'. Bônus: '+auraBonusTxt(a.id):'')+'"')+'><span class="au-quadro'+auraCls(a.id)+'"><canvas width="64" height="64"></canvas></span><span>'+a.nome+'</span>'+(ok?'':'<b aria-hidden="true">🔒</b>')+'</button>'});
-    h+='</div><p class="au-dica">A aura fica em volta da sua foto e do seu outfit, aqui na Minha conta e nos Rankings. As auras saem nos baús (passe o mouse no cadeado pra ver onde): depois de ganhar, aplique pelo Inventário. As auras dos Baús da Loja (Pedra a Obsidiana) também dão bônus de Cash/EXP enquanto estiverem na sua conta.</p>';
+      h+='<button type="button" class="au-item'+(e.aura===a.id?' ativo':'')+(ok?'':' trava')+'" data-aura="'+a.id+'"'+(ok?'':' aria-disabled="true"')+'><span class="au-quadro'+auraCls(a.id)+'"><canvas width="64" height="64"></canvas></span><span>'+a.nome+'</span>'+(ok?'':'<b aria-hidden="true">🔒</b>')+'</button>'});
+    h+='</div><p class="au-dica">A aura fica em volta da sua foto e do seu outfit, aqui na Minha conta e nos Rankings. As auras saem nos baús (passe o mouse em cima pra ver o bônus e onde sai): depois de ganhar, aplique pelo Inventário. As auras dos Baús da Loja (Pedra a Obsidiana) também dão bônus de Cash/EXP enquanto estiverem na sua conta.</p>';
     $('of-auras').innerHTML=h;
     [].forEach.call($('of-auras').querySelectorAll('.au-quadro canvas'),function(cv){ofDesenhar(cv,{outfit:e.outfit,sexo:e.sexo,cores:e.cores,addons:e.addons,centrar:true})});
   }
+  // 24/12: caixinha "Bônus" que aparece na hora ao passar o mouse (ou tocar, no celular) em cima de um outfit ou aura
+  var ofDica=document.createElement('div');ofDica.className='of-bdica';ofDica.setAttribute('role','tooltip');ofDica.hidden=true;ofJanela.appendChild(ofDica);
+  // [bônus, observação]: a observação diz quando vale e, no que está com cadeado, onde sai
+  function ofDicaTxt(b){
+    if(b.dataset.aura)return [auraBonusTxt(b.dataset.aura),ofAuras[b.dataset.aura]?'':auraOnde(b.dataset.aura).replace(/ \(.*\)$/,'')];
+    var id=b.dataset.outfit,o=ofAchar(id),sx=ofEdit.sexo,bn=ofBonusTab[id+'|'+sx]||ofBonusTab[id+'|'],outro=ofBonusTab[id+'|'+(sx==='male'?'female':'male')],ob=[];
+    if(bn&&!bn.so)ob.push('Com o Addon 1 e o Addon 2');
+    if(!bn&&outro)ob.push('No '+(sx==='male'?'Female':'Male')+' completo: '+ofTxtBonus(outro));
+    if(!ofPodeOutfit(id))ob.push(o.g==='diario'?'Sai no Baú Diário':o.g==='obsidiana'?'Os addons saem no Baú de Obsidiana':'');
+    return [bn?ofTxtBonus(bn):'',ob.filter(Boolean).join('<br>')];
+  }
+  function ofDicaSumir(){ofDica.hidden=true}
+  function ofDicaMostrar(ev){ofDicaEm(ev.target.closest('[data-outfit],[data-aura]'))}
+  function ofDicaEm(b){
+    if(!b||!ofEdit||b.dataset.aura===''||(b.dataset.outfit&&!ofBonusLido))return ofDicaSumir();
+    var t=ofDicaTxt(b);ofDica.innerHTML='<small>Bônus</small><b>'+(t[0]||'Sem bônus')+'</b>'+(t[1]?'<span>'+t[1]+'</span>':'');
+    ofDica.hidden=false;ofDica.style.left=ofDica.style.top='0px';
+    var q=b.getBoundingClientRect(),z=ofDica.getBoundingClientRect(),x=q.left+q.width/2-z.width/2,y=q.top-z.height-8;
+    x=Math.max(8,Math.min(x,document.documentElement.clientWidth-z.width-8));if(y<8)y=q.bottom+8;
+    ofDica.style.left=x-z.left+'px';ofDica.style.top=y-z.top+'px';
+  }
+  ['of-lista','of-auras'].forEach(function(id){var l=$(id);l.addEventListener('pointerover',function(ev){if(ev.pointerType!=='touch')ofDicaMostrar(ev)});l.addEventListener('focusin',ofDicaMostrar);l.addEventListener('pointerleave',function(ev){if(ev.pointerType!=='touch')ofDicaSumir()});l.addEventListener('focusout',ofDicaSumir);l.addEventListener('scroll',ofDicaSumir)});
+  ofJanela.addEventListener('scroll',ofDicaSumir);ofJanela.addEventListener('close',ofDicaSumir);
   function abrirOutfit(){
     if(!usuario)return login();
-    var o=ofMeu;ofEdit={outfit:ofPodeOutfit(o.outfit)?o.outfit:'citizen',sexo:o.sexo,cores:o.cores.slice(),addons:o.addons,aura:o.aura||null};
-    ofEdit.addons&=ofAddonsDe(ofEdit.outfit,ofEdit.sexo);ofDir=2;ofParte=0;$('of-erro').textContent='';$('of-salvar').disabled=false;
+    var o=ofMeu;ofEdit={outfit:ofPodeOutfit(o.outfit)?o.outfit:'citizen',sexo:o.sexo,cores:o.cores.slice(),addons:0,aura:o.aura||null};
+    ofEdit.addons=ofAddonsDe(ofEdit.outfit,ofEdit.sexo);ofDir=2;ofParte=0;$('of-erro').textContent='';$('of-salvar').disabled=false;
     ofDesenharJanela();ofJanela.showModal();
   }
   $('of-abrir').addEventListener('click',abrirOutfit);
@@ -217,13 +239,18 @@
     if(b.dataset.aura!=null){var au=b.dataset.aura||null;
       if(au&&!ofAuras[au])return; // aura que a pessoa não tem: sem mensagem (pedido 24/12); onde sai aparece ao passar o mouse
       $('of-erro').textContent='';ofEdit.aura=au;ofDesenharJanela();return}
-    if(b.dataset.sexo){ofEdit.sexo=b.dataset.sexo;ofEdit.addons&=ofAddonsDe(ofEdit.outfit,ofEdit.sexo);ofDesenharJanela()}
+    if(b.dataset.sexo){ofEdit.sexo=b.dataset.sexo;ofEdit.addons=ofAddonsDe(ofEdit.outfit,ofEdit.sexo);ofDesenharJanela()}
     else if(b.dataset.parte!=null){ofParte=+b.dataset.parte;ofDesenharJanela()}
     else if(b.dataset.cor!=null){ofEdit.cores[ofParte]=+b.dataset.cor;ofDesenharJanela()}
     else if(b.dataset.outfit){
       if(!ofPodeOutfit(b.dataset.outfit)){var o=ofAchar(b.dataset.outfit);$('of-erro').textContent=o.g==='twitch'?'O '+o.nome+' sai no Baú da Twitch (Lendário). O baú e a chave vêm nas recompensas diárias de dezembro.':o.g==='diario'?'O '+o.nome+' sai no Baú Diário (Lendário). Abra o seu na página Baús!':o.g==='sub'?'O '+o.nome+' é só para subs do canal. Se você é sub, assista uma live com a extensão ligada que ele libera sozinho.':'O '+o.nome+' ainda vai poder ser conquistado no site. Em breve!';return}
-      $('of-erro').textContent='';ofEdit.outfit=b.dataset.outfit;ofEdit.addons&=ofAddonsDe(ofEdit.outfit,ofEdit.sexo);ofDesenharJanela();
+      $('of-erro').textContent='';ofEdit.outfit=b.dataset.outfit;ofEdit.addons=ofAddonsDe(ofEdit.outfit,ofEdit.sexo);ofDesenharJanela();
     }
+  });
+  // o clique redesenha a lista: mostra a caixinha de novo em cima do mesmo item (no celular é o toque que mostra)
+  ofJanela.addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-outfit],[data-aura]');if(!b)return ofDicaSumir();
+    ofDicaEm(ofJanela.querySelector(b.dataset.outfit?'[data-outfit="'+b.dataset.outfit+'"]':'[data-aura="'+b.dataset.aura+'"]'));
   });
   [1,2].forEach(function(n){$('of-a'+n).addEventListener('change',function(){if(!ofEdit)return;if(this.checked)ofEdit.addons|=n;else ofEdit.addons&=~n;ofDesenharJanela()})});
   $('of-salvar').addEventListener('click',function(){

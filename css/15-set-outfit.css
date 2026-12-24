@@ -81,10 +81,20 @@
 .mc-perfil .of-card-txt #mc-bonus-v b{font:inherit;text-transform:none}
 .mc-saldo .mc-lev{color:var(--roxo-claro);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .mc-saldo .mc-lev:hover{color:#fff}
-.of-bonus{color:var(--magenta-brilho);font-weight:700}
 
 /* Botão e janela "Ver meus bônus" (07/12) */
-.of-ver-bonus{width:100%;justify-content:center;padding:10px 14px;font-size:12.5px}
+/* 24/12: quadrado, chamativo e sempre no mesmo lugar (logo embaixo dos addons; o aviso de Male/Female vem depois dele) */
+.of-ver-bonus{width:100%;justify-content:center;padding:13px 14px;font-size:14px;border-color:var(--magenta);background:linear-gradient(180deg,var(--magenta),var(--roxo));box-shadow:0 0 18px rgba(193,60,255,.55)}
+#outfit-janela .btn{border-radius:0}
+#outfit-janela .botoes .btn{padding-left:10px;padding-right:10px;white-space:nowrap}
+/* a janela não muda de altura ao trocar de aba nem quando aparece um aviso (senão tudo sai do lugar) */
+@media (min-width:721px){#outfit-janela .of-lista{height:300px}#of-erro{min-height:1.5em}}
+/* caixinha de bônus ao passar o mouse nos outfits e auras */
+.of-bdica{position:fixed;z-index:20;pointer-events:none;width:max-content;max-width:min(230px,calc(100vw - 16px));padding:8px 12px;background:var(--fundo);border:1px solid var(--magenta);box-shadow:0 0 16px rgba(193,60,255,.5),0 6px 18px rgba(0,0,0,.6);text-align:center}
+.of-bdica[hidden]{display:none}
+.of-bdica small{display:block;font:800 10.5px var(--f-texto);letter-spacing:.14em;text-transform:uppercase;color:var(--magenta-brilho)}
+.of-bdica b{display:block;font:800 14px/1.35 var(--f-texto);color:#fff}
+.of-bdica span{display:block;margin-top:2px;font:600 11.5px/1.35 var(--f-texto);color:var(--texto-suave)}
 .bn-janela{width:min(520px,calc(100vw - 24px))}
 .bn-total{display:flex;flex-direction:column;align-items:center;gap:2px;margin:6px 0 14px;padding:12px;background:var(--fundo);border:1px solid var(--magenta);box-shadow:0 0 18px rgba(193,60,255,.25);text-align:center}
 .bn-total small{font:800 11px var(--f-texto);letter-spacing:.14em;text-transform:uppercase;color:var(--magenta-brilho)}
