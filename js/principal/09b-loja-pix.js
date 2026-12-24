@@ -67,7 +67,7 @@
   var pedidosPix=[],ST_PX={pendente:'Pendente',pago:'Pago',recusado:'Recusado'};
   function desenharAdminPix(){
     var ul=$('ad-pix');if(!ul)return;ul.textContent='';
-    var lista=pedidosPix.filter(function(p){return filtro==='todos'||p.status===filtro});
+    var lista=ordemPagos(pedidosPix.filter(function(p){return filtro==='todos'||p.status===filtro}));
     if(!lista.length){ul.appendChild(el('li','vazio',filtro==='pendente'?'Nenhum PIX esperando pagamento.':'Nada por aqui.'));return}
     lista.forEach(function(p){
       var li=el('li'),esq=el('div'),ch=el('span','ad-pers','Chave: '+p.chave),cp=el('button','mc-link','Copiar');

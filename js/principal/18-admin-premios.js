@@ -2,7 +2,7 @@
   var pedidosPremio=[],ST_PR={pendente:'Pendente',enviado:'Enviado',recusado:'Recusado'};
   function desenharAdminPremios(){
     var ul=$('ad-premios');ul.textContent='';
-    var lista=pedidosPremio.filter(function(p){return filtro==='todos'||p.status===filtro||(filtro==='pago'&&p.status==='enviado')});
+    var lista=ordemPagos(pedidosPremio.filter(function(p){return filtro==='todos'||p.status===filtro||(filtro==='pago'&&p.status==='enviado')}));
     if(!lista.length){ul.appendChild(el('li','vazio',filtro==='pendente'?'Nenhum prêmio esperando envio.':'Nada por aqui.'));return}
     lista.forEach(function(p){
       var li=el('li'),esq=el('div');
