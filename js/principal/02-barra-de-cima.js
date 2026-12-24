@@ -101,7 +101,12 @@
   // no menu entre Minha conta e Sair; no painel entre o calendário e os saldos (#br-kick; no celular vai pra faixa da Loja, posAtalhos).
   // Sem login, a janela #kick-antes explica que a Twitch vem primeiro, abre a Twitch e, na volta, segue sozinho pra Kick (kickDoPerfil, em 04-farm-pela-twitch).
   var kickBts=[].slice.call(document.querySelectorAll('[data-kick]')),kaJan=$('kick-antes'),kaTempo=null;
-  function kickBotao(mostrar){dentro.querySelector('[data-kick]').hidden=!mostrar;brKick.hidden=!mostrar;kickTexto('Entrar com a Kick',false)}
+  function kickBotao(mostrar){dentro.querySelector('[data-kick]').hidden=!mostrar;brKick.hidden=!mostrar;kickTexto('Entrar com a Kick',false);cfFim()}
+  // Página inicial > Pronto pra começar?: cada botão vira "Abrir a live" quando a pessoa já entrou com a Twitch / já ligou a Kick
+  function cfFim(){
+    var tw=!!usuario,ki=tw&&!!(kickPerfil&&kickPerfil.login);
+    $('cf-tw-entrar').hidden=tw;$('cf-tw-live').hidden=!tw;$('cf-kick-entrar').hidden=ki;$('cf-kick-live').hidden=!ki;
+  }
   function kickTexto(t,parado){kickBts.forEach(function(b){b.disabled=parado;b.querySelector('span').textContent=b.getAttribute('data-kick')==='curto'?t.replace(/ (com )?a Kick/,''):t})}
   function kickLigar(){
     kickTexto('Abrindo a Kick…',true);
@@ -123,7 +128,7 @@
 
   function mostrarDeslogado(){
     kickBotao(false);
-    dentro.hidden=true;fora.hidden=false;setTimeout(desenharLoja);barra.querySelector('.br-dentro').hidden=true;barra.querySelector('.br-fora').hidden=false;mcDentro.hidden=true;mcFora.hidden=false;$('lv-fora').hidden=false;$('lv-dentro').hidden=true;$('br-lv').hidden=true;meusBoosts={};meuInventario={};desenharInventario();setTimeout(desenharBoosts);usuario=null;ultimaContagem=null;setTimeout(desenharStatus);$('mc-tempo').hidden=true;setTimeout(desenharExt);$('mc-foto-msg').textContent='';admin=false;$('lat-admin').hidden=true;minhaExp=0;minhaHunt=1;desenharLevel();desenharHunts();outfitSair();$('ad-aviso').textContent='Entre com a conta da Twitch do BNH pra ver os pedidos.';$('ad-aviso').hidden=false;$('ad-painel').hidden=true;
+    dentro.hidden=true;fora.hidden=false;setTimeout(desenharLoja);barra.querySelector('.br-dentro').hidden=true;barra.querySelector('.br-fora').hidden=false;mcDentro.hidden=true;mcFora.hidden=false;$('lv-fora').hidden=false;$('lv-dentro').hidden=true;$('br-lv').hidden=true;meusBoosts={};meuInventario={};desenharInventario();setTimeout(desenharBoosts);usuario=null;cfFim();ultimaContagem=null;setTimeout(desenharStatus);$('mc-tempo').hidden=true;setTimeout(desenharExt);$('mc-foto-msg').textContent='';admin=false;$('lat-admin').hidden=true;minhaExp=0;minhaHunt=1;desenharLevel();desenharHunts();outfitSair();$('ad-aviso').textContent='Entre com a conta da Twitch do BNH pra ver os pedidos.';$('ad-aviso').hidden=false;$('ad-painel').hidden=true;
     botoesEntrar.forEach(function(b){b.disabled=false});
     if(window.bnhDiaria)window.bnhDiaria();
   }
