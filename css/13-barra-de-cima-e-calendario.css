@@ -23,14 +23,14 @@ body.leve .br-cal{box-shadow:0 0 10px rgba(255,200,50,.55)}
 @media (max-width:1023px){.br-faixa{display:block;border-top:1px solid var(--roxo-sombra)}.br-faixa .br-atalhos{justify-content:center;gap:7px 8px;padding:8px 14px}.br-faixa .br-canal,.br-faixa .br-loja{flex:1 1 auto;justify-content:center;height:34px;padding:0 6px;font-size:12px}.br-faixa .br-loja .rc{width:20px;height:20px}}
 .br-loja{color:#fff;background:linear-gradient(180deg,#2c1639,#1a0e22);border:1px solid #4a2266}
 .br-loja .rc{width:22px;height:22px}
-/* botões Twitch e Kick: ícone e nome na cor do botão (não usar roxo/verde do site, pedido 24/12); vermelho = live off, verde = live on, roxo escuro = "Conectar". Painel de cima (pedido 24/12): visual antigo, na diagonal e com borda discreta; o arredondado do resto do site não vale aqui */
+/* botões Twitch e Kick: ícone, nome e on/off sempre brancos (pedido 24/12); vermelho = live off, verde = live on, roxo escuro = "Conectar". Painel de cima (pedido 24/12): visual antigo, na diagonal e com borda discreta; o arredondado do resto do site não vale aqui */
 .br-canal{color:#fff;background:linear-gradient(180deg,#2c1639,#1a0e22);border:1px solid #4a2266}
 .br-canal svg{width:17px;height:17px;flex:none;fill:currentColor}
 .br-canal-est{display:inline-flex;align-items:center;gap:6px;font:inherit}
 .br-canal-est[hidden]{display:none}
 .br-canal .br-bola{width:8px;height:8px;flex:none;border-radius:999px;background:#ff3b5c;box-shadow:0 0 6px #ff3b5c,0 0 14px rgba(255,59,92,.7);animation:br-pisca 1.5s ease-in-out infinite}
-.br-canal.off{color:#ffd0d8;background:linear-gradient(180deg,#4a0f1c,#2a0811);border-color:#c8304e}
-.br-canal.on{color:#c9ffe4;background:linear-gradient(180deg,#0f4a2c,#082a19);border-color:#2fd47f}
+.br-canal.off{background:linear-gradient(180deg,#4a0f1c,#2a0811);border-color:#c8304e}
+.br-canal.on{background:linear-gradient(180deg,#0f4a2c,#082a19);border-color:#2fd47f}
 .br-canal.on .br-bola{background:#3ef08f;box-shadow:0 0 6px #3ef08f,0 0 14px rgba(62,240,143,.75)}
 @keyframes br-pisca{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.75)}}
 @media (prefers-reduced-motion:reduce){.br-canal .br-bola{animation:none}}
