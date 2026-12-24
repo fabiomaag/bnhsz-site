@@ -10,7 +10,7 @@
 .mc-msg{font-size:13px;color:var(--texto-suave);margin-top:6px;min-height:0}
 .mc-msg.erro{color:#ff8a9a}.mc-msg.ok{color:#3ee6a0}
 .mc-saldo>div{flex:1;min-width:0}
-.btn-verde{background:linear-gradient(180deg,#22c46e,#139452);color:#fff;box-shadow:0 0 16px rgba(34,196,110,.35)}
+.btn-verde{background:linear-gradient(180deg,#22c46e,#139452);border-color:#3fe08d;color:#fff;box-shadow:0 0 16px rgba(34,196,110,.35)}
 .btn-verde:disabled{filter:grayscale(.6);opacity:.6;cursor:default;transform:none}
 .mc-resgatar{flex:none;padding:12px 18px;font-size:13px}
 @media (max-width:420px){.mc-saldo.rubini{flex-wrap:wrap}.mc-resgatar{width:100%;justify-content:center}}
@@ -51,7 +51,7 @@ body.pagina-admin main>section:not(#admin-resgates){display:none}
 .ad-qtd small{display:block;font:700 10.5px var(--f-texto);letter-spacing:.1em;text-transform:uppercase;color:var(--texto-suave)}
 .ad-acoes{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ad-acoes .btn{padding:9px 16px;font-size:12px}
-.btn-vermelho{background:linear-gradient(180deg,#b8343f,#8c1f2a);color:#fff}
+.btn-vermelho{background:linear-gradient(180deg,#b8343f,#8c1f2a);border-color:#e0606b;color:#fff}
 .st{display:inline-block;padding:3px 9px;font:800 10.5px var(--f-texto);text-transform:uppercase;letter-spacing:.1em}
 .st-pendente{background:rgba(255,196,0,.15);color:#ffd166}
 .st-pago{background:rgba(62,230,160,.14);color:#3ee6a0}
