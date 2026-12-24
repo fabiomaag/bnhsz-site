@@ -88,6 +88,9 @@
   function cfDesenharOutfits(){
     [].forEach.call(document.querySelectorAll('[data-cf-of]'),function(cv){
       cv.hidden=!usuario;cv.parentNode.classList.toggle('cf-of-conta',!!usuario);
+      // brilho de trás na cor da roupa da pessoa (cor muito escura fica no roxo, senão não aparece)
+      var c=usuario?OF_CORES[ofMeu.cores[1]]||0:0,forte=Math.max(c>>16&255,c>>8&255,c&255)>90;
+      if(forte)cv.parentNode.style.setProperty('--br','#'+('00000'+c.toString(16)).slice(-6));else cv.parentNode.style.removeProperty('--br');
       if(usuario)ofDesenhar(cv,{outfit:cv.dataset.cfOf,sexo:'male',cores:ofMeu.cores,addons:3,centrar:true});
     });
   }
