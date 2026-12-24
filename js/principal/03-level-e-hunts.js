@@ -57,7 +57,7 @@
   desenharLevel();desenharHunts();
   var perfilCarregado=false;// 15/12: se o banco não respondeu, o próximo aviso do login tenta de novo
   function mostrarLogado(sessao){
-    var u=sessao.user,md=u.user_metadata||{};usuario=u;$('mc-foto-msg').textContent='';perfilCarregado=false;
+    var u=sessao.user,md=u.user_metadata||{};usuario=u;$('mc-foto-msg').textContent='';perfilCarregado=false;brCanal('twitch',{ligada:true});brCanal('kick',{ligada:null});
     preencher(md.nickname||md.slug||md.name||'viewer',md.name||'',md.avatar_url||md.picture||'',0,0);
     fora.hidden=true;dentro.hidden=false;barra.querySelector('.br-fora').hidden=true;barra.querySelector('.br-dentro').hidden=false;mcFora.hidden=true;mcDentro.hidden=false;$('lv-fora').hidden=true;$('lv-dentro').hidden=false;$('br-lv').hidden=false;
     sb.from('perfis').select('*').eq('id',u.id).maybeSingle().then(function(r){

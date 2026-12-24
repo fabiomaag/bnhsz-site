@@ -72,7 +72,19 @@
   // ===== 21/12: Kick (Assista e ganhe > caixa da Kick) =====
   // A pessoa liga a conta da Kick (o servidor faz o login da Kick e guarda kick_id/kick_login no perfil).
   // O estado ao vivo vem do /api/meu-farm (campo kick).
-  function kickDoPerfil(p){kickPerfil.login=(p&&p.kick_login)||null;desenharKick()}
+  function kickDoPerfil(p){
+    kickPerfil.login=(p&&p.kick_login)||null;desenharKick();brCanal('kick',{ligada:!!kickPerfil.login});
+    // clicou em "Conectar Kick" no painel de cima sem estar logado: acabou de entrar com a Twitch, agora segue pra Kick
+    var em=0;try{em=Number(sessionStorage.getItem('bnh-kick-depois'))||0;sessionStorage.removeItem('bnh-kick-depois')}catch(e){}
+    if(em&&!kickPerfil.login&&Date.now()-em<10*60000)brLigarKick();
+  }
+  // abre o login da Kick (usado aqui e no botão do painel de cima)
+  function ligarKick(){
+    return sb.auth.getSession().then(function(r){
+      var s=r.data&&r.data.session;if(!s)throw new Error('Entre com a Twitch primeiro.');
+      return fetch('/api/kick/ligar',{method:'POST',headers:{Authorization:'Bearer '+s.access_token}}).then(function(x){return x.json()});
+    }).then(function(j){if(!j||!j.url)throw new Error((j&&j.erro)||'Não deu pra abrir a Kick agora.');location.href=j.url});
+  }
   function desenharKick(){
     var txt=$('ag-kick-txt'),lig=$('ag-kick-ligar'),des=$('ag-kick-desligar');if(!txt)return;
     var k=farm.dados&&farm.dados.kick,esc=function(t){return String(t).replace(/[<>&"]/g,'')};
@@ -95,16 +107,13 @@
   $('ag-kick-ligar').addEventListener('click',function(){
     var bt=this;if(!usuario){var e=document.querySelector('[data-entrar]');if(e)e.click();return}
     bt.disabled=true;bt.textContent='Abrindo a Kick…';
-    sb.auth.getSession().then(function(r){
-      var s=r.data&&r.data.session;if(!s)throw new Error('Entre com a Twitch primeiro.');
-      return fetch('/api/kick/ligar',{method:'POST',headers:{Authorization:'Bearer '+s.access_token}}).then(function(x){return x.json()});
-    }).then(function(j){if(!j||!j.url)throw new Error((j&&j.erro)||'Não deu pra abrir a Kick agora.');location.href=j.url})
+    ligarKick()
       .catch(function(e){bt.disabled=false;bt.textContent='Conectar Kick';$('ag-kick-txt').textContent=e.message||'Não deu pra abrir a Kick agora. Tente de novo.'});
   });
   $('ag-kick-desligar').addEventListener('click',function(){
     if(!confirm('Desconectar a sua conta da Kick do site? Você para de ganhar pelo chat da Kick até ligar de novo.'))return;
     var bt=this;bt.disabled=true;
-    sb.rpc('desligar_kick').then(function(r){bt.disabled=false;if(r.data&&r.data.ok){kickPerfil.login=null;desenharKick()}});
+    sb.rpc('desligar_kick').then(function(r){bt.disabled=false;if(r.data&&r.data.ok){kickPerfil.login=null;desenharKick();brCanal('kick',{ligada:false})}});
   });
   // voltou da Kick depois de ligar a conta
   if(/[?&]kick=ok\b/.test(location.search)){
