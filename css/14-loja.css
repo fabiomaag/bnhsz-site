@@ -12,7 +12,7 @@
 .lj-abas .on,.lj-abas button.on{background:var(--roxo);border-color:var(--roxo);color:#fff;box-shadow:0 0 18px rgba(135,0,255,.45)}
 .lj-abas small{font-size:10px;padding:2px 6px;background:rgba(193,60,255,.18);color:var(--magenta-brilho)}
 .lj-abas .lj-ab-ico{width:22px;height:22px;flex:none;vertical-align:middle;padding:0;border:0;display:inline-block}
-.lj-abas .bau-diamante.lj-ab-ico{filter:hue-rotate(155deg) saturate(1.3) brightness(1.15) drop-shadow(0 0 4px rgba(90,220,255,.6))}
+.lj-abas .bau-diamante.lj-ab-ico{filter:drop-shadow(0 0 4px rgba(80,160,255,.6))}
 .lj-abas .lj-ab-trofeu{width:28px;height:28px;margin:-3px -2px;image-rendering:pixelated;filter:drop-shadow(0 0 4px rgba(255,190,40,.55))}
 .lj-abas .lj-ab-trofeu:not([src]){visibility:hidden}
 .lj-abas .lj-ab-xp{width:26px;height:20px}
