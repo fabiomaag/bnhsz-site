@@ -1,13 +1,22 @@
   // ===== painel de cima (no topo da coluna do meio; no celular e tablet fica no cabeçalho) =====
   var barra=$('barra'),brNav=document.querySelector('header .nav'),brMenu=document.querySelector('.menu-btn'),brMq=window.matchMedia('(max-width:1023px)');
-  var brAtalhos=$('br-atalhos'),brFaixa=document.createElement('div'),brMqP=window.matchMedia('(max-width:560px)');brFaixa.className='br-faixa';brNav.insertAdjacentElement('afterend',brFaixa);
+  var brAtalhos=$('br-atalhos'),brFaixa=document.createElement('div'),brMqP=window.matchMedia('(max-width:1023px)');brFaixa.className='br-faixa';brNav.insertAdjacentElement('afterend',brFaixa);
   var brLv=$('br-lv');function posAtalhos(){if(brMqP.matches){if(brAtalhos.parentNode!==brFaixa)brFaixa.appendChild(brAtalhos);if(brLv.parentNode!==brAtalhos)brAtalhos.appendChild(brLv)}else{if(brAtalhos.parentNode!==barra)barra.insertBefore(brAtalhos,barra.firstChild);if(brLv.parentNode!==barra.querySelector('.br-dentro'))barra.querySelector('.br-dentro').insertBefore(brLv,barra.querySelector('.br-foto'))}}
   posAtalhos();brMqP.addEventListener?brMqP.addEventListener('change',posAtalhos):brMqP.addListener(posAtalhos);
   function posBarra(){if(brMq.matches){if(barra.parentNode!==brNav)brNav.insertBefore(barra,brMenu)}else{var centro=document.querySelector('.centro');if(barra.parentNode!==centro)centro.insertBefore(barra,centro.firstChild)}}
   if(brMq.addEventListener)brMq.addEventListener('change',posBarra);else brMq.addListener(posBarra);posBarra();
   var brCal=$('br-cal'),brPop=$('br-pop');
+  // Botões Twitch e Kick (24/12): conta ligada = canal com on/off da live; conta não ligada = "Conectar Twitch"/"Conectar Kick".
+  // ligada: null = ainda conferindo (mostra só o nome, sem piscar "Conectar"), true ou false. live: null = sem resposta ainda.
+  var brCanais={twitch:{nome:'Twitch',ligada:null,live:null},kick:{nome:'Kick',ligada:null,live:null}};
+  function brCanal(id,muda){
+    var c=Object.assign(brCanais[id],muda),el=$('br-'+id),est=el.querySelector('.br-canal-est'),con=c.ligada===false;
+    el.querySelector('.br-canal-txt').textContent=(con?'Conectar ':'')+c.nome;
+    est.hidden=con||c.live===null;est.querySelector('span').textContent=c.live?'on':'off';
+    el.classList.toggle('conectar',con);el.classList.toggle('on',!con&&c.live===true);el.classList.toggle('off',!con&&c.live===false);
+    el.title=con?(id==='kick'&&brCanais.twitch.ligada===false?'Conectar a sua Kick (primeiro entra com a Twitch)':'Conectar a sua conta da '+c.nome):c.live?'Live on: assistir agora na '+c.nome:c.live===false?'Live off: abrir o canal na '+c.nome:'Abrir o canal na '+c.nome;
+  }
   (function(){
-    var el=$('br-live'),txt=$('br-live-txt');
     var bx=$('bx-live');
     // painel "Status da live" da coluna da direita: um botão da Twitch e um da Kick, cada um fica verde
     // quando a live está no ar naquele site e vermelho quando não está (usa a mesma conferência da barra)
@@ -16,8 +25,8 @@
       if(!bx)return;var tw=!!j.aoVivo,kk=!!j.kickAoVivo;
       bx.classList.toggle('on',tw||kk);bxCanal('bx-live-twitch',tw);bxCanal('bx-live-kick',kk);
     }
-    function poe(on){window.bnhLiveOn=on;if(window.bnhStatus)window.bnhStatus();el.classList.toggle('on',on);txt.textContent=on?'on':'off';el.title=on?'Live on: assistir agora na Twitch':'Live off: abrir o canal na Twitch'}
-    function confere(){fetch('/api/status',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){poe(!!j.aoVivo);bxLive(j)}).catch(function(){if(window.bnhLiveOn===undefined){window.bnhLiveOn=null;if(window.bnhStatus)window.bnhStatus();if(bx){bxCanal('bx-live-twitch',false,'Sem sinal');bxCanal('bx-live-kick',false,'Sem sinal')}}})}
+    function poe(on){window.bnhLiveOn=on;if(window.bnhStatus)window.bnhStatus();brCanal('twitch',{live:on})}
+    function confere(){fetch('/api/status',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){poe(!!j.aoVivo);brCanal('kick',{live:!!j.kickAoVivo});bxLive(j)}).catch(function(){if(window.bnhLiveOn===undefined){window.bnhLiveOn=null;if(window.bnhStatus)window.bnhStatus();if(bx){bxCanal('bx-live-twitch',false,'Sem sinal');bxCanal('bx-live-kick',false,'Sem sinal')}}})}
     confere();setInterval(confere,60000);
   })();
   function popCal(abrir){brPop.hidden=!abrir;brCal.setAttribute('aria-expanded',abrir?'true':'false');if(abrir&&window.bnhDiaria)window.bnhDiaria()}
@@ -83,7 +92,7 @@
 
   // erro vindo da Twitch (ex.: a pessoa clicou em Cancelar)
   var q=new URLSearchParams(location.search);
-  if(q.get('error')){mostrarErro(q.get('error')==='access_denied'?'Login cancelado. Tente de novo quando quiser.':'Não deu pra entrar agora. Tente de novo em alguns minutos.');limparEndereco()}
+  if(q.get('error')){try{sessionStorage.removeItem('bnh-kick-depois')}catch(e){}mostrarErro(q.get('error')==='access_denied'?'Login cancelado. Tente de novo quando quiser.':'Não deu pra entrar agora. Tente de novo em alguns minutos.');limparEndereco()}
 
   function limparEndereco(){if(location.search){history.replaceState(null,'',location.pathname+location.hash)}}
 
@@ -96,11 +105,23 @@
     });
   }
   botoesEntrar.forEach(function(b){b.addEventListener('click',login)});
+  $('br-twitch').addEventListener('click',function(e){if(brCanais.twitch.ligada!==false)return;e.preventDefault();login()});
+  $('br-kick').addEventListener('click',function(e){
+    if(brCanais.kick.ligada!==false)return;e.preventDefault();
+    // sem login: entra com a Twitch e, na volta, segue sozinho pra Kick (kickDoPerfil, em 04-farm-pela-twitch)
+    if(!usuario){try{sessionStorage.setItem('bnh-kick-depois',String(Date.now()))}catch(x){}login();return}
+    brLigarKick();
+  });
+  function brLigarKick(){
+    var t=$('br-kick').querySelector('.br-canal-txt');t.textContent='Abrindo a Kick…';
+    ligarKick().catch(function(){t.textContent='Tente de novo';setTimeout(function(){brCanal('kick')},4000)});
+  }
 
   function sair(){sb.auth.signOut().finally(function(){mostrarDeslogado();if(location.hash==='#minha-conta'||location.hash==='#admin-resgates')location.hash='#inicio'})}
   $('sair').addEventListener('click',sair);$('br-sair').addEventListener('click',sair);
 
   function mostrarDeslogado(){
+    brCanal('twitch',{ligada:false});brCanal('kick',{ligada:false});
     dentro.hidden=true;fora.hidden=false;setTimeout(desenharLoja);barra.querySelector('.br-dentro').hidden=true;barra.querySelector('.br-fora').hidden=false;mcDentro.hidden=true;mcFora.hidden=false;$('lv-fora').hidden=false;$('lv-dentro').hidden=true;$('br-lv').hidden=true;meusBoosts={};meuInventario={};desenharInventario();setTimeout(desenharBoosts);usuario=null;ultimaContagem=null;setTimeout(desenharStatus);$('mc-tempo').hidden=true;setTimeout(desenharExt);$('mc-foto-msg').textContent='';admin=false;$('lat-admin').hidden=true;minhaExp=0;minhaHunt=1;desenharLevel();desenharHunts();outfitSair();$('ad-aviso').textContent='Entre com a conta da Twitch do BNH pra ver os pedidos.';$('ad-aviso').hidden=false;$('ad-painel').hidden=true;
     botoesEntrar.forEach(function(b){b.disabled=false});
     if(window.bnhDiaria)window.bnhDiaria();
