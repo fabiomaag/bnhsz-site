@@ -3,7 +3,7 @@
 .barra{position:fixed;top:16px;left:calc(50% + var(--lat) / 2);transform:translateX(-50%);z-index:55;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 6px;background:rgba(20,12,24,.84);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--roxo-sombra);box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .br-fora,.br-dentro{display:flex;align-items:center;gap:6px}
 .br-fora[hidden],.br-dentro[hidden],.br-pop[hidden]{display:none!important}
-.br-ico{border-radius:var(--raio-botao);width:40px;height:40px;display:grid;place-items:center;background:none;border:1px solid transparent;color:var(--texto-suave);cursor:pointer;position:relative;transition:color .15s,background .15s,border-color .15s}
+.br-ico{width:40px;height:40px;display:grid;place-items:center;background:none;border:1px solid transparent;color:var(--texto-suave);cursor:pointer;position:relative;transition:color .15s,background .15s,border-color .15s}
 .br-ico:hover,.br-ico[aria-expanded="true"]{color:var(--branco);background:var(--fundo-elevado);border-color:var(--roxo-sombra)}
 .br-ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .br-cal{margin-right:2px}
@@ -15,16 +15,16 @@
 @keyframes br-ouro-brilho{0%{background-position:120% 0}55%,100%{background-position:-20% 0}}
 @media (prefers-reduced-motion:reduce){.br-cal,.br-cal::before{animation:none}}
 body.leve .br-cal{box-shadow:0 0 10px rgba(255,200,50,.55)}
-.br-canal,.br-loja{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;font:800 12.5px var(--f-texto);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;border-radius:var(--raio-botao);transition:filter .15s,background .3s,border-color .3s,color .3s}
+.br-canal,.br-loja{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;font:800 12.5px var(--f-texto);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;transition:filter .15s,background .3s,border-color .3s,color .3s}
 .br-canal:hover,.br-loja:hover{filter:brightness(1.2)}
 .br-atalhos{display:flex;align-items:center;gap:6px}
 .br-faixa{display:none}
 /* celular e tablet: Twitch, Kick, Loja e Level numa faixa embaixo do cabeçalho (posAtalhos no 02-barra-de-cima.js); no celular, 2 por linha */
 @media (max-width:1023px){.br-faixa{display:block;border-top:1px solid var(--roxo-sombra)}.br-faixa .br-atalhos{justify-content:center;gap:7px 8px;padding:8px 14px}.br-faixa .br-canal,.br-faixa .br-loja{flex:1 1 auto;justify-content:center;height:34px;padding:0 6px;font-size:12px}.br-faixa .br-loja .rc{width:20px;height:20px}}
-.br-loja{color:#fff;background:var(--fundo-elevado);border:1px solid var(--roxo-claro)}
+.br-loja{color:#fff;background:linear-gradient(180deg,#2c1639,#1a0e22);border:1px solid #4a2266}
 .br-loja .rc{width:22px;height:22px}
-/* botões Twitch e Kick: ícone e nome na cor de cada site; vermelho = live off, verde = live on, borda roxa = "Conectar" */
-.br-canal{color:#fff;background:var(--fundo-elevado);border:1px solid var(--roxo-claro)}
+/* botões Twitch e Kick: ícone e nome na cor de cada site; vermelho = live off, verde = live on, roxo escuro = "Conectar". Painel de cima (pedido 24/12): visual antigo, cantos retos e borda discreta, sem diagonal e sem o arredondado do resto do site */
+.br-canal{color:#fff;background:linear-gradient(180deg,#2c1639,#1a0e22);border:1px solid #4a2266}
 #br-twitch{--canal:#a970ff}#br-kick{--canal:#53fc18}
 .br-canal svg{width:17px;height:17px;flex:none;fill:var(--canal)}
 .br-canal-txt{color:var(--canal)}
@@ -40,11 +40,11 @@ body.leve .br-cal{box-shadow:0 0 10px rgba(255,200,50,.55)}
 @media (prefers-reduced-motion:reduce){.br-canal .br-bola{animation:none}}
 .br-cal::after{content:"";position:absolute;top:7px;right:7px;width:7px;height:7px;background:var(--magenta);box-shadow:0 0 8px var(--magenta)}
 .br-div{width:1px;height:26px;background:var(--roxo-sombra);margin:0 4px}
-.br-saldo{display:flex;align-items:center;gap:7px;height:40px;padding:0 16px;background:var(--fundo-elevado);border:1px solid var(--roxo-claro);border-radius:var(--raio-botao);transition:filter .15s}
+.br-saldo{display:flex;align-items:center;gap:7px;height:40px;padding:0 16px;background:linear-gradient(180deg,#2c1639,#1a0e22);border:1px solid #4a2266;transition:filter .15s}
 .br-saldo:hover{filter:brightness(1.2)}
 .br-saldo b{font:800 15px var(--f-texto);letter-spacing:.01em}
 .br-saldo .rc{width:24px;height:24px}
-.br-lv{display:flex;flex-direction:column;justify-content:center;gap:4px;height:40px;min-width:74px;padding:0 14px;background:var(--fundo-elevado);border:1px solid var(--roxo-claro);border-radius:var(--raio-botao);color:#fff;text-decoration:none;transition:filter .15s}
+.br-lv{display:flex;flex-direction:column;justify-content:center;gap:4px;height:40px;min-width:74px;padding:0 14px;background:linear-gradient(180deg,#2c1639,#1a0e22);border:1px solid #4a2266;color:#fff;text-decoration:none;transition:filter .15s}
 .br-lv[hidden]{display:none!important}
 .br-lv:hover{filter:brightness(1.2)}
 .br-lv-n{display:flex;align-items:baseline;gap:5px;line-height:1}
@@ -61,7 +61,7 @@ body.leve .br-cal{box-shadow:0 0 10px rgba(255,200,50,.55)}
 .br-foto img{width:100%;height:100%;object-fit:cover}
 .br-foto img[hidden],.br-foto span[hidden]{display:none}
 .br-sair:hover{color:#ff7a95}
-.br-entrar{display:flex;align-items:center;gap:8px;height:40px;padding:0 20px;background:linear-gradient(180deg,#9b2cff,#6c00cc);border:1px solid #a855ff;color:#fff;font:800 13px var(--f-texto);text-transform:uppercase;letter-spacing:.06em;cursor:pointer;border-radius:var(--raio-botao);transition:filter .15s}
+.br-entrar{display:flex;align-items:center;gap:8px;height:40px;padding:0 20px;background:linear-gradient(180deg,#9b2cff,#6c00cc);border:1px solid #a855ff;color:#fff;font:800 13px var(--f-texto);text-transform:uppercase;letter-spacing:.06em;cursor:pointer;transition:filter .15s}
 .br-entrar:hover{filter:brightness(1.15)}
 .br-entrar:disabled{opacity:.55;cursor:default;filter:none}
 .br-entrar svg{width:18px;height:18px;fill:currentColor}
