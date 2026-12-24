@@ -99,6 +99,7 @@
 .gh-prot{display:flex;align-items:center;gap:10px;padding:10px 16px;background:rgba(135,0,255,.12);border:1px solid var(--roxo-sombra);min-width:150px}
 .gh-prot img{width:33px;height:33px;image-rendering:pixelated}
 .gh-prot b{font:400 30px/1 var(--f-titulo)}
+.gh-prot b{text-transform:uppercase}
 .gh-prot span{font:600 13px var(--f-texto);text-transform:uppercase;letter-spacing:.08em;color:var(--texto-suave)}
 .gh-avisos{list-style:none;margin:14px 0 0;padding:0}
 .gh-avisos li{position:relative;padding:10px 14px 10px 38px;margin-top:8px;background:rgba(224,82,94,.08);border-left:3px solid #e0525e;color:#efe5f4}

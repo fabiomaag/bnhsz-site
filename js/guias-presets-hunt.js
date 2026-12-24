@@ -15,8 +15,8 @@
   var SLOTS=['colar','capacete','mochila','arma','armadura','escudo','anel','calca','extra','bota'];
   // Itens (imagem em mapa/itens/<id>.png).
   // imbuements: 'energy'/'ice' (ícone mapa/elementos/imbue-*.png) ou texto. prot: [[elemento,%]] com o ícone do elemento. desc: texto.
-  var IMBU={energy:'Proteção contra Energy',ice:'Proteção contra Ice',death:'Proteção contra Death',epifania:'Intricate Epiphany (Magic Level)',epifaniaP:'Powerful Epiphany (Magic Level)',strike:'Powerful Strike (critical)',void:'Powerful Void (mana leech)',vamp:'Powerful Vampirism (life leech)',precisao:'Powerful Precision (Distance)',punho:'Powerful Punch (Fist Fighting)'};
-  var IMBU_TXT={vamp:1,precisao:1,punho:1}; // ainda sem ícone: aparece só o texto
+  var IMBU={energy:'Proteção contra Energy',ice:'Proteção contra Ice',death:'Proteção contra Death',fire:'Proteção contra Fire',holy:'Proteção contra Holy',earth:'Proteção contra Earth',swift:'Powerful Swiftness (+30 Speed)',epifania:'Intricate Epiphany (Magic Level)',epifaniaP:'Powerful Epiphany (Magic Level)',strike:'Powerful Strike (critical)',void:'Powerful Void (mana leech)',vamp:'Powerful Vampirism (life leech)',precisao:'Powerful Precision (Distance)',punho:'Powerful Punch (Fist Fighting)'};
+  var IMBU_TXT={swift:1,vamp:1,precisao:1,punho:1}; // ainda sem ícone: aparece só o texto
   var IMBU_IMG={epifaniaP:'mapa/elementos/imbue-epifania.png'}; // os outros: mapa/elementos/imbue-<chave>.png
   function I(nome,imb,o){o=o||{};return {alt:o.alt,nome:nome,img:o.img===null?'':'mapa/itens/'+nome.toLowerCase().replace(/ /g,'-').replace(/'/g,'')+'.'+(o.ext||'png'),imbuements:imb||[],prot:o.prot,desc:o.desc,st:o.st,aug:o.aug}}
   // st: atributos (Arm, Skill...), prot: proteções com ícone, aug: augments, desc: texto embaixo (pode ser lista)
@@ -39,6 +39,20 @@
   var ROYAL=function(){return I('Royal Star',0,{st:'Atk: 64 + 2 Fire, Range: 5',desc:'Só level 120 ou mais.'})};
   var FRACOS='Os monstros dessa hunt são fracos contra fire e earth.';
   var BASE=function(o){o.colar=PNECK();o.anel=PRING();o.mochila=I('Moon Backpack');o.arma=SANGUINE();o.bota=VOID_BOOTS();o.extra=CONCH();return o};
+  // Gloom Pillars
+  var GILL=function(){return I('Gill Necklace',0,{prot:[['physical',15],['poison',10,'Earth']]})};
+  var GBASE=function(o){o.colar=GILL();o.anel=PRING();o.mochila=I('Moon Backpack');o.bota=o.bota||VOID_BOOTS();o.extra=I('Sun Catcher',0,{prot:[['fire',5]]});return o};
+  var CUDGEL=function(){return I('Sanguine Cudgel',['strike','void'],{desc:'Pode usar qualquer arma de uma mão dos elementos physical, death ou energy. Não use fire nem holy.'})};
+  var CIRCLET=function(alt){return I('Falcon Circlet',['epifaniaP','void'],{st:'Arm: 8, Magic Level +2',prot:[['fire',9]],alt:alt})};
+  var SOULFUL=function(){return I('Soulful Legs',0,{st:'Arm: 8, Magic Level +1',prot:[['holy',8]]})};
+  var LIONF=function(alt){return I('Lion Spellbook',['fire'],{st:'Def: 32, Magic Level +4',prot:[['physical',3],['ice',7]],alt:alt})};
+  var FORK=function(alt){return I('Deepling Fork',['strike','epifaniaP'],{st:'Magic Level +2',prot:[['holy',8]],alt:alt})};
+  var BREECHES=function(alt){return I('Eldritch Breeches',0,{st:'Arm: 9, Distance Fighting +2',prot:[['physical',2],['holy',7]],alt:alt})};
+  var DUAS='Arma de duas mãos, não dá pra usar escudo.';
+  var SO_MAGO=function(l){return l.filter(function(it){return it.nome!=='Tropical Marinated Tiger'&&it.nome!=='Crest of the Deep Seas'})};
+  // úteis da Gloom = os da Darklight, com Gill Necklace e resiliences de fire e holy
+  var TROCA_G={'Prismatic Necklace':GILL,'Energy Resilience':function(){return I('Fire Resilience',0,{ext:'gif',prot:[['fire',8]]})},'Ice Resilience':function(){return I('Holy Resilience',0,{ext:'gif',prot:[['holy',8]]})}};
+  var UTEIS_G;
   var PRESETS={
     'darklight-core':{
       knight:{
@@ -144,6 +158,103 @@
       }
     }
   };
+  // Gloom Pillars (24/12): monstros batem Fire e Holy. Gill Necklace + Prismatic Ring + Sun Catcher em todos (GBASE).
+  // Um espaço só de imbuement: o elemento que o item ainda não protege (fire primeiro). Bota com imbuement de speed no lugar da Void Boots, que só protege energy.
+  UTEIS_G=UTEIS.map(function(it){return TROCA_G[it.nome]?TROCA_G[it.nome]():it});
+  PRESETS['gloom-pillars']={
+    knight:{
+      full:GBASE({capacete:I('Falcon Coif',['epifania','void'],{st:'Arm: 10, Shielding +2',prot:[['physical',3],['fire',10]],alt:[I('Moonsilver Battle Visor',['epifania','void'],{st:'Arm: 14, Sword Fighting +4, Axe Fighting +4, Club Fighting +4, Magic Level +1',prot:[['physical',8],['fire',10]],aug:['Groundshaker → +12% critical extra damage'],desc:'Só level 800 ou mais.'})]}),
+        armadura:I('Spiritthorn Armor',['fire','holy'],{st:'Arm: 20, Skill +4, Damage Reflection +19',prot:[['physical',13]]}),
+        calca:I('Stag Legs',0,{st:'Arm: 10, Skill +3, Shielding +2',prot:[['physical',7],['fire',7]],aug:['Berserk → +10% critical extra damage'],alt:[I('Sanguine Legs',0,{st:'Arm: 12, Skill +4',prot:[['physical',9],['death',6]],aug:['Avatar of Steel → -900s cooldown','Fierce Berserk → +8% critical extra damage']})]}),
+        escudo:I('Falcon Escutcheon',['holy'],{st:'Def: 52',prot:[['physical',7],['fire',15]],alt:[I('Soulbastion',['fire'],{st:'Def: 55',prot:[['physical',10],['death',10]]})]}),
+        bota:I('Pair of Soulwalkers',['swift'],{st:'Arm: 4, Speed +15, Skill +1',prot:[['physical',7],['fire',5]],alt:[VOID_BOOTS()]}),
+        arma:CUDGEL()}),
+      custo:GBASE({capacete:I('Cobra Hood',['epifania','void'],{st:'Arm: 9, Skill +1',prot:[['physical',5]],alt:[I('Falcon Coif',['epifania','void'],{st:'Arm: 10, Shielding +2',prot:[['physical',3],['fire',10]]})]}),
+        armadura:I('Falcon Plate',['fire','holy'],{st:'Arm: 18, Shielding +4',prot:[['physical',12]],alt:[I('Dauntless Dragon Scale Armor',['fire','holy'],{st:'Arm: 18, Sword Fighting +3, Club Fighting +3, Axe Fighting +3',prot:[['physical',8]],aug:['Front Sweep → +4% Life Leech']})]}),
+        calca:I('Falcon Greaves',0,{st:'Arm: 10, Skill +3',prot:[['physical',7],['ice',7]]}),
+        escudo:I('Falcon Shield',['holy'],{st:'Def: 51',prot:[['physical',6],['fire',10]],alt:[I('Stag Shield',['fire'],{st:'Def: 52',prot:[['physical',5],['ice',10]]})]}),
+        arma:CUDGEL()}),
+      mendigo:GBASE({capacete:I('Crest of the Deep Seas',0,{desc:VEL}),
+        armadura:I('Elite Draken Mail',['fire','holy'],{st:'Arm: 15, Speed +10',alt:[I('Stoic Iks Chestplate',['fire','holy'],{st:'Arm: 16, Shielding +3',prot:[['physical',8]],aug:['Intense Wound Cleansing → -24s cooldown']})]}),
+        calca:I('Ornate Legs',0,{st:'Arm: 8',prot:[['physical',5]],alt:[I('Stoic Iks Culet',0,{st:'Arm: 9, Skill +2',prot:[['physical',4],['energy',2]],aug:['Intense Wound Cleansing → +50% base healing'],desc:'Aumenta 50% a cura do Exura Gran Ico, as vezes salva.'})]}),
+        escudo:I('Ornate Shield',['fire'],{st:'Def: 47',prot:[['physical',5]]}),
+        arma:CUDGEL()}),
+      utilitarios:UTEIS_G
+    },
+    paladin:{
+      full:GBASE({capacete:I('Alicorn Headguard',['precisao','void'],{st:'Arm: 11, Distance Fighting +3',prot:[['fire',5],['holy',5],['physical',5],['poison',5,'Earth'],['energy',5],['ice',5],['death',5]],alt:[I('Moonsilver Trail Hood',['precisao','void'],{st:'Arm: 12, Distance Fighting +4, Holy Magic Level +2',prot:[['physical',6],['poison',10,'Earth']],desc:'Só level 800 ou mais.'})]}),
+        armadura:I('Soulshell',['holy','vamp'],{st:'Arm: 18, Distance Fighting +4',prot:[['physical',3],['fire',15]],alt:[I('Stag Plate',['fire','holy'],{st:'Arm: 17, Distance Fighting +3, Shielding +3',prot:[['physical',3],['ice',8]],aug:['Divine Grenade → +1% critical hit chance']})]}),
+        calca:I('Sanguine Greaves',0,{st:'Arm: 11, Distance Fighting +4, Holy Magic Level +1',prot:[['physical',7],['energy',9]],aug:['Avatar of Light → -900s cooldown','Divine Caldera → +8% critical extra damage'],alt:[BREECHES()]}),
+        escudo:I('Falcon Escutcheon',['holy'],{st:'Def: 52',prot:[['physical',7],['fire',15]]}),
+        bota:I('Pair of Soulstalkers',['swift'],{st:'Arm: 3, Speed +20, Distance Fighting +1',prot:[['physical',5]],alt:[I('Stoic Iks Boots',['swift'],{st:'Arm: 2, Speed +15, Distance Fighting +1',prot:[['fire',5]]})]}),
+        arma:ROYAL()}),
+      custo:GBASE({capacete:I('Falcon Coif',['precisao','void'],{st:'Arm: 10, Distance Fighting +2, Shielding +2',prot:[['physical',3],['fire',10]]}),
+        armadura:I('Ghost Chestplate',['fire','holy'],{st:'Arm: 17, Distance Fighting +2',prot:[['physical',3]]}),
+        calca:BREECHES([I('Falcon Greaves',0,{st:'Arm: 10, Distance Fighting +3',prot:[['physical',7],['ice',7]]})]),
+        escudo:I('Falcon Shield',['holy'],{st:'Def: 51',prot:[['physical',6],['fire',10]],alt:[I('Death Gaze',['fire'],{st:'Def: 50'})]}),
+        bota:I('Stoic Iks Boots',['swift'],{st:'Arm: 2, Speed +15, Distance Fighting +1',prot:[['fire',5]],aug:['Divine Missile → +5% critical extra damage'],alt:[VOID_BOOTS()]}),
+        arma:ROYAL()}),
+      mendigo:GBASE({capacete:I('Zaoan Helmet',['void'],{st:'Arm: 9',prot:[['physical',5]]}),
+        armadura:I('Elite Draken Mail',['fire','holy'],{st:'Arm: 15, Speed +10',alt:[I('Prismatic Armor',['fire'],{st:'Arm: 15, Speed +15',prot:[['physical',5]]})]}),
+        calca:I('Prismatic Legs',0,{st:'Arm: 8, Distance Fighting +2',prot:[['physical',3]],alt:[I('Fabulous Legs',0,{st:'Arm: 9, Distance Fighting +2',prot:[['physical',4],['fire',2]]})]}),
+        escudo:I('Mastermind Shield',['fire'],{st:'Def: 49'}),
+        arma:ROYAL()}),
+      utilitarios:UTEIS_G
+    },
+    druid:{
+      full:GBASE({capacete:CIRCLET([I('Moonsilver Spirit Mask',['epifaniaP','void'],{st:'Arm: 10, Magic Level +4',prot:[['physical',3],['energy',8]],desc:'Só level 800 ou mais.'})]),
+        armadura:I('Dwarven Armor',['fire','holy'],{st:'Arm: 10',prot:[['physical',5]],alt:[I('Soulshroud',['fire','holy'],{st:'Arm: 17, Magic Level +4',prot:[['death',10]]}),I('Mystical Dragon Robe',['holy'],{st:'Arm: 15, Magic Level +3, Earth Magic Level +1',prot:[['fire',12]],desc:'Atenção: tem -6% de Ice.'})]}),
+        calca:I('Soulstrider',0,{st:'Arm: 10, Magic Level +3',prot:[['fire',10]],alt:[SOULFUL()]}),
+        escudo:I('Eldritch Tome',['holy'],{st:'Def: 34, Magic Level +4, Earth Magic Level +1',prot:[['fire',6]],alt:[LIONF()]}),
+        bota:I('Sanguine Galoshes',['swift'],{st:'Arm: 3, Magic Level +2, Speed +10, Healing Magic Level +1',prot:[['physical',2],['fire',8]],aug:['Avatar of Nature → -900s cooldown','Terra Wave → +8% critical extra damage','Eternal Winter → +8% critical extra damage'],alt:[VOID_BOOTS()]}),
+        arma:FORK([I('Amber Rod',['strike','void'],{st:'Magic Level +2, Ice Magic Level +2',prot:[['fire',6]]}),I('Crypt Jaw',['strike','void'],{st:'Range: 6, Magic Level +4',prot:[['energy',6]],desc:'Bate physical, os monstros são fracos.'})])}),
+      custo:GBASE({capacete:CIRCLET([TIARA()]),
+        armadura:I('Elven Mail',['fire','holy','earth'],{st:'Arm: 9'}),
+        calca:SOULFUL(),escudo:LIONF(),arma:FORK()}),
+      mendigo:GBASE({capacete:TIARA(),
+        armadura:I('Blue Robe',['fire','holy'],{st:'Arm: 11'}),
+        calca:I('Dwarven Legs',0,{st:'Arm: 7',prot:[['physical',3]]}),
+        escudo:I('Wooden Spellbook',['fire'],{st:'Def: 26, Magic Level +2',prot:[['poison',5,'Earth']]}),
+        arma:FORK()}),
+      utilitarios:SO_MAGO(UTEIS_G)
+    },
+    sorcerer:{
+      full:GBASE({capacete:CIRCLET([I('Moonsilver Nimbus Hat',['epifaniaP','void'],{st:'Arm: 10, Magic Level +4',prot:[['physical',3],['ice',8]],aug:['Death Echo → +8% critical extra damage'],desc:'Só level 800 ou mais.'})]),
+        armadura:I('Soulmantle',['fire','holy'],{st:'Arm: 17, Magic Level +4',prot:[['physical',4]],alt:[I('Dawnfire Sherwani',['holy'],{st:'Arm: 16, Magic Level +4',prot:[['fire',10]],desc:'Atenção: tem -2% de Earth.'})]}),
+        calca:I('Stoic Iks Faulds',0,{st:'Arm: 8, Magic Level +2',prot:[['fire',6]],aug:['Great Energy Beam → +7% base damage','Great Death Beam → +7% base damage'],alt:[SOULFUL()]}),
+        escudo:LIONF([I('Arcanomancer Folio',['holy'],{st:'Def: 36, Magic Level +5, Fire Magic Level +1, Energy Magic Level +1',prot:[['physical',3],['fire',8]]})]),
+        bota:I('Makeshift Boots',['swift'],{st:'Arm: 2, Magic Level +1',prot:[['fire',6]],alt:[I('Sanguine Boots',['swift'],{st:'Arm: 3, Magic Level +2, Speed +10, Death Magic Level +1',prot:[['physical',2],['ice',8]],aug:['Avatar of Storm → -900s cooldown',"Hell's Core → +8% critical extra damage",'Energy Wave → +8% critical extra damage']}),VOID_BOOTS()]}),
+        arma:FORK([I('Falcon Wand',['strike','epifaniaP'],{st:'Magic Level +3',prot:[['fire',8]]}),I('Crypt Bile',['strike','void'],{st:'Magic Level +4',prot:[['fire',6]],desc:'Bate physical, os monstros são fracos.'})])}),
+      custo:GBASE({capacete:CIRCLET([TIARA()]),
+        armadura:I('Dwarven Armor',['fire','holy'],{st:'Arm: 10',prot:[['physical',5]],alt:[I('Elven Mail',['fire','holy','earth'],{st:'Arm: 9'})]}),
+        calca:SOULFUL(),escudo:LIONF(),
+        bota:I('Makeshift Boots',['swift'],{st:'Arm: 2, Magic Level +1',prot:[['fire',6]],alt:[VOID_BOOTS()]}),
+        arma:FORK()}),
+      mendigo:GBASE({capacete:TIARA(),
+        armadura:I('Blue Robe',['fire','holy'],{st:'Arm: 11'}),
+        calca:I('Dwarven Legs',0,{st:'Arm: 7',prot:[['physical',3]]}),
+        escudo:I('Wooden Spellbook',['fire'],{st:'Def: 26, Magic Level +2',prot:[['poison',5,'Earth']]}),
+        arma:FORK()}),
+      utilitarios:SO_MAGO(UTEIS_G)
+    },
+    monk:{
+      full:GBASE({capacete:I('Ethereal Coned Hat',['punho','void'],{st:'Arm: 7, Fist Fighting +3, Magic Level +2',prot:[['physical',4],['fire',8]],alt:[I('Moonsilver Strike Helm',['punho','void'],{st:'Arm: 8, Fist Fighting +4, Magic Level +3',prot:[['physical',5],['poison',8,'Earth']],aug:['Thousand Fist Blows → +12% critical extra damage','Restore Balance → +10% mean healing'],desc:'Só level 800 ou mais.'})]}),
+        armadura:I('Soulgarb',['fire','holy'],{st:'Arm: 11, Fist Fighting +4, Magic Level +2',prot:[['physical',4],['ice',8]],alt:[I('Stag Robe',['fire','holy'],{st:'Arm: 10, Fist Fighting +4',prot:[['physical',4]],aug:['Spiritual Outburst → +1% critical hit chance']})]}),
+        calca:I('Sanguine Trousers',0,{st:'Arm: 6, Fist Fighting +4, Magic Level +2',prot:[['physical',4],['energy',8]],aug:['Avatar of Balance → -900s cooldown','Chained Penance → +8% critical extra damage']}),
+        bota:I('Soulsoles',['swift'],{st:'Arm: 2, Speed +20, Fist Fighting +3',prot:[['physical',3],['ice',6]],alt:[I('Iks Footwraps',['swift'],{st:'Arm: 2, Fist Fighting +2',prot:[['fire',4]]})]}),
+        arma:I('Crypt Strike',['strike','void','vamp'],{st:'Atk: 45, Def: 20, Fist Fighting +4, Magic Level +1',desc:['Arma de Physical, os monstros dessa hunt são fracos contra ela.',DUAS],alt:[I('Moonsilver Katar',['strike','void','vamp'],{st:'Atk: 46, Def: 22, Fist Fighting +6, Magic Level +2',desc:'Arma de Energy. Só level 1000 ou mais.'})]})}),
+      custo:GBASE({capacete:I('Demon Mengu',['punho','void'],{st:'Arm: 6, Fist Fighting +2, Magic Level +1',prot:[['physical',2],['death',6]],aug:['Flurry of Blows → +3% mana leech']}),
+        armadura:I('Stoic Iks Robe',['fire','holy'],{st:'Arm: 9, Fist Fighting +4',prot:[['physical',2],['energy',5]],aug:['Spirit Mend → +8% base healing'],alt:[I('Naga Tanko',['holy','vamp'],{st:'Arm: 10, Fist Fighting +3, Magic Level +2',prot:[['physical',2],['fire',6]]})]}),
+        calca:I('Mutant Hide Trousers',0,{st:'Arm: 6, Fist Fighting +2, Magic Level +1',prot:[['physical',2],['poison',5,'Earth']],alt:[I('Jungle Survivor Legs',0,{st:'Arm: 5, Fist Fighting +1',prot:[['fire',4]]})]}),
+        bota:I('Iks Footwraps',['swift'],{st:'Arm: 2, Fist Fighting +2',prot:[['fire',4]],alt:[VOID_BOOTS()]}),
+        arma:I('Falcon Sai',['strike','void'],{st:'Atk: 43, Def: 20, Fist Fighting +4',desc:['Arma de Physical, os monstros dessa hunt são fracos contra ela.',DUAS],alt:[I('Amber Kusarigama',['strike','void'],{st:'Atk: 44, Def: 20, Fist Fighting +4, Magic Level +1'})]})}),
+      mendigo:GBASE({capacete:I('Dark Vision Bandana',['punho','void'],{st:'Arm: 5, Fist Fighting +2',prot:[['energy',4]]}),
+        armadura:I('Dwarven Armor',['fire','holy'],{st:'Arm: 10',prot:[['physical',5]],alt:[I('Blue Robe',['fire','holy'],{st:'Arm: 11'})]}),
+        calca:I('Jungle Survivor Legs',0,{st:'Arm: 5, Fist Fighting +1',prot:[['fire',4]],alt:[I('Dwarven Legs',0,{st:'Arm: 7',prot:[['physical',3]]})]}),
+        arma:I('Nunchaku of Destruction',['strike','void','vamp'],{st:'Atk: 40, Def: 17',desc:['Arma de Physical, os monstros dessa hunt são fracos contra ela.',DUAS]})}),
+      utilitarios:UTEIS_G
+    }
+  };
 
   // Imbuements de proteção que combinam com o dano de cada hunt
   var IMB={energia:['Cloud Fabric','Proteção contra energia'],fogo:['Dragon Hide','Proteção contra fogo'],terra:['Snake Skin','Proteção contra terra'],morte:['Lich Shroud','Proteção contra morte']};
@@ -167,11 +278,16 @@
    monstros:[['Darklight Source',31550,'darklight-source',0,'Wound'],['Darklight Matter',30150,'darklight-matter',1,'Enflame'],['Darklight Striker',29700,'darklight-striker',1,'Poison'],['Walking Pillar',38000,'walking-pillar',1,'Dodge']]},
 
   {id:'gloom-pillars',nome:'Gloom Pillars',gif:'wandering-pillar',monstro:'Wandering Pillar',grupo:'Rotten Blood',
-   batem:[['Físico',''],['Energia','']],
-   batemObs:'Com 100 Rotten Charges sai uma explosão de energia de uns 3 mil de dano, que pula para até 4 jogadores perto.',
-   imb:['energia'],
-   fraco:[['Físico',116],['Energia',109],['Morte',115]],forte:[['Fogo',55],['Sagrado',50]],
-   monstros:[['Wandering Pillar',37000],['Darklight Construct',32200],['Converter',29600],['Darklight Emitter',27500]]},
+   protecoes:[['fire','Fire'],['holy','Holy']],
+   atencao:['Só entre nessa hunt se seu personagem for no mínimo level 800, caso você for abaixo você irá tomar muito mais dano.'],
+   protObs:'Os monstros batem basicamente Fire e Holy, com um pouco de Earth junto. Eles são fracos contra Physical, Death e Energy.',
+   notas:{
+     knight:['Sempre use montaria, vai te dar +10 de speed e dependendo do set que você tiver usando vai fazer muita diferença.','Você vai acumulando Dark Energy na hunt. Com 100 cargas sai uma explosão de Agony que pula pros jogadores perto e fica mais forte a cada pulo. Fique de olho nas cargas e não ande colado no time.','Os Converters são monstros Ranged, use isso pra sair de traps e se movimentar na hunt.','Corra sempre utilizando a magia Utamo Tempo.','Quando ficar trapado, utilize o Exori Scu sempre que possível.'],
+     paladin:['Sempre use montaria, vai te dar +10 de speed e dependendo do set que você tiver usando vai fazer muita diferença.','Você vai acumulando Dark Energy na hunt. Com 100 cargas sai uma explosão de Agony que pula pros jogadores perto e fica mais forte a cada pulo. Fique de olho nas cargas e não ande colado no time.','Os Converters são monstros Ranged, use isso pra sair de traps e se movimentar na hunt.','Use o Utamo Tempo San pra fugir de trap: dá 80% de speed por 10 segundos e você continua atacando, só que com 30% menos dano.'],
+     druid:['Sempre use montaria, vai te dar +10 de speed e dependendo do set que você tiver usando vai fazer muita diferença.','Você vai acumulando Dark Energy na hunt. Com 100 cargas sai uma explosão de Agony que pula pros jogadores perto e fica mais forte a cada pulo. Fique de olho nas cargas e não ande colado no time.','Os Converters são monstros Ranged, use isso pra sair de traps e se movimentar na hunt.','Controle sua mana, deixe ela sempre full pra você tankar um HS na mecânica. Caso tiver com a mana baixa, jogue safe até recuperar a mana.'],
+     sorcerer:['Sempre use montaria, vai te dar +10 de speed e dependendo do set que você tiver usando vai fazer muita diferença.','Você vai acumulando Dark Energy na hunt. Com 100 cargas sai uma explosão de Agony que pula pros jogadores perto e fica mais forte a cada pulo. Fique de olho nas cargas e não ande colado no time.','Os Converters são monstros Ranged, use isso pra sair de traps e se movimentar na hunt.','Controle sua mana, deixe ela sempre full pra você tankar um HS na mecânica. Caso tiver com a mana baixa, jogue safe até recuperar a mana.'],
+     monk:['Sempre use montaria, vai te dar +10 de speed e dependendo do set que você tiver usando vai fazer muita diferença.','Você vai acumulando Dark Energy na hunt. Com 100 cargas sai uma explosão de Agony que pula pros jogadores perto e fica mais forte a cada pulo. Fique de olho nas cargas e não ande colado no time.','Os Converters são monstros Ranged, use isso pra sair de traps e se movimentar na hunt.','Deixe a Virtue of Sustain (Utura Tio) ligada, ela aumenta suas curas.','A TibiaWiki não recomenda a Gloom Pillars pra Monk. Se for, vá com cuidado redobrado e sempre em team.']},
+   monstros:[['Wandering Pillar',37000,'wandering-pillar'],['Darklight Construct',32200,'darklight-construct'],['Converter',29600,'converter'],['Darklight Emitter',27500,'darklight-emitter']]},
 
   {id:'jaded-roots',nome:'Jaded Roots',gif:'bloated-man-maggot',monstro:'Bloated Man-Maggot',grupo:'Rotten Blood',
    batem:[['Físico',''],['Terra',''],['Fogo','']],
@@ -251,7 +367,7 @@
         return '<div class="gh-preset" data-preset="'+h.id+'-'+v[0]+'-'+t[0]+'"><h4 class="gh-preset-tit">'+t[1]+'</h4>'+janela(pv[t[0]])+'</div>';
       }).join('')+(pv.utilitarios?'<div class="gh-util"><h4 class="gh-preset-tit">Itens úteis</h4><div class="gh-opc-slots">'+pv.utilitarios.map(function(it){return item(it)}).join('')+'</div></div>':'')+'</div>';
     }).join('');
-    var batem=h.batem.map(function(e){return '<span class="gh-chip bate">'+esc(e[0])+(e[1]?' <b>'+esc(e[1])+'</b>':'')+'</span>'}).join('');
+    var batem=(h.batem||[]).map(function(e){return '<span class="gh-chip bate">'+esc(e[0])+(e[1]?' <b>'+esc(e[1])+'</b>':'')+'</span>'}).join('');
     function chips(a,c){return a.map(function(e){return '<span class="gh-chip '+c+'">'+esc(e[0])+' <b>'+e[1]+'%</b></span>'}).join('')}
     var mon=h.monstros.map(function(m,i){var g=m[2]||(i?'':h.gif),def=m[3],ch=m[4];return '<li class="'+(i?'':'gh-principal ')+(g?'com-gif':'')+'">'+(g?'<img src="mapa/'+g+'.gif" alt="" loading="lazy">':'')+'<b>'+esc(m[0])+(def?'<span class="gh-prey" title="Coloque a Prey de defesa neste monstro">Prey de DEF</span>':'')+'</b>'+(ch?'<span class="gh-charm" title="Charm: '+esc(ch)+'"><img src="mapa/charms/'+ch.toLowerCase()+'.gif" alt=""><span><small>Charm</small>'+esc(ch)+'</span></span>':'')+'<span class="gh-life">'+fmt(m[1])+' <small>de Life</small></span></li>'}).join('');
     var notas=h.notas?VOC.map(function(v){var n=h.notas[v[0]];return n?'<ul class="gh-avisos" data-vbloco data-voc="'+v[0]+'"'+(v[0]==='knight'?'':' hidden')+'>'+n.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul>':''}).join(''):'';
@@ -260,7 +376,7 @@
       '<div class="gh-seletor"><span class="gh-rot">Escolha a sua vocação</span><div class="gh-vocs" role="tablist">'+tabs+'</div></div>'+
       (h.atencao?'<div class="gh-atencao"><h3 class="gh-h3">Atenção</h3><ul class="gh-avisos">'+h.atencao.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul></div>':'')+
       '<div class="gh-sec"><div class="gh-h3-linha"><h3 class="gh-h3">Presets</h3><span class="gh-h3-dica">Passe o mouse em cima do item para ver informações úteis.</span></div>'+presets+'</div>'+
-      '<div class="gh-sec"><h3 class="gh-h3">Proteções:</h3><div class="gh-card">'+(h.protecoes?'<div class="gh-prots">'+h.protecoes.map(function(e){return '<div class="gh-prot"><img src="mapa/elementos/'+e[0]+'.png?v=2" alt=""><b>'+e[2]+'%</b><span>'+esc(e[1])+'</span></div>'}).join('')+'</div><p class="gh-obs gh-prot-obs">'+esc(h.protObs||'')+'</p>':'<div class="gh-chips">'+batem+'</div><p class="gh-obs">'+esc(h.batemObs)+'</p>')+'</div></div>'+
+      '<div class="gh-sec"><h3 class="gh-h3">Proteções:</h3><div class="gh-card">'+(h.protecoes?'<div class="gh-prots">'+h.protecoes.map(function(e){return '<div class="gh-prot"><img src="mapa/elementos/'+e[0]+'.png?v=2" alt="">'+(e[2]?'<b>'+e[2]+'%</b><span>'+esc(e[1])+'</span>':'<b>'+esc(e[1])+'</b>')+'</div>'}).join('')+'</div><p class="gh-obs gh-prot-obs">'+esc(h.protObs||'')+'</p>':'<div class="gh-chips">'+batem+'</div><p class="gh-obs">'+esc(h.batemObs)+'</p>')+'</div></div>'+
       '<div class="gh-sec"><h3 class="gh-h3">Monstros</h3><ul class="gh-mons">'+mon+'</ul></div>'+
       (notas?'<div class="gh-sec"><h3 class="gh-h3">Notas</h3>'+notas+'</div>':'')+
       '</div></section>';
@@ -270,6 +386,18 @@
   if(!grade||!base)return;
   grade.innerHTML=H.map(botao).join('');
   base.insertAdjacentHTML('afterend',H.map(pagina).join(''));
+
+  // a dica nunca sai da caixa do meio nem do topo da tela (itens da ponta e celular)
+  function ajustar(ev){
+    var sl=ev.target.closest&&ev.target.closest('.gh-slot.tem');if(!sl)return;
+    var d=sl.querySelector('.gh-dica'),cx=sl.closest('.gh-pagina');if(!d||!cx||(ev.type==='mouseover'&&ev.relatedTarget&&sl.contains(ev.relatedTarget)))return;
+    d.style.marginLeft=d.style.marginBottom='';
+    var r=d.getBoundingClientRect(),c=cx.getBoundingClientRect(),e=Math.max(c.left,0)+8,dr=Math.min(c.right,document.documentElement.clientWidth)-8;
+    if(!r.width)return;
+    d.style.marginLeft=(r.left<e?e-r.left:r.right>dr?dr-r.right:0)+'px';
+    if(r.top<8)d.style.marginBottom=(r.top-8)+'px';
+  }
+  document.addEventListener('mouseover',ajustar);document.addEventListener('focusin',ajustar);
 
   // seletor de vocação (lembra a escolha em todos os guias)
   var guardada='';try{guardada=localStorage.getItem('bnh-guia-voc')||''}catch(e){}
