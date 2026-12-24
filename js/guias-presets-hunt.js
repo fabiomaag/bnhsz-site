@@ -746,7 +746,7 @@
   {id:'ebb-and-flow',nome:'Ebb and Flow',gif:'bony-sea-devil',monstro:'Bony Sea Devil',grupo:'Soul War',
    protecoes:[['physical','Physical',50],['ice','Ice',30],['poison','Earth',20]],
    atencao:LV(600),
-   notas:NOTAS(['Os monstros dessa hunt dão medo (fear): seu personagem sai correndo sozinho e você não consegue usar magia nem item até passar. Não tem como curar, então deixe a vida e a mana sempre cheias.','A maré sobe e desce mais ou menos a cada 2 minutos e muda o mapa. Fique de olho no tempo pra não ficar preso longe do time.']),
+   notas:NOTAS(['Os monstros dessa hunt dão medo (fear): seu personagem sai correndo sozinho e você não consegue usar magia nem item até passar. Não tem como curar, então deixe a vida e a mana sempre cheias.','A maré sobe e desce a cada 2 minutos. Fique de olho no tempo pra não ficar preso longe do time.']),
    monstros:[['Bony Sea Devil',24000,'bony-sea-devil',1,'Dodge'],['Capricious Phantom',30000,'capricious-phantom',1,'Wound'],['Turbulent Elemental',28000,'turbulent-elemental',1,'Enflame']]}
   ];
 
