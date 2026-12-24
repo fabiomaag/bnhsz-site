@@ -1,4 +1,4 @@
-  // ===== Como ganhar: marca "Feito" nos 3 passos da Kick e da Extensão (na Twitch saiu a pedido em 24/12) =====
+  // ===== Como ganhar: marca "Feito" nos 3 passos da Extensão (na Twitch e na Kick saiu a pedido em 24/12) =====
   function marcarPasso(id,v){var el=$(id);if(!el)return;el.classList.toggle('feito',!!v);el.querySelector('.ag-feito').hidden=!v}
   // texto curto dentro de um passo: cls 'ok' = verde, 'vivo' = vermelho, '' = normal; sem texto, some
   function passoTxt(id,t,cls){var p=$(id);if(!p)return;p.textContent=t||'';p.className=cls||'';p.hidden=!t}
