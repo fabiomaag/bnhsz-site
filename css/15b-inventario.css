@@ -125,3 +125,12 @@ button.iv-q:hover{border-color:var(--roxo-claro)}
 .iv-janela .iv-pop button:hover{border-color:var(--roxo-sombra);color:#fff;background:rgba(135,0,255,.12)}
 .iv-janela .iv-pop button.on{background:var(--roxo);border-color:var(--roxo);color:#fff;box-shadow:0 0 14px rgba(135,0,255,.4)}
 .iv-janela .iv-pop button i{font-style:normal;font-variant-numeric:tabular-nums;background:rgba(0,0,0,.35);padding:1px 6px;font-size:10.5px;letter-spacing:0}
+/* 24/12: a coroa da Aura de Obsidiana gira e os cantos (invisíveis) dela passavam da largura da coluna: a barra de rolagem de baixo
+   aparecia e sumia. De lado nunca rola; em cima sobra espaço pra coroa não ser cortada. Vale também pro perfil público */
+.iv-janela .of-esq{overflow-x:hidden;padding-top:12px}
+/* 24/12: todos os botões do Inventário são quadrados, a pedido (Ver prêmios, Vender, Trocar, Filtro, Fechar...) */
+#inv-janela .btn{border-radius:0}
+@media (max-width:720px){
+  .iv-janela .iv-grade{overflow-x:hidden}
+  .iv-janela .of-esq{overflow:visible}
+}
