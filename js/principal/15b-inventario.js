@@ -116,8 +116,8 @@
     $('iv-nome').textContent=ivNome(x.item);
     var p=ivPodeAbrir(x.id),chave=x.cat==='chaves';
     $('iv-info').innerHTML=x.id==='diario'&&!chave?'Abre com a Chave do Baú Diário. Você tem <b>'+fmt(x.q)+'</b> '+(x.q===1?'chave':'chaves')+'.':'Você tem <b>'+fmt(x.q)+'</b>'+(chave?' '+(x.q===1?'chave':'chaves')+'<br><small>Abre o '+ivNomeBau(x.id)+'</small>':' '+(x.q===1?'baú':'baús'));
-    if(p.ok)acoes.appendChild(ivBotao(p.n>1?'Abrir baú ('+fmt(p.n)+')':'Abrir baú','btn-roxo',function(){ivAbrir(x.id)}));
-    else{acoes.appendChild(ivBotao(p.breve?'Abrir baú <span class="iv-breve">Em breve</span>':'Abrir baú','btn-roxo',null,true));$('iv-dica').textContent=p.falta;
+    if(p.ok)acoes.appendChild(ivBotao(p.n>1?'Abrir baú ('+fmt(p.n)+')':'Abrir baú','btn-roxo bt-bau',function(){ivAbrir(x.id)}));
+    else{acoes.appendChild(ivBotao(p.breve?'Abrir baú <span class="iv-breve">Em breve</span>':'Abrir baú','btn-roxo bt-bau',null,true));$('iv-dica').textContent=p.falta;
       if(p.loja)acoes.appendChild(ivBotao('Comprar na Loja','btn-linha',function(){ivFechar();location.hash='#loja';var t=document.querySelector('.lj-abas [data-aba="baus"]');if(t)t.click()}))}
     acoes.appendChild(ivBotao('Ver prêmios','btn-linha',function(){verPremios(x.id)},p.breve));
     ivNegocio(acoes,x.item);
