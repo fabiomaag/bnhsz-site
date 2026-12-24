@@ -75,7 +75,12 @@
 @media (max-width:420px){.mc-saldo:not(.rubini){flex-wrap:wrap}.mc-saldo .mc-loja{width:100%;justify-content:center}}
 @media (max-width:560px){.lj-premio .lj-foto{margin:-20px -12px 14px}.lj-grade{grid-template-columns:1fr 1fr;gap:12px}.lj-card{padding:20px 12px 14px}.lj-pilha{height:72px}.lj-pilha .rc{width:46px;height:46px;margin:0 -10px}.lj-qtd b{font-size:42px}.lj-qtd span{font-size:14px}.lj-preco{font-size:15px;flex-wrap:wrap;gap:4px 6px}.lj-card .btn{padding:12px 10px;font-size:12px}.lj-selo{font-size:9px;padding:4px 8px}.lj-saldos b{font-size:26px}}
 /* bônus das outfits completas (07/12) */
-.mc-perfil .of-card-txt p.mc-bonus{margin:4px 0 0;font-size:12.5px;color:var(--magenta-brilho);font-weight:700}
+.mc-perfil .of-card-txt p.mc-bonus{display:flex;gap:6px;margin:4px 0 0;line-height:1.4;font-size:12.5px;color:var(--magenta-brilho);font-weight:700}
+#mc-bonus-v{display:grid;grid-template-columns:auto auto;gap:0 5px;justify-content:start;font-variant-numeric:tabular-nums;white-space:nowrap}
+#mc-bonus-v>span{display:contents}
+.mc-perfil .of-card-txt #mc-bonus-v b{font:inherit;text-transform:none}
+.mc-saldo .mc-lev{color:var(--roxo-claro);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.mc-saldo .mc-lev:hover{color:#fff}
 .of-bonus{color:var(--magenta-brilho);font-weight:700}
 
 /* Botão e janela "Ver meus bônus" (07/12) */
