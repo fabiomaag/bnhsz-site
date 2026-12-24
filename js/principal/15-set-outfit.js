@@ -84,7 +84,14 @@
     $('of-mini-info').textContent=(o.sexo==='female'?'Female':'Male')+' · '+ofTxtAddons(o.addons)+(auraDe(ofMeu.aura)?' · '+auraDe(ofMeu.aura).nome:'');
     // aura escolhida: em volta do Meu outfit e da foto da Minha conta
     auraPor($('of-mini').parentNode,ofMeu.aura);auraPor(document.querySelector('.mc-foto-box'),ofMeu.aura);
-    gwDesenharVocs();
+    gwDesenharVocs();cfDesenharOutfits();
+  }
+  // Página inicial > Outfits e bônus: Hunter, Assassin e Mage completos nas cores da conta (sempre male: o bônus de 10%/5% é do Mage Male); sem login fica a imagem roxa
+  function cfDesenharOutfits(){
+    [].forEach.call(document.querySelectorAll('[data-cf-of]'),function(cv){
+      cv.hidden=!usuario;cv.parentNode.classList.toggle('cf-of-conta',!!usuario);
+      if(usuario)ofDesenhar(cv,{outfit:cv.dataset.cfOf,sexo:'male',cores:ofMeu.cores,addons:3,centrar:true});
+    });
   }
   // Guias > Wheel of Destiny e páginas de hunt (#pvp-h-<hunt>): outfits das 5 vocações com os 2 addons, nas cores e no sexo do outfit da conta (sem login: roxo)
   var GW_OUTFIT={knight:'knight',paladin:'hunter',sorcerer:'mage',druid:'druid',monk:'monk'},GW_SEM_LOGIN=[95,90,90,90];

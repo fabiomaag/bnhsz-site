@@ -22,7 +22,6 @@
 .cf-ico{position:absolute;top:12px;right:14px;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,rgba(193,60,255,.28),transparent 70%)}
 .cf-bau{width:48px;height:48px;background:center/contain no-repeat}
 .cf-xp-g{width:40px;height:40px}
-.cf-outfit{width:64px;height:70px;background:url(@embutir/img/como-funciona-outfit.png) center/contain no-repeat;image-rendering:pixelated;margin:-14px -6px 0 0}
 
 .cf-lista{list-style:none;display:flex;flex-direction:column;gap:8px;margin:2px 0;padding:0}
 .cf-lista li{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--texto-suave);line-height:1.4}
@@ -117,3 +116,7 @@
 /* Baús: título, os 3 baús e a linha de baixo na mesma reta nos 3 grupos */
 @media (min-width:761px){.cf-bgrupo{display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:12px}.cf-bgrupo ul{display:grid;grid-row:span 3;grid-template-rows:subgrid}.cf-bgrupo>p{margin-top:0}}
 @media (max-width:480px){.cf-card{--cf-cx:450px}.cf-dbonus li{flex-direction:column;text-align:center;gap:4px}.cf-dbonus small{margin-top:2px}}
+/* outfits nas cores da conta (canvas, cfDesenharOutfits em 15-set-outfit); sem login fica a imagem roxa */
+.cf-dico canvas{display:block;width:100%;height:100%}
+.cf-dico canvas[hidden]{display:none}
+.cf-dico.cf-of-conta{background-image:none}
