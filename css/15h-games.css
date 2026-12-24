@@ -20,7 +20,7 @@ a.gu-box:hover .fh-mini i.on{animation:fhMini .7s ease-in-out infinite alternate
 @keyframes fhMais{0%{opacity:0;transform:translate(-50%,10px)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-22px)}}
 .fh-prox{margin:-8px 0 12px;text-align:right;font:700 12px var(--f-texto);color:var(--texto-suave)}
 .fh-btn-cont{display:inline-flex;align-items:center;gap:6px}
-.fh-btn-sec{background:var(--fundo-elevado);color:var(--branco);box-shadow:inset 0 0 0 2px var(--roxo)}
+.fh-btn-sec{background:var(--fundo-elevado);color:var(--branco)}
 .fh-btn-sec:hover{filter:brightness(1.25)}
 .fh-p-seg{font-size:12px;text-transform:none;opacity:.85}
 .fh-t-botoes{display:flex;gap:10px}

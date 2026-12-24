@@ -135,7 +135,7 @@ body{background:var(--fundo)}
 .bx-slide small{font:700 10.5px var(--f-texto);text-transform:uppercase;letter-spacing:.12em;color:var(--magenta-brilho)}
 .bx-slide b{font:400 28px var(--f-titulo);text-transform:uppercase;line-height:1}
 .bx-slide-txt{font-size:13px;color:var(--texto-suave);margin:6px 0 12px}
-.bx-slide-ir{align-self:flex-start;font:800 12px var(--f-texto);text-transform:uppercase;letter-spacing:.06em;padding:9px 14px;background:var(--roxo);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);transition:filter .15s}
+.bx-slide-ir{align-self:flex-start;font:800 12px var(--f-texto);text-transform:uppercase;letter-spacing:.06em;padding:9px 14px;background:var(--roxo);border:1px solid var(--roxo-claro);border-radius:var(--raio-botao);transition:filter .15s}
 .bx-slide:hover .bx-slide-ir{filter:brightness(1.15)}
 .bx-parc-contato{margin-top:14px;font-size:12px;color:var(--texto-suave);text-align:center}
 .bx-pontos{display:flex;justify-content:center;gap:8px;margin-top:14px}
