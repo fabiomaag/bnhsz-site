@@ -30,8 +30,6 @@
   <a class="topo-logo" href="#inicio" aria-label="BNH, página inicial"><img class="logo-anim" src="logo/bnh-3d-parada.webp" data-anim="logo/bnh-3d.webp" data-video="logo/bnh-3d.webm" data-parada="logo/bnh-3d-parada.webp" width="560" height="266" alt="BNH"></a>
 <div class="barra" id="barra">
   <div class="br-atalhos" id="br-atalhos">
-  <a class="br-canal" id="br-twitch" href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener" title="Abrir o canal na Twitch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg><span class="br-canal-txt">Twitch</span><small class="br-canal-est" hidden><i class="br-bola" aria-hidden="true"></i><span>off</span></small></a>
-  <a class="br-canal" id="br-kick" href="https://kick.com/bnhsz" target="_blank" rel="noopener" title="Abrir o canal na Kick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z"/></svg><span class="br-canal-txt">Kick</span><small class="br-canal-est" hidden><i class="br-bola" aria-hidden="true"></i><span>off</span></small></a>
   <a class="br-loja" href="#loja" title="Abrir a loja"><span class="rc lc" aria-hidden="true"></span><span>Loja</span></a>
   </div>
   <span class="br-div" aria-hidden="true"></span>
@@ -58,6 +56,15 @@
 </div>
 
 
+<!-- clicou em "Entrar com a Kick" sem ter entrado com a Twitch (js em 02-barra-de-cima) -->
+<dialog class="janela" id="kick-antes" aria-labelledby="kick-antes-t"><form method="dialog">
+  <h3 id="kick-antes-t">Primeiro, a Twitch</h3>
+  <p class="rj-sub">Pra entrar com a Kick, você precisa <b>entrar com a Twitch primeiro</b>. A sua conta do site é a da Twitch, e a Kick fica ligada nela.</p>
+  <p class="rj-sub">Depois da Twitch, a gente já te leva sozinho pra Kick.</p>
+  <p class="dica">Abrindo a Twitch em <b id="kick-antes-seg">8</b>…</p>
+  <div class="botoes"><button class="btn btn-roxo" type="button" id="kick-antes-ir">Ir pra Twitch</button><button class="btn btn-linha" type="submit">Cancelar</button></div>
+</form></dialog>
+
 <div class="site">
 <aside class="lateral" id="lateral" aria-label="Menu do site">
   <div class="lat-topo"><a href="#inicio" aria-label="BNH, início"><img class="logo-anim" src="logo/bnh-3d-parada.webp" data-anim="logo/bnh-3d.webp" data-video="logo/bnh-3d.webm" data-parada="logo/bnh-3d-parada.webp" width="560" height="266" alt="BNH"></a><button class="lat-fechar" type="button" aria-label="Fechar menu">✕</button></div>
@@ -65,11 +72,12 @@
     <div class="conta-fora">
       <button class="conta-entrar" type="button" id="entrar" disabled aria-disabled="true" title="O login com a Twitch chega em breve"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.3 3 3 6.4v13.1h4.5V22H10l2.5-2.5h3.7l4.8-4.8V3H4.3zm15.9 10.9-2.8 2.8h-4.5L10.5 19v-2.3H6.8V4.7h13.4v9.2zM17.4 8h-1.7v4.9h1.7V8zm-4.6 0h-1.7v4.9h1.7V8z"/></svg>Entrar com a Twitch</button>
       <p class="eb-btn">Em breve</p>
+      <button class="conta-entrar conta-kick" type="button" data-kick title="Entrar com a sua conta da Kick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z"/></svg><span>Entrar com a Kick</span></button>
       <p class="conta-erro" id="conta-erro" hidden></p>
           </div>
     <div class="conta-dentro" hidden>
       <p class="logado"><img class="avatar-mini" id="conta-foto" alt="" hidden>Logado como <b id="conta-nome">viewer</b></p>
-      <div class="conta-acoes"><a class="bt-conta" href="#minha-conta">Minha conta</a><a class="bt-admin" href="#admin-resgates" id="lat-admin" hidden>Admin</a><button class="bt-sair" type="button" id="sair"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>Sair</button></div>
+      <div class="conta-acoes"><a class="bt-conta" href="#minha-conta">Minha conta</a><button class="conta-kick" type="button" data-kick title="Entrar com a sua conta da Kick" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z"/></svg><span>Entrar com a Kick</span></button><a class="bt-admin" href="#admin-resgates" id="lat-admin" hidden>Admin</a><button class="bt-sair" type="button" id="sair"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>Sair</button></div>
     </div>
   </div>
   <p class="lat-rotulo">Navegue pelo site</p>
