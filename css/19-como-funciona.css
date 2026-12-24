@@ -91,3 +91,14 @@
 /* coluna do meio estreita (telas de 761 a 1439 px): baú menor em cima e texto embaixo, para caber os 3 grupos lado a lado */
 @media (min-width:761px) and (max-width:1439px){.cf-bgrupo{padding:14px 12px}.cf-bgrupo h4{font-size:18px}.cf-bgrupo li{gap:10px;font-size:12.5px}.cf-bgrupo li b{font-size:14px}.cf-bau-g{width:48px;height:48px}}
 .cf-ico+h3+p{padding-right:60px}
+/* 24/12: Drops no chat: passos à esquerda e uma caixa só com alguns dos prêmios à direita (baú | chave | aura) */
+.cf-drops{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:stretch;margin:4px 0}
+.cf-dpassos{display:flex;flex-direction:column;justify-content:center;gap:16px}
+.cf-dpassos .cf-num{display:flex;gap:14px}
+.cf-dpremios{list-style:none;margin:0;padding:16px 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px;background:rgba(135,0,255,.1);border:1px solid rgba(193,60,255,.28)}
+.cf-dpremios li{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:13px;font-weight:700;line-height:1.25;color:#fff}
+.cf-dico,.cf-daura{width:72px;height:72px}
+.cf-dico{background:center/contain no-repeat}
+.cf-daura{display:grid;place-items:center}
+.cf-daura .au-ico{width:52px;height:52px}
+@media (max-width:760px){.cf-drops{grid-template-columns:1fr}.cf-dico,.cf-daura{width:60px;height:60px}.cf-daura .au-ico{width:44px;height:44px}.cf-dpremios li{font-size:12px}}
