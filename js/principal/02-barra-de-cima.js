@@ -10,8 +10,8 @@
     var el=$('br-live'),txt=$('br-live-txt');
     var bx=$('bx-live');
     // painel "Status da live" da coluna da direita: um botão da Twitch e um da Kick, cada um fica verde
-    // quando a live está no ar naquele site (usa a mesma conferência da barra)
-    function bxCanal(id,on,texto){var c=$(id);c.classList.toggle('on',on);c.querySelector('.bx-estado span').textContent=texto||(on?'Online':'Offline')}
+    // quando a live está no ar naquele site e vermelho quando não está (usa a mesma conferência da barra)
+    function bxCanal(id,on,texto){var c=$(id);c.classList.toggle('on',on);c.classList.toggle('off',!on&&!texto);c.querySelector('.bx-estado span').textContent=texto||(on?'Online':'Offline')}
     function bxLive(j){
       if(!bx)return;var tw=!!j.aoVivo,kk=!!j.kickAoVivo;
       bx.classList.toggle('on',tw||kk);bxCanal('bx-live-twitch',tw);bxCanal('bx-live-kick',kk);

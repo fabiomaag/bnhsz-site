@@ -86,15 +86,21 @@ body{background:var(--fundo)}
 .bx-live{--cor:var(--magenta)}
 .bx-live.on{--cor:#3ef08f}
 .bx-live .bx-corpo{display:grid;gap:8px}
-.bx-canal{display:flex;align-items:center;gap:10px;min-width:0;padding:11px 12px;color:#fff;background:#140c18;border:1px solid var(--painel-borda);transition:border-color .2s,background .2s}
+.bx-canal{display:flex;align-items:center;gap:10px;min-width:0;padding:11px 12px;color:#fff;background:#140c18;border:1px solid var(--painel-borda);border-radius:var(--raio-botao,0);transition:border-color .2s,background .2s}
 .bx-canal:hover{border-color:var(--magenta)}
-.bx-canal svg{flex:none;width:19px;height:19px;fill:var(--texto-suave)}
+.bx-canal svg{flex:none;width:19px;height:19px;fill:currentColor}
+#bx-live-twitch{--marca:#a970ff}
+#bx-live-kick{--marca:#53fc18}
+.bx-canal svg,.bx-canal b{color:var(--marca)}
 .bx-canal b{flex:1;min-width:0;font:800 14px var(--f-texto)}
 .bx-estado{flex:none;display:inline-flex;align-items:center;gap:7px;font:800 11px var(--f-texto);letter-spacing:.08em;text-transform:uppercase;color:var(--texto-suave)}
 .bx-estado i{width:9px;height:9px;border-radius:50%;background:#6b5878}
-.bx-canal.on{background:rgba(8,42,25,.92);border-color:#2fd47f}
+.bx-canal.off{background:linear-gradient(180deg,#4a0f1c,#2a0811);border-color:#c8304e}
+.bx-canal.off:hover{border-color:#ff8fa3}
+.bx-canal.off .bx-estado{color:#ffd0d8}
+.bx-canal.off .bx-estado i{background:#ff3b5c;box-shadow:0 0 6px #ff3b5c,0 0 14px rgba(255,59,92,.7);animation:br-pisca 1.5s ease-in-out infinite}
+.bx-canal.on{background:linear-gradient(180deg,#0f4a2c,#082a19);border-color:#2fd47f}
 .bx-canal.on:hover{border-color:#8dffc4}
-.bx-canal.on svg{fill:#3ef08f}
 .bx-canal.on .bx-estado{color:#c9ffe4}
 .bx-canal.on .bx-estado i{background:#3ef08f;box-shadow:0 0 6px #3ef08f,0 0 14px rgba(62,240,143,.75);animation:br-pisca 1.5s ease-in-out infinite}
 
@@ -136,7 +142,7 @@ body{background:var(--fundo)}
 .bx-pontos{display:flex;justify-content:center;gap:8px;margin-top:14px}
 .bx-pontos button{width:26px;height:5px;padding:0;border:0;background:var(--painel-borda);cursor:pointer;transition:background .3s,width .3s}
 .bx-pontos button.on{width:40px;background:var(--magenta);box-shadow:0 0 8px rgba(193,60,255,.7)}
-@media (prefers-reduced-motion:reduce){.bx-slide,.bx-slide.on{transition:none}.bx-canal.on .bx-estado i{animation:none}}
+@media (prefers-reduced-motion:reduce){.bx-slide,.bx-slide.on{transition:none}.bx-canal .bx-estado i{animation:none!important}}
 
 /* rodapé embaixo das 3 colunas */
 footer{max-width:var(--max-site);margin:28px auto 0;border-top:0;padding:0 20px 34px}
