@@ -91,7 +91,7 @@
     if(!usuario){txt.innerHTML='Entre com a Twitch aqui no site e depois ligue a sua conta da Kick.';lig.hidden=false;lig.textContent='Entrar com a Twitch';des.hidden=true;return}
     lig.textContent='Conectar Kick';
     if(!kickPerfil.login){
-      txt.innerHTML='Sua conta da Kick ainda não está ligada. Ligue pra ganhar quando conversar no chat da Kick (e pros bônus de sub e chat).'+(k&&k.extensao?' <span class="ok">Extensão com a live da Kick aberta: seu tempo já está contando.</span>':'');
+      txt.innerHTML='Sua conta da Kick ainda não está ligada. Ligue pra ganhar os bônus de sub e chat e participar dos drops da Kick. Pra farmar, precisa da extensão do BNH.'+(k&&k.extensao?' <span class="ok">Extensão com a live da Kick aberta: seu tempo já está contando.</span>':'');
       lig.hidden=false;des.hidden=true;return;
     }
     lig.hidden=true;des.hidden=false;
@@ -99,9 +99,9 @@
     if(k&&k.aoVivo){
       linha+=' <span class="vivo">● BNH ao vivo na Kick.</span> ';
       linha+=k.contando?'<span class="ok">Você está farmando na Kick.</span>'
-        :(k.falou||k.extensao)?'<span class="ok">Vimos você na Kick, os ganhos caem em até 10 minutos.</span>'
-        :'Fale no chat da Kick (ou deixe a live aberta com a extensão) pra começar a contar.';
-    }else if(k){linha+=' Quando o BNH entrar ao vivo na Kick, é só conversar no chat (ou deixar a live aberta com a extensão).'}
+        :k.extensao?'<span class="ok">Vimos você na Kick, os ganhos caem em até 10 minutos.</span>'
+        :'Pra farmar na Kick, precisa estar com a extensão do BNH e a aba da live aberta.';
+    }else if(k){linha+=' Quando o BNH entrar ao vivo na Kick, é só deixar a aba da live aberta com a extensão do BNH.'}
     txt.innerHTML=linha;
   }
   $('ag-kick-ligar').addEventListener('click',function(){
@@ -111,7 +111,7 @@
       .catch(function(e){bt.disabled=false;bt.textContent='Conectar Kick';$('ag-kick-txt').textContent=e.message||'Não deu pra abrir a Kick agora. Tente de novo.'});
   });
   $('ag-kick-desligar').addEventListener('click',function(){
-    if(!confirm('Desconectar a sua conta da Kick do site? Você para de ganhar pelo chat da Kick até ligar de novo.'))return;
+    if(!confirm('Desconectar a sua conta da Kick do site? Você fica sem os bônus de sub e chat e sem os drops da Kick até ligar de novo.'))return;
     var bt=this;bt.disabled=true;
     sb.rpc('desligar_kick').then(function(r){bt.disabled=false;if(r.data&&r.data.ok){kickPerfil.login=null;desenharKick();brCanal('kick',{ligada:false})}});
   });
