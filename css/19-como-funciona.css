@@ -102,3 +102,18 @@
 .cf-daura{display:grid;place-items:center}
 .cf-daura .au-ico{width:52px;height:52px}
 @media (max-width:760px){.cf-drops{grid-template-columns:1fr}.cf-dico,.cf-daura{width:60px;height:60px}.cf-daura .au-ico{width:44px;height:44px}.cf-dpremios li{font-size:12px}}
+/* 24/12: Outfits e bônus igual à caixa dos Drops; a caixa da direita tem SEMPRE o mesmo tamanho nas duas (--cf-cx) */
+.cf-card{--cf-cx:380px}
+.cf-drops{align-items:center}
+.cf-dpremios{height:var(--cf-cx);grid-auto-rows:minmax(0,1fr);align-items:center}
+.cf-dbonus{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cf-dbonus li{flex-direction:row;gap:12px;text-align:left;font-size:14px;padding-left:6px}
+.cf-dbonus .cf-dico,.cf-dbonus .cf-daura{flex:none}
+.cf-dbonus small{display:block;margin-top:4px;font-size:13px;line-height:1.35;color:var(--magenta)}
+.cf-of-hunter{background-image:url(@embutir/img/home-hunter-full.png)}
+.cf-of-assassin{background-image:url(@embutir/img/home-assassin-full.png)}
+.cf-of-mage{background-image:url(@embutir/img/home-mage-full.png)}
+@media (max-width:1439px){.cf-dbonus li{gap:8px;padding-left:0;font-size:13px}.cf-dbonus small{font-size:12px}.cf-dbonus .cf-dico,.cf-dbonus .cf-daura{width:56px;height:56px}.cf-dbonus .au-ico{width:44px;height:44px}}
+/* Baús: título, os 3 baús e a linha de baixo na mesma reta nos 3 grupos */
+@media (min-width:761px){.cf-bgrupo{display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:12px}.cf-bgrupo ul{display:grid;grid-row:span 3;grid-template-rows:subgrid}.cf-bgrupo>p{margin-top:0}}
+@media (max-width:480px){.cf-card{--cf-cx:450px}.cf-dbonus li{flex-direction:column;text-align:center;gap:4px}.cf-dbonus small{margin-top:2px}}
