@@ -6,7 +6,7 @@
 -- Regras da Kick (a cada 10 min de live na Kick):
 --  * 10 Points (assista_config.kick_points_por_bloco)
 --  * EXP e Cash da hunt escolhida, iguais aos da Twitch (bônus de outfits/auras valem igual)
---  * Sub na Kick: +50% (kick_sub_pct; 30% desde 24/12, ver kick-sub-30.sql)      Falou no chat da Kick naqueles 10 min: +50% (kick_chat_pct)
+--  * Sub na Kick: +50% (kick_sub_pct; 30% desde 24/12, ver kick-sub-30.sql)      Falou no chat da Kick naqueles 10 min: +50% (kick_chat_pct; 20% desde 24/12, ver kick-chat-20.sql)
 --    Os percentuais somam, igual na Twitch (sub que fala = +100%).
 --  * Boosts da Loja multiplicam por cima e gastam o tempo delas também na Kick.
 --  * A extensão não dá o +1 Point na Kick (ela só serve pra saber que a pessoa está com a live da Kick aberta).
