@@ -18,9 +18,9 @@ insert into public.hunts (id, faixa, nome, sprites, level_min, exp_bloco, cash_b
   (19, 'Level 250 a 300', 'Lava Golem, Weeper, Magma Crawler e Lost Berserker', 'lava-golem,weeper,magma-crawler,lost-berserker',            250, 275000,  7700, 'exp'),
   (20, 'Level 250 a 300', 'Frazzlemaw e Silencer',                              'frazzlemaw,silencer',                                       250, 245000, 11100, 'cash'),
   (21, 'Level 250 a 300', 'Choking Fear e Retching Horror',                     'choking-fear,retching-horror',                              250, 260000,  9300, 'equilibrada'),
-  (22, 'Level 300+',      'Flimsy Lost Soul, Mean Lost Soul e Grim Reaper',     'flimsy-lost-soul,mean-lost-soul,grim-reaper',               300, 320000,  8700, 'exp'),
-  (23, 'Level 300+',      'Guzzlemaw, Frazzlemaw e Silencer',                   'guzzlemaw,frazzlemaw,silencer',                             300, 280000, 12600, 'cash'),
-  (24, 'Level 300+',      'Crazed Winter e Summer Vanguard e Rearguard',        'crazed-winter-vanguard,crazed-winter-rearguard,crazed-summer-vanguard,crazed-summer-rearguard', 300, 300000, 10500, 'equilibrada')
+  (22, 'Level 300+',      'Flimsy Lost Soul, Mean Lost Soul e Grim Reaper',     'flimsy-lost-soul,mean-lost-soul,grim-reaper',               300, 510000,  8700, 'exp'),
+  (23, 'Level 300+',      'Guzzlemaw, Frazzlemaw e Silencer',                   'guzzlemaw,frazzlemaw,silencer',                             300, 445000, 12600, 'cash'),
+  (24, 'Level 300+',      'Crazed Winter e Summer Vanguard e Rearguard',        'crazed-winter-vanguard,crazed-winter-rearguard,crazed-summer-vanguard,crazed-summer-rearguard', 300, 480000, 10500, 'equilibrada')
 on conflict (id) do update set
   faixa = excluded.faixa, nome = excluded.nome, sprites = excluded.sprites, level_min = excluded.level_min,
   exp_bloco = excluded.exp_bloco, cash_bloco = excluded.cash_bloco, tipo = excluded.tipo;
