@@ -2,8 +2,7 @@
    Junta o chat da Twitch, o da Kick e os eventos. As mensagens chegam por /api/chat/aovivo
    (servidor/chat-unificado.mjs), uma conexão que fica aberta. Só o admin do site entra.
    ?ver=chat ou ?ver=eventos mostra só uma das partes (dois painéis separados no OBS).
-   Botão Janelas: abre as partes em janelas separadas, normais (window.open) ou sempre por cima
-   (Document Picture-in-Picture, igual ao Fast Hands); as duas abrem esta mesma página com &janela=1. */
+   O botão "Chat da live" do painel Admin abre esta página numa janela própria. */
 (function(){
   var SUPABASE_URL='https://gsjecjeozodbcxontbsr.supabase.co';
   var SUPABASE_KEY='sb_publishable_owJ1aRu5gNC-ck2hW4EbCw_2Cro075_'; // chave pública, a mesma do site
@@ -12,7 +11,7 @@
   var app=$('app'),chat=$('chat'),listaEv=$('eventos'),descer=$('descer');
 
   // ---------- preferências (ficam no navegador) ----------
-  var pref={filtro:'todos',letra:15,twitch:true,kick:true,larg:360,semEv:[],jan:{}}; // semEv = eventos escondidos; jan = tamanho e lugar de cada janela
+  var pref={filtro:'todos',letra:15,twitch:true,kick:true,larg:360,semEv:[],jan:{}}; // semEv = eventos escondidos; jan = tamanho e lugar da janela
   function lido(){try{return JSON.parse(localStorage.getItem('bnh-chat')||'{}')||{}}catch(e){return {}}}
   Object.assign(pref,lido());
   // grava só o que mudou: com várias janelas abertas, uma não desfaz a escolha da outra
@@ -31,8 +30,7 @@
   $('maior').addEventListener('click',function(){letra(1)});
 
   // ---------- abas (janela estreita) ----------
-  var busca=new URLSearchParams(location.search),so=busca.get('ver'),naJanela=busca.get('janela')==='1';
-  if(naJanela)app.dataset.janela='1';
+  var so=new URLSearchParams(location.search).get('ver');
   if(so==='chat'||so==='eventos')app.dataset.so=so;
   var evNovos=0;
   function aba(n){
@@ -49,42 +47,18 @@
   }
   document.documentElement.style.setProperty('--larg-ev',pref.larg+'px');
   divisa.addEventListener('pointerdown',function(e){e.preventDefault();divisa.setPointerCapture(e.pointerId);divisa.classList.add('puxando')});
-  divisa.addEventListener('pointermove',function(e){if(divisa.classList.contains('puxando'))largura(innerWidth-e.clientX-3)});
+  divisa.addEventListener('pointermove',function(e){if(divisa.classList.contains('puxando'))largura(e.clientX-3)});
   divisa.addEventListener('lostpointercapture',function(){divisa.classList.remove('puxando');guardar('larg')});
-  divisa.addEventListener('keydown',function(e){var d={ArrowLeft:20,ArrowRight:-20}[e.key];if(d){e.preventDefault();largura(pref.larg+d);guardar('larg')}});
+  divisa.addEventListener('keydown',function(e){var d={ArrowLeft:-20,ArrowRight:20}[e.key];if(d){e.preventDefault();largura(pref.larg+d);guardar('larg')}});
 
-  // ---------- janelas separadas ----------
-  var TAM={chat:[420,700],eventos:[360,600],tudo:[900,650]};
-  function endereco(v){return '/chat/?janela=1'+(v==='tudo'?'':'&ver='+v)}
-  function porCima(v){
-    // só existe uma janela por cima no navegador: abrir outra troca a que estava
-    return window.documentPictureInPicture.requestWindow({width:TAM[v][0],height:TAM[v][1]}).then(function(w){
-      var d=w.document,f=d.createElement('iframe');
-      d.title='Chat do BNH';d.body.style.cssText='margin:0;background:#140c18;overflow:hidden';
-      f.src=endereco(v);f.title='Chat do BNH';f.style.cssText='display:block;border:0;width:100vw;height:100vh';d.body.appendChild(f);
-    });
-  }
-  function normal(v){
-    var j=lido().jan&&lido().jan[v]||{w:TAM[v][0],h:TAM[v][1]};
-    var w=window.open(endereco(v),'bnh-chat-'+v,'popup,width='+j.w+',height='+j.h+(j.x!=null?',left='+j.x+',top='+j.y:''));
-    if(!w)throw new Error('bloqueada');
-    w.focus();
-  }
-  if(!('documentPictureInPicture' in window)){document.querySelectorAll('[data-cima]').forEach(function(b){b.hidden=true});$('nota-cima').hidden=true}
-  document.querySelectorAll('[data-abrir]').forEach(function(b){b.addEventListener('click',function(){
-    var v=b.dataset.abrir;$('jan-erro').hidden=true;
-    new Promise(function(ok){ok('cima' in b.dataset?porCima(v):normal(v))}).then(function(){$('janelas').hidePopover()},function(){$('jan-erro').hidden=false});
-  })});
-  // a janela normal lembra o tamanho e o lugar para a próxima vez
-  // (a janela 'bnh-chat' é a que o botão do painel Admin abre: 17b-admin-painel.js)
-  var qual=naJanela?so||'tudo':window.name==='bnh-chat'?'principal':'';
-  if(qual&&window.top===window)window.addEventListener('pagehide',function(){
-    pref.jan=Object.assign({},lido().jan);pref.jan[qual]={w:innerWidth,h:innerHeight,x:screenX,y:screenY};guardar('jan');
+  // ---------- a janela aberta pelo botão do painel Admin (17b-admin-painel.js) lembra o tamanho e o lugar ----------
+  if(window.name==='bnh-chat')window.addEventListener('pagehide',function(){
+    pref.jan={principal:{w:innerWidth,h:innerHeight,x:screenX,y:screenY}};guardar('jan');
   });
 
   // instalar como aplicativo: o navegador avisa quando dá (não avisa se já estiver instalado)
   var convite=null;
-  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();convite=e;$('instalar').hidden=naJanela});
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();convite=e;$('instalar').hidden=false});
   window.addEventListener('appinstalled',function(){$('instalar').hidden=true});
   $('instalar').addEventListener('click',function(){if(convite){convite.prompt();convite=null;$('instalar').hidden=true}});
 
@@ -137,7 +111,18 @@
       else alvo.appendChild(document.createTextNode(t));
     });
   }
-  var SELO={dono:'BNH',mod:'MOD',vip:'VIP',sub:'SUB',og:'OG'};
+  // ícone de mod, sub...: a imagem oficial da Twitch (com o selo de sub do canal) ou, na Kick, o desenho do site
+  var SELO={dono:'Dono do canal',mod:'Mod',supermod:'Supermod',vip:'VIP',sub:'Sub',og:'OG'};
+  function insignia(tipo,img){
+    if(img){
+      var i=el('img','insignia');i.alt=i.title=SELO[tipo]||tipo;
+      i.addEventListener('error',function(){i.replaceWith(insignia(tipo))});i.src=img;return i;
+    }
+    var s=icone('');s.setAttribute('class','insignia');s.setAttribute('aria-label',SELO[tipo]||tipo);
+    s.firstChild.setAttribute('href','#s-'+tipo);
+    var t=document.createElementNS('http://www.w3.org/2000/svg','title');t.textContent=SELO[tipo]||tipo;s.insertBefore(t,s.firstChild);
+    return s;
+  }
   var msgs=new Map(); // id -> {m, li}
   function tirarVazio(caixa){var v=caixa.querySelector('.vazio');if(v)v.remove()}
   function riscar(x){x.li.classList.add('apagada');x.li.title='Mensagem apagada'}
@@ -148,7 +133,7 @@
     li.appendChild(icone(m.plat));
     li.appendChild(el('time','',hora(m.em)));
     if(m.primeira)li.appendChild(el('span','selo nova','1ª mensagem'));
-    (m.selos||[]).forEach(function(s){li.appendChild(el('span','selo '+s,SELO[s]||s))});
+    (m.selos||[]).forEach(function(s){li.appendChild(insignia(s,m.imgs&&m.imgs[s]))});
     var n=el('span','nome',m.nome);n.style.color=cor(m.cor,m.nome);li.appendChild(n);
     li.appendChild(document.createTextNode(': '));
     var c=el('span','corpo'),inteiro='';

@@ -37,14 +37,19 @@
       <button type="button" class="bt" id="maior" aria-label="Aumentar a letra">A+</button>
     </div>
     <button type="button" class="bt bt-forte" id="instalar" title="Abre pelo menu Iniciar, numa janela sem barra de endereço" hidden>Instalar aplicativo</button>
-    <button type="button" class="bt" id="bt-janelas" popovertarget="janelas"><svg aria-hidden="true"><use href="#i-janela"/></svg>Janelas</button>
   </header>
   <p id="queda" class="queda" role="status" hidden>Sem conexão com o site. Tentando de novo…</p>
   <nav class="abas" aria-label="O que mostrar">
-    <button type="button" class="bt" data-aba="chat">Chat</button>
     <button type="button" class="bt" data-aba="eventos">Eventos <span id="novos-ev" class="conta" hidden></span></button>
+    <button type="button" class="bt" data-aba="chat">Chat</button>
   </nav>
   <main class="colunas">
+    <section class="col col-eventos" aria-label="Eventos">
+      <div class="cab-ev"><h2>Eventos</h2><button type="button" class="bt" popovertarget="escolher">Escolher eventos</button></div>
+      <p id="autorizar" class="autorizar" hidden>Os seguidores e os resgates de pontos da Twitch só aparecem depois que você liberar. <a class="bt bt-forte" href="/api/twitch/autorizar" target="_blank" rel="noopener">Liberar na Twitch</a></p>
+      <div id="eventos" class="rolo" tabindex="0"><p class="vazio">Nenhum evento ainda. Seguidores, subs, bits e raids aparecem aqui.</p></div>
+    </section>
+    <div id="divisa" class="divisa" role="separator" aria-orientation="vertical" aria-label="Largura dos eventos" tabindex="0" title="Arraste para mudar a largura"></div>
     <section class="col col-chat" aria-label="Chat">
       <div id="chat" class="rolo" tabindex="0"><p class="vazio">Nenhuma mensagem ainda. Assim que alguém falar na Twitch ou na Kick, aparece aqui.</p></div>
       <button type="button" id="descer" class="bt bt-forte descer" hidden></button>
@@ -58,23 +63,7 @@
         <p id="erro" class="erro" role="alert" hidden></p>
       </form>
     </section>
-    <div id="divisa" class="divisa" role="separator" aria-orientation="vertical" aria-label="Largura dos eventos" tabindex="0" title="Arraste para mudar a largura"></div>
-    <section class="col col-eventos" aria-label="Eventos">
-      <div class="cab-ev"><h2>Eventos</h2><button type="button" class="bt" popovertarget="escolher">Escolher eventos</button></div>
-      <p id="autorizar" class="autorizar" hidden>Os seguidores e os resgates de pontos da Twitch só aparecem depois que você liberar. <a class="bt bt-forte" href="/api/twitch/autorizar" target="_blank" rel="noopener">Liberar na Twitch</a></p>
-      <div id="eventos" class="rolo" tabindex="0"><p class="vazio">Nenhum evento ainda. Seguidores, subs, bits e raids aparecem aqui.</p></div>
-    </section>
   </main>
-</div>
-
-<div id="janelas" class="painel" popover aria-labelledby="jan-tit">
-  <h2 id="jan-tit">Abrir em outra janela</h2>
-  <p>Cada janela pode ter o tamanho que você quiser, em qualquer monitor.</p>
-  <div class="jan"><span>Só o chat</span><button type="button" class="bt" data-abrir="chat" data-cima>Sempre por cima</button><button type="button" class="bt" data-abrir="chat">Normal</button></div>
-  <div class="jan"><span>Só os eventos</span><button type="button" class="bt" data-abrir="eventos" data-cima>Sempre por cima</button><button type="button" class="bt" data-abrir="eventos">Normal</button></div>
-  <div class="jan"><span>Os dois juntos</span><button type="button" class="bt" data-abrir="tudo" data-cima>Sempre por cima</button><button type="button" class="bt" data-abrir="tudo">Normal</button></div>
-  <p id="nota-cima">Só uma janela por vez pode ficar por cima das outras, e ela fecha se você fechar esta página. As normais continuam abertas.</p>
-  <p id="jan-erro" class="erro" role="alert" hidden>O navegador bloqueou a janela. Clique no ícone de janela bloqueada, na barra de endereço, e permita para este site.</p>
 </div>
 
 <div id="escolher" class="painel" popover aria-labelledby="esc-tit">
@@ -98,7 +87,13 @@
 
 <svg width="0" height="0" style="position:absolute;top:0;left:0" aria-hidden="true">
   <symbol id="i-twitch" viewBox="0 0 24 24"><path fill="currentColor" d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></symbol>
-  <symbol id="i-janela" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 5h18v14H3z"/><path fill="currentColor" d="M12 11h7v6h-7z"/></symbol>
+  <!-- selos do chat: usados na Kick e quando a imagem oficial da Twitch não carrega -->
+  <symbol id="s-dono" viewBox="0 0 16 16"><path fill="#e0245e" d="M0 0h16v16H0z"/><path fill="#fff" d="M3 5h7v6H3zM11 7l3-2v6l-3-2z"/></symbol>
+  <symbol id="s-mod" viewBox="0 0 16 16"><path fill="#00a040" d="M0 0h16v16H0z"/><path fill="#fff" d="M13.5 2.5v3L8 11l1 1-1.2 1.2-1.6-1.6L4 13.8 2.2 12l2.2-2.2-1.6-1.6L4 7l1 1 5.5-5.5z"/></symbol>
+  <symbol id="s-supermod" viewBox="0 0 16 16"><path fill="#ffc93c" d="M0 0h16v16H0z"/><path fill="#201400" d="M13.5 2.5v3L8 11l1 1-1.2 1.2-1.6-1.6L4 13.8 2.2 12l2.2-2.2-1.6-1.6L4 7l1 1 5.5-5.5z"/></symbol>
+  <symbol id="s-vip" viewBox="0 0 16 16"><path fill="#d0149f" d="M0 0h16v16H0z"/><path fill="#fff" d="M4.5 3h7L14 6.5 8 13.5 2 6.5z"/></symbol>
+  <symbol id="s-sub" viewBox="0 0 16 16"><path fill="#8700ff" d="M0 0h16v16H0z"/><path fill="#fff" d="m8 2 1.8 3.9 4.2.5-3.1 2.9.8 4.2L8 11.4l-3.7 2.1.8-4.2L2 6.4l4.2-.5z"/></symbol>
+  <symbol id="s-og" viewBox="0 0 16 16"><path fill="#1ba9c4" d="M0 0h16v16H0z"/><path fill="none" stroke="#fff" stroke-width="1.7" d="M7 8a2.2 2.7 0 1 1-4.400 0A2.2 2.7 0 0 1 7 8zm6-1.7A2.1 2.7 0 1 0 13 9V8.300h-1.8"/></symbol>
   <symbol id="i-kick" viewBox="0 0 24 24"><path fill="currentColor" d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z"/></symbol>
 </svg>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>

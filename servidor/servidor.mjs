@@ -1193,6 +1193,18 @@ async function estadoDoChat() {
     faltaAutorizarTwitch: !(a && (a.escopos || []).includes('moderator:read:followers')),
   };
 }
+// ícones oficiais de mod, sub etc. da Twitch; os do canal (selo de sub do BNH) valem sobre os gerais
+async function buscarSelosTwitch() {
+  if (TESTE || !TWITCH_ID) return;
+  try {
+    const tk = await chaveApp(), u = await helix('users?login=' + CANAL, tk), mapa = new Map();
+    for (const caminho of ['chat/badges/global', 'chat/badges?broadcaster_id=' + u.data[0].id]) {
+      for (const s of (await helix(caminho, tk)).data || []) for (const v of s.versions) mapa.set(s.set_id + '/' + v.id, v.image_url_2x);
+    }
+    chatBnh.trocarImagensSelos(mapa); selosTwitch = mapa.size;
+  } catch (e) { log('erro ao buscar os selos da Twitch:', e.message); }
+}
+let selosTwitch = 0;
 const ligarEventosTwitch = () => { if (!TESTE && TWITCH_ID) chatBnh.ligarEventSub({ chave: chaveBnh, clientId: TWITCH_ID, log }); };
 
 async function rotear(req, res) {
@@ -1426,7 +1438,7 @@ async function rotear(req, res) {
         webhooks_chegaram: farmKick.chegaram || 0, webhooks_recusados: farmKick.recusados || 0,
         mensagens_recebidas: farmKick.eventos, ultima_mensagem_ha_seg: farmKick.eventoEm ? Math.round((Date.now() - farmKick.eventoEm) / 1000) : null,
         farm: { ha_seg: farmKick.em ? Math.round((Date.now() - farmKick.em) / 1000) : null, falaram_no_chat: farmKick.chat, com_extensao: farmKick.ext, contas: farmKick.contas, contaram: farmKick.contaram, erro: farmKick.erro || undefined } },
-      chat_do_bnh: { eventos_twitch: chatBnh.estadoEventSub(), eventos_kick_erros: farmKick.eventosErro },
+      chat_do_bnh: { selos_twitch: selosTwitch, selos_kick_vistos: [...chatBnh.selosKickVistos], eventos_twitch: chatBnh.estadoEventSub(), eventos_kick_erros: farmKick.eventosErro },
       subs_na_lista: subs.size, extensoes_ativas: [...extAtivaEm.values()].filter((t) => Date.now() - t < EXT_JANELA).length, conferido_ha_seg: live.conferidoEm ? Math.round((Date.now() - live.conferidoEm) / 1000) : null,
     });
   }
@@ -1454,6 +1466,7 @@ export function iniciar() {
   ligarChatKick();
   setInterval(assinarChatKick, 30 * 60000);
   // 24/12: página do chat
+  buscarSelosTwitch(); setInterval(buscarSelosTwitch, 3600 * 1000);
   ligarEventosTwitch();
   setInterval(async () => { if (chatBnh.temPaginaAberta()) try { chatBnh.mandarEstado(await estadoDoChat()); } catch {} }, 15000);
   setTimeout(farmarNaKick, 45000); setInterval(farmarNaKick, 5 * 60000);
