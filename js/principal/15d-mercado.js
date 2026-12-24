@@ -139,7 +139,7 @@
 
   // ---- 14/12 ofertas de compra (supabase/mercado-ofertas.sql) ----
   // "Compro X, pago Y": as moedas da oferta já ficam guardadas no banco; quem tem o item vende direto (mercado_vender_oferta)
-  var MK_FIXOS=['comum','incomum','raro','epico','lendario','mitico','divulgador','madeira','pedra','bronze','ferro','prata','ouro','platina','diamante'];
+  var MK_FIXOS=['comum','incomum','raro','epico','lendario','mitico','divulgador','madeira','pedra','bronze','ferro','prata','ouro','platina','diamante','obsidiana'];
   function mkItemValido(k){return /^(bau|chave|outfit|addon|aura|boost|full|pacote)-[a-z0-9-]{1,60}$/.test(k)&&!/^(bau|chave)-(diario|twitch|haha)$/.test(k)}
   // tudo que dá pra ofertar: baús e chaves conhecidos, boosts, auras e qualquer item que já exista no site (outfits/addons)
   function mkCatalogo(){

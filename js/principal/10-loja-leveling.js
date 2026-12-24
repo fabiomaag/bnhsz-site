@@ -23,7 +23,7 @@
     });
   }
   function desenharBoostsLeveling(){
-    var box=$('lv-boosts-lista');if(!box||!boosts)return;var lista=['exp-50','exp-100','cash-50','cash-100'].filter(function(k){return meusBoosts[k]>0}).map(function(k){var x=k.split('-');return{id:k,tipo:x[0],pct:Number(x[1])}});
+    var box=$('lv-boosts-lista');if(!box||!boosts)return;var lista=['exp-50','exp-100','exp-150','cash-50','cash-100','cash-150'].filter(function(k){return meusBoosts[k]>0}).map(function(k){var x=k.split('-');return{id:k,tipo:x[0],pct:Number(x[1])}});
     if(!lista.length){box.innerHTML='<p>Nenhuma boost ligada. <a class="mc-link" href="#loja" data-loja-aba="leveling">Ver boosts na Loja</a></p>';return}
     box.textContent='';var te=0,tc=0;
     lista.forEach(function(b){if(b.tipo==='exp')te+=b.pct;else tc+=b.pct;var d=document.createElement('span');d.className='lv-bst';d.innerHTML='<i style="background-image:'+icoBoost(b)+'"></i><span><b>+'+b.pct+'% '+(b.tipo==='exp'?'EXP':'Cash')+'</b> · faltam '+horasMin(bstTem(b.id))+' de live assistida</span>';box.appendChild(d)});

@@ -1,10 +1,10 @@
   /* ===== Baús da Loja: comprar baú/chave e abrir (preços e prêmios de verdade ficam no banco: loja_baus e bau_premios) ===== */
-  var BAUS_PADRAO=[['madeira','Baú de Madeira',15000,5000,'gold_coins'],['pedra','Baú de Pedra',30000,10000,'gold_coins'],['bronze','Baú de Bronze',60000,20000,'gold_coins'],['ferro','Baú de Ferro',120000,40000,'gold_coins'],['prata','Baú de Prata',240000,80000,'gold_coins'],['ouro','Baú de Ouro',480000,160000,'gold_coins'],['platina','Baú de Platina',700000,320000,'gold_coins'],['diamante','Baú de Diamante',1200000,640000,'gold_coins']].map(function(x,i){return {id:x[0],nome:x[1],preco_bau:x[2],preco_chave:x[3],moeda_chave:x[4],ordem:i+1}});
+  var BAUS_PADRAO=[['madeira','Baú de Madeira',15000,5000,'gold_coins'],['pedra','Baú de Pedra',30000,10000,'gold_coins'],['bronze','Baú de Bronze',60000,20000,'gold_coins'],['ferro','Baú de Ferro',120000,40000,'gold_coins'],['prata','Baú de Prata',240000,80000,'gold_coins'],['ouro','Baú de Ouro',480000,160000,'gold_coins'],['platina','Baú de Platina',700000,320000,'gold_coins'],['diamante','Baú de Diamante',1200000,640000,'gold_coins'],['obsidiana','Baú de Obsidiana',2000000,1280000,'gold_coins']].map(function(x,i){return {id:x[0],nome:x[1],preco_bau:x[2],preco_chave:x[3],moeda_chave:x[4],ordem:i+1}});
   var abInvAba='outfits',bausLoja=null,bauPremios={},bcEscolha=null,bcJanela=$('bc-janela'),abJanela=$('ab-janela'),abBau=null,abOcupado=false;
-  var OUTFIT_NOMES={citizen:'Citizen',nobleman:'Nobleman',knight:'Knight',norseman:'Norseman',hunter:'Hunter',oriental:'Oriental',barbarian:'Barbarian',druid:'Druid',summoner:'Summoner',mage:'Mage',warrior:'Warrior',wizard:'Wizard',beggar:'Beggar',pirate:'Pirate',assassin:'Assassin',shaman:'Shaman',jester:'Jester','retro-knight':'Retro Knight','retro-citizen':'Retro Citizen','retro-warrior':'Retro Warrior','retro-summoner':'Retro Summoner','retro-hunter':'Retro Hunter','retro-mage':'Retro Mage','retro-nobleman':'Retro Nobleman',golden:'Golden Outfit',recruiter:'Recruiter',entrepreneur:'Entrepreneur','royal-costume':'Royal Costume'};
+  var OUTFIT_NOMES={citizen:'Citizen',nobleman:'Nobleman',knight:'Knight',norseman:'Norseman',hunter:'Hunter',oriental:'Oriental',barbarian:'Barbarian',druid:'Druid',summoner:'Summoner',mage:'Mage',warrior:'Warrior',wizard:'Wizard',beggar:'Beggar',pirate:'Pirate',assassin:'Assassin',shaman:'Shaman',jester:'Jester','retro-knight':'Retro Knight','retro-citizen':'Retro Citizen','retro-warrior':'Retro Warrior','retro-summoner':'Retro Summoner','retro-hunter':'Retro Hunter','retro-mage':'Retro Mage','retro-nobleman':'Retro Nobleman',golden:'Golden Outfit',nightmare:'Nightmare',brotherhood:'Brotherhood',recruiter:'Recruiter',entrepreneur:'Entrepreneur','royal-costume':'Royal Costume'};
   // 08/12 (supabase/baus-premios-novos.sql): prêmios que viram item do Inventário: boosts (Ativar) e outfits Full / pacote Ferumbras Hat (Aplicar na conta)
   var BOOST_ITENS={'boost-exp':{nome:'Boost de EXP',tipo:'exp',pct:100,horas:1,boost:'drop-exp-100'}};
-  ['exp','cash'].forEach(function(t){[[50,1],[100,1],[50,3],[100,3]].forEach(function(x){BOOST_ITENS['boost-'+t+'-'+x[0]+'-'+x[1]+'h']={nome:'Boost +'+x[0]+'% '+(t==='exp'?'EXP':'Cash')+' ('+x[1]+(x[1]>1?' horas':' hora')+')',tipo:t,pct:x[0],horas:x[1],boost:t+'-'+x[0]+'-'+x[1]+'h'}})});
+  ['exp','cash'].forEach(function(t){[[50,1],[100,1],[50,3],[100,3],[150,3]].forEach(function(x){BOOST_ITENS['boost-'+t+'-'+x[0]+'-'+x[1]+'h']={nome:'Boost +'+x[0]+'% '+(t==='exp'?'EXP':'Cash')+' ('+x[1]+(x[1]>1?' horas':' hora')+')',tipo:t,pct:x[0],horas:x[1],boost:t+'-'+x[0]+'-'+x[1]+'h'}})});
   function boostIcoHtml(item){var b=BOOST_ITENS[item];return '<span class="bs-ico" style="background-image:var(--boost-'+b.tipo+'-'+(b.pct>=100?'dourada':'azul')+')" aria-hidden="true"></span>'}
   // X Full = outfit + Addon 1 + Addon 2 (male e female); Ferumbras Hat = Addon 1+2 do Mage Male e do Summoner Female
   function pacoteDe(item){
@@ -19,7 +19,9 @@
     {id:'comum',nome:'Aura de Prata',cash:0.5},{id:'incomum',nome:'Aura Esmeralda',cash:0.5},{id:'raro',nome:'Aura Safira',cash:1},{id:'epico',nome:'Aura Arcana',cash:1,exp:1},{id:'lendario',nome:'Aura Celestial',cash:2,exp:2},{id:'mitico',nome:'Aura Mítica',cash:3,exp:3},
     // 10/12 (supabase/auras-baus-loja.sql): uma por Baú da Loja (0,5% em cada); bônus de Cash/EXP enquanto estiver aplicada na conta
     {id:'madeira',nome:'Aura do Bosque',cash:0.5},{id:'pedra',nome:'Aura da Rocha',cash:1},{id:'bronze',nome:'Aura Forjada',cash:1},{id:'ferro',nome:'Aura de Aço',cash:1},
-    {id:'prata',nome:'Aura Lunar',exp:0.5},{id:'ouro',nome:'Aura Solar',exp:1},{id:'platina',nome:'Aura Boreal',exp:1,cash:1},{id:'diamante',nome:'Aura Prismática',exp:2,cash:2}];
+    {id:'prata',nome:'Aura Lunar',exp:0.5},{id:'ouro',nome:'Aura Solar',exp:1},{id:'platina',nome:'Aura Boreal',exp:1,cash:1},{id:'diamante',nome:'Aura Prismática',exp:2,cash:2},
+    // 24/12 (supabase/bau-obsidiana.sql)
+    {id:'obsidiana',nome:'Aura de Obsidiana',exp:2.5,cash:2.5}];
   // onde cada aura sai (cadeado do Set outfit)
   function auraOnde(id){return ['fogo','energia','gelo','veneno'].indexOf(id)>=0?'Sai no Baú Semanal (Lendário)':BAUS_RAR&&({comum:1,incomum:1,raro:1,epico:1,lendario:1,mitico:1})[id]?'Sai no Baú '+{comum:'Comum',incomum:'Incomum',raro:'Raro',epico:'Épico',lendario:'Lendário',mitico:'Mítico'}[id]+' (Raro)':'Sai no Baú de '+id.charAt(0).toUpperCase()+id.slice(1)+' da Loja (Mítico)'}
   function auraBonusTxt(id){var a=auraDe(id),t=[];if(!a)return '';if(a.cash)t.push('+'+String(a.cash).replace('.',',')+'% Cash');if(a.exp)t.push('+'+String(a.exp).replace('.',',')+'% EXP');return t.join(' · ')}
@@ -151,7 +153,7 @@
     if(gb&&gc){gb.textContent='';gc.textContent='';bausLoja.forEach(function(b){gb.appendChild(cartaoLojaBau(b,'bau'));gc.appendChild(cartaoLojaBau(b,'chave'))})}
     // página Baús: botão de abrir e lista de prêmios em cada baú da loja
     bausLoja.forEach(function(b){
-      var el=document.querySelector('#baus [data-inv="bau-'+b.id+'"]');if(!el)return;var card=el.closest('.bs-card');if(!card)return;
+      var el=document.querySelector('#baus [data-inv="bau-'+b.id+'"]');if(!el)return;var card=el.closest('.bs-card');if(!card)return;card.hidden=false; // baú novo começa escondido no pagina.html e só aparece quando existe no banco
       var box=card.querySelector('.bs-acoes');if(!box){box=document.createElement('div');box.className='bs-acoes';card.insertBefore(box,card.querySelector('.bs-como'))}
       var qb=meuInventario['bau-'+b.id]||0,qc=meuInventario['chave-'+b.id]||0;box.textContent='';
       if(usuario&&qb&&qc){var bt=document.createElement('button');bt.type='button';bt.className='btn btn-roxo';bt.textContent='Abrir baú';bt.onclick=function(){abrirBau(b)};box.appendChild(bt)}
@@ -197,7 +199,7 @@
   /* ===== Roleta ao abrir baú (estilo abertura de caixa): faixa de prêmios que corre pro lado e desacelera até o sorteado.
      Cor da moldura = tipo do prêmio (18/12, cores no estilo das caixas de CS): azul = Cash (e baús/chaves), roxo = Points,
      rosa = Rubini Coins e boosts, vermelho = outfits, addons e auras, dourado (brilha) = Ferumbras Hat (Mage male/Summoner female),
-     Golden Outfit Full e addons de Assassin e Warrior. Quem sorteia é sempre o banco. ===== */
+     Golden Outfit Full e addons de Assassin, Warrior, Nightmare e Brotherhood. Quem sorteia é sempre o banco. ===== */
   function rlBase(b){return b.base||b.id}
   function rlLista(b){var id=rlBase(b);return b.raridade?(raridadePremios&&raridadePremios[id]):id==='diario'?diarioPremios:(id==='semanal'||id==='mensal')?(periodoPremios&&periodoPremios[id]):bauPremios[id]}
   function rlCarregar(b){if(b.raridade)carregarRaridadePremios();else if(rlBase(b)==='diario')carregarDiarioPremios();else if(b.porHoras)carregarPeriodoPremios()}
@@ -205,7 +207,7 @@
   function rlCorIdx(c){var i=RL_CORES.indexOf(c);return i<0?0:i}
   function rlCor(p){
     if(p.tipo==='gold_coins')return 'azul';if(p.tipo==='points')return 'roxo';if(p.tipo==='rubini_coins')return 'rosa';
-    var DOURADO_OF={assassin:1,warrior:1};
+    var DOURADO_OF={assassin:1,warrior:1,nightmare:1,brotherhood:1};
     if(p.tipo==='addon')return DOURADO_OF[p.outfit]||(Number(p.addon)===2&&((p.outfit==='mage'&&p.sexo==='male')||(p.outfit==='summoner'&&p.sexo==='female')))?'dourado':'vermelho';
     if(p.tipo==='outfit')return 'vermelho';
     if(p.tipo==='item'){
