@@ -9,19 +9,15 @@
   (function(){
     var el=$('br-live'),txt=$('br-live-txt');
     var bx=$('bx-live');
-    // painel "Status da live" da coluna da direita (usa a mesma conferência da barra)
+    // painel "Status da live" da coluna da direita: um botão da Twitch e um da Kick, cada um fica verde
+    // quando a live está no ar naquele site e vermelho quando não está (usa a mesma conferência da barra)
+    function bxCanal(id,on,texto){var c=$(id);c.classList.toggle('on',on);c.classList.toggle('off',!on&&!texto);c.querySelector('.bx-estado span').textContent=texto||(on?'Online':'Offline')}
     function bxLive(j){
-      if(!bx)return;var on=!!(j&&j.aoVivo),img=$('bx-live-img');
-      bx.classList.remove('conferindo');bx.classList.toggle('on',on);
-      $('bx-live-estado').textContent=on?'Ao vivo':'Offline';
-      var info='';if(on&&j.inicio){var min=Math.max(0,Math.round((Date.now()-new Date(j.inicio).getTime())/60000)),h=Math.floor(min/60),m=min%60;info='No ar há '+(h?h+'h'+(m<10?'0':'')+m:m+' min')}
-      $('bx-live-info').textContent=on?info:'Siga o canal pra saber quando a live começar.';
-      $('bx-live-btn-txt').textContent=on?'Assistir agora':'Seguir na Twitch';
-      if(on){img.onerror=function(){img.hidden=true};img.src='https://static-cdn.jtvnw.net/previews-ttv/live_user_bnhsz-640x360.jpg?t='+Math.floor(Date.now()/60000);img.hidden=false}else{img.hidden=true;img.removeAttribute('src')}
+      if(!bx)return;var tw=!!j.aoVivo,kk=!!j.kickAoVivo;
+      bx.classList.toggle('on',tw||kk);bxCanal('bx-live-twitch',tw);bxCanal('bx-live-kick',kk);
     }
-    if(bx)bx.classList.add('conferindo');
     function poe(on){window.bnhLiveOn=on;if(window.bnhStatus)window.bnhStatus();el.classList.toggle('on',on);txt.textContent=on?'on':'off';el.title=on?'Live on: assistir agora na Twitch':'Live off: abrir o canal na Twitch'}
-    function confere(){fetch('/api/status',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){poe(!!j.aoVivo);bxLive(j)}).catch(function(){if(window.bnhLiveOn===undefined){window.bnhLiveOn=null;if(window.bnhStatus)window.bnhStatus();if(bx){bx.classList.remove('conferindo');$('bx-live-estado').textContent='Sem sinal';$('bx-live-info').textContent='Não deu pra conferir a live agora.';$('bx-live-btn-txt').textContent='Abrir na Twitch'}}})}
+    function confere(){fetch('/api/status',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){poe(!!j.aoVivo);bxLive(j)}).catch(function(){if(window.bnhLiveOn===undefined){window.bnhLiveOn=null;if(window.bnhStatus)window.bnhStatus();if(bx){bxCanal('bx-live-twitch',false,'Sem sinal');bxCanal('bx-live-kick',false,'Sem sinal')}}})}
     confere();setInterval(confere,60000);
   })();
   function popCal(abrir){brPop.hidden=!abrir;brCal.setAttribute('aria-expanded',abrir?'true':'false');if(abrir&&window.bnhDiaria)window.bnhDiaria()}
