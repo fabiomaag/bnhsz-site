@@ -41,7 +41,7 @@ svg{width:1em;height:1em;flex:none}
 .queda{padding:6px 14px;background:#5c1a2b;font-weight:700}
 .abas{display:none}
 
-.colunas{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 7px min(var(--larg-ev,360px),calc(100vw - 260px))}
+.colunas{flex:1;min-height:0;display:grid;grid-template-columns:min(var(--larg-ev,360px),calc(100vw - 260px)) 7px minmax(0,1fr)}
 .divisa{background:var(--linha);cursor:col-resize;touch-action:none;border-inline:3px solid var(--fundo)}
 .divisa:hover,.divisa.puxando{background:var(--magenta)}
 .col{position:relative;min-height:0;min-width:0;display:flex;flex-direction:column}
@@ -49,13 +49,9 @@ svg{width:1em;height:1em;flex:none}
 .cab-ev{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px}
 .cab-ev h2{font-size:20px}
 
-.painel{position:fixed;inset:56px 10px auto auto;width:min(400px,calc(100vw - 20px));max-height:calc(100dvh - 66px);overflow:auto;padding:16px;border:1px solid var(--linha);background:var(--elevado);color:#fff;box-shadow:0 10px 40px #000c}
+.painel{position:fixed;inset:56px auto auto 10px;width:min(400px,calc(100vw - 20px));max-height:calc(100dvh - 66px);overflow:auto;padding:16px;border:1px solid var(--linha);background:var(--elevado);color:#fff;box-shadow:0 10px 40px #000c}
 .painel h2{font-size:20px;margin-bottom:8px}
 .painel h3{margin:14px 0 6px;font-size:14px}
-.painel p{margin-bottom:10px;color:var(--suave);font-size:13px}
-.painel p.erro{color:#ff8fa3;margin:0}
-.jan{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px}
-.jan span{flex:1 1 105px;font-weight:700}
 .opcoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:0 12px}
 .opcoes label{display:flex;align-items:center;gap:9px;min-height:32px;cursor:pointer}
 .opcoes input{width:17px;height:17px;accent-color:var(--roxo)}
@@ -72,7 +68,7 @@ svg{width:1em;height:1em;flex:none}
 .msg img{height:1.75em;width:auto;vertical-align:middle;margin:-.3em 1px}
 .msg a{color:var(--magenta)}
 .selo{display:inline-block;margin-right:5px;padding:0 5px;font-size:.68em;font-weight:700;line-height:1.6;vertical-align:.12em;background:#4a3559;color:#fff}
-.selo.dono{background:#a3123c}.selo.mod{background:#00702f}.selo.vip{background:#a1127f}.selo.sub{background:#6420b8}
+.msg .insignia{width:1.2em;height:1.2em;margin:0 5px 0 0;vertical-align:-.22em}
 .selo.nova{background:#ffc93c;color:#201400}
 .resp{display:block;color:var(--suave);font-size:.8em}
 .msg.destaque{background:#2d1642}
@@ -118,7 +114,7 @@ svg{width:1em;height:1em;flex:none}
 /* ?ver=chat ou ?ver=eventos: só uma parte, pra abrir dois painéis separados no OBS */
 .app[data-so] .abas{display:none}
 .app[data-so] .colunas{grid-template-columns:minmax(0,1fr)}
-.app[data-so=chat] .col-eventos,.app[data-so=eventos] .col-chat,.app[data-so=eventos] .grupo,.app[data-so] .divisa,.app[data-janela] #bt-janelas{display:none}
+.app[data-so=chat] .col-eventos,.app[data-so=eventos] .col-chat,.app[data-so=eventos] .grupo,.app[data-so] .divisa{display:none}
 /* janelinha bem baixa: sobra tudo para as mensagens */
 @media(max-width:300px){.grupo:has(#maior){display:none}.escrever input{flex-basis:60px}.escrever .bt{padding:0 8px}}
 @media(max-height:280px){.topo,.cab-ev{display:none}}

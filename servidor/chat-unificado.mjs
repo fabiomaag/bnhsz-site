@@ -125,10 +125,19 @@ export function partesTwitch(texto, emotes) {
   if (i < letras.length) partes.push(['t', letras.slice(i).join('')]);
   return partes;
 }
-const SELOS_TWITCH = { broadcaster: 'dono', moderator: 'mod', lead_moderator: 'mod', vip: 'vip', subscriber: 'sub', founder: 'sub' };
-const SELOS_KICK = { broadcaster: 'dono', moderator: 'mod', vip: 'vip', subscriber: 'sub', founder: 'sub', og: 'og' };
+const SELOS_TWITCH = { broadcaster: 'dono', moderator: 'mod', lead_moderator: 'supermod', vip: 'vip', subscriber: 'sub', founder: 'sub' };
+const SELOS_KICK = { broadcaster: 'dono', moderator: 'mod', super_moderator: 'supermod', super_mod: 'supermod', lead_moderator: 'supermod', // o nome certo do supermod na Kick não é documentado
+   vip: 'vip', subscriber: 'sub', founder: 'sub', og: 'og' };
 const selosDe = (nomes, mapa) => [...new Set(nomes.map((n) => mapa[n]).filter(Boolean))];
 const plano = (t) => (t === 'Prime' ? 'Prime' : t ? 'Tier ' + (Number(t) / 1000 || 1) : '');
+// imagens oficiais dos selos da Twitch: "moderator/1" -> endereço (servidor.mjs busca na Twitch)
+let imagensSelos = new Map();
+export function trocarImagensSelos(mapa) { imagensSelos = mapa; }
+function imagensDe(badges) {
+  const r = {};
+  for (const b of badges) { const tipo = SELOS_TWITCH[b.split('/')[0]], img = imagensSelos.get(b); if (tipo && img && !r[tipo]) r[tipo] = img; }
+  return Object.keys(r).length ? r : undefined;
+}
 const presentesVistos = new Map(); // id do pacote de presentes -> horário
 
 export function feedTwitch(linha, agora = Date.now()) {
@@ -142,9 +151,10 @@ export function feedTwitch(linha, agora = Date.now()) {
   const acao = /^\x01ACTION ([\s\S]*?)\x01?$/.exec(cru);
   const texto = acao ? acao[1] : cru;
   if (texto) {
+    const badges = (t.badges || '').split(',').filter(Boolean);
     novaMensagem({
       id: 't-' + (t.id || crypto.randomUUID()), plat: 'twitch', em: Number(t['tmi-sent-ts']) || agora, uid: t['user-id'] || '', nome,
-      cor: t.color || '', selos: selosDe((t.badges || '').split(',').map((b) => b.split('/')[0]), SELOS_TWITCH),
+      cor: t.color || '', selos: selosDe(badges.map((b) => b.split('/')[0]), SELOS_TWITCH), imgs: imagensDe(badges),
       partes: partesTwitch(texto, t.emotes), primeira: t['first-msg'] === '1' || undefined, destaque: aviso || undefined,
     });
   }
@@ -239,9 +249,11 @@ export function partesKick(texto) {
   if (i < texto.length) partes.push(['t', texto.slice(i)]);
   return partes;
 }
+export const selosKickVistos = new Set(); // nomes de selo que a Kick já mandou (aparecem no /api/saude-assista)
 export function feedKickMensagem(ev, agora = Date.now()) {
   const s = ev.sender || {}, texto = String(ev.content || '').trim();
   if (!texto) return;
+  for (const b of s.identity?.badges || []) if (selosKickVistos.size < 40) selosKickVistos.add(String(b.type));
   const original = ev.metadata?.original_sender || ev.replies_to?.sender;
   novaMensagem({
     id: 'k-' + (ev.message_id || ev.id || crypto.randomUUID()), plat: 'kick', em: Date.parse(ev.created_at) || agora, uid: String(s.user_id ?? s.id ?? ''),
