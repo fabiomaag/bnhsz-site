@@ -5,8 +5,8 @@
 // (magias por vocação, mitigação 0,075%/ponto desde jun/2026), base aberta opentibiabr/canary (ordem das
 // fatias e vizinhas) e a auditoria da atualização de inverno (troca de convicções entre fatias).
 //
-// Roda: 4 domínios (verde em cima à esquerda, vermelho em cima à direita, roxo embaixo à direita,
-// azul embaixo à esquerda), 9 fatias cada (50, 75x2, 100x3, 150x2, 200). Pontos = level - 50 (+ extras).
+// Roda: 4 domínios (verde em cima à esquerda, vermelho em cima à direita, rosa embaixo à direita,
+// verde-água embaixo à esquerda), 9 fatias cada (50, 75x2, 100x3, 150x2, 200). Pontos = level - 50 (+ extras).
 // Uma fatia só recebe pontos se for a do meio (50) ou se uma vizinha estiver cheia.
 // Bônus de convicção (magias, skill, leech, Gem Vessel, Revelation Mastery) só valem com a fatia cheia.
 // Revelação de cada domínio: 250 / 500 / 1000 pontos no domínio (Revelation Mastery cheia soma 125).
@@ -16,7 +16,7 @@
 // É o mesmo código do planejador do tibia.com, então dá para importar e exportar de lá.
 //
 // Página (15/12): barra de cima com as 5 vocações e o level; barra com Copiar link / Zerar;
-// embaixo, à esquerda a caixa de pontos da fatia + resumo dos bônus, à direita a roda e as gemas.
+// embaixo, à esquerda a caixa de pontos da fatia, à direita a roda; no fim, o resumo dos bônus na largura toda em 3 colunas.
 (function(){
   var raiz=document.getElementById('gw-app');
   if(!raiz)return;
@@ -66,7 +66,7 @@
     'Flurry of Blows':['Alcance +1','+15% de dano base'],
     'Thousand Fist Blows':['+40% de dano crítico extra na magia','-4 s de recarga']
   };
-  // Bônus especiais das fatias de 200 (verde e roxa)
+  // Bônus especiais das fatias de 200 (verde e rosa)
   var ESPECIAIS={
     'Battle Instinct':'Com 5 criaturas ao seu lado, ganha +6 de shielding e +1 de skill de ataque. Cada criatura a mais (até 8) dá mais +6 e +1.',
     'Battle Healing':'Magias de cura curam 10% a mais. O bônus dobra usando escudo.',
@@ -87,28 +87,28 @@
     'Focus Mastery':'Focus M.','Healing Link':'H. Link','Guiding Presence':'Guiding','Sanctuary':'Sanctuary'};
 
   var VOC={
-    knight:{nome:'Knight',l:'K',img:'@embutir/img/wheel-knight.png',hp:3,mp:1,cap:5,skill:'Skill de ataque (espada, machado e clava)',sk:'Skill',
+    knight:{nome:'Knight',l:'K',hp:3,mp:1,cap:5,skill:'Skill de ataque (espada, machado e clava)',sk:'Skill',
       sp:{A:'Front Sweep',B:'Shield Slam',C:'Groundshaker',D:'Intense Wound Cleansing',E:'Fierce Berserk'},inst:{G:'Battle Instinct',P:'Battle Healing'},
       rev:{g:'Gift of Life',r:"Executioner's Throw",p:'Avatar of Steel',b:'Combat Mastery'}},
-    paladin:{nome:'Paladin',l:'P',img:'@embutir/img/wheel-paladin.png',hp:2,mp:3,cap:4,skill:'Distance',sk:'Dist.',
+    paladin:{nome:'Paladin',l:'P',hp:2,mp:3,cap:4,skill:'Distance',sk:'Dist.',
       sp:{A:'Ethereal Barrage',B:'Strong Ethereal Spear',C:'Divine Dazzle',D:'Divine Barrage',E:'Divine Caldera'},inst:{G:'Positional Tactics',P:'Ballistic Mastery'},
       rev:{g:'Gift of Life',r:'Divine Grenade',p:'Avatar of Light',b:'Divine Empowerment'}},
-    sorcerer:{nome:'Sorcerer',l:'S',img:'@embutir/img/wheel-sorcerer.png',hp:1,mp:6,cap:2,skill:'Magic Level',sk:'ML',
+    sorcerer:{nome:'Sorcerer',l:'S',hp:1,mp:6,cap:2,skill:'Magic Level',sk:'ML',
       sp:{A:'Focus Spells',B:'Special Spells',C:'Death Echo',D:'Energy Wave',E:'Great Fire Wave'},inst:{G:'Runic Mastery',P:'Focus Mastery'},
       rev:{g:'Gift of Life',r:'Beam Mastery',p:'Avatar of Storm',b:'Lord of Destruction'}},
-    druid:{nome:'Druid',l:'D',img:'@embutir/img/wheel-druid.png',hp:1,mp:6,cap:2,skill:'Magic Level',sk:'ML',
+    druid:{nome:'Druid',l:'D',hp:1,mp:6,cap:2,skill:'Magic Level',sk:'ML',
       sp:{A:'Forked Spells',B:'Mass Healing',C:'Heal Friend',D:'Terra Wave',E:'Strong Ice Wave'},inst:{G:'Healing Link',P:'Runic Mastery'},
       rev:{g:'Gift of Life',r:'Blessing of the Grove',p:'Avatar of Nature',b:'Twin Bursts'}},
-    monk:{nome:'Monk',l:'M',img:'@embutir/img/wheel-monk.png',hp:2,mp:2,cap:5,skill:'Fist Fighting',sk:'Fist',
+    monk:{nome:'Monk',l:'M',hp:2,mp:2,cap:5,skill:'Fist Fighting',sk:'Fist',
       sp:{A:'Chained Penance',B:'Mass Spirit Mend',C:'Mystic Repulse',D:'Flurry of Blows',E:'Thousand Fist Blows'},inst:{G:'Guiding Presence',P:'Sanctuary'},
       rev:{g:'Gift of Life',r:'Spiritual Outburst',p:'Avatar of Balance',b:'Ascetic'}}
   };
   var LETRAS={K:'knight',P:'paladin',S:'sorcerer',D:'druid',M:'monk'};
   var DOM={
-    g:{nome:'Verde',cor:'#39d98a',ini:270,fim:360,dir:-1},
-    r:{nome:'Vermelho',cor:'#ff5470',ini:0,fim:90,dir:1},
-    p:{nome:'Roxo',cor:'#c13cff',ini:90,fim:180,dir:1},
-    b:{nome:'Azul',cor:'#4aa8ff',ini:180,fim:270,dir:-1}
+    g:{nome:'Verde',cor:'#5fcb35',ini:270,fim:360,dir:-1},
+    r:{nome:'Vermelho',cor:'#e5304f',ini:0,fim:90,dir:1},
+    p:{nome:'Rosa',cor:'#d946e0',ini:90,fim:180,dir:1},
+    b:{nome:'Verde-água',cor:'#2cc9a4',ini:180,fim:270,dir:-1}
   };
   var ANEL=[50,75,100,150,200], POR_ANEL=[1,2,3,2,1];
   var RAIO=[[0,52],[52,104],[104,156],[156,208],[208,258]];
@@ -313,16 +313,23 @@
     });
     h+='</g>';
     h+='<image href="'+W+'frente-'+st.voc+'.png" width="522" height="522" pointer-events="none"/>';
-    // cantos (revelações): cor do domínio atrás do ícone, ícone e o enfeite do estágio
+    // cantos (revelações): aro na cor do domínio (enche até 1000 pontos), ícone, enfeite do estágio e as 3 bolinhas.
+    // O enfeite canto-<estágio>.png tem furo no lugar da bolinha já liberada: a cor do domínio aparece por ali (I, II, III).
+    var BOLINHAS=[[55,81],[67,67],[81,55]];
+    h+='<defs><radialGradient id="gw-brilho" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></radialGradient></defs>';
     var CANTO={g:'',r:'translate(522,0) scale(-1,1)',p:'translate(522,522) scale(-1,-1)',b:'translate(0,522) scale(1,-1)'};
     var POS={g:[40,40],r:[482,40],p:[482,482],b:[40,482]};
     Object.keys(CANTO).forEach(function(d){
       var e=r.est[d],nome=v.rev[d],sel=st.sel==='rev-'+d,c=POS[d],fr=Math.min(1,r.prog[d]/1000);
       h+='<g class="gw-rev'+(e?' on':'')+(sel?' sel':'')+'" data-rev="'+d+'" tabindex="0" role="button" aria-label="Revelação '+esc(nome)+(e?', estágio '+e:', bloqueada')+'">';
       h+='<title>'+esc(nome)+(e?' (estágio '+['','I','II','III'][e]+')':' (bloqueada)')+' · '+r.prog[d]+'/1000</title>';
-      h+='<image href="'+W+'canto-'+e+'.png" width="178" height="178" transform="'+CANTO[d]+'" pointer-events="none"/>';
-      h+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="19" fill="#111" stroke="'+DOM[d].cor+'" stroke-width="4" stroke-opacity="'+(e?1:.6)+'"/>';
-      h+='<circle class="gw-rev-prog" cx="'+c[0]+'" cy="'+c[1]+'" r="19" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="'+(119.4*fr).toFixed(1)+' 999" transform="rotate(-90 '+c[0]+' '+c[1]+')"/>';
+      h+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="24" fill="#191919"/><circle cx="'+c[0]+'" cy="'+c[1]+'" r="24" fill="'+DOM[d].cor+'" opacity=".22"/>';
+      h+='<circle class="gw-rev-prog" cx="'+c[0]+'" cy="'+c[1]+'" r="20.5" fill="none" stroke="'+DOM[d].cor+'" stroke-width="7" stroke-dasharray="'+(128.8*fr).toFixed(1)+' 999" transform="rotate(-90 '+c[0]+' '+c[1]+')"/>';
+      h+='<g transform="'+CANTO[d]+'" pointer-events="none">';
+      BOLINHAS.slice(0,e).forEach(function(q){var ci='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="5" fill="';h+=ci+DOM[d].cor+'"/>'+ci+'url(#gw-brilho)"/>'});
+      h+='<image href="'+W+'canto-'+e+'.png" width="178" height="178"/>';
+      BOLINHAS.slice(0,e).forEach(function(q){h+='<circle class="gw-bolinha" cx="'+q[0]+'" cy="'+q[1]+'" r="4" fill="none" style="--c:'+DOM[d].cor+'"/>'});
+      h+='</g><circle class="gw-rev-aro" cx="'+c[0]+'" cy="'+c[1]+'" r="17.5" fill="none"/>';
       h+=sprite('icones-revelacoes.png',544,34,GRANDE[nome],c[0]-17,c[1]-17,34).replace('class="gw-ico"','class="gw-ico'+(e?'':' gw-apagado')+'"');
       h+='</g>';
     });
@@ -352,8 +359,8 @@
   function fmt(n,c){return (n>0?'+':'')+n.toLocaleString('pt-BR',{minimumFractionDigits:c||0,maximumFractionDigits:c||0})}
   function desenharResumo(r){
     var v=VOC[st.voc];
-    var h='<h3>Resumo dos bônus</h3><h4>Dedicação</h4><ul>'+linha('Vida',fmt(r.hp))+linha('Mana',fmt(r.mp))+linha('Capacidade',fmt(r.cap))+linha('Mitigação',fmt(r.mit,2)+'%')+'</ul>';
-    h+='<h4>Convicção</h4><ul>';
+    var h='<h3>Resumo dos bônus</h3><div class="gw-res-cols"><section><h4>Dedicação</h4><ul>'+linha('Vida',fmt(r.hp))+linha('Mana',fmt(r.mp))+linha('Capacidade',fmt(r.cap))+linha('Mitigação',fmt(r.mit,2)+'%')+'</ul></section>';
+    h+='<section class="gw-res-conv"><h4>Convicção</h4><ul>';
     if(r.sk)h+=linha(v.skill,'+'+r.sk);
     if(r.ll)h+=linha('Life Leech',fmt(r.ll,2)+'%');if(r.ml)h+=linha('Mana Leech',fmt(r.ml,2)+'%');
     'ABCDE'.split('').forEach(function(k){if(r.mag[k])h+=linha('Aug. '+v.sp[k],r.mag[k]>=2?'II':'I')});
@@ -361,17 +368,10 @@
     Object.keys(r.rm).forEach(function(d){h+=linha('Revelation Mastery ('+v.rev[d]+')','+125')});
     h+=linha('Gem Vessel',r.gv+'/8');
     if(!r.sk&&!r.ll&&!r.ml&&!r.esp.length&&!Object.keys(r.mag).length&&!Object.keys(r.rm).length&&!r.gv)h+='<li><span><i>Encha uma fatia para ganhar a convicção dela.</i></span></li>';
-    h+='</ul><h4>Revelação</h4><ul>'+linha('Dano e cura',fmt(r.dano));
+    h+='</ul></section><section><h4>Revelação</h4><ul>'+linha('Dano e cura',fmt(r.dano));
     if(r.dano)h+='<li class="gw-sub"><span>'+r.danoRev+' das revelações + '+r.gv+' dos Gem Vessel</span></li>';
     ['g','r','p','b'].forEach(function(d){h+=linha(v.rev[d],r.est[d]?'Estágio '+['','I','II','III'][r.est[d]]:'<i>Bloqueada</i>')});
-    h+='</ul>';
-    return h;
-  }
-  function desenharGemas(r){
-    var h='<div class="gw-gem-cab"><h3>Espaços de gema</h3><span>'+r.gv+'/8 abertos</span></div><div class="gw-gemas">';
-    GEMAS.forEach(function(g,i){var on=i<r.gv,tem=st.gemas&&st.gemas[i*3]!==255;h+='<div class="gw-gema'+(on?' on':'')+'"><i class="gw-gem-ico gw-gem-'+g.toLowerCase()+'"></i><b>'+g+'</b><small>'+(on?(tem?'Com gema':'Aberto'):'Fechado')+'</small></div>'});
-    h+='</div><p class="gw-nota">Cada fatia <b>Gem Vessel</b> cheia abre um espaço (na ordem acima) e dá +1 de dano e cura. <b>Lesser</b> = 1 bônus básico, <b>Regular</b> = 2 básicos, <b>Greater</b> = 2 básicos + 1 supremo. As gemas dão no máximo 30% de resistência em cada elemento.</p>';
-    if(st.gemas)h+='<p class="gw-nota">Este código veio com gemas do planejador do tibia.com. Elas continuam no link e no código, mas aqui só mostramos os espaços.</p>';
+    h+='</ul></section></div>';
     return h;
   }
   function desenharDetalhe(){
@@ -410,7 +410,7 @@
   }
   function textoConv(f,v){
     var c=f.conv,r=calcular();
-    if(c==='gv')return {nome:'Gem Vessel',txt:['Abre <b>1 espaço de gema</b> (são 8 no total, que abrem na ordem mostrada em "Espaços de gema") e dá <b>+1 de dano e cura</b>.','Nos espaços de gema você encaixa gemas que dão bônus extras (resistências, dano em magias e mais). Agora você tem '+r.gv+' de 8 abertos.']};
+    if(c==='gv')return {nome:'Gem Vessel',txt:['Abre <b>1 espaço de gema</b> (são 8 no total, que abrem na ordem mostrada em cima da roda) e dá <b>+1 de dano e cura</b>.','Nos espaços de gema você encaixa gemas que dão bônus extras (resistências, dano em magias e mais). Agora você tem '+r.gv+' de 8 abertos.']};
     if(c==='rm'){var rv=v.rev[f.dom];return {nome:'Revelation Mastery ('+rv+')',txt:['Soma <b>+125 pontos</b> na contagem da revelação <b>'+rv+'</b>, do domínio '+DOM[f.dom].nome.toLowerCase()+' (círculo do canto). Não são pontos livres: eles só ajudam a abrir a revelação mais cedo.','A revelação abre com 250 pontos no domínio (estágio I), melhora com 500 (II) e com 1000 (III). Agora: '+r.prog[f.dom]+' pontos.']}}
     if(c==='sk')return {nome:'+1 de '+v.skill,txt:['Aumenta em <b>1 nível</b> a sua '+v.skill+', como se você tivesse treinado mais.','Cada fatia com esse ícone dá +1. Agora: +'+r.sk+'.']};
     if(c==='ll')return {nome:'Life Leech',txt:['Dá <b>+0,75% de life leech</b>: uma parte do dano que você causa volta como <b>vida</b> para você.','Ajuda a se manter de pé na hunt gastando menos poção. Agora: '+String(r.ll).replace('.',',')+'%.']};
@@ -445,7 +445,6 @@
     document.getElementById('gw-titulo').textContent=VOC[st.voc].nome+' · Level '+st.level;
     document.getElementById('gw-roda').innerHTML=desenharRoda(r);
     document.getElementById('gw-resumo').innerHTML=desenharResumo(r);
-    document.getElementById('gw-gemas').innerHTML=desenharGemas(r);
     desenharDetalhe();
   }
 
@@ -453,7 +452,7 @@
   raiz.innerHTML=
     '<div class="gw-topo">'+
       '<div class="gw-vocs" id="gw-vocs" role="group" aria-label="Vocação">'+
-        Object.keys(VOC).map(function(k){return '<button type="button" data-voc="'+k+'"><img src="'+VOC[k].img+'" alt="">'+VOC[k].nome+'</button>'}).join('')+
+        Object.keys(VOC).map(function(k){return '<button type="button" data-voc="'+k+'"><canvas width="104" height="104" data-gw-of="'+k+'" aria-hidden="true"></canvas>'+VOC[k].nome+'</button>'}).join('')+
       '</div>'+
       '<div class="gw-lvl">'+
         '<h3>Level</h3><input id="gw-level-n" type="number" min="51" max="3000" inputmode="numeric" aria-label="Level">'+
@@ -468,16 +467,13 @@
     '<div class="gw-corpo">'+
       '<div class="gw-lado">'+
         '<div class="gw-bloco gw-det" id="gw-det" aria-live="polite"></div>'+
-        '<div class="gw-bloco gw-resumo" id="gw-resumo"></div>'+
-        '<a class="gw-bloco gw-combina" href="#pvp-presets"><small>Combina com a sua roda</small><b>Como correr hunt?</b><span>Sets, imbuements e proteções de cada hunt.</span></a>'+
-        '<p class="gw-fonte">Roda e valores da atualização de inverno 2026, conferidos com o planejador do tibia.com, a TibiaWiki e o Grimório de Tibia. Se algo estiver diferente no RubinOT, avise o BNH.</p>'+
       '</div>'+
       '<div class="gw-centro">'+
         '<div class="gw-cab"><b id="gw-titulo"></b><span class="gw-barra" id="gw-barra"><i></i></span><small id="gw-barra-t"></small></div>'+
         '<div class="gw-roda" id="gw-roda"></div>'+
-        '<div class="gw-bloco" id="gw-gemas"></div>'+
       '</div>'+
-    '</div>';
+    '</div>'+
+    '<div class="gw-bloco gw-resumo" id="gw-resumo"></div>';
 
   function copiar(texto,msg){
     var ok=document.getElementById('gw-copiado');
