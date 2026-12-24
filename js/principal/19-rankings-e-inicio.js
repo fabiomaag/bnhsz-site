@@ -35,7 +35,9 @@
     msg.textContent=l.length?'':(!d[aba]&&RK_EXTRA[aba]?'Esse ranking ainda está sendo preparado. Volte daqui a pouco!':((rk.plat==='todas'&&vazio[aba])||'Ninguém entrou nesse ranking ainda. Assista a próxima live pra ser o primeiro!'));
     var top='',resto='',desenhar=[];
     var pags=Math.ceil(l.length/RK_POR_PAG);rk.pag=Math.max(1,Math.min(rk.pag,pags));
-    l.slice((rk.pag-1)*RK_POR_PAG,rk.pag*RK_POR_PAG).forEach(function(x){
+    // o pódio (top 3) fica no topo em qualquer página; embaixo dele vão as pessoas da página
+    var daPag=l.slice((rk.pag-1)*RK_POR_PAG,rk.pag*RK_POR_PAG);if(rk.pag>1)daPag=l.slice(0,3).concat(daPag);
+    daPag.forEach(function(x){
       var v=rkValor(x,aba),voce=x.eu?'<span class="rk-tag">Você</span>':'';
       var of=rkOutfit(x);
       if(x.posicao<=3){
