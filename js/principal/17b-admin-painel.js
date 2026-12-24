@@ -198,6 +198,7 @@
       sb.from('bau_aberturas').select('id,bau_id,tipo,quantidade,outfit,addon,repetido,aberto_em',{count:'exact'}).eq('perfil_id',p.id).order('aberto_em',{ascending:false}).order('id',{ascending:false}).range(de,ate).then(function(r){chegou(r,extratoBaus)});
       return;
     }
+    if(aba==='games'){extJogos(p.id,pag,AD_EXT_POR,function(r){chegou(r,extrato)});return}
     var q=sb.from('extrato').select('id,moeda,quantidade,cash,exp,motivo,criado_em',{count:'exact'}).eq('perfil_id',p.id);
     q=extFiltro(q,aba);
     q.order('criado_em',{ascending:false}).order('id',{ascending:false}).range(de,ate).then(function(r){chegou(r,extrato)});

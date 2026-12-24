@@ -202,6 +202,7 @@
       sb.from('bau_aberturas').select('id,bau_id,tipo,quantidade,outfit,addon,repetido,aberto_em',{count:'exact'}).eq('perfil_id',usuario.id).order('aberto_em',{ascending:false}).order('id',{ascending:false}).range(de,ate).then(function(r){chegou(r,extratoBaus)});
       return;
     }
+    if(aba==='games'){extJogos(usuario.id,pag,POR_PAGINA,function(r){chegou(r,extrato)});return}
     function pedir(cols){
       var q=sb.from('extrato').select(cols,{count:'exact'}).eq('perfil_id',usuario.id);
       q=extFiltro(q,aba);
@@ -212,15 +213,52 @@
       chegou(r,extrato);
     });
   }
+  /* Aba Games (24/12): uma linha por jogo por dia (dia de Brasília), somando todas as partidas. O banco continua com uma linha por partida;
+     a soma é feita aqui, então vale também para as partidas antigas. Lê de 1000 em 1000 (limite do banco) e guarda para trocar de página sem pedir de novo.
+     Usado também no Extrato do painel ADMIN. cb recebe {data,count,error}, igual às outras abas. */
+  var extJogosGuarda=null,extDia=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric'});
+  function extJogosSomar(linhas){
+    var dias={},lista=[];
+    linhas.forEach(function(m){
+      var jogo=EXT_JOGOS.filter(function(j){return String(m.motivo||'').indexOf(j)===0})[0];if(!jogo)return;
+      jogo=extTitulo(jogo);
+      var dia=extDia.format(new Date(m.criado_em)),k=jogo+dia,g=dias[k],q=Number(m.quantidade)||0;
+      if(!g){g=dias[k]={motivo:jogo+' de '+dia.slice(0,5),criado_em:m.criado_em,moeda:'points',quantidade:0,cash:0};lista.push(g)}
+      if(m.moeda==='gold_coins')g.cash+=q;else if(m.moeda==='points')g.quantidade+=q;
+    });
+    return lista;
+  }
+  function extJogos(perfil,pag,por,cb){
+    function entregar(l){cb({data:l.slice(pag*por,(pag+1)*por),count:l.length})}
+    if(pag>0&&extJogosGuarda&&extJogosGuarda.perfil===perfil){entregar(extJogosGuarda.lista);return}
+    var tudo=[];
+    (function mais(antes){
+      var q=extFiltro(sb.from('extrato').select('id,moeda,quantidade,motivo,criado_em').eq('perfil_id',perfil),'games');
+      if(antes!=null)q=q.lt('id',antes);
+      q.order('id',{ascending:false}).limit(1000).then(function(r){
+        if(r.error){cb({data:null,error:r.error});return}
+        tudo=tudo.concat(r.data);
+        if(r.data.length===1000){mais(r.data[999].id);return}
+        var l=extJogosSomar(tudo);extJogosGuarda={perfil:perfil,lista:l};entregar(l);
+      });
+    })(null);
+  }
   function pedacoMoeda(q,moeda){
     var sp=document.createElement('b');var txt=(q>0?'+':'')+fmt(q)+' '+(NOMES[moeda]||moeda);
     if(CLASSE_MOEDA[moeda])comMoeda(sp,txt,moeda);else sp.textContent=txt;
     sp.className=q<0?'menos':'mais';return sp;
   }
   function dataExtrato(d){return new Date(d).toLocaleString('pt-BR',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+  // símbolo da plataforma à esquerda das lives (24/12): "Live na Twitch de..." e "Live na Kick de..."
+  var EXT_PLAT={
+    Twitch:'M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0 1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z',
+    Kick:'M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z'
+  };
   function linhaExtrato(titulo,quando,ul){
     var li=document.createElement('li'),sp=document.createElement('span'),sm=document.createElement('small'),dir=document.createElement('div');
     sp.textContent=extTitulo(titulo);sm.textContent=dataExtrato(quando);sp.appendChild(sm);dir.className='mc-ext-valores';
+    var pl=/^Live na (Twitch|Kick) de /.exec(extTitulo(titulo));
+    if(pl){li.className='ext-live ext-live-'+pl[1].toLowerCase();li.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+EXT_PLAT[pl[1]]+'"/></svg>'}
     li.appendChild(sp);li.appendChild(dir);(ul||$('mc-extrato')).appendChild(li);return dir;
   }
   function paginasExtrato(){
@@ -258,6 +296,9 @@
     var alvo=ul||$('mc-extrato');alvo.textContent='';
     lista.forEach(function(a){
       var dir=linhaExtrato('Abriu '+extNomeBau(a.bau_id),a.aberto_em,alvo),q=Number(a.quantidade)||0,t=a.tipo;
+      // desenho do baú aberto à esquerda (24/12)
+      var ico=document.createElement('i');ico.className='ext-bau-ico';ico.setAttribute('aria-hidden','true');ico.style.backgroundImage='var(--bau-'+a.bau_id+')';
+      dir.parentNode.classList.add('ext-bau');dir.parentNode.insertBefore(ico,dir.parentNode.firstChild);
       if(t==='gold_coins'||t==='points'||t==='rubini_coins'){dir.appendChild(pedacoMoeda(q,t));return}
       var b=document.createElement('b');b.className='mais';
       if(t==='addon'){var sx=(a.bau_id==='twitch'&&a.addon===2)||a.bau_id==='semanal'||a.bau_id==='mensal'||a.bau_id==='kick-semanal'||a.bau_id==='kick-mensal'?(a.outfit==='mage'?'male':a.outfit==='summoner'?'female':null):null;b.textContent=addonTxt({addon:a.addon,outfit:a.outfit,sexo:sx})}
