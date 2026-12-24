@@ -53,6 +53,7 @@
     <section class="col col-chat" aria-label="Chat">
       <div id="chat" class="rolo" tabindex="0"><p class="vazio">Nenhuma mensagem ainda. Assim que alguém falar na Twitch ou na Kick, aparece aqui.</p></div>
       <button type="button" id="descer" class="bt bt-forte descer" hidden></button>
+      <p id="aviso" class="aviso" role="status" hidden><span></span><button type="button" class="bt" id="desfazer">Desfazer</button></p>
       <form id="form" class="escrever">
         <div class="para" role="group" aria-label="Mandar para">
           <button type="button" class="bt chave twitch" data-para="twitch"><svg aria-hidden="true"><use href="#i-twitch"/></svg><span>Twitch</span></button>
@@ -83,6 +84,18 @@
     <label><input type="checkbox" data-ev="twitch">Twitch</label>
     <label><input type="checkbox" data-ev="kick">Kick</label>
   </div>
+</div>
+
+<div id="moderar" class="painel moderar" popover aria-labelledby="mod-nome">
+  <h2><svg aria-hidden="true"><use/></svg><span id="mod-nome"></span></h2>
+  <p id="mod-falta" class="mod-falta" hidden><span></span> <a class="bt bt-forte" target="_blank" rel="noopener"></a></p>
+  <div id="mod-acoes">
+    <h3>Timeout</h3>
+    <div class="tempos" id="tempos"></div>
+    <button type="button" class="bt bt-ban" id="banir">Banir</button>
+    <button type="button" class="bt" id="tirar">Tirar timeout ou ban</button>
+  </div>
+  <p id="mod-erro" class="erro" role="alert" hidden></p>
 </div>
 
 <svg width="0" height="0" style="position:absolute;top:0;left:0" aria-hidden="true">

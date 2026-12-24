@@ -64,7 +64,7 @@ const extAtivaEm = new Map();   // perfil -> último sinal da extensão conectad
 const EXT_JANELA = 6 * 60000;   // a extensão avisa de 2 em 2 min; sem sinal por 6 min = desligada
 const extAtiva = (perfilId) => Date.now() - (extAtivaEm.get(perfilId) || 0) < EXT_JANELA;
 const leituraChat = { ok: null, em: 0, total: 0, comConta: 0, contaram: 0, erro: '' };
-const ESCOPOS = 'channel:read:subscriptions moderator:read:chatters user:write:chat moderator:manage:announcements moderator:read:followers channel:read:redemptions';
+const ESCOPOS = 'channel:read:subscriptions moderator:read:chatters user:write:chat moderator:manage:announcements moderator:read:followers channel:read:redemptions moderator:manage:banned_users';
 // ---------- contador de mensagens (emblemas do chat) ----------
 // Só conta durante a live, não conta o BNH nem os robôs, e no máximo 1 mensagem a cada 3 s por pessoa
 // (quem floda o chat não sobe de nível mais rápido).
@@ -661,7 +661,7 @@ export async function farmarNaKick() {
 
 // ---------- autorização do BNH na Kick (pra mandar os avisos de drop no chat da Kick) ----------
 const ARQ_KICK = PASTA_DADOS + '/kick-bnh.json';
-const ESCOPOS_KICK_BNH = 'user:read channel:read chat:write events:subscribe';
+const ESCOPOS_KICK_BNH = 'user:read channel:read chat:write events:subscribe moderation:ban'; // moderation:ban também precisa estar marcado no app da Kick
 function lerAutorizacaoKick() { try { return JSON.parse(fs.readFileSync(ARQ_KICK, 'utf8')); } catch { return null; } }
 function salvarAutorizacaoKick(d) { fs.mkdirSync(PASTA_DADOS, { recursive: true }); fs.writeFileSync(ARQ_KICK, JSON.stringify(d), { mode: 0o600 }); }
 async function chaveKickBnh() {
@@ -1191,7 +1191,31 @@ async function estadoDoChat() {
     twitch: { chat: TESTE || (!!ws && ws.readyState === 1), aoVivo: e.twitch.aoVivo, espectadores: e.twitch.espectadores },
     kick: { chat: TESTE || chatKick.ligado, aoVivo: e.kick.aoVivo, espectadores: e.kick.espectadores },
     faltaAutorizarTwitch: !(a && (a.escopos || []).includes('moderator:read:followers')),
+    podeModerar: { twitch: podeModerar('twitch'), kick: podeModerar('kick') },
   };
+}
+// timeout e ban pelo chat do BNH (24/12). minutos: um dos TEMPOS_TIMEOUT, 0 = ban, null = tirar o timeout ou ban.
+const TEMPOS_TIMEOUT = [1, 3, 5, 10, 30, 60, 300, 600, 1440, 10080]; // 10080 min = 1 semana, o máximo da Kick
+function podeModerar(plat) {
+  if (TESTE) return true;
+  const a = plat === 'kick' ? lerAutorizacaoKick() : lerAutorizacao();
+  return !!a && (plat === 'kick' ? String(a.escopos || '').includes('moderation:ban') : (a.escopos || []).includes('moderator:manage:banned_users'));
+}
+async function moderar(plat, uid, minutos) {
+  if (TESTE) { log('[teste] moderar', plat, uid, minutos); return; }
+  const tirar = minutos === null, a = await (plat === 'kick' ? chaveKickBnh() : chaveBnh());
+  if (!a) throw new Error('moderar 401 sem autorização');
+  if (plat === 'kick') { // na Kick o tempo vai em minutos
+    await kickApi('moderation/bans', { method: tirar ? 'DELETE' : 'POST',
+      body: JSON.stringify({ broadcaster_user_id: Number(liveKick.broadcasterId || a.user_id), user_id: Number(uid), ...(minutos ? { duration: minutos } : {}) }) }, a.access_token);
+    return;
+  }
+  const r = await fetch('https://api.twitch.tv/helix/moderation/bans?broadcaster_id=' + a.user_id + '&moderator_id=' + a.user_id + (tirar ? '&user_id=' + uid : ''), {
+    method: tirar ? 'DELETE' : 'POST',
+    headers: { 'Client-Id': TWITCH_ID, Authorization: 'Bearer ' + a.access_token, 'Content-Type': 'application/json' },
+    ...(tirar ? {} : { body: JSON.stringify({ data: { user_id: uid, ...(minutos ? { duration: minutos * 60 } : {}) } }) }), // na Twitch, em segundos
+  });
+  if (!r.ok) throw new Error('twitch moderar ' + r.status + ' ' + (await r.text()).slice(0, 150));
 }
 // ícones oficiais de mod, sub etc. da Twitch; os do canal (selo de sub do BNH) valem sobre os gerais
 async function buscarSelosTwitch() {
@@ -1300,7 +1324,7 @@ async function rotear(req, res) {
         salvarAutorizacaoKick({ user_id: k.id, login: k.login, access_token: j.access_token, refresh_token: j.refresh_token, expira: Date.now() + (Number(j.expires_in) || 3600) * 1000, escopos: j.scope || ESCOPOS_KICK_BNH });
         farmKick.assinatura = null; assinarChatKick();
         log('BNH autorizou a Kick');
-        return html(res, 200, 'Pronto!', 'O site agora consegue mandar os avisos dos drops no chat da Kick pela sua conta e ler o chat da Kick.');
+        return html(res, 200, 'Pronto!', 'O site agora consegue mandar os avisos dos drops no chat da Kick pela sua conta, ler o chat da Kick e dar timeout e ban pelo Chat da live.');
       }
       const g = await rest('rpc/ligar_kick', { method: 'POST', body: JSON.stringify({ p_perfil: e.perfil, p_kick_id: Number(k.id), p_kick_login: k.login }) });
       if (!g || !g.ok) {
@@ -1386,7 +1410,7 @@ async function rotear(req, res) {
     if ((v.login || '').toLowerCase() !== CANAL) return html(res, 403, 'Conta errada', 'Só a conta da Twitch do canal ' + CANAL + ' pode autorizar. Saia da Twitch e entre com a conta certa.');
     salvarAutorizacao({ user_id: v.user_id, login: v.login, access_token: j.access_token, refresh_token: j.refresh_token, expira: Date.now() + j.expires_in * 1000, escopos: v.scopes || [] });
     atualizarSubs(); ligarEventosTwitch();
-    return html(res, 200, 'Pronto!', 'O site agora consegue ver quem está no chat da live (para dar os Points), quem é inscrito, os novos seguidores e resgates de pontos (para o feed de eventos) e mandar os avisos de drop no chat pela sua conta.');
+    return html(res, 200, 'Pronto!', 'O site agora consegue ver quem está no chat da live (para dar os Points), quem é inscrito, os novos seguidores e resgates de pontos (para o feed de eventos) mandar os avisos de drop no chat pela sua conta e dar timeout e ban pelo Chat da live.');
   }
 
   // página do chat do BNH: a conexão fica aberta e as mensagens vão chegando por ela
@@ -1404,6 +1428,22 @@ async function rotear(req, res) {
     const erros = {};
     r.forEach((x, i) => { if (x.status === 'rejected') { erros[para[i][0]] = true; log('erro ao mandar no chat (' + para[i][0] + '):', x.reason.message); } });
     return json(res, 200, { erros });
+  }
+  if (p === '/api/chat/moderar' && req.method === 'POST') {
+    if (!await ehAdmin(bearer(req))) return json(res, 403, { erro: 'Esta página é só do BNH.' });
+    const c = await lerCorpo(req), nome = c.plat === 'kick' ? 'Kick' : 'Twitch';
+    if (!['twitch', 'kick'].includes(c.plat) || !/^\d{1,20}$/.test(String(c.uid)) || !(c.minutos === null || c.minutos === 0 || TEMPOS_TIMEOUT.includes(c.minutos))) return json(res, 400, { erro: 'Pedido inválido.' });
+    if (!podeModerar(c.plat)) return json(res, 409, { erro: 'Falta liberar o timeout e o ban na ' + nome + '.' });
+    try {
+      await moderar(c.plat, String(c.uid), c.minutos);
+    } catch (e) {
+      log('erro ao moderar:', e.message);
+      if (/ 40[13]( |$)/.test(e.message)) return json(res, 502, { erro: 'A ' + nome + ' não deixou. Libere a ' + nome + ' de novo e tente outra vez.' });
+      if (/ 4\d\d( |$)/.test(e.message)) return json(res, 502, { erro: c.minutos === null ? 'A ' + nome + ' recusou. A pessoa pode já estar sem timeout e sem ban.' : 'A ' + nome + ' recusou. A pessoa pode já estar banida.' });
+      return json(res, 502, { erro: 'A ' + nome + ' não respondeu. Tente de novo.' });
+    }
+    if (c.minutos !== null) chatBnh.apagar({ plat: c.plat, uid: String(c.uid) });
+    return json(res, 200, { ok: true });
   }
 
   // overlay da live (?overlay=drops): o drop de agora e quanto falta
