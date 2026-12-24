@@ -49,7 +49,6 @@ body{background:var(--fundo)}
 /* o fundo do Assista e ganhe já é o fundo do site: tira o repetido e as faixas */
 .principal .recomp .hero-bg,.principal .recomp .grid-lines,.principal .recomp .faixas{display:none}
 .principal .recomp{background:radial-gradient(ellipse 70% 40% at 80% 0,rgba(135,0,255,.16),transparent 70%)}
-.principal #parceiros{background:radial-gradient(ellipse 70% 55% at 50% 58%,rgba(135,0,255,.14),transparent 70%)}
 .principal .passos{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 
 /* página inicial: espaço reservado */
@@ -139,6 +138,7 @@ body{background:var(--fundo)}
 .bx-slide-txt{font-size:13px;color:var(--texto-suave);margin:6px 0 12px}
 .bx-slide-ir{align-self:flex-start;font:800 12px var(--f-texto);text-transform:uppercase;letter-spacing:.06em;padding:9px 14px;background:var(--roxo);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);transition:filter .15s}
 .bx-slide:hover .bx-slide-ir{filter:brightness(1.15)}
+.bx-parc-contato{margin-top:14px;font-size:12px;color:var(--texto-suave);text-align:center}
 .bx-pontos{display:flex;justify-content:center;gap:8px;margin-top:14px}
 .bx-pontos button{width:26px;height:5px;padding:0;border:0;background:var(--painel-borda);cursor:pointer;transition:background .3s,width .3s}
 .bx-pontos button.on{width:40px;background:var(--magenta);box-shadow:0 0 8px rgba(193,60,255,.7)}
@@ -146,10 +146,11 @@ body{background:var(--fundo)}
 
 /* rodapé embaixo das 3 colunas */
 footer{max-width:var(--max-site);margin:28px auto 0;border-top:0;padding:0 20px 34px}
-footer .foot{max-width:none;padding:18px 0 0;background:none;border:0;flex-direction:column;justify-content:center;gap:14px;text-align:center}
-footer .foot nav{justify-content:center;gap:8px 20px}
-footer .foot .copy{max-width:640px;margin:0 auto;line-height:1.6}
-footer .foot :is(nav,.copy){text-shadow:0 1px 3px rgba(0,0,0,.8)}
+/* logo na esquerda, informações no meio e o botão do modo leve na direita (as pontas têm a mesma largura: o meio fica centralizado) */
+footer .foot{max-width:none;padding:18px 0 0;background:none;border:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px 24px}
+footer .foot>:is(img,video){justify-self:start}
+footer .foot .toggle{justify-self:end}
+.foot-info{text-align:center;font-size:13px;line-height:1.6;color:var(--texto-suave);text-shadow:0 1px 3px rgba(0,0,0,.8)}
 
 /* telas médias (notebook): os 4 painéis descem pra baixo da página, em 2 colunas */
 @media (min-width:1024px) and (max-width:1279px){
@@ -173,6 +174,8 @@ footer .foot :is(nav,.copy){text-shadow:0 1px 3px rgba(0,0,0,.8)}
 }
 @media (max-width:640px){
   .direita{grid-template-columns:1fr}
+  footer .foot{grid-template-columns:minmax(0,1fr);justify-items:center}
+  footer .foot>:is(img,video),footer .foot .toggle{justify-self:center}
   .principal .wrap{padding:0 16px}
   .principal section.bloco,.principal>section.pagina,.principal #minha-conta{padding:28px 0 34px}
   .ini-vazio{min-height:220px}

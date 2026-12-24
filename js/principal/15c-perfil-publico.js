@@ -109,7 +109,7 @@
     var t=e.target.closest('[data-pp-aba]');if(t){ppAba=t.dataset.ppAba;ppPag=0;ppDesenhar();return}
     var ep=e.target.closest('[data-pp-pg]');if(ep){ppPag=Math.max(0,ppPag+(+ep.dataset.ppPg));ppDesenhar();return}
     if(e.target.closest('#pp-ver-saldo')){ppSaldoVer=!ppSaldoVer;ppDesenhar();return}
-    var r=e.target.closest('[data-pp-rk]');if(r){ppFechar();location.hash='#rankings';var b=document.querySelector('[data-rk="'+r.dataset.ppRk+'"]');if(b)b.click()}
+    var r=e.target.closest('[data-pp-rk]');if(r){ppFechar();location.hash='#rankings';rkEscolherCat(r.dataset.ppRk)}
   });
   $('pp-fechar').addEventListener('click',ppFechar);
   // qualquer coisa com data-perfil (nome no Rankings, Top 5, busca) abre o perfil
