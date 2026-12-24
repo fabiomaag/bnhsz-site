@@ -76,12 +76,10 @@
   }
   function ofPodeOutfit(id){var i=ofAchar(id);return i.g==='livre'||(i.g==='sub'&&ofSub)||!!(ofGanhos[id]&&ofGanhos[id].tem)}
   function ofAddonsDe(id,sexo){var a=(ofGanhos[id]&&ofGanhos[id].addons)||0;return (a&3)|((a>>(sexo==='female'?4:2))&3)} // 1/2 valem nos dois sexos; 4/8 só male; 16/32 só female (Ferumbras' Hat)
-  function ofTxtAddons(a){return a===3?'addon 1 e 2':a===1?'addon 1':a===2?'addon 2':'sem addon'}
   function ofMostrarMeu(){
     var o=ofMeu;if(!ofPodeOutfit(o.outfit))o=Object.assign({},o,{outfit:'citizen',addons:0});
     o=Object.assign({},o,{addons:o.addons&ofAddonsDe(o.outfit,o.sexo)});
     ofDesenhar($('of-mini'),Object.assign({centrar:true},o));$('of-mini-nome').textContent=ofAchar(o.outfit).nome;
-    $('of-mini-info').textContent=(o.sexo==='female'?'Female':'Male')+' · '+ofTxtAddons(o.addons)+(auraDe(ofMeu.aura)?' · '+auraDe(ofMeu.aura).nome:'');
     // aura escolhida: em volta do Meu outfit e da foto da Minha conta
     auraPor($('of-mini').parentNode,ofMeu.aura);auraPor(document.querySelector('.mc-foto-box'),ofMeu.aura);
     gwDesenharVocs();cfDesenharOutfits();
@@ -110,9 +108,9 @@
   function ofTxtBonus(b){var t=[];if(Number(b.cash)>0)t.push(ofPct(b.cash)+' Cash');if(Number(b.exp)>0)t.push(ofPct(b.exp)+' EXP');return t.join(' · ')}
   function ofMostrarBonus(){
     var el=$('mc-bonus'),nomes=Object.keys(ofBonusAtivos).map(function(k){return ofBonusAtivos[k].nome});
-    if(!nomes.length){el.hidden=true;return}
     var c=0,x=0;Object.keys(ofBonusAtivos).forEach(function(k){c+=Number(ofBonusAtivos[k].cash)||0;x+=Number(ofBonusAtivos[k].exp)||0});
-    el.textContent='Bônus das outfits e auras: '+ofTxtBonus({cash:c,exp:x})+' a cada 10 min';el.title='Outfits completos e auras: '+nomes.join(', ');el.hidden=false;
+    // Minha conta > Meu outfit: só o total, outfits completos + auras somados (24/12)
+    el.textContent='Bônus: '+(ofTxtBonus({cash:c,exp:x})||'+0%').replace(/% /g,'%\u00a0');el.title=nomes.length?'A cada 10 min de live. Outfits completos e auras: '+nomes.join(', '):'';
   }
   // tabela de bônus de cada outfit (pública: a janela de prêmios dos baús também usa, mesmo sem login).
   // so_outfit (15/12, supabase/bonus-auras-outfits.sql) = vale só de ter o outfit (Retros, que não têm addon)
