@@ -679,9 +679,9 @@
 
   // textos repetidos das hunts: level mínimo e notas de cada vocação (as da hunt entram depois da montaria)
   function LV(n){return ['Só entre nessa hunt se seu personagem for no mínimo level '+n+', caso você for abaixo você irá tomar muito mais dano.']}
-  function NOTAS(hunt){
+  function NOTAS(hunt,mago){ // mago: notas só de druid e sorcerer
     var mana='Controle sua mana, deixe ela sempre full pra você tankar um HS na mecânica. Caso tiver com a mana baixa, jogue safe até recuperar a mana.';
-    var v={knight:['Corra sempre utilizando a magia Utamo Tempo.','Quando ficar trapado, utilize o Exori Scu sempre que possível.'],paladin:['Use o Utamo Tempo San pra fugir de trap: dá 80% de speed por 10 segundos e você continua atacando, só que com 30% menos dano.'],druid:[mana],sorcerer:[mana],monk:['Deixe a Virtue of Sustain (Utura Tio) ligada, ela aumenta suas curas.']};
+    var v={knight:['Corra sempre utilizando a magia Utamo Tempo.','Quando ficar trapado, utilize o Exori Scu sempre que possível.'],paladin:['Use o Utamo Tempo San pra fugir de trap: dá 80% de speed por 10 segundos e você continua atacando, só que com 30% menos dano.'],druid:(mago||[]).concat(mana),sorcerer:(mago||[]).concat(mana),monk:['Deixe a Virtue of Sustain (Utura Tio) ligada, ela aumenta suas curas.']};
     Object.keys(v).forEach(function(k){v[k]=['Sempre use montaria, vai te dar +10 de speed e dependendo do set que você tiver usando vai fazer muita diferença.'].concat(hunt,v[k])});return v;
   }
 
@@ -746,7 +746,8 @@
   {id:'ebb-and-flow',nome:'Ebb and Flow',gif:'bony-sea-devil',monstro:'Bony Sea Devil',grupo:'Soul War',
    protecoes:[['physical','Physical',50],['ice','Ice',30],['poison','Earth',20]],
    atencao:LV(600),
-   notas:NOTAS(['Os monstros dessa hunt dão medo (fear): seu personagem sai correndo sozinho e você não consegue usar magia nem item até passar. Não tem como curar, então deixe a vida e a mana sempre cheias.','A maré sobe e desce a cada 2 minutos. Fique de olho no tempo pra não ficar preso longe do time.']),
+   notas:NOTAS(['Os monstros dessa hunt dão medo (fear): seu personagem sai correndo sozinho e você não consegue usar magia até passar. Não tem como curar, então deixe a vida e a mana sempre cheias.','A maré sobe e desce a cada 2 minutos. Fique de olho no tempo pra não ficar preso longe do time.'],
+     ['Tomou Fear? Use na hora uma Magic Shield Potion pra ativar o Magic Shield. Com Fear não dá pra soltar o Utamo Vita, mas a potion funciona normalmente e pode salvar sua vida.']),
    monstros:[['Bony Sea Devil',24000,'bony-sea-devil',1,'Dodge'],['Capricious Phantom',30000,'capricious-phantom',1,'Wound'],['Turbulent Elemental',28000,'turbulent-elemental',1,'Enflame']]}
   ];
 
