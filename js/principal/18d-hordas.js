@@ -386,7 +386,7 @@
   // ===== partida =====
   function hdComecar(voc){
     var v=HD_VOC[voc];
-    hd.upLv=0;hd.op=null;hdNovoMapa(Math.floor(Math.random()*1e9));// um mapa novo a cada partida
+    hd.upLv=0;hd.op=null;hd.angV=0;hdAng(0);hdNovoMapa(Math.floor(Math.random()*1e9));// um mapa novo a cada partida
     hd.j={voc:voc,t:0,lv:1,xp:0,mortos:0,sp:{},cds:{auto:0},vida:v.vida,vidaMax:v.vida,x:HD_T/2,y:HD_T/2,dir:2,anda:0,
       mon:[],tiros:[],efs:[],txts:[],itens:[],marcas:[],ecos:[],evo:{},pronta:{},arr:[],arrFila:0,nasc:0,giro:0,spawn:0,horda:60,chefe:300,niveis:0,banner:null,utamo:0,utito:0,cash:0,pts:0,cashB:0,ptB:0};
     hdCheio(true);hdTela('');$('hd-hud').hidden=false;$('hd-barra').hidden=false;hd.estado='jogando';hdTamanho();hdMagias();hdIniciar(voc);hd.ult=performance.now();hdLoop();
@@ -419,7 +419,7 @@
   }
 
   // ===== controles =====
-  var HD_TEC={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
+  var HD_TEC={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',KeyQ:'ge',KeyE:'gd'};// Q e E giram a tela
   document.addEventListener('keydown',function(e){
     if(location.hash!=='#tibia-survivors')return;
     if(e.code==='Escape'||e.code==='KeyP'){if(hd.estado==='jogando'){hdPausa();e.preventDefault()}else if(hd.estado==='pausa'){hdVolta();e.preventDefault()}return}
@@ -452,7 +452,7 @@
   function hdDano(base){var j=hd.j;return base*(1+hdSoma('forca'))*(1+.03*(j.lv-1))*(j.utito>0?2:1)*(.85+Math.random()*.3)}
   function hdBate(m,d,el){
     var j=hd.j;if(m.hp<=0)return;if(m.expo>0)d*=1+m.expoVal;d=Math.max(1,Math.round(d));m.hp-=d;m.pisca=.12;
-    j.txts.push({x:m.x,y:m.y-m.alto,t:0,dur:.8,txt:d,cor:HD_COR[el]||'#fff'});
+    j.txts.push({x:m.x,y:m.y,h:m.alto,t:0,dur:.8,txt:d,cor:HD_COR[el]||'#fff'});
     if(m.hp<=0){
       j.mortos++;j.efs.push({x:m.x,y:m.y,ef:'puff',t:0});
       hdSoltaXp(m.x,m.y,m.xp);// a experiência fica no chão: tem que passar perto para pegar
@@ -468,7 +468,25 @@
   function hdAreaEf(cx,cy,r,ef,salto){var tx=hdTile(cx),ty=hdTile(cy),R=Math.ceil(r);for(var a=-R;a<=R;a++)for(var b=-R;b<=R;b++)if(a*a+b*b<=(r>=4?(r+.4)*(r+.4):r*r+.3)&&(!salto||Math.random()<salto))hdEf(tx+a*HD_T,ty+b*HD_T,ef)}
   function hdArea(cx,cy,r,dano,el){var j=hd.j,R=r*HD_T,l=j.mon.slice();for(var i=0;i<l.length;i++){var m=l[i],dx=m.x-cx,dy=m.y-cy;if(dx*dx+dy*dy<=(R+m.r*.6)*(R+m.r*.6))hdBate(m,hdDano(dano),el)}}
   function hdTiro(o){var j=hd.j,dx=o.ax-j.x,dy=o.ay-j.y,l=Math.hypot(dx,dy)||1;o.x=j.x;o.y=j.y-6;o.vx=dx/l*440;o.vy=dy/l*440;if(o.vida==null)o.vida=1.5;o.ja=[];j.tiros.push(o)}
-  function hdVira(dx,dy){var j=hd.j;if(Math.abs(dx)>Math.abs(dy))j.dir=dx>0?1:3;else j.dir=dy>0?2:0}
+  function hdVira(dx,dy){hd.j.fx=dx;hd.j.fy=dy}
+  // ===== giro da tela (Q e E): o mundo inteiro roda em volta do personagem =====
+  // hd.ang = quanto a tela está girada; hdRot leva uma direção do mapa para a tela e hdDesrot faz o contrário.
+  // O chão gira de verdade; monstros, pedras e efeitos mudam de lugar junto, mas o desenho fica sempre em pé e
+  // vira para o lado certo dos 4 do Tibia (hdLado)
+  var HD_GIRA=2.4;// velocidade do giro (radianos por segundo: uma volta em ~2,6 s)
+  function hdAng(a){hd.ang=hdMod(a,Math.PI*2);hd.co=Math.cos(hd.ang);hd.se=Math.sin(hd.ang)}
+  function hdRot(x,y){return{x:x*hd.co-y*hd.se,y:x*hd.se+y*hd.co}}
+  function hdDesrot(x,y){return{x:x*hd.co+y*hd.se,y:y*hd.co-x*hd.se}}
+  function hdP(x,y){var j=hd.j,p=hdRot(x-j.x,y-j.y);p.x+=j.x;p.y+=j.y;return p}// lugar do mapa -> lugar na tela girada
+  function hdNaTela(dx,dy,folga){var p=hdRot(dx,dy);return Math.abs(p.x)<hd.vw/2+folga&&Math.abs(p.y)<hd.vh/2+folga}
+  function hdLado(o,k){// troca de lado só quando a outra direção ganha com folga, sem ficar piscando
+    if(o.fx==null)return o.dir;var p=hdRot(o.fx,o.fy),ux=Math.abs(p.x),uy=Math.abs(p.y);
+    if(ux>uy*k)o.dir=p.x>0?1:3;else if(uy>ux*k||o===hd.j)o.dir=p.y>0?2:0;return o.dir}
+  function hdGirar(dt){
+    var alvo=(hd.teclas.gd?1:0)-(hd.teclas.ge?1:0);hd.angV+=(alvo*HD_GIRA-hd.angV)*Math.min(1,dt*14);
+    if(!alvo&&Math.abs(hd.angV)<.25){hd.angV=0;var q=Math.round(hd.ang/(Math.PI/2))*Math.PI/2,f=q-hd.ang;// parou quase reta: encaixa
+      if(f&&Math.abs(f)<.07)hdAng(Math.abs(f)<.002?q:hd.ang+f*Math.min(1,dt*10));return}
+    if(hd.angV)hdAng(hd.ang+hd.angV*dt)}
   function hdLanca(id,n){
     var j=hd.j,s=HD_SP[id],dano=s.dano?hdV(id,'dano',n):0,alc=9*HD_T;
     if(s.tipo==='tiro'){
@@ -587,7 +605,6 @@
       cel(n,xx,yy);
       var bs=[];hdBordas(c.G,X,Y,g,bs);for(i=0;i<bs.length;i++)cel(bs[i],xx,yy);
     }
-    for(yy=0;yy<C;yy++)for(xx=0;xx<C;xx++){var o=c.ob[yy*C+xx];if(o>=0)cel(o,xx,yy)}
     c.cv=cv;hd.mapa.cvs.push(c);
     if(hd.mapa.cvs.length>48){var v=hd.mapa.cvs.shift();v.cv=null}
     return cv;
@@ -629,8 +646,8 @@
   }
   // arremesso de monstro: sai do monstro em linha reta para onde você estava e não muda de direção
   function hdArremessa(m,ang,vel){
-    var j=hd.j;if(j.arr.length>160)return;var v=(vel||HD_ARR_VEL)*HD_T;
-    j.arr.push({x:m.x,y:m.y-(m.chefe?24:10),vx:Math.cos(ang)*v,vy:Math.sin(ang)*v,vida:m.chefe?3:2.4,mi:HD_ARR_MI[HD_ARR.charAt(m.t)],dano:m.dano*(m.chefe?.7:1),r:m.chefe?25:19,esc:m.chefe?1.5:1});
+    var j=hd.j;if(j.arr.length>160)return;var v=(vel||HD_ARR_VEL)*HD_T,ca=hdDesrot(0,m.chefe?-24:-10);// sai da altura do corpo
+    j.arr.push({x:m.x+ca.x,y:m.y+ca.y,vx:Math.cos(ang)*v,vy:Math.sin(ang)*v,vida:m.chefe?3:2.4,mi:HD_ARR_MI[HD_ARR.charAt(m.t)],dano:m.dano*(m.chefe?.7:1),r:m.chefe?25:19,esc:m.chefe?1.5:1});
   }
   // chefe: alterna leque na sua direção, roda de arremessos para todos os lados e rajada de 3
   function hdChefeAtaca(m,ang){
@@ -680,12 +697,12 @@
     return l;
   }
   function hdPasso(dt){
-    var j=hd.j;j.t+=dt;
+    var j=hd.j;j.t+=dt;hdGirar(dt);
     // andar (água e pedras não deixam passar)
     var mx=0,my=0,T=hd.teclas;if(T.u)my--;if(T.d)my++;if(T.l)mx--;if(T.r)mx++;
     if(hd.toque){var tq=hd.toque,l0=Math.hypot(tq.dx,tq.dy);if(l0>8){mx=tq.dx/l0;my=tq.dy/l0}}
     var ml=Math.hypot(mx,my);
-    if(ml>0){mx/=ml;my/=ml;var v=3.4*HD_T*(1+hdSoma('vel')),ox=j.x,oy=j.y,ax=mx*v*dt,ay=my*v*dt;
+    if(ml>0){var dm=hdDesrot(mx/ml,my/ml);mx=dm.x;my=dm.y;/* para cima é sempre o alto da tela */var v=3.4*HD_T*(1+hdSoma('vel')),ox=j.x,oy=j.y,ax=mx*v*dt,ay=my*v*dt;
       if(!hdBloqCaixa(j.x+ax,j.y))j.x+=ax;if(!hdBloqCaixa(j.x,j.y+ay))j.y+=ay;
       var andou=Math.hypot(j.x-ox,j.y-oy);j.anda+=andou;hdVira(mx,my);j.andando=andou>0}else j.andando=false;
     // efeitos das magias automáticas
@@ -709,16 +726,16 @@
     for(i=0;i<j.mon.length;i++){
       m=j.mon[i];var dx=j.x-m.x,dy=j.y-m.y,d=Math.hypot(dx,dy)||1,cd=hdCampoD(f,m.x,m.y);
       // longe demais ou preso onde não dá para chegar: volta para perto
-      if((d>diag*.9&&!m.chefe)||(cd===-1&&(Math.abs(dx)>hd.vw/2+40||Math.abs(dy)>hd.vh/2+40))){var p=hdLugar(Math.atan2(-dy,-dx)+(Math.random()-.5),dist);if(p){m.x=p.x;m.y=p.y}continue}
+      if((d>diag*.9&&!m.chefe)||(cd===-1&&!hdNaTela(dx,dy,40))){var p=hdLugar(Math.atan2(-dy,-dx)+(Math.random()-.5),dist);if(p){m.x=p.x;m.y=p.y}continue}
       m.pisca-=dt;if(m.expo>0)m.expo-=dt;
       if(m.gir>0)m.gir-=dt;
       if(m.para>0){m.para-=dt;continue}
       // ataque de longe: para, brilha (aviso de meio segundo) e arremessa reto
       if(m.atira||m.chefe){
-        if(m.mira>0){m.mira-=dt;if(Math.abs(dx)>Math.abs(dy))m.dir=dx>0?1:3;else m.dir=dy>0?2:0;
-          if(m.mira<=0){var ag=Math.atan2(j.y-6-(m.y-(m.chefe?24:10)),dx);if(m.chefe)hdChefeAtaca(m,ag);else{hdArremessa(m,ag);m.cdT=3+Math.random()*1.5}}
+        if(m.mira>0){m.mira-=dt;m.fx=dx;m.fy=dy;
+          if(m.mira<=0){var ca=hdDesrot(0,m.chefe?-18:-4),ag=Math.atan2(dy-ca.y,dx-ca.x);if(m.chefe)hdChefeAtaca(m,ag);else{hdArremessa(m,ag);m.cdT=3+Math.random()*1.5}}
           if(!m.chefe)continue}
-        else{m.cdT-=dt;if(m.cdT<=0&&d<9*HD_T&&d>1.8*HD_T&&Math.abs(dx)<hd.vw/2&&Math.abs(dy)<hd.vh/2&&(m.chefe||j.arrFila>=1)){if(!m.chefe)j.arrFila--;m.mira=.5}}
+        else{m.cdT-=dt;if(m.cdT<=0&&d<9*HD_T&&d>1.8*HD_T&&hdNaTela(dx,dy,0)&&(m.chefe||j.arrFila>=1)){if(!m.chefe)j.arrFila--;m.mira=.5}}
       }
       var sx=0,sy=0,gx=Math.floor(m.x/G),gy=Math.floor(m.y/G);
       for(var a=-1;a<=1;a++)for(var b=-1;b<=1;b++){var cel=grade[(gx+a)+','+(gy+b)];if(!cel)continue;for(var c=0;c<cel.length;c++){var o=cel[c];if(o===m)continue;var ox=m.x-o.x,oy=m.y-o.y,od=ox*ox+oy*oy,mr=m.r+o.r;if(od<mr*mr&&od>.01){od=Math.sqrt(od);sx+=ox/od*(mr-od);sy+=oy/od*(mr-od)}}}
@@ -731,17 +748,16 @@
         if(ach&&mel<.92){tx=(f.x0+ix+bx)*HD_T+HD_T/2-m.x;ty=(f.y0+iy+by)*HD_T+HD_T/2-m.y}}
       var tl=Math.hypot(tx,ty)||1,enc=m.r+12,mov=0;
       if(d>enc){var st=m.vel*dt;mov=hdAnda(m,tx/tl*st,ty/tl*st);
-        // vira para onde anda (só troca quando a outra direção ganha com folga, sem ficar piscando)
-        var ux=Math.abs(tx),uy=Math.abs(ty);if(ux>uy*1.15)m.dir=tx>0?1:3;else if(uy>ux*1.15)m.dir=ty>0?2:0}
-      else{if(Math.abs(dx)>Math.abs(dy)*1.15)m.dir=dx>0?1:3;else if(Math.abs(dy)>Math.abs(dx)*1.15)m.dir=dy>0?2:0}
+        m.fx=tx;m.fy=ty}// vira para onde anda
+      else{m.fx=dx;m.fy=dy}
       m.f+=mov*HD_MON[m.t][2]/HD_T;
       if(sx||sy)hdAnda(m,sx*.25,sy*.25);
-      m.cd-=dt;if(d<=enc+4&&m.cd<=0){m.cd=1;var dn=Math.max(1,Math.round(m.dano*esc*(.8+Math.random()*.4)));j.vida-=dn;j.txts.push({x:j.x,y:j.y-30,t:0,dur:.8,txt:dn,cor:'#ff3b3b'});hdEf(j.x,j.y,'sangue')}
+      m.cd-=dt;if(d<=enc+4&&m.cd<=0){m.cd=1;var dn=Math.max(1,Math.round(m.dano*esc*(.8+Math.random()*.4)));j.vida-=dn;j.txts.push({x:j.x,y:j.y,h:30,t:0,dur:.8,txt:dn,cor:'#ff3b3b'});hdEf(j.x,j.y,'sangue')}
     }
     // arremessos dos monstros
     j.arrFila=Math.min(4,j.arrFila+dt*Math.min(7,1+j.t/110));// quantos podem sair por segundo na tela toda (cresce com o tempo)
     for(i=j.arr.length-1;i>=0;i--){var ar=j.arr[i];ar.x+=ar.vx*dt;ar.y+=ar.vy*dt;ar.vida-=dt;var ax2=ar.x-j.x,ay2=ar.y-(j.y-2);// encostou no corpo do personagem: dá o dano, mostra a batida e some ali mesmo
-      if(ax2*ax2+ay2*ay2<ar.r*ar.r){var da=Math.max(1,Math.round(ar.dano*esc*(.8+Math.random()*.4)));j.vida-=da;j.txts.push({x:j.x,y:j.y-30,t:0,dur:.8,txt:da,cor:'#ff3b3b'});hdEf(j.x,j.y,'sangue');hdEf(j.x,j.y-2,HD_ARR_EF[ar.mi]||'puff');ar.vida=0}
+      if(ax2*ax2+ay2*ay2<ar.r*ar.r){var da=Math.max(1,Math.round(ar.dano*esc*(.8+Math.random()*.4)));j.vida-=da;j.txts.push({x:j.x,y:j.y,h:30,t:0,dur:.8,txt:da,cor:'#ff3b3b'});hdEf(j.x,j.y,'sangue');hdEf(j.x,j.y-2,HD_ARR_EF[ar.mi]||'puff');ar.vida=0}
       if(ar.vida<=0)j.arr.splice(i,1)}
     // mísseis giratórios
     var gid=HD_GIRO[j.voc];
@@ -769,9 +785,9 @@
       if(it.xp||(it.moeda&&!it.z)){it.f+=dt;if(!it.puxa&&id2<raio)it.puxa=1;if(it.puxa){it.puxa+=dt*1400;var vv=Math.min(id2,(120+it.puxa)*dt);it.x+=ix2/(id2||1)*vv;it.y+=iy2/(id2||1)*vv;id2-=vv}}
       if(id2<14){j.itens.splice(i,1);
         if(it.xp){j.xp+=it.xp;while(j.xp>=hdXpPara(j.lv+j.niveis)){j.xp-=hdXpPara(j.lv+j.niveis);j.niveis++}continue}
-        if(it.moeda==='cash'){j.cash+=100;j.txts.push({x:j.x,y:j.y-34,t:0,dur:1,txt:'+100 Cash',cor:'#ffd75a'});continue}
-        if(it.moeda==='pt'){j.pts+=1;j.txts.push({x:j.x,y:j.y-34,t:0,dur:1.6,txt:'+1 Point',cor:'#d38bff'});j.banner={txt:'Você pegou 1 Point!',t:0,cor:'#d38bff'};continue}
-        var cu=Math.round(j.vidaMax*.3);j.vida=Math.min(j.vidaMax,j.vida+cu);hdEf(j.x,j.y,'azul');j.txts.push({x:j.x,y:j.y-30,t:0,dur:1,txt:cu,cor:'#5cff5c'})}}
+        if(it.moeda==='cash'){j.cash+=100;j.txts.push({x:j.x,y:j.y,h:34,t:0,dur:1,txt:'+100 Cash',cor:'#ffd75a'});continue}
+        if(it.moeda==='pt'){j.pts+=1;j.txts.push({x:j.x,y:j.y,h:34,t:0,dur:1.6,txt:'+1 Point',cor:'#d38bff'});j.banner={txt:'Você pegou 1 Point!',t:0,cor:'#d38bff'};continue}
+        var cu=Math.round(j.vidaMax*.3);j.vida=Math.min(j.vidaMax,j.vida+cu);hdEf(j.x,j.y,'azul');j.txts.push({x:j.x,y:j.y,h:30,t:0,dur:1,txt:cu,cor:'#5cff5c'})}}
     // efeitos e textos
     for(i=j.efs.length-1;i>=0;i--){j.efs[i].t+=dt;var E=HD_EF[j.efs[i].ef];if(j.efs[i].t>=E[1]*(E[1]>18?.05:.1))j.efs.splice(i,1)}
     if(j.efs.length>700)j.efs.splice(0,j.efs.length-700);
@@ -796,16 +812,35 @@
     if(hdCv.width!==W||hdCv.height!==H){hdCv.width=W;hdCv.height=H}
     hd.vw=W/S;hd.vh=H/S;return S;
   }
-  // chão em volta de (cx, cy), com os pedaços do mapa em ordem (de cima para baixo) para as pedras grandes ficarem certas
-  function hdChao(c,S,cx,cy,ox,oy){
-    var C=HD_CH*HD_T,x0=Math.floor((cx-hd.vw/2)/C),x1=Math.floor((cx+hd.vw/2+HD_T)/C),y0=Math.floor((cy-hd.vh/2)/C),y1=Math.floor((cy+hd.vh/2+HD_T)/C),z=Math.round((C+HD_T)*S);
+  // chão em volta de (cx, cy), numa área de vw x vh
+  function hdChao(c,S,cx,cy,ox,oy,vw,vh){
+    var C=HD_CH*HD_T,x0=Math.floor((cx-vw/2)/C),x1=Math.floor((cx+vw/2+HD_T)/C),y0=Math.floor((cy-vh/2)/C),y1=Math.floor((cy+vh/2+HD_T)/C),z=Math.round((C+HD_T)*S);
     for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++){var cv=hdChunkCv(hdChunk(x,y));c.drawImage(cv,ox+Math.round((x*C-HD_T)*S),oy+Math.round((y*C-HD_T)*S),z,z)}
+  }
+  // chão girado: desenhado reto num quadro à parte (sem riscos entre os pedaços) e só então girado inteiro
+  var hdGiroCv=document.createElement('canvas');
+  function hdChaoGirado(c,S,cx,cy){
+    var W=hdCv.width,H=hdCv.height,D=Math.ceil(Math.hypot(W,H))+8,a=Math.abs(hd.co),b=Math.abs(hd.se),g=hdGiroCv.getContext('2d');
+    if(hdGiroCv.width!==D){hdGiroCv.width=hdGiroCv.height=D}g.imageSmoothingEnabled=false;
+    hdChao(g,S,cx,cy,Math.round(D/2-cx*S),Math.round(D/2-cy*S),hd.vw*a+hd.vh*b+8,hd.vw*b+hd.vh*a+8);
+    c.save();c.imageSmoothingEnabled=b>.0001&&a>.0001;c.setTransform(hd.co,hd.se,-hd.se,hd.co,W/2,H/2);c.drawImage(hdGiroCv,-D/2,-D/2);c.restore();
+  }
+  // pedras, cactos, flores: sempre em pé (as pedras de 2x2 sqm andam juntas, pelo meio delas)
+  function hdObjs(c,cx,cy,P){
+    var C=HD_CH*HD_T,R=Math.hypot(hd.vw,hd.vh)/2+64,vw=hd.vw/2+64,vh=hd.vh/2+64,l=[],r4=HD_MP.rocha4.map(function(e){return e[0]}),i;
+    for(var y=Math.floor((cy-R)/C);y<=Math.floor((cy+R)/C);y++)for(var x=Math.floor((cx-R)/C);x<=Math.floor((cx+R)/C);x++){
+      var k=hdChunk(x,y);if(!k.obs){k.obs=[];for(i=0;i<k.ob.length;i++){var o=k.ob[i];if(o<0)continue;var q=r4.indexOf(o),dx=q<0?0:q%2?16:-16,dy=q<0?0:q%4>1?16:-16;
+        k.obs.push({o:o,x:x*C+(i%HD_CH+.5)*HD_T-dx,y:y*C+(Math.floor(i/HD_CH)+.5)*HD_T-dy,dx:dx,dy:dy})}}
+      for(i=0;i<k.obs.length;i++){var b=k.obs[i],p=P(b.x,b.y);if(Math.abs(p.x-cx)<vw&&Math.abs(p.y-cy)<vh)l.push({o:b.o,x:p.x+b.dx,y:p.y+b.dy})}}
+    l.sort(function(a,b){return a.y-b.y||a.x-b.x});
+    for(i=0;i<l.length;i++){var e=l[i];c.drawImage(hd.img.mapa,(e.o%16)*64,Math.floor(e.o/16)*64,64,64,e.x-48,e.y-48,64,64)}
   }
   function hdDesenharFundo(){
     var S=hdTamanho(),c=hdCtx;c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;c.fillStyle='#2e5a1c';c.fillRect(0,0,hdCv.width,hdCv.height);
     if(!hd.img.mapa.complete||!hd.img.mapa.naturalWidth)return;
     if(!hd.mapa||hd.mapa.seed!==HD_SEMENTE_MENU)hdNovoMapa(HD_SEMENTE_MENU);
-    hdChao(c,S,16,16,Math.round(hdCv.width/2-16*S),Math.round(hdCv.height/2-16*S));
+    var ox=Math.round(hdCv.width/2-16*S),oy=Math.round(hdCv.height/2-16*S);hdChao(c,S,16,16,ox,oy,hd.vw,hd.vh);
+    c.setTransform(S,0,0,S,ox,oy);hdObjs(c,16,16,function(x,y){return{x:x,y:y}});
   }
   function hdD9(ax,ay){return (ay<-.38?0:ay>.38?2:1)*3+(ax<-.38?0:ax>.38?2:1)}
   // contorno do chefe: a silhueta do desenho em vermelho, um pouco maior e com brilho (guardado por direção e passo)
@@ -825,28 +860,29 @@
     var S=hdTamanho(),c=hdCtx,W=hdCv.width,H=hdCv.height;c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;
     c.fillStyle='#2e5a1c';c.fillRect(0,0,W,H);
     var cx=Math.round(j.x*S)/S,cy=Math.round(j.y*S)/S,vw=hd.vw/2+40,vh=hd.vh/2+60,ox=Math.round(W/2-cx*S),oy=Math.round(H/2-cy*S);
-    hdChao(c,S,cx,cy,ox,oy);
-    c.setTransform(S,0,0,S,ox,oy);
-    var I=hd.img,i;
+    if(hd.ang)hdChaoGirado(c,S,cx,cy);else hdChao(c,S,cx,cy,ox,oy,hd.vw,hd.vh);
+    c.setTransform(S,0,0,S,ox,oy);hdObjs(c,cx,cy,hdP);
+    var I=hd.img,i,z0;// z0 = onde a coisa aparece na tela girada
+    function fora(p){return Math.abs(p.x-j.x)>vw||Math.abs(p.y-j.y)>vh}
     // experiência (losangos) e poções
-    for(i=0;i<j.itens.length;i++){var it=j.itens[i];if(Math.abs(it.x-j.x)>vw||Math.abs(it.y-j.y)>vh)continue;
-      if(it.xp){var rr=20+it.g*3.5,fl=Math.sin(it.f*4+it.x)*1.5;c.imageSmoothingEnabled=true;c.drawImage(hdLosango(it.g),it.x-rr/2,it.y-rr/2+fl,rr,rr);c.imageSmoothingEnabled=false}
+    for(i=0;i<j.itens.length;i++){var it=j.itens[i];z0=hdP(it.x,it.y);if(fora(z0))continue;
+      if(it.xp){var rr=20+it.g*3.5,fl=Math.sin(it.f*4+it.x)*1.5;c.imageSmoothingEnabled=true;c.drawImage(hdLosango(it.g),z0.x-rr/2,z0.y-rr/2+fl,rr,rr);c.imageSmoothingEnabled=false}
       else if(it.moeda){// Cash e Points: moeda caindo e quicando, com brilho
-        var mz=it.z||0,pt=it.moeda==='pt',mr=pt?13:10,gl=c.createRadialGradient(it.x,it.y-mz,0,it.x,it.y-mz,mr*2.2);
+        var mz=it.z||0,pt=it.moeda==='pt',mr=pt?13:10,gl=c.createRadialGradient(z0.x,z0.y-mz,0,z0.x,z0.y-mz,mr*2.2);
         gl.addColorStop(0,pt?'rgba(200,120,255,.55)':'rgba(255,215,90,.45)');gl.addColorStop(1,'rgba(0,0,0,0)');
-        c.save();c.imageSmoothingEnabled=true;c.globalAlpha=.35;c.fillStyle='#000';c.beginPath();c.ellipse(it.x,it.y+mr*.7,mr*.8,mr*.3,0,0,7);c.fill();c.globalAlpha=1;
-        c.fillStyle=gl;c.beginPath();c.arc(it.x,it.y-mz,mr*2.2,0,7);c.fill();
-        var lw=mr*2*Math.max(.25,Math.abs(Math.cos(it.f*3)));c.drawImage(pt?HD_PT:HD_CASH,it.x-lw/2,it.y-mz-mr,lw,mr*2);c.restore()}
-      else c.drawImage(I.pocao,Math.round(it.x)-16,Math.round(it.y)-16)}
+        c.save();c.imageSmoothingEnabled=true;c.globalAlpha=.35;c.fillStyle='#000';c.beginPath();c.ellipse(z0.x,z0.y+mr*.7,mr*.8,mr*.3,0,0,7);c.fill();c.globalAlpha=1;
+        c.fillStyle=gl;c.beginPath();c.arc(z0.x,z0.y-mz,mr*2.2,0,7);c.fill();
+        var lw=mr*2*Math.max(.25,Math.abs(Math.cos(it.f*3)));c.drawImage(pt?HD_PT:HD_CASH,z0.x-lw/2,z0.y-mz-mr,lw,mr*2);c.restore()}
+      else c.drawImage(I.pocao,Math.round(z0.x)-16,Math.round(z0.y)-16)}
     // marcas da Divine Grenade piscando no chão
-    for(i=0;i<j.marcas.length;i++){var mk=j.marcas[i];if(mk.eco)continue;c.globalAlpha=.35+.25*Math.sin(j.t*12);c.strokeStyle='#ffe14d';c.lineWidth=2;c.beginPath();c.arc(mk.x,mk.y,mk.r*HD_T,0,7);c.stroke();c.globalAlpha=1;var E0=HD_EF.santo;c.drawImage(I.efeitos,(Math.floor(j.t*10)%E0[1])*64,E0[0]*64,64,64,mk.x-48,mk.y-48,64,64)}
+    for(i=0;i<j.marcas.length;i++){var mk=j.marcas[i];if(mk.eco)continue;z0=hdP(mk.x,mk.y);c.globalAlpha=.35+.25*Math.sin(j.t*12);c.strokeStyle='#ffe14d';c.lineWidth=2;c.beginPath();c.arc(z0.x,z0.y,mk.r*HD_T,0,7);c.stroke();c.globalAlpha=1;var E0=HD_EF.santo;c.drawImage(I.efeitos,(Math.floor(j.t*10)%E0[1])*64,E0[0]*64,64,64,z0.x-48,z0.y-48,64,64)}
     // criaturas por ordem de altura (quem está mais embaixo fica na frente), cada uma virada para onde anda, com o desenho do Tibia
-    var lista=[];for(i=0;i<j.mon.length;i++){var mo=j.mon[i];if(Math.abs(mo.x-j.x)<=vw&&Math.abs(mo.y-j.y)<=vh)lista.push(mo)}
-    lista.push({eu:true,y:j.y});lista.sort(function(a,b){return a.y-b.y});
+    var lista=[];for(i=0;i<j.mon.length;i++){var mo=j.mon[i];z0=hdP(mo.x,mo.y);if(!fora(z0)){mo.sx=z0.x;mo.sy=z0.y;hdLado(mo,1.15);lista.push(mo)}}
+    lista.push({eu:true,sy:j.y});lista.sort(function(a,b){return a.sy-b.sy});
     for(i=0;i<lista.length;i++){
       var m=lista[i];
       if(m.eu){
-        var fr=j.andando?1+Math.floor(j.anda/8)%8:0,bn=hd.boneco&&hd.boneco[j.dir][fr];
+        hdLado(j,1.02);var fr=j.andando?1+Math.floor(j.anda/8)%8:0,bn=hd.boneco&&hd.boneco[j.dir][fr];
         if(bn)c.drawImage(bn,Math.round(j.x)-48,Math.round(j.y)-50);else{c.fillStyle='#c13cff';c.beginPath();c.arc(j.x,j.y,10,0,7);c.fill()}
         continue;
       }
@@ -854,33 +890,33 @@
       var IM=m.t<HD_MON1?I.monstros:I.monstros2,ln=m.t<HD_MON1?m.t:m.t-HD_MON1;
       if(m.chefe){// chefe: contorno vermelho brilhando em volta do corpo inteiro
         var cb=hdContorno(m.t,m.dir,q),zz=cb.width/HD_CT*HD_CHEFE;
-        c.save();c.imageSmoothingEnabled=true;c.globalAlpha=.8+.2*Math.sin(j.t*5);c.drawImage(cb,m.x+18-(48+HD_CTP)*HD_CHEFE,m.y+10-(50+HD_CTP)*HD_CHEFE,zz,zz);c.restore()}
+        c.save();c.imageSmoothingEnabled=true;c.globalAlpha=.8+.2*Math.sin(j.t*5);c.drawImage(cb,m.sx+18-(48+HD_CTP)*HD_CHEFE,m.sy+10-(50+HD_CTP)*HD_CHEFE,zz,zz);c.restore()}
       if(m.mira>0){// vai arremessar: anel de aviso no chão
-        c.save();c.globalAlpha=.9;c.strokeStyle='#ff7a1f';c.lineWidth=2.5;c.beginPath();c.ellipse(m.x,m.y+4,(m.r+4)*(.6+m.mira),(m.r+4)*(.6+m.mira)*.55,0,0,7);c.stroke();c.restore()}
-      if(m.expo>0){c.save();c.globalAlpha=.35;c.fillStyle='#b48cff';c.beginPath();c.ellipse(m.x,m.y+4,m.r+4,(m.r+4)*.45,0,0,7);c.fill();c.restore()}
+        c.save();c.globalAlpha=.9;c.strokeStyle='#ff7a1f';c.lineWidth=2.5;c.beginPath();c.ellipse(m.sx,m.sy+4,(m.r+4)*(.6+m.mira),(m.r+4)*(.6+m.mira)*.55,0,0,7);c.stroke();c.restore()}
+      if(m.expo>0){c.save();c.globalAlpha=.35;c.fillStyle='#b48cff';c.beginPath();c.ellipse(m.sx,m.sy+4,m.r+4,(m.r+4)*.45,0,0,7);c.fill();c.restore()}
       if(m.pisca>0)c.globalAlpha=.75;
-      if(m.esc!==1){c.save();c.translate(Math.round(m.x)+18,Math.round(m.y)+10);c.scale(m.esc,m.esc);c.drawImage(IM,(m.dir*8+q)*64,ln*64,64,64,-48,-50,64,64);c.restore()}
-      else c.drawImage(IM,(m.dir*8+q)*64,ln*64,64,64,Math.round(m.x)-48,Math.round(m.y)-50,64,64);
+      if(m.esc!==1){c.save();c.translate(Math.round(m.sx)+18,Math.round(m.sy)+10);c.scale(m.esc,m.esc);c.drawImage(IM,(m.dir*8+q)*64,ln*64,64,64,-48,-50,64,64);c.restore()}
+      else c.drawImage(IM,(m.dir*8+q)*64,ln*64,64,64,Math.round(m.sx)-48,Math.round(m.sy)-50,64,64);
       c.globalAlpha=1;
     }
     // mísseis giratórios: o desenho do ataque automático virado para onde roda, deixando um rastro no círculo
     var gi=HD_GIRO[j.voc];if(j.sp[gi]){var gv=HD_VOC[j.voc].auto,gz=30+j.sp[gi]*1.2+(j.evo[gi]?6:0),gc=HD_RASTRO[gv.el],ge=!!j.evo[gi];c.save();
       hdArmas(gi).forEach(function(w){
-        var comp=Math.min(1.7,80/w.R,w.vao*.85)*(ge?1.15:1),N=26,k,f,ar;
-        for(var ps=0;ps<2;ps++)for(k=N;k>0;k--){f=1-k/N;ar=w.a-w.s*comp*k/N;c.fillStyle='rgba('+gc[ps]+','+((ps?.3:.2)*f).toFixed(3)+')';c.beginPath();c.arc(j.x+Math.cos(ar)*w.R,j.y-6+Math.sin(ar)*w.R,gz*(ps?.15:.3)*f+1,0,7);c.fill()}
-        c.save();c.translate(w.x,w.y);c.rotate(w.a+w.s*Math.PI/2);c.drawImage(I.efeitos,5*64+32,HD_MI[gv.mi]*64+32,32,32,-gz/2,-gz/2,gz,gz);c.restore()});
+        var wa=w.a+hd.ang,wp=hdP(w.x,w.y+6),comp=Math.min(1.7,80/w.R,w.vao*.85)*(ge?1.15:1),N=26,k,f,ar;
+        for(var ps=0;ps<2;ps++)for(k=N;k>0;k--){f=1-k/N;ar=wa-w.s*comp*k/N;c.fillStyle='rgba('+gc[ps]+','+((ps?.3:.2)*f).toFixed(3)+')';c.beginPath();c.arc(j.x+Math.cos(ar)*w.R,j.y-6+Math.sin(ar)*w.R,gz*(ps?.15:.3)*f+1,0,7);c.fill()}
+        c.save();c.translate(wp.x,wp.y-6);c.rotate(wa+w.s*Math.PI/2);c.drawImage(I.efeitos,5*64+32,HD_MI[gv.mi]*64+32,32,32,-gz/2,-gz/2,gz,gz);c.restore()});
       c.restore()}
     // arremessos dos monstros: com um brilho vermelho atrás, para você ver e desviar
-    for(i=0;i<j.arr.length;i++){var w=j.arr[i],wl=Math.hypot(w.vx,w.vy),wr=15*w.esc,wg=c.createRadialGradient(w.x,w.y,0,w.x,w.y,wr);wg.addColorStop(0,'rgba(255,60,30,.85)');wg.addColorStop(.5,'rgba(255,30,20,.4)');wg.addColorStop(1,'rgba(255,0,0,0)');
-      c.fillStyle=wg;c.beginPath();c.arc(w.x,w.y,wr,0,7);c.fill();c.drawImage(I.efeitos,hdD9(w.vx/wl,w.vy/wl)*64,HD_MI[w.mi]*64,64,64,w.x-48*w.esc,w.y-48*w.esc,64*w.esc,64*w.esc)}
+    for(i=0;i<j.arr.length;i++){var w=j.arr[i],wv=hdRot(w.vx,w.vy),wq=hdP(w.x,w.y),wl=Math.hypot(w.vx,w.vy),wr=15*w.esc,wg=c.createRadialGradient(wq.x,wq.y,0,wq.x,wq.y,wr);wg.addColorStop(0,'rgba(255,60,30,.85)');wg.addColorStop(.5,'rgba(255,30,20,.4)');wg.addColorStop(1,'rgba(255,0,0,0)');
+      c.fillStyle=wg;c.beginPath();c.arc(wq.x,wq.y,wr,0,7);c.fill();c.drawImage(I.efeitos,hdD9(wv.x/wl,wv.y/wl)*64,HD_MI[w.mi]*64,64,64,wq.x-48*w.esc,wq.y-48*w.esc,64*w.esc,64*w.esc)}
     // tiros e efeitos (por cima de tudo, como no Tibia)
-    for(i=0;i<j.tiros.length;i++){var t=j.tiros[i],l=Math.hypot(t.vx,t.vy);c.drawImage(I.efeitos,hdD9(t.vx/l,t.vy/l)*64,HD_MI[t.mi]*64,64,64,Math.round(t.x)-48,Math.round(t.y)-48,64,64)}
-    if(j.voos)for(i=0;i<j.voos.length;i++){var vo=j.voos[i],p=Math.min(1,vo.t/.15),vx=vo.x1-vo.x0,vy=vo.y1-vo.y0,vl=Math.hypot(vx,vy)||1;c.drawImage(I.efeitos,hdD9(vx/vl,vy/vl)*64,HD_MI[vo.mi]*64,64,64,Math.round(vo.x0+vx*p)-48,Math.round(vo.y0+vy*p)-48,64,64)}
-    for(i=0;i<j.efs.length;i++){var e=j.efs[i];if(Math.abs(e.x-j.x)>vw||Math.abs(e.y-j.y)>vh)continue;var E=HD_EF[e.ef],ph=Math.min(E[1]-1,Math.floor(e.t/(E[1]>18?.05:.1)));
-      if(e.esc&&e.esc!==1){var z=64*e.esc;c.drawImage(I.efeitos,ph*64,E[0]*64,64,64,Math.round(e.x-48*e.esc),Math.round(e.y-48*e.esc),z,z)}else c.drawImage(I.efeitos,ph*64,E[0]*64,64,64,Math.round(e.x)-48,Math.round(e.y)-48,64,64)}
+    for(i=0;i<j.tiros.length;i++){var t=j.tiros[i],l=Math.hypot(t.vx,t.vy),tv=hdRot(t.vx,t.vy);z0=hdP(t.x,t.y);c.drawImage(I.efeitos,hdD9(tv.x/l,tv.y/l)*64,HD_MI[t.mi]*64,64,64,Math.round(z0.x)-48,Math.round(z0.y)-48,64,64)}
+    if(j.voos)for(i=0;i<j.voos.length;i++){var vo=j.voos[i],p=Math.min(1,vo.t/.15),v0=hdP(vo.x0,vo.y0),v1=hdP(vo.x1,vo.y1),vx=v1.x-v0.x,vy=v1.y-v0.y,vl=Math.hypot(vx,vy)||1;c.drawImage(I.efeitos,hdD9(vx/vl,vy/vl)*64,HD_MI[vo.mi]*64,64,64,Math.round(v0.x+vx*p)-48,Math.round(v0.y+vy*p)-48,64,64)}
+    for(i=0;i<j.efs.length;i++){var e=j.efs[i];z0=hdP(e.x,e.y);if(fora(z0))continue;var E=HD_EF[e.ef],ph=Math.min(E[1]-1,Math.floor(e.t/(E[1]>18?.05:.1)));
+      if(e.esc&&e.esc!==1){var z=64*e.esc;c.drawImage(I.efeitos,ph*64,E[0]*64,64,64,Math.round(z0.x-48*e.esc),Math.round(z0.y-48*e.esc),z,z)}else c.drawImage(I.efeitos,ph*64,E[0]*64,64,64,Math.round(z0.x)-48,Math.round(z0.y)-48,64,64)}
     // números de dano
     c.font='bold 11px Verdana,Tahoma,sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#000';
-    for(i=0;i<j.txts.length;i++){var x=j.txts[i],yy=x.y-x.t*28;c.globalAlpha=Math.min(1,(x.dur-x.t)*3);c.strokeText(x.txt,x.x,yy);c.fillStyle=x.cor;c.fillText(x.txt,x.x,yy)}
+    for(i=0;i<j.txts.length;i++){var x=j.txts[i],xp=hdP(x.x,x.y),yy=xp.y-x.h-x.t*28;c.globalAlpha=Math.min(1,(x.dur-x.t)*3);c.strokeText(x.txt,xp.x,yy);c.fillStyle=x.cor;c.fillText(x.txt,xp.x,yy)}
     c.globalAlpha=1;
     // mensagens no meio da tela
     var VW=hd.vw,VH=hd.vh;c.setTransform(S,0,0,S,0,0);
