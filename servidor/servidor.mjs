@@ -84,6 +84,40 @@ export function contarMensagem(id, login, agora = Date.now()) {
   return true;
 }
 export function mensagensPendentes() { return msgsParaSomar; }
+// 24/12: mensagens no chat da Kick (Rankings > Mensagens), mesmas regras, guardadas separadas da Twitch.
+// Não contam pros emblemas Tagarela (esses são só do chat da Twitch).
+const ultimaContadaKick = new Map(); // kick user_id -> horário da última mensagem que contou
+let msgsKickParaSomar = new Map();   // kick user_id -> { login, n }
+export function contarMensagemKick(id, login, agora = Date.now()) {
+  if (!liveKick.aoVivo && !TESTE) return false;
+  login = String(login || '').toLowerCase();
+  if (!/^\d+$/.test(id) || login === KICK_CANAL || ROBOS.has(login)) return false;
+  if (agora - (ultimaContadaKick.get(id) || 0) < INTERVALO_MSG) return false;
+  ultimaContadaKick.set(id, agora);
+  const c = msgsKickParaSomar.get(id) || { login, n: 0 };
+  c.n++; c.login = login || c.login;
+  msgsKickParaSomar.set(id, c);
+  return true;
+}
+export function mensagensKickPendentes() { return msgsKickParaSomar; }
+let erroMsgsKick = '';
+async function somarMensagensKick() {
+  if (!msgsKickParaSomar.size) return;
+  const lote = msgsKickParaSomar;
+  msgsKickParaSomar = new Map();
+  const lista = [...lote].map(([id, c]) => ({ id, login: c.login, n: c.n }));
+  try {
+    if (!TESTE) await rest('rpc/somar_mensagens_kick', { method: 'POST', body: JSON.stringify({ p_lista: lista }) });
+    erroMsgsKick = '';
+  } catch (e) {
+    if (erroMsgsKick !== e.message) log('erro ao somar mensagens do chat da Kick:', e.message);
+    erroMsgsKick = e.message;
+    for (const [id, c] of lote) { // devolve pra tentar de novo no próximo minuto
+      const d = msgsKickParaSomar.get(id);
+      if (d) d.n += c.n; else msgsKickParaSomar.set(id, c);
+    }
+  }
+}
 async function somarMensagens() {
   if (!msgsParaSomar.size) return;
   const lote = msgsParaSomar;
@@ -551,6 +585,7 @@ export function lerMensagemKick(ev, agora = Date.now(), origem = 'webhook') {
   const id = String(uid);
   if ((s.username || s.slug || '').toLowerCase() === KICK_CANAL) return false;
   falouKick.set(id, agora);
+  contarMensagemKick(id, s.username || s.slug || '', agora);
   const selos = (s.identity && s.identity.badges) || [];
   if (selos.some((b) => /^(subscriber|founder|og)$/.test(String(b.type || '')))) subKick.set(id, agora);
   farmKick.eventos++; farmKick.eventoEm = agora;
@@ -1498,7 +1533,7 @@ export function iniciar() {
   const pedido = Number(process.env.DROP_AGORA || 0);
   if (pedido && Date.now() - pedido < 10 * 60000) drops.forcar = pedido + 10 * 60000;
   setInterval(() => cuidarDosDrops().catch((e) => log('erro nos drops:', e.message)), 5000);
-  setInterval(() => somarMensagens(), 60000);
+  setInterval(() => { somarMensagens(); somarMensagensKick(); }, 60000);
   setInterval(() => cuidarDosEspectadores(), ESPECT_INTERVALO);
   setInterval(() => cuidarDoAnuncio().catch((e) => log('erro no anúncio:', e.message)), 30000);
   // 21/12: Kick
@@ -1519,7 +1554,7 @@ export function iniciar() {
     for (const [k, v] of contouEm) if (v < limite) contouEm.delete(k);
     for (const [k, v] of ultimaContada) if (v < limite) ultimaContada.delete(k);
     for (const [k, v] of extAtivaEm) if (v < limite) extAtivaEm.delete(k);
-    for (const m of [falouKick, subKick, kickExtEm, ultimoAvisoKick, contouKickEm]) for (const [k, v] of m) if (v < limite) m.delete(k);
+    for (const m of [falouKick, ultimaContadaKick, subKick, kickExtEm, ultimoAvisoKick, contouKickEm]) for (const [k, v] of m) if (v < limite) m.delete(k);
     for (const [k, v] of estadosKick) if (v.em < Date.now() - 900000) estadosKick.delete(k);
     for (const [k, v] of drops.ganhouEm) if (v < limite) drops.ganhouEm.delete(k);
     for (const [k, v] of cacheUsuario) if (v.em < Date.now() - 120000) cacheUsuario.delete(k);

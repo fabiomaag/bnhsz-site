@@ -17,11 +17,14 @@
   // clicar na pessoa abre o perfil público (15c-perfil-publico.js); o login vem do banco (supabase/perfil-publico.sql)
   function rkPerfil(x){return x.login?' data-perfil="'+rkEsc(x.login)+'" tabindex="0" role="button" title="Ver o perfil de '+rkEsc(x.nome)+'"':''}
   function rkRecarregar(){rk.dados={};bxrk.dados=null;rkCarregar();bxrkCarregar()}
+  // 24/12: 3 rankings que só vêm do banco quando a pessoa escolhe a categoria (ranking_extra, supabase/rankings-baus-mensagens-outfits.sql)
+  var RK_CONTA={baus:['baú aberto','baús abertos'],mensagens:['mensagem na live','mensagens na live'],outfits:['outfit completa','outfits completas']};
   function rkValor(x,aba){
     if(aba==='nivel')return{v:'Level '+rkFmt(x.level),s:rkFmt(x.valor)+' EXP'};
     if(aba==='horas')return{v:rkHoras(x.valor),s:'assistidas'};
     if(aba==='divulgadores'){var n=Number(x.valor||0);return{v:rkFmt(n)+(n===1?' pessoa':' pessoas'),s:'vincularam a Twitch'}}
     if(aba==='emblemas'){var e=Number(x.valor||0);return{v:rkFmt(e)+(e===1?' emblema':' emblemas'),s:'na conta'}}
+    if(RK_CONTA[aba]){var q=Number(x.valor||0);return{v:rkFmt(q),s:RK_CONTA[aba][q===1?0:1]}}
     return{v:'<span class="rc pc" aria-hidden="true"></span>'+rkFmt(x.valor),s:'Points dropados'};
   }
   // aba Emblemas: os até 5 emblemas equipados no perfil (embImg vem do 15c-perfil-publico.js)
@@ -30,9 +33,10 @@
     var d=rk.dados[rk.plat],aba=rk.aba,podio=$('rk-podio'),lista=$('rk-lista'),msg=$('rk-msg');
     podio.innerHTML='';lista.innerHTML='';$('rk-nota').textContent='';rkPaginas(0);
     if(!d){return}
+    if(RK_CONTA[aba]&&d[aba]===undefined){rkCarregarExtra(d,rk.plat,aba);return}
     var r=d[aba]||{lista:[]},l=(r.lista||[]).slice(0,RK_TOP);
     var vazio={divulgadores:'Ninguém trouxe amigos ainda. Mande o seu link do Divulgue e Ganhe pra ser o primeiro!',emblemas:'Ninguém ganhou emblemas ainda. Assista a próxima live pra ser o primeiro!'};
-    msg.textContent=l.length?'':(!d[aba]&&RK_EXTRA[aba]?'Esse ranking ainda está sendo preparado. Volte daqui a pouco!':((rk.plat==='todas'&&vazio[aba])||'Ninguém entrou nesse ranking ainda. Assista a próxima live pra ser o primeiro!'));
+    msg.textContent=l.length?'':(!d[aba]&&(RK_EXTRA[aba]||RK_CONTA[aba])?'Esse ranking ainda está sendo preparado. Volte daqui a pouco!':((rk.plat==='todas'&&vazio[aba])||'Ninguém entrou nesse ranking ainda. Assista a próxima live pra ser o primeiro!'));
     var top='',resto='',desenhar=[];
     var pags=Math.ceil(l.length/RK_POR_PAG);rk.pag=Math.max(1,Math.min(rk.pag,pags));
     // o pódio (top 3) fica no topo em qualquer página; embaixo dele vão as pessoas da página
@@ -70,9 +74,12 @@
   });
   // o que o filtro Plataforma mostra: horas e Points são os ganhos naquela live; nível, amigos e emblemas são da conta inteira
   function rkNotaPlat(){
+    if(rk.aba==='outfits'&&rk.plat==='todas')return ' Outfit completa = Addon 1 + Addon 2 na conta. Os Retro, que não têm addon, contam só de ter.';
+    if(rk.aba==='mensagens'&&rk.plat==='todas')return ' Soma as mensagens dos chats da Twitch e da Kick durante a live, no máximo 1 a cada 3 segundos. As da Kick contam desde 24/12.';
     if(rk.plat==='todas')return '';
     var n=rk.plat==='kick'?'Kick':'Twitch';
     if(rk.aba==='horas')return ' Aqui contam só as horas assistidas na '+n+'.';
+    if(rk.aba==='mensagens')return ' Aqui contam só as mensagens mandadas no chat da '+n+(n==='Kick'?', desde 24/12, por quem ligou a conta da Kick no site.':'.');
     if(rk.aba==='points')return ' Aqui contam só os Points ganhos assistindo a live na '+n+'.';
     return ' Aqui aparece só quem já assistiu a live na '+n+'.';
   }
@@ -85,6 +92,15 @@
       if(rs[0].error||!rs[0].data)return null;
       var d=rs[0].data;Object.keys(RK_EXTRA).forEach(function(k,i){if(rs[i+1])d[k]=rs[i+1]});return d;
     });
+  }
+  function rkCarregarExtra(d,plat,aba){
+    var msg=$('rk-msg');msg.textContent='Carregando o ranking...';
+    var ch=plat+'-'+aba;if(rk.carregando[ch]===d)return;rk.carregando[ch]=d;
+    // só mexe na tela se a pessoa ainda está nesse mesmo ranking
+    function naTela(){return rk.dados[rk.plat]===d&&rk.aba===aba}
+    sb.rpc('ranking_extra',{p_categoria:aba,p_plataforma:plat,p_limite:RK_TOP}).then(function(r){
+      rk.carregando[ch]=null;d[aba]=r.error||!r.data?null:r.data;if(naTela())rkDesenhar();
+    },function(){rk.carregando[ch]=null;if(naTela())msg.textContent='Não deu pra carregar o ranking agora. Tente de novo em instantes.'});
   }
   function rkCarregar(){
     var plat=rk.plat,dados=rk.dados;
