@@ -5,7 +5,7 @@
 .of-card-txt{flex:1;min-width:0}
 .mc-perfil .of-card-txt small{margin:0;display:block;font:800 11px var(--f-texto);letter-spacing:.14em;text-transform:uppercase;color:var(--magenta-brilho)}
 .mc-perfil .of-card-txt b{display:block;font:400 28px/1.1 var(--f-titulo);text-transform:uppercase}
-.of-card-txt p{color:var(--texto-suave);font-size:13px}
+.of-card-txt p{text-wrap:balance;color:var(--texto-suave);font-size:13px}
 .of-card-txt .of-sub-aviso{color:#3ee6a0;font-weight:700;font-size:13px;margin-top:4px}
 .of-palco{position:relative;overflow:hidden;flex:none;display:grid;place-items:center;background:radial-gradient(circle at 50% 60%,rgba(135,0,255,.35),transparent 65%),var(--fundo);border:1px solid var(--roxo-sombra)}
 .of-palco canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
@@ -75,7 +75,7 @@
 @media (max-width:420px){.mc-saldo:not(.rubini){flex-wrap:wrap}.mc-saldo .mc-loja{width:100%;justify-content:center}}
 @media (max-width:560px){.lj-premio .lj-foto{margin:-20px -12px 14px}.lj-grade{grid-template-columns:1fr 1fr;gap:12px}.lj-card{padding:20px 12px 14px}.lj-pilha{height:72px}.lj-pilha .rc{width:46px;height:46px;margin:0 -10px}.lj-qtd b{font-size:42px}.lj-qtd span{font-size:14px}.lj-preco{font-size:15px;flex-wrap:wrap;gap:4px 6px}.lj-card .btn{padding:12px 10px;font-size:12px}.lj-selo{font-size:9px;padding:4px 8px}.lj-saldos b{font-size:26px}}
 /* bônus das outfits completas (07/12) */
-.mc-perfil .mc-level p.mc-bonus{margin-top:6px;color:var(--magenta-brilho);font-weight:700}
+.mc-perfil .of-card-txt p.mc-bonus{margin:4px 0 0;font-size:12.5px;color:var(--magenta-brilho);font-weight:700}
 .of-bonus{color:var(--magenta-brilho);font-weight:700}
 
 /* Botão e janela "Ver meus bônus" (07/12) */
