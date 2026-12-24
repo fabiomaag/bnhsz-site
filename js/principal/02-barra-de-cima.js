@@ -148,7 +148,6 @@
     if(foto)$('br-foto').src=foto;$('br-foto').hidden=!foto;$('br-inicial').hidden=!!foto;$('br-inicial').textContent=($('mc-nome').textContent||'?').charAt(0).toUpperCase();
     $('conta-foto').hidden=!foto;$('mc-foto').hidden=!foto;$('mc-foto-vazia').hidden=!!foto;
     $('mc-foto-vazia').textContent=($('mc-nome').textContent||'?').charAt(0).toUpperCase();
-    $('mc-foto-twitch').hidden=!(foto&&foto.indexOf('/storage/v1/object/public/avatares/')>-1);
   }
 
   var NOMES={points:'Points',rubini_coins:'Rubini Coins',gold_coins:'Cash'};

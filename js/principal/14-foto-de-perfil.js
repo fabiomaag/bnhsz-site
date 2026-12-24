@@ -16,7 +16,7 @@
       img.src=url;
     });
   }
-  function botoesFoto(on){$('mc-trocar-foto').disabled=!on;$('mc-foto-twitch').disabled=!on}
+  function botoesFoto(on){$('mc-trocar-foto').disabled=!on}
   arquivo.addEventListener('change',function(){
     var f=arquivo.files&&arquivo.files[0];arquivo.value='';
     if(!f||!usuario)return;
@@ -35,11 +35,5 @@
       mostrarFoto(r.data);msgFoto('Foto trocada!','ok');
     }).catch(function(){msgFoto('Não deu pra trocar a foto agora. Tente de novo.','erro')})
     .finally(function(){botoesFoto(true)});
-  });
-  $('mc-foto-twitch').addEventListener('click',function(){
-    botoesFoto(false);msgFoto('');
-    sb.rpc('trocar_foto',{p_url:null}).then(function(r){
-      if(r.error)throw r.error;mostrarFoto(r.data||'');msgFoto('Voltou a foto da Twitch.','ok');
-    }).catch(function(){msgFoto('Não deu agora. Tente de novo.','erro')}).finally(function(){botoesFoto(true)});
   });
 

@@ -43,7 +43,6 @@
 .pp-horas-cx small{display:block;font:800 10.5px var(--f-texto);letter-spacing:.14em;text-transform:uppercase;color:var(--magenta-brilho)}
 .pp-horas-cx b{font:400 28px/1.15 var(--f-titulo);color:#fff}
 .pp-abas button .iv-breve{margin-left:2px}
-.pp-so-adm{font:800 8px var(--f-texto);letter-spacing:.1em;background:#c0392b;color:#fff;padding:3px 5px;margin-left:2px}
 .pp-abas [hidden]{display:none!important}
 .pp-h4{margin:4px 0 10px;font:800 11.5px var(--f-texto);letter-spacing:.16em;text-transform:uppercase;color:var(--magenta-brilho)}
 .pp-h4:not(:first-child){margin-top:20px}
@@ -64,8 +63,6 @@
 .pp-saldo small{font:800 10px var(--f-texto);letter-spacing:.1em;text-transform:uppercase;color:var(--magenta-brilho)}
 .pp-saldo.rubini small{color:#6fb8ff}.pp-saldo.gold small{color:#3ee6a0}
 .pp-saldo b{font:400 24px/1.1 var(--f-titulo);color:#fff;font-variant-numeric:tabular-nums}
-.pp-escondido{display:flex;align-items:center;gap:12px;margin:0;padding:16px;border:1px dashed var(--roxo-sombra);color:var(--texto-suave);font-size:14px}
-.pp-cadeado{flex:none;width:28px;height:28px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e9a8ff' stroke-width='2' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E")}
 .pp-adm-nota{margin:0 0 10px;padding:8px 12px;border-left:3px solid #c0392b;background:rgba(192,57,43,.12);color:#ffb3a8;font-size:12.5px;font-weight:700}
 .pp-of{cursor:default}
 .pp-of small{display:block;font-size:10.5px;color:var(--texto-suave);margin-top:2px}
@@ -85,25 +82,11 @@
   .pp-abas button{font-size:10.5px!important}
 }
 
-/* Minha conta: "Esconder meu saldo" + "Ver meu perfil público" */
-.mc-pp{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--roxo-sombra)}
-.mc-pp[hidden]{display:none}
-.mc-esconder{display:flex;align-items:flex-start;gap:12px;cursor:pointer;color:#fff;font-weight:700;font-size:14.5px;flex:1;min-width:240px}
-.mc-esconder small{display:block;font-weight:500;font-size:12.5px;color:var(--texto-suave);margin-top:3px}
-.mc-esconder input{position:absolute;opacity:0;width:1px;height:1px}
-.mc-caixinha{flex:none;width:22px;height:22px;border:2px solid var(--roxo-claro);background:var(--fundo);display:grid;place-items:center;margin-top:1px}
-.mc-esconder input:checked+.mc-caixinha{background:var(--roxo);border-color:var(--magenta)}
-.mc-esconder input:checked+.mc-caixinha::after{content:'';width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
-.mc-esconder input:focus-visible+.mc-caixinha{outline:2px solid var(--magenta);outline-offset:2px}
-.mc-esconder input:disabled+.mc-caixinha{opacity:.5}
-.mc-pp .btn{padding:11px 16px;font-size:12px}
-.mc-pp .mc-msg{flex-basis:100%;margin:0}
-.mc-pp .mc-msg:empty{display:none}
 /* abas do perfil numa linha só (os selos "Em breve"/"Admin" pequenos, sem a caixa das abas da Loja) */
 .pp-abas{flex-wrap:wrap;gap:6px}
 .pp-janela .of-dir,.pp-janela .of-esq{min-width:0}
 .pp-abas button{flex:1 1 auto;justify-content:center;padding:10px 10px;gap:6px;font-size:11.5px;letter-spacing:.05em;white-space:nowrap}
-.pp-abas span.iv-breve,.pp-abas span.pp-so-adm{padding:3px 5px;border:0;font:800 8px/1 var(--f-texto);letter-spacing:.08em;color:#fff}
+.pp-abas span.iv-breve{padding:3px 5px;border:0;font:800 8px/1 var(--f-texto);letter-spacing:.08em;color:#fff}
 .pp-abas span.iv-breve{background:rgba(193,60,255,.35)}
 @media (max-width:720px){.pp-abas{flex-wrap:wrap}.pp-abas button{flex:1 1 40%;padding:9px 6px}}
 @media (max-width:720px){
@@ -126,7 +109,6 @@
 .mc-coment textarea{flex:1;min-width:0;resize:none;box-sizing:border-box;padding:10px 12px;background:var(--fundo);border:1px solid var(--roxo-sombra);color:#fff;font:500 14px/1.4 var(--f-texto);outline:none}
 .mc-coment textarea:focus{border-color:var(--magenta);box-shadow:0 0 0 2px rgba(193,60,255,.25)}
 .mc-coment small{display:block;text-align:right;color:var(--texto-suave);font-size:11.5px;margin-top:4px}
-.mc-pp .mc-coment-linha .btn{padding:10px 18px}
 @media (max-width:460px){.mc-coment-linha{flex-direction:column}}
 /* boosts ligadas, ao lado do level */
 .pp-boosts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:220px}
@@ -134,9 +116,6 @@
 .pp-boost .bs-ico{display:block;width:30px;height:30px;background:center/contain no-repeat;image-rendering:pixelated}
 .pp-boost em{font:800 10px var(--f-texto);font-style:normal;color:#fff}
 /* admin: botão Mostrar/Ocultar do saldo escondido */
-.pp-h4-bt{display:flex;align-items:center;gap:10px}
-.pp-ver-saldo{padding:5px 12px;background:var(--roxo);border:0;color:#fff;font:800 10.5px var(--f-texto);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
-.pp-ver-saldo:hover{background:var(--magenta)}
 /* ===== Emblemas (08/12): pixel art 40x40 aumentada sem borrar ===== */
 :root{--emblema-divulgador-bronze:url(@embutir/img/emblema-divulgador-bronze.png);--emblema-divulgador-prata:url(@embutir/img/emblema-divulgador-prata.png);--emblema-divulgador-ouro:url(@embutir/img/emblema-divulgador-ouro.png);--emblema-mato:url(@embutir/img/emblema-mato.png);--emblema-mato-500:url(@embutir/img/emblema-mato-500.png);--emblema-mato-1000:url(@embutir/img/emblema-mato-1000.png);--emblema-horas-1:url(@embutir/img/emblema-horas-1.png);--emblema-horas-2:url(@embutir/img/emblema-horas-2.png);--emblema-horas-3:url(@embutir/img/emblema-horas-3.png);--emblema-horas-4:url(@embutir/img/emblema-horas-4.png);--emblema-horas-5:url(@embutir/img/emblema-horas-5.png);--emblema-horas-6:url(@embutir/img/emblema-horas-6.png);--emblema-horas-7:url(@embutir/img/emblema-horas-7.png);--emblema-horas-8:url(@embutir/img/emblema-horas-8.png);--emblema-horas-9:url(@embutir/img/emblema-horas-9.png);--emblema-horas-10:url(@embutir/img/emblema-horas-10.png);--emblema-level-1:url(@embutir/img/emblema-level-1.png);--emblema-level-2:url(@embutir/img/emblema-level-2.png);--emblema-level-3:url(@embutir/img/emblema-level-3.png);--emblema-level-4:url(@embutir/img/emblema-level-4.png);--emblema-level-5:url(@embutir/img/emblema-level-5.png);--emblema-level-6:url(@embutir/img/emblema-level-6.png);--emblema-level-7:url(@embutir/img/emblema-level-7.png);--emblema-level-8:url(@embutir/img/emblema-level-8.png);--emblema-level-9:url(@embutir/img/emblema-level-9.png);--emblema-level-10:url(@embutir/img/emblema-level-10.png);--emblema-convite-1:url(@embutir/img/emblema-convite-1.png);--emblema-convite-2:url(@embutir/img/emblema-convite-2.png);--emblema-convite-3:url(@embutir/img/emblema-convite-3.png);--emblema-convite-4:url(@embutir/img/emblema-convite-4.png);--emblema-convite-5:url(@embutir/img/emblema-convite-5.png);--emblema-convite-6:url(@embutir/img/emblema-convite-6.png);--emblema-convite-7:url(@embutir/img/emblema-convite-7.png);--emblema-convite-8:url(@embutir/img/emblema-convite-8.png);--emblema-convite-9:url(@embutir/img/emblema-convite-9.png);--emblema-convite-10:url(@embutir/img/emblema-convite-10.png);--emblema-chat-1:url(@embutir/img/emblema-chat-1.png);--emblema-chat-2:url(@embutir/img/emblema-chat-2.png);--emblema-chat-3:url(@embutir/img/emblema-chat-3.png);--emblema-chat-4:url(@embutir/img/emblema-chat-4.png);--emblema-chat-5:url(@embutir/img/emblema-chat-5.png);--emblema-chat-6:url(@embutir/img/emblema-chat-6.png);--emblema-chat-7:url(@embutir/img/emblema-chat-7.png);--emblema-chat-8:url(@embutir/img/emblema-chat-8.png);--emblema-chat-9:url(@embutir/img/emblema-chat-9.png);--emblema-chat-10:url(@embutir/img/emblema-chat-10.png);--emblema-drops-1:url(@embutir/img/emblema-drops-1.png);--emblema-drops-2:url(@embutir/img/emblema-drops-2.png);--emblema-drops-3:url(@embutir/img/emblema-drops-3.png);--emblema-dias-1:url(@embutir/img/emblema-dias-1.png);--emblema-dias-2:url(@embutir/img/emblema-dias-2.png);--emblema-dias-3:url(@embutir/img/emblema-dias-3.png);--emblema-dias-4:url(@embutir/img/emblema-dias-4.png);--emblema-dias-5:url(@embutir/img/emblema-dias-5.png);--emblema-dias-6:url(@embutir/img/emblema-dias-6.png);--emblema-dias-7:url(@embutir/img/emblema-dias-7.png);--emblema-dias-8:url(@embutir/img/emblema-dias-8.png);--emblema-fh-pontos-1:url(@embutir/img/emblema-fh-pontos-1.png);--emblema-fh-pontos-2:url(@embutir/img/emblema-fh-pontos-2.png);--emblema-fh-pontos-3:url(@embutir/img/emblema-fh-pontos-3.png);--emblema-fh-pontos-4:url(@embutir/img/emblema-fh-pontos-4.png);--emblema-fh-pontos-5:url(@embutir/img/emblema-fh-pontos-5.png);--emblema-fh-pontos-6:url(@embutir/img/emblema-fh-pontos-6.png);--emblema-fh-pontos-7:url(@embutir/img/emblema-fh-pontos-7.png);--emblema-fh-pontos-8:url(@embutir/img/emblema-fh-pontos-8.png);--emblema-fh-pontos-9:url(@embutir/img/emblema-fh-pontos-9.png);--emblema-fh-pontos-10:url(@embutir/img/emblema-fh-pontos-10.png);--emblema-fh-jogos-1:url(@embutir/img/emblema-fh-jogos-1.png);--emblema-fh-jogos-2:url(@embutir/img/emblema-fh-jogos-2.png);--emblema-fh-jogos-3:url(@embutir/img/emblema-fh-jogos-3.png);--emblema-fh-jogos-4:url(@embutir/img/emblema-fh-jogos-4.png);--emblema-fh-jogos-5:url(@embutir/img/emblema-fh-jogos-5.png);--emblema-fh-jogos-6:url(@embutir/img/emblema-fh-jogos-6.png);--emblema-fh-jogos-7:url(@embutir/img/emblema-fh-jogos-7.png);--emblema-fh-jogos-8:url(@embutir/img/emblema-fh-jogos-8.png);--emblema-fh-jogos-9:url(@embutir/img/emblema-fh-jogos-9.png);--emblema-fh-jogos-10:url(@embutir/img/emblema-fh-jogos-10.png);--emblema-baus-1:url(@embutir/img/emblema-baus-1.png);--emblema-baus-2:url(@embutir/img/emblema-baus-2.png);--emblema-baus-3:url(@embutir/img/emblema-baus-3.png);--emblema-baus-4:url(@embutir/img/emblema-baus-4.png);--emblema-baus-5:url(@embutir/img/emblema-baus-5.png);--emblema-baus-6:url(@embutir/img/emblema-baus-6.png);--emblema-baus-7:url(@embutir/img/emblema-baus-7.png);--emblema-baus-8:url(@embutir/img/emblema-baus-8.png);--emblema-baus-9:url(@embutir/img/emblema-baus-9.png);--emblema-baus-10:url(@embutir/img/emblema-baus-10.png);--emblema-full-mage:url(@embutir/img/emblema-full-mage.png);--emblema-full-assassin:url(@embutir/img/emblema-full-assassin.png);--emblema-full-warrior:url(@embutir/img/emblema-full-warrior.png);--emblema-full-nobleman:url(@embutir/img/emblema-full-nobleman.png);--emblema-cadeira:url(@embutir/img/emblema-cadeira.png);--emblema-fh-god:url(@embutir/img/emblema-fh-god.png);--emblema-sextou:url(@embutir/img/emblema-sextou.png)}
 .emb-img{display:block;flex:none;width:104px;height:104px;background:center/contain no-repeat;image-rendering:pixelated}
@@ -153,17 +132,6 @@
 
 /* ===== 14/12: Minha conta reorganizada ===== */
 /* caixa da foto: opções pequenas e discretas (a caixa fica do mesmo tamanho) */
-.mc-id .mc-pp{gap:3px;margin:6px 0 0;padding:0;border:0}
-.mc-id .mc-foto-acoes{margin-top:6px}
-.mc-pp-bts{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.mc-pp-bts i{font-style:normal;color:var(--texto-suave);font-size:11px}
-.mc-pp-lk{padding:0;background:none;border:0;color:var(--texto-suave);font:700 11px var(--f-texto);letter-spacing:.04em;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(193,60,255,.5)}
-.mc-pp-lk:hover,.mc-pp-lk:focus-visible{color:var(--magenta-brilho);outline:none}
-.mc-id .mc-esconder{flex:none;min-width:0;gap:6px;align-items:center;font:600 11px var(--f-texto);color:var(--texto-suave)}
-.mc-id .mc-caixinha{width:12px;height:12px;border-width:1px;margin:0}
-.mc-id .mc-esconder input:checked+.mc-caixinha::after{width:3px;height:6px;border-width:0 2px 2px 0}
-.mc-pp .mc-msg{margin:0;max-width:300px;font-size:11px}
-.mc-pp .mc-msg:empty{display:none}
 /* janela do comentário */
 #mc-coment-janela .mc-coment label{margin-top:0}
 #mc-coment-janela textarea{width:100%;resize:none;box-sizing:border-box;padding:12px 14px;background:var(--fundo);border:1px solid var(--roxo-sombra);color:#fff;font:500 15px/1.45 var(--f-texto);outline:none}
@@ -227,42 +195,44 @@
 .pp-emb-q:focus-visible .emb-img{filter:drop-shadow(0 0 12px var(--magenta))}
 @media (max-width:720px){.pp-emb-eq{gap:6px;padding:6px 0}.pp-emb-q{flex:1;width:auto;height:auto;aspect-ratio:1;max-width:80px}.pp-emb-q .emb-img{width:100%;height:100%}}
 /* caixa da foto do mesmo tamanho de antes: tudo menor e mais junto */
-.mc-id .mc-foto-acoes{margin-top:4px;gap:4px 10px}
-.mc-id .mc-foto-acoes .mc-link{font-size:11px}
-.mc-id .mc-pp{margin-top:3px;gap:2px}
 .mc-perfil .mc-id b#mc-nome{font-size:clamp(26px,4vw,32px)}
 .mc-perfil .mc-id small#mc-login{font-size:12px;margin-top:2px}
-.mc-id .mc-foto-acoes .mc-link,.mc-id .mc-pp-lk,.mc-id .mc-esconder{line-height:1.15}
-.mc-id .mc-foto-acoes .mc-link{padding:0}
 .mc-perfil .mc-id b#mc-nome{font-size:clamp(24px,3.6vw,30px)}
 .mc-perfil .mc-id small#mc-login{line-height:1.2}
-.mc-id .mc-pp-bts,.mc-id .mc-esconder{min-height:0}
 .mc-perfil .mc-id{padding-top:10px;padding-bottom:10px}
-/* 14/12: Trocar foto, Editar comentário e Ver perfil público numa coluna à direita do nome, todas com a mesma letra */
-.mc-opcoes{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;margin-left:auto;padding-left:16px;border-left:1px solid var(--roxo-sombra);align-self:stretch;flex:none}
-.mc-op{padding:0;background:none;border:0;color:var(--magenta-brilho);font:800 11.5px/1.15 var(--f-texto);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(193,60,255,.5)}
-.mc-op:hover,.mc-op:focus-visible{color:#fff;outline:none}
-.mc-op:disabled{opacity:.5;cursor:default}
-.mc-op[hidden]{display:none}
-.mc-id .mc-pp{margin-top:8px}
-@media (max-width:560px){.mc-opcoes{padding-left:12px}}
-/* grade da caixa da foto: foto | nome e twitch | opções; "Esconder meu saldo" embaixo, ocupando nome + opções */
-.mc-perfil .mc-id{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:18px;row-gap:0;align-items:start}
-.mc-id>div:nth-child(2){display:contents}
-.mc-id .mc-foto-box{grid-column:1;grid-row:1/span 4;align-self:center}
-.mc-perfil .mc-id b#mc-nome{grid-column:2;grid-row:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:end}
-.mc-perfil .mc-id small#mc-login{grid-column:2;grid-row:2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mc-id #mc-foto-msg{grid-column:2/span 2;grid-row:3;margin:4px 0 0}
+/* grade da caixa da foto: foto | nome e twitch | botões */
+.mc-perfil .mc-id{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:18px;row-gap:0;align-items:center}
+.mc-perfil .mc-id b#mc-nome{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc-perfil .mc-id small#mc-login{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc-id #mc-foto-msg{margin:4px 0 0}
 .mc-id #mc-foto-msg:empty{display:none}
-.mc-id .mc-opcoes{grid-column:3;grid-row:1/span 3;margin:0;align-self:stretch;gap:8px}
-.mc-perfil .mc-id .mc-pp{grid-column:2/span 2;grid-row:4;margin-top:10px}
-.mc-id .mc-esconder span{white-space:nowrap}
-@media (max-width:400px){.mc-perfil .mc-id{column-gap:12px}.mc-id .mc-esconder span{white-space:normal}}
+@media (max-width:400px){.mc-perfil .mc-id{column-gap:12px}}
 .mc-perfil .mc-id{column-gap:14px}
-.mc-op{font-size:10.5px;letter-spacing:.03em}
-.mc-id .mc-opcoes{padding-left:12px}
 .mc-perfil .mc-id b#mc-nome{font-size:clamp(22px,3vw,28px)}
 @media (max-width:560px){.mc-id .mc-foto-box,.mc-id .mc-foto-box img,.mc-id .mc-foto-vazia{width:60px;height:60px}.mc-perfil .mc-id{padding-left:12px;padding-right:12px}}
+/* 24/12: os 4 botões do topo da Minha conta (Trocar foto, Editar comentário, Set outfit e Abrir) têm SEMPRE o mesmo tamanho.
+   Na caixa da foto, um embaixo do outro à direita; sem espaço pros dois, vão pra baixo, lado a lado */
+.mc-perfil .mc-opcoes{display:grid;gap:8px}
+.mc-perfil .btn{width:158px;height:38px;padding:0 6px;justify-content:center;font-size:11.5px;letter-spacing:.04em;line-height:1;white-space:nowrap}
+.mc-perfil .btn[hidden]{display:none}
+.mc-perfil{container:mcperfil/inline-size}
+/* caixas estreitas (2 colunas num monitor comum, ou celular): botões embaixo do nome, sem cortar o texto */
+@media (min-width:761px){@container mcperfil (max-width:860px){
+  .mc-perfil .mc-id{grid-template-columns:auto minmax(0,1fr);align-content:center}
+  .mc-perfil .mc-opcoes{grid-column:1/-1;grid-template-columns:auto auto;justify-content:start;margin-top:10px}
+  .mc-perfil .of-card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-content:center}
+  .mc-perfil .of-palco{grid-row:1/span 2}
+  .mc-perfil .of-card-txt{align-self:end}
+  .mc-perfil .btn{width:138px;font-size:10.5px;letter-spacing:.02em}
+}}
+@media (max-width:760px){@container mcperfil (max-width:470px){
+  .mc-perfil .mc-id{grid-template-columns:auto minmax(0,1fr);align-content:center}
+  .mc-perfil .mc-opcoes{grid-column:1/-1;grid-template-columns:auto auto;justify-content:start;margin-top:10px}
+  .mc-perfil .of-card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-content:center}
+  .mc-perfil .of-palco{grid-row:1/span 2}
+  .mc-perfil .of-card-txt{align-self:end}
+  .mc-perfil .btn{width:min(138px,calc((100cqw - 38px) / 2));font-size:clamp(9.5px,3.2cqw,10.5px);letter-spacing:.02em}
+}}
 /* 15/12: Outfits, Auras e Emblemas do perfil público = grade 5x3 de quadrados iguais (~88px), setas de página embaixo */
 .pp-grade,.iv-janela .pp-grade{width:auto;grid-template-columns:repeat(5,minmax(0,88px));justify-content:center;gap:8px}
 .pp-g{cursor:help;outline:none;transition:transform .15s,border-color .15s}
