@@ -45,7 +45,7 @@
   var CUDGEL=function(){return I('Sanguine Cudgel',['strike','void'],{desc:'Pode usar qualquer arma de uma mão dos elementos physical, death ou energy. Não use fire nem holy.'})};
   var CIRCLET=function(alt){return I('Falcon Circlet',['epifaniaP','void'],{st:'Arm: 8, Magic Level +2',prot:[['fire',9]],alt:alt})};
   var SOULFUL=function(){return I('Soulful Legs',0,{st:'Arm: 8, Magic Level +1',prot:[['holy',8]]})};
-  var LIONF=function(alt){return I('Lion Spellbook',['fire'],{st:'Def: 32, Magic Level +4',prot:[['physical',3],['ice',7]],alt:alt})};
+  var LIONF=function(alt){return I('Lion Spellbook',['holy'],{st:'Def: 32, Magic Level +4',prot:[['physical',3],['ice',7]],alt:alt})};
   var FORK=function(alt){return I('Deepling Fork',['strike','epifaniaP'],{st:'Magic Level +2',prot:[['holy',8]],alt:alt})};
   var BREECHES=function(alt){return I('Eldritch Breeches',0,{st:'Arm: 9, Distance Fighting +2',prot:[['physical',2],['holy',7]],alt:alt})};
   var DUAS='Arma de duas mãos, não dá pra usar escudo.';
@@ -159,25 +159,25 @@
     }
   };
   // Gloom Pillars (24/12): monstros batem Fire e Holy. Gill Necklace + Prismatic Ring + Sun Catcher em todos (GBASE).
-  // Um espaço só de imbuement: o elemento que o item ainda não protege (fire primeiro). Bota com imbuement de speed no lugar da Void Boots, que só protege energy.
+  // Um espaço só de imbuement: o elemento que o item ainda não protege (holy primeiro, 30% do dano). Bota com imbuement de speed no lugar da Void Boots, que só protege energy.
   UTEIS_G=UTEIS.map(function(it){return TROCA_G[it.nome]?TROCA_G[it.nome]():it});
   PRESETS['gloom-pillars']={
     knight:{
       full:GBASE({capacete:I('Falcon Coif',['epifania','void'],{st:'Arm: 10, Shielding +2',prot:[['physical',3],['fire',10]],alt:[I('Moonsilver Battle Visor',['epifania','void'],{st:'Arm: 14, Sword Fighting +4, Axe Fighting +4, Club Fighting +4, Magic Level +1',prot:[['physical',8],['fire',10]],aug:['Groundshaker → +12% critical extra damage'],desc:'Só level 800 ou mais.'})]}),
         armadura:I('Spiritthorn Armor',['fire','holy'],{st:'Arm: 20, Skill +4, Damage Reflection +19',prot:[['physical',13]]}),
         calca:I('Stag Legs',0,{st:'Arm: 10, Skill +3, Shielding +2',prot:[['physical',7],['fire',7]],aug:['Berserk → +10% critical extra damage'],alt:[I('Sanguine Legs',0,{st:'Arm: 12, Skill +4',prot:[['physical',9],['death',6]],aug:['Avatar of Steel → -900s cooldown','Fierce Berserk → +8% critical extra damage']})]}),
-        escudo:I('Falcon Escutcheon',['holy'],{st:'Def: 52',prot:[['physical',7],['fire',15]],alt:[I('Soulbastion',['fire'],{st:'Def: 55',prot:[['physical',10],['death',10]]})]}),
+        escudo:I('Falcon Escutcheon',['holy'],{st:'Def: 52',prot:[['physical',7],['fire',15]],alt:[I('Soulbastion',['holy'],{st:'Def: 55',prot:[['physical',10],['death',10]]})]}),
         bota:I('Pair of Soulwalkers',['swift'],{st:'Arm: 4, Speed +15, Skill +1',prot:[['physical',7],['fire',5]],alt:[VOID_BOOTS()]}),
         arma:CUDGEL()}),
       custo:GBASE({capacete:I('Cobra Hood',['epifania','void'],{st:'Arm: 9, Skill +1',prot:[['physical',5]],alt:[I('Falcon Coif',['epifania','void'],{st:'Arm: 10, Shielding +2',prot:[['physical',3],['fire',10]]})]}),
         armadura:I('Falcon Plate',['fire','holy'],{st:'Arm: 18, Shielding +4',prot:[['physical',12]],alt:[I('Dauntless Dragon Scale Armor',['fire','holy'],{st:'Arm: 18, Sword Fighting +3, Club Fighting +3, Axe Fighting +3',prot:[['physical',8]],aug:['Front Sweep → +4% Life Leech']})]}),
         calca:I('Falcon Greaves',0,{st:'Arm: 10, Skill +3',prot:[['physical',7],['ice',7]]}),
-        escudo:I('Falcon Shield',['holy'],{st:'Def: 51',prot:[['physical',6],['fire',10]],alt:[I('Stag Shield',['fire'],{st:'Def: 52',prot:[['physical',5],['ice',10]]})]}),
+        escudo:I('Falcon Shield',['holy'],{st:'Def: 51',prot:[['physical',6],['fire',10]],alt:[I('Stag Shield',['holy'],{st:'Def: 52',prot:[['physical',5],['ice',10]]})]}),
         arma:CUDGEL()}),
       mendigo:GBASE({capacete:I('Crest of the Deep Seas',0,{desc:VEL}),
         armadura:I('Elite Draken Mail',['fire','holy'],{st:'Arm: 15, Speed +10',alt:[I('Stoic Iks Chestplate',['fire','holy'],{st:'Arm: 16, Shielding +3',prot:[['physical',8]],aug:['Intense Wound Cleansing → -24s cooldown']})]}),
         calca:I('Ornate Legs',0,{st:'Arm: 8',prot:[['physical',5]],alt:[I('Stoic Iks Culet',0,{st:'Arm: 9, Skill +2',prot:[['physical',4],['energy',2]],aug:['Intense Wound Cleansing → +50% base healing'],desc:'Aumenta 50% a cura do Exura Gran Ico, as vezes salva.'})]}),
-        escudo:I('Ornate Shield',['fire'],{st:'Def: 47',prot:[['physical',5]]}),
+        escudo:I('Ornate Shield',['holy'],{st:'Def: 47',prot:[['physical',5]]}),
         arma:CUDGEL()}),
       utilitarios:UTEIS_G
     },
@@ -191,13 +191,13 @@
       custo:GBASE({capacete:I('Falcon Coif',['precisao','void'],{st:'Arm: 10, Distance Fighting +2, Shielding +2',prot:[['physical',3],['fire',10]]}),
         armadura:I('Ghost Chestplate',['fire','holy'],{st:'Arm: 17, Distance Fighting +2',prot:[['physical',3]]}),
         calca:BREECHES([I('Falcon Greaves',0,{st:'Arm: 10, Distance Fighting +3',prot:[['physical',7],['ice',7]]})]),
-        escudo:I('Falcon Shield',['holy'],{st:'Def: 51',prot:[['physical',6],['fire',10]],alt:[I('Death Gaze',['fire'],{st:'Def: 50'})]}),
+        escudo:I('Falcon Shield',['holy'],{st:'Def: 51',prot:[['physical',6],['fire',10]],alt:[I('Death Gaze',['holy'],{st:'Def: 50'})]}),
         bota:I('Stoic Iks Boots',['swift'],{st:'Arm: 2, Speed +15, Distance Fighting +1',prot:[['fire',5]],aug:['Divine Missile → +5% critical extra damage'],alt:[VOID_BOOTS()]}),
         arma:ROYAL()}),
       mendigo:GBASE({capacete:I('Zaoan Helmet',['void'],{st:'Arm: 9',prot:[['physical',5]]}),
-        armadura:I('Elite Draken Mail',['fire','holy'],{st:'Arm: 15, Speed +10',alt:[I('Prismatic Armor',['fire'],{st:'Arm: 15, Speed +15',prot:[['physical',5]]})]}),
+        armadura:I('Elite Draken Mail',['fire','holy'],{st:'Arm: 15, Speed +10',alt:[I('Prismatic Armor',['holy'],{st:'Arm: 15, Speed +15',prot:[['physical',5]]})]}),
         calca:I('Prismatic Legs',0,{st:'Arm: 8, Distance Fighting +2',prot:[['physical',3]],alt:[I('Fabulous Legs',0,{st:'Arm: 9, Distance Fighting +2',prot:[['physical',4],['fire',2]]})]}),
-        escudo:I('Mastermind Shield',['fire'],{st:'Def: 49'}),
+        escudo:I('Mastermind Shield',['holy'],{st:'Def: 49'}),
         arma:ROYAL()}),
       utilitarios:UTEIS_G
     },
@@ -214,7 +214,7 @@
       mendigo:GBASE({capacete:TIARA(),
         armadura:I('Blue Robe',['fire','holy'],{st:'Arm: 11'}),
         calca:I('Dwarven Legs',0,{st:'Arm: 7',prot:[['physical',3]]}),
-        escudo:I('Wooden Spellbook',['fire'],{st:'Def: 26, Magic Level +2',prot:[['poison',5,'Earth']]}),
+        escudo:I('Wooden Spellbook',['holy'],{st:'Def: 26, Magic Level +2',prot:[['poison',5,'Earth']]}),
         arma:FORK()}),
       utilitarios:SO_MAGO(UTEIS_G)
     },
@@ -233,7 +233,7 @@
       mendigo:GBASE({capacete:TIARA(),
         armadura:I('Blue Robe',['fire','holy'],{st:'Arm: 11'}),
         calca:I('Dwarven Legs',0,{st:'Arm: 7',prot:[['physical',3]]}),
-        escudo:I('Wooden Spellbook',['fire'],{st:'Def: 26, Magic Level +2',prot:[['poison',5,'Earth']]}),
+        escudo:I('Wooden Spellbook',['holy'],{st:'Def: 26, Magic Level +2',prot:[['poison',5,'Earth']]}),
         arma:FORK()}),
       utilitarios:SO_MAGO(UTEIS_G)
     },
@@ -278,16 +278,16 @@
    monstros:[['Darklight Source',31550,'darklight-source',0,'Wound'],['Darklight Matter',30150,'darklight-matter',1,'Enflame'],['Darklight Striker',29700,'darklight-striker',1,'Poison'],['Walking Pillar',38000,'walking-pillar',1,'Dodge']]},
 
   {id:'gloom-pillars',nome:'Gloom Pillars',gif:'wandering-pillar',monstro:'Wandering Pillar',grupo:'Rotten Blood',
-   protecoes:[['fire','Fire'],['holy','Holy']],
+   protecoes:[['physical','Physical',50],['holy','Holy',30],['fire','Fire',20]],
    atencao:['Só entre nessa hunt se seu personagem for no mínimo level 800, caso você for abaixo você irá tomar muito mais dano.'],
-   protObs:'Os monstros batem basicamente Fire e Holy, com um pouco de Earth junto. Eles são fracos contra Physical, Death e Energy.',
+   protObs:'A hunt dá em média essa porcentagem de dano elemental, e vem um pouco de Earth junto. Os monstros são fracos contra Physical, Death e Energy.',
    notas:{
      knight:['Sempre use montaria, vai te dar +10 de speed e dependendo do set que você tiver usando vai fazer muita diferença.','Você vai acumulando Dark Energy na hunt. Com 100 cargas sai uma explosão de Agony que pula pros jogadores perto e fica mais forte a cada pulo. Fique de olho nas cargas e não ande colado no time.','Os Converters são monstros Ranged, use isso pra sair de traps e se movimentar na hunt.','Corra sempre utilizando a magia Utamo Tempo.','Quando ficar trapado, utilize o Exori Scu sempre que possível.'],
      paladin:['Sempre use montaria, vai te dar +10 de speed e dependendo do set que você tiver usando vai fazer muita diferença.','Você vai acumulando Dark Energy na hunt. Com 100 cargas sai uma explosão de Agony que pula pros jogadores perto e fica mais forte a cada pulo. Fique de olho nas cargas e não ande colado no time.','Os Converters são monstros Ranged, use isso pra sair de traps e se movimentar na hunt.','Use o Utamo Tempo San pra fugir de trap: dá 80% de speed por 10 segundos e você continua atacando, só que com 30% menos dano.'],
      druid:['Sempre use montaria, vai te dar +10 de speed e dependendo do set que você tiver usando vai fazer muita diferença.','Você vai acumulando Dark Energy na hunt. Com 100 cargas sai uma explosão de Agony que pula pros jogadores perto e fica mais forte a cada pulo. Fique de olho nas cargas e não ande colado no time.','Os Converters são monstros Ranged, use isso pra sair de traps e se movimentar na hunt.','Controle sua mana, deixe ela sempre full pra você tankar um HS na mecânica. Caso tiver com a mana baixa, jogue safe até recuperar a mana.'],
      sorcerer:['Sempre use montaria, vai te dar +10 de speed e dependendo do set que você tiver usando vai fazer muita diferença.','Você vai acumulando Dark Energy na hunt. Com 100 cargas sai uma explosão de Agony que pula pros jogadores perto e fica mais forte a cada pulo. Fique de olho nas cargas e não ande colado no time.','Os Converters são monstros Ranged, use isso pra sair de traps e se movimentar na hunt.','Controle sua mana, deixe ela sempre full pra você tankar um HS na mecânica. Caso tiver com a mana baixa, jogue safe até recuperar a mana.'],
      monk:['Sempre use montaria, vai te dar +10 de speed e dependendo do set que você tiver usando vai fazer muita diferença.','Você vai acumulando Dark Energy na hunt. Com 100 cargas sai uma explosão de Agony que pula pros jogadores perto e fica mais forte a cada pulo. Fique de olho nas cargas e não ande colado no time.','Os Converters são monstros Ranged, use isso pra sair de traps e se movimentar na hunt.','Deixe a Virtue of Sustain (Utura Tio) ligada, ela aumenta suas curas.','A TibiaWiki não recomenda a Gloom Pillars pra Monk. Se for, vá com cuidado redobrado e sempre em team.']},
-   monstros:[['Wandering Pillar',37000,'wandering-pillar'],['Darklight Construct',32200,'darklight-construct'],['Converter',29600,'converter'],['Darklight Emitter',27500,'darklight-emitter']]},
+   monstros:[['Wandering Pillar',37000,'wandering-pillar',1,'Dodge'],['Darklight Construct',32200,'darklight-construct',1,'Curse'],['Converter',29600,'converter',1,'Wound'],['Darklight Emitter',27500,'darklight-emitter',0,'Zap']]},
 
   {id:'jaded-roots',nome:'Jaded Roots',gif:'bloated-man-maggot',monstro:'Bloated Man-Maggot',grupo:'Rotten Blood',
    batem:[['Físico',''],['Terra',''],['Fogo','']],
