@@ -2,6 +2,15 @@
      Enviar: qualquer moeda, item do Inventário (baús, chaves, outfits, addons, Full, auras, boosts) ou emblema pra qualquer pessoa.
      Tudo passa por admin_enviar no banco (confere que é admin, valida o item e escreve no extrato). SQL supabase/admin-painel.sql.
      Extrato: admin_buscar_perfis devolve o id; o extrato e os baús abertos são lidos direto (políticas do admin). */
+  // 24/12: "Chat da live" abre numa janela própria, sem abas nem favoritos, no tamanho e lugar da última vez (guardado por chat/chat.js).
+  // Se o navegador bloquear, o link abre normal, numa aba.
+  $('ad-chat').addEventListener('click',function(ev){
+    if(ev.ctrlKey||ev.metaKey||ev.shiftKey)return;
+    var j;try{j=JSON.parse(localStorage.getItem('bnh-chat')||'{}').jan.principal}catch(e){}
+    j=j||{w:1000,h:700};
+    var w=window.open('/chat/','bnh-chat','popup,width='+j.w+',height='+j.h+(j.x!=null?',left='+j.x+',top='+j.y:''));
+    if(w){ev.preventDefault();w.focus()}
+  });
   var ad={aba:'resgates',cat:'moedas',sel:null,quem:{enviar:null,extrato:null},emblemas:null,embDele:null,confirma:false,ocupado:false,
     of:{outfit:'citizen',tipo:'full',sexo:'ambos'},ext:{aba:'tudo',pag:0,total:0}};
   var AD_MOEDAS=[['points','Points','rc pc'],['rubini_coins','Rubini Coins','rc'],['gold_coins','Cash','rc gc']];

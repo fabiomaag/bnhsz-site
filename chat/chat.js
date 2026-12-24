@@ -76,9 +76,17 @@
     new Promise(function(ok){ok('cima' in b.dataset?porCima(v):normal(v))}).then(function(){$('janelas').hidePopover()},function(){$('jan-erro').hidden=false});
   })});
   // a janela normal lembra o tamanho e o lugar para a próxima vez
-  if(naJanela&&window.top===window)window.addEventListener('pagehide',function(){
-    pref.jan=Object.assign({},lido().jan);pref.jan[so||'tudo']={w:innerWidth,h:innerHeight,x:screenX,y:screenY};guardar('jan');
+  // (a janela 'bnh-chat' é a que o botão do painel Admin abre: 17b-admin-painel.js)
+  var qual=naJanela?so||'tudo':window.name==='bnh-chat'?'principal':'';
+  if(qual&&window.top===window)window.addEventListener('pagehide',function(){
+    pref.jan=Object.assign({},lido().jan);pref.jan[qual]={w:innerWidth,h:innerHeight,x:screenX,y:screenY};guardar('jan');
   });
+
+  // instalar como aplicativo: o navegador avisa quando dá (não avisa se já estiver instalado)
+  var convite=null;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();convite=e;$('instalar').hidden=naJanela});
+  window.addEventListener('appinstalled',function(){$('instalar').hidden=true});
+  $('instalar').addEventListener('click',function(){if(convite){convite.prompt();convite=null;$('instalar').hidden=true}});
 
   // ---------- quais eventos aparecem (vale para todas as janelas abertas) ----------
   function evFora(e){return pref.semEv.indexOf(e.tipo)>=0||pref.semEv.indexOf(e.plat)>=0}
