@@ -145,7 +145,10 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 .ag-caixas .ag-passo>.ag-acao{align-self:end}
 .ag-caixas .ag-passo h3{font-size:16px;letter-spacing:.02em}
 .ag-caixas .ag-acao .btn{width:100%;min-height:48px;padding:12px 8px;font-size:13px;letter-spacing:.04em;justify-content:center;text-align:center}
-.ag-caixas .ag-ligada,.ag-caixas .ag-ligada:hover{opacity:.45;filter:saturate(.6);cursor:default;transform:none;box-shadow:none}
+/* conta ligada: só a cor do botão fica apagada; texto e contorno claros, e o selo de verificado verde à direita */
+.ag-caixas .ag-ligada,.ag-caixas .ag-ligada:hover{background:rgba(135,0,255,.22);color:#fff;border-color:#c98bff;filter:none;cursor:default;transform:none;box-shadow:none}
+.ag-caixas .ag-ligada{gap:8px}
+.ag-caixas .ag-ligada::after{content:"";flex:none;width:20px;height:20px;background:url(@embutir/img/verificado.svg) center/contain no-repeat}
 .principal .passos.ag-caixas{grid-template-columns:1fr}
 @media(min-width:701px){.principal .passos.ag-caixas{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,auto)}.ag-caixas .ag-passo{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0;align-content:start}}
 @media(min-width:701px) and (max-width:1439px){.ag-caixas .ag-passo{padding:16px 12px}.ag-caixas .ag-acao .btn{padding:12px 4px;font-size:12px;letter-spacing:0}}
