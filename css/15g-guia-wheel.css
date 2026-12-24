@@ -41,8 +41,8 @@
 .gw-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 10px;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);border-radius:12px}
 .gw-acoes .btn,.gw-acoes .gw-zerar{flex:1 1 200px;justify-content:center;min-height:38px;padding-top:6px;padding-bottom:6px}
 .gw-acoes .gw-copiado{flex:1 1 100%;margin:0}
-.gw-zerar{padding:9px;background:none;border:1px solid var(--roxo-sombra);border-radius:8px;color:var(--texto-suave);font:700 12px var(--f-texto);text-transform:uppercase;letter-spacing:.08em;cursor:pointer}
-.gw-zerar:hover{border-color:var(--roxo-claro);color:var(--branco)}
+.gw-zerar{padding:9px;background:rgba(135,0,255,.08);border:1px solid var(--roxo-claro);border-radius:var(--raio-botao);color:var(--branco);font:700 12px var(--f-texto);text-transform:uppercase;letter-spacing:.08em;cursor:pointer}
+.gw-zerar:hover{background:rgba(135,0,255,.2)}
 .gw-copiado{margin-top:8px;color:#39d98a!important;font-weight:700}
 
 /* cabeçalho da roda */

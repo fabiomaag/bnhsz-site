@@ -39,7 +39,7 @@
 .conta-tit{font:800 10.5px var(--f-texto);letter-spacing:.16em;text-transform:uppercase;color:var(--magenta-brilho)}
 .conta-txt{font-size:13px;color:var(--texto-suave);margin:6px 0 12px;line-height:1.4}
 .conta-espaco{height:26px}
-.conta-entrar{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px;background:linear-gradient(180deg,#9b2cff,#6c00cc);color:#fff;border:1px solid #a855ff;cursor:pointer;font:800 13px var(--f-texto);text-transform:uppercase;letter-spacing:.06em;transition:filter .15s}
+.conta-entrar{display:flex;border-radius:var(--raio-botao);align-items:center;justify-content:center;gap:10px;width:100%;padding:12px;background:linear-gradient(180deg,#9b2cff,#6c00cc);color:#fff;border:1px solid #a855ff;cursor:pointer;font:800 13px var(--f-texto);text-transform:uppercase;letter-spacing:.06em;transition:filter .15s}
 .conta-entrar:hover{filter:brightness(1.15)}
 .conta-entrar:disabled{cursor:default;filter:saturate(.75);opacity:.9}
 .conta-entrar{white-space:nowrap;font-size:10.5px;letter-spacing:.02em;padding:12px 6px;gap:6px}
@@ -61,7 +61,7 @@
 .conta-acoes button{color:var(--texto-suave)}
 .logado{font-size:13px;color:var(--texto-suave);margin:0 0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .conta-dentro .conta-acoes{flex-direction:column;gap:8px}
-.conta-dentro .conta-acoes a,.conta-dentro .conta-acoes button{flex:none;position:relative;box-sizing:border-box;width:100%;height:42px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 11px;margin:0;font-size:12.5px;line-height:1}
+.conta-dentro .conta-acoes a,.conta-dentro .conta-acoes button{border-radius:var(--raio-botao);flex:none;position:relative;box-sizing:border-box;width:100%;height:42px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 11px;margin:0;font-size:12.5px;line-height:1}
 .conta-dentro .bt-conta{background:linear-gradient(180deg,#2f6fd6,#1d4fa8);border-color:#3b7be0}
 .conta-dentro .bt-conta:hover{background:linear-gradient(180deg,#3d7fe6,#2459b8);border-color:#6a9cf0}
 .conta-dentro .bt-sair{background:linear-gradient(180deg,#b8343f,#8c1f2a);border-color:#c94550;color:var(--branco)}

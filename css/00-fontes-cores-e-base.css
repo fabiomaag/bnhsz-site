@@ -7,6 +7,7 @@
 
 :root{
   --fundo:#140c18; --fundo-elevado:#22142b; --roxo-sombra:#2e193b; --roxo-profundo:#490a5d;
+  --raio-botao:10px;
   --roxo:#8700ff; --roxo-claro:#9b5cff; --magenta:#c13cff; --magenta-brilho:#e7a6ff;
   --branco:#fff; --texto-suave:#b9a8c4;
   --glow:0 0 12px rgba(193,60,255,.85),0 0 32px rgba(135,0,255,.6);
