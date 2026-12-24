@@ -1,7 +1,7 @@
   // ===== painel de cima (no topo da coluna do meio; no celular e tablet fica no cabeçalho) =====
   var barra=$('barra'),brNav=document.querySelector('header .nav'),brMenu=document.querySelector('.menu-btn'),brMq=window.matchMedia('(max-width:1023px)');
   var brAtalhos=$('br-atalhos'),brFaixa=document.createElement('div'),brMqP=window.matchMedia('(max-width:1023px)');brFaixa.className='br-faixa';brNav.insertAdjacentElement('afterend',brFaixa);
-  var brLv=$('br-lv');function posAtalhos(){if(brMqP.matches){if(brAtalhos.parentNode!==brFaixa)brFaixa.appendChild(brAtalhos);if(brLv.parentNode!==brAtalhos)brAtalhos.appendChild(brLv)}else{if(brAtalhos.parentNode!==barra)barra.insertBefore(brAtalhos,barra.firstChild);if(brLv.parentNode!==barra.querySelector('.br-dentro'))barra.querySelector('.br-dentro').insertBefore(brLv,barra.querySelector('.br-foto'))}}
+  var brLv=$('br-lv'),brKick=$('br-kick');function posAtalhos(){if(brMqP.matches){if(brAtalhos.parentNode!==brFaixa)brFaixa.appendChild(brAtalhos);if(brLv.parentNode!==brAtalhos){brAtalhos.appendChild(brLv);brAtalhos.appendChild(brKick)}}else{if(brAtalhos.parentNode!==barra)barra.insertBefore(brAtalhos,barra.firstChild);if(brLv.parentNode!==barra.querySelector('.br-dentro'))barra.querySelector('.br-dentro').insertBefore(brLv,barra.querySelector('.br-foto'));var bd=barra.querySelector('.br-dentro');if(brKick.parentNode!==bd)bd.insertBefore(brKick,bd.firstChild)}}
   posAtalhos();brMqP.addEventListener?brMqP.addEventListener('change',posAtalhos):brMqP.addListener(posAtalhos);
   function posBarra(){if(brMq.matches){if(barra.parentNode!==brNav)brNav.insertBefore(barra,brMenu)}else{var centro=document.querySelector('.centro');if(barra.parentNode!==centro)centro.insertBefore(barra,centro.firstChild)}}
   if(brMq.addEventListener)brMq.addEventListener('change',posBarra);else brMq.addListener(posBarra);posBarra();
@@ -95,11 +95,12 @@
     });
   }
   botoesEntrar.forEach(function(b){b.addEventListener('click',login)});
-  // "Entrar com a Kick" do menu da esquerda (24/12): aparece deslogado e, logado, entre Minha conta e Sair, até a pessoa ligar a Kick.
+  // "Entrar com a Kick" (24/12): no menu da esquerda e no painel de cima (texto curto, data-kick="curto"). Aparece deslogado e, logado, até a pessoa ligar a Kick:
+  // no menu entre Minha conta e Sair; no painel entre o calendário e os saldos (#br-kick; no celular vai pra faixa da Loja, posAtalhos).
   // Sem login, a janela #kick-antes explica que a Twitch vem primeiro, abre a Twitch e, na volta, segue sozinho pra Kick (kickDoPerfil, em 04-farm-pela-twitch).
   var kickBts=[].slice.call(document.querySelectorAll('[data-kick]')),kaJan=$('kick-antes'),kaTempo=null;
-  function kickBotao(mostrar){dentro.querySelector('[data-kick]').hidden=!mostrar;kickTexto('Entrar com a Kick',false)}
-  function kickTexto(t,parado){kickBts.forEach(function(b){b.disabled=parado;b.querySelector('span').textContent=t})}
+  function kickBotao(mostrar){dentro.querySelector('[data-kick]').hidden=!mostrar;brKick.hidden=!mostrar;kickTexto('Entrar com a Kick',false)}
+  function kickTexto(t,parado){kickBts.forEach(function(b){b.disabled=parado;b.querySelector('span').textContent=b.getAttribute('data-kick')==='curto'?t.replace(/ (com )?a Kick/,''):t})}
   function kickLigar(){
     kickTexto('Abrindo a Kick…',true);
     ligarKick().catch(function(){kickTexto('Tente de novo',false);setTimeout(function(){kickTexto('Entrar com a Kick',false)},4000)});
