@@ -71,7 +71,7 @@
 <div class="site">
 <aside class="lateral" id="lateral" aria-label="Menu do site">
   <div class="lat-topo"><a href="#inicio" aria-label="BNH, início"><img class="logo-anim" src="logo/bnh-3d-parada.webp" data-anim="logo/bnh-3d.webp" data-video="logo/bnh-3d.webm" data-parada="logo/bnh-3d-parada.webp" width="560" height="266" alt="BNH"></a><button class="lat-fechar" type="button" aria-label="Fechar menu">✕</button></div>
-  <div class="conta" id="conta">
+  <div class="conta lat-bl" id="conta">
     <div class="conta-fora">
       <button class="conta-entrar" type="button" id="entrar" disabled aria-disabled="true" title="O login com a Twitch chega em breve"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.3 3 3 6.4v13.1h4.5V22H10l2.5-2.5h3.7l4.8-4.8V3H4.3zm15.9 10.9-2.8 2.8h-4.5L10.5 19v-2.3H6.8V4.7h13.4v9.2zM17.4 8h-1.7v4.9h1.7V8zm-4.6 0h-1.7v4.9h1.7V8z"/></svg>Entrar com a Twitch</button>
       <p class="eb-btn">Em breve</p>
@@ -83,14 +83,23 @@
       <div class="conta-acoes"><a class="bt-conta" href="#minha-conta">Minha conta</a><button class="conta-kick" type="button" data-kick title="Entrar com a sua conta da Kick" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z"/></svg><span>Entrar com a Kick</span></button><a class="bt-admin" href="#admin-resgates" id="lat-admin" hidden>Admin</a><button class="bt-sair" type="button" id="sair"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>Sair</button></div>
     </div>
   </div>
-  <p class="lat-rotulo">Navegue pelo site</p>
-  <nav class="lat-nav" aria-label="Principal">
-    <div class="grupo"><a class="lat-item lat-link" href="#recompensas" data-sec="recompensas"><span class="rc lat-ico" aria-hidden="true"></span>Como ganhar</a></div><div class="grupo"><a class="lat-item lat-link" href="#divulgacao" data-sec="divulgacao"><img class="lat-ico lat-gif lat-div" src="@embutir/img/menu-divulgacao.png" alt="" aria-hidden="true">Divulgue e Ganhe</a></div><div class="grupo"><a class="lat-item lat-link" href="#loja" data-sec="loja"><span class="rc lc lat-ico lat-loja" aria-hidden="true"></span>Loja</a></div><div class="grupo"><a class="lat-item lat-link" href="#baus" data-sec="baus"><span class="rc bau lat-ico lat-bau" aria-hidden="true"></span>Baús</a></div><div class="grupo"><a class="lat-item lat-link" href="#mercado" data-sec="mercado"><img class="lat-ico lat-gif lat-pixel lat-mk" src="@embutir/img/menu-mercado.png" alt="" aria-hidden="true">Mercado<i class="mk-bolinha" id="mk-bolinha" hidden></i></a></div><div class="grupo"><a class="lat-item lat-link" href="#leveling" data-sec="leveling"><img class="lat-ico lat-gif lat-xp" src="@embutir/img/menu-leveling.gif" alt="" aria-hidden="true">Leveling</a></div><div class="grupo"><a class="lat-item lat-link" href="#rankings" data-sec="rankings"><img class="lat-ico lat-gif lat-trofeu" src="@embutir/img/menu-rankings-trofeu.png" alt="" aria-hidden="true">Rankings</a></div><div class="grupo"><a class="lat-item lat-link" href="#guias" data-sec="guias"><img class="lat-ico lat-gif" src="@embutir/img/menu-guias.gif" alt="" aria-hidden="true">Guias</a></div><div class="grupo"><a class="lat-item lat-link" href="#games" data-sec="games"><img class="lat-ico lat-gif lat-pixel lat-games" src="@embutir/img/menu-games.gif" alt="" aria-hidden="true">Games</a></div>
+  <nav class="lat-bl lat-navegue" aria-labelledby="lat-nav-tit">
+    <h2 class="bx-cab" id="lat-nav-tit">Navegue pelo site</h2>
+    <div class="lat-nav">
+    <div class="grupo"><a class="lat-item lat-link" href="#recompensas" data-sec="recompensas"><span class="rc lat-ico" aria-hidden="true"></span>Como ganhar</a></div><div class="grupo"><a class="lat-item lat-link" href="#loja" data-sec="loja"><span class="rc lc lat-ico lat-loja" aria-hidden="true"></span>Loja</a></div><div class="grupo"><a class="lat-item lat-link" href="#baus" data-sec="baus"><span class="rc bau lat-ico lat-bau" aria-hidden="true"></span>Baús</a></div><div class="grupo"><a class="lat-item lat-link" href="#mercado" data-sec="mercado"><img class="lat-ico lat-gif lat-pixel lat-mk" src="@embutir/img/menu-mercado.png" alt="" aria-hidden="true">Mercado<i class="mk-bolinha" id="mk-bolinha" hidden></i></a></div><div class="grupo"><a class="lat-item lat-link" href="#leveling" data-sec="leveling"><img class="lat-ico lat-gif lat-xp" src="@embutir/img/menu-leveling.gif" alt="" aria-hidden="true">Leveling</a></div><div class="grupo"><a class="lat-item lat-link" href="#rankings" data-sec="rankings"><img class="lat-ico lat-gif lat-trofeu" src="@embutir/img/menu-rankings-trofeu.png" alt="" aria-hidden="true">Rankings</a></div><div class="grupo"><a class="lat-item lat-link" href="#guias" data-sec="guias"><img class="lat-ico lat-gif" src="@embutir/img/menu-guias.gif" alt="" aria-hidden="true">Guias</a></div><div class="grupo"><a class="lat-item lat-link" href="#games" data-sec="games"><img class="lat-ico lat-gif lat-pixel lat-games" src="@embutir/img/menu-games.gif" alt="" aria-hidden="true">Games</a></div>
+    </div>
   </nav>
-  <div class="lat-pe">
-    <span class="script">Segue lá</span>
-    <div class="lat-redes"><a href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener" aria-label="Twitch"><svg viewBox="0 0 24 24"><path d="M4.3 3 3 6.4v13.1h4.5V22H10l2.5-2.5h3.7l4.8-4.8V3H4.3zm15.9 10.9-2.8 2.8h-4.5L10.5 19v-2.3H6.8V4.7h13.4v9.2zM17.4 8h-1.7v4.9h1.7V8zm-4.6 0h-1.7v4.9h1.7V8z"/></svg></a><a href="https://www.youtube.com/@bnhsz" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15.1V8.9l5.7 3.1-5.7 3.1z"/></svg></a><a href="https://www.tiktok.com/@fabio.bnh" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M16.6 2h-3.4v13.4a2.9 2.9 0 1 1-2-2.8V9.1a6.3 6.3 0 1 0 5.4 6.3V8.6a8 8 0 0 0 4.7 1.5V6.7a4.7 4.7 0 0 1-4.7-4.7z"/></svg></a><a href="https://instagram.com/fabio.bnh" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 2.2c-2.7 0-3 0-4 .1-4 .2-5.6 1.8-5.8 5.8-.1 1-.1 1.3-.1 4s0 3 .1 4c.2 4 1.8 5.6 5.8 5.8 1 .1 1.3.1 4 .1s3 0 4-.1c4-.2 5.6-1.8 5.8-5.8.1-1 .1-1.3.1-4s0-3-.1-4c-.2-4-1.8-5.6-5.8-5.8-1-.1-1.3-.1-4-.1zm0 1.8c2.6 0 2.9 0 4 .1 2.8.1 3.9 1.3 4 4 .1 1 .1 1.3.1 3.9s0 2.9-.1 4c-.1 2.7-1.2 3.9-4 4-1 .1-1.4.1-4 .1s-2.9 0-4-.1c-2.8-.1-3.9-1.3-4-4-.1-1-.1-1.4-.1-4s0-2.9.1-3.9c.1-2.8 1.2-3.9 4-4 1-.1 1.4-.1 4-.1z"/></svg></a></div>
-  </div>
+  <section class="lat-bl lat-segue" aria-labelledby="lat-segue-tit">
+    <h2 class="bx-cab" id="lat-segue-tit">Segue lá</h2>
+    <div class="lat-redes">
+      <a class="rede-twitch" href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0 1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg><b>Twitch</b></a>
+      <a class="rede-kick" href="https://kick.com/bnhsz" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z"/></svg><b>Kick</b></a>
+      <a class="rede-youtube" href="https://www.youtube.com/@bnhsz" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15.1V8.9l5.7 3.1-5.7 3.1z"/></svg><b>YouTube</b></a>
+      <a class="rede-tiktok" href="https://www.tiktok.com/@fabio.bnh" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 2h-3.4v13.4a2.9 2.9 0 1 1-2-2.8V9.1a6.3 6.3 0 1 0 5.4 6.3V8.6a8 8 0 0 0 4.7 1.5V6.7a4.7 4.7 0 0 1-4.7-4.7z"/></svg><b>TikTok</b></a>
+      <a class="rede-instagram" href="https://instagram.com/fabio.bnh" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 2.2c-2.7 0-3 0-4 .1-4 .2-5.6 1.8-5.8 5.8-.1 1-.1 1.3-.1 4s0 3 .1 4c.2 4 1.8 5.6 5.8 5.8 1 .1 1.3.1 4 .1s3 0 4-.1c4-.2 5.6-1.8 5.8-5.8.1-1 .1-1.3.1-4s0-3-.1-4c-.2-4-1.8-5.6-5.8-5.8-1-.1-1.3-.1-4-.1zm0 1.8c2.6 0 2.9 0 4 .1 2.8.1 3.9 1.3 4 4 .1 1 .1 1.3.1 3.9s0 2.9-.1 4c-.1 2.7-1.2 3.9-4 4-1 .1-1.4.1-4 .1s-2.9 0-4-.1c-2.8-.1-3.9-1.3-4-4-.1-1-.1-1.4-.1-4s0-2.9.1-3.9c.1-2.8 1.2-3.9 4-4 1-.1 1.4-.1 4-.1z"/></svg><b>Instagram</b></a>
+      <a class="rede-discord" href="https://discord.gg/Z3z4A68" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg><b>Discord</b></a>
+    </div>
+  </section>
 </aside>
 <div class="lat-fundo" aria-hidden="true"></div>
 <div class="centro">
@@ -206,7 +215,7 @@
               <li>Sub <b>+30%</b>, falou no chat <b>+20%</b>.</li>
               <li>Abre os Baús Diário, Semanal e Mensal da Twitch.</li>
             </ul>
-            <a class="cf-link" href="#ag-twitch" data-agcx="ag-twitch">Passo a passo da Twitch</a>
+            <a class="cf-link" href="#ag-twitch">Passo a passo da Twitch</a>
           </div>
           <span class="cf-mais" aria-hidden="true">+</span>
           <div class="cf-lado cf-lado-kick">
@@ -217,7 +226,7 @@
               <li>Sub <b>+60%</b>, falou no chat <b>+40%</b>.</li>
               <li>Abre os Baús Diário, Semanal e Mensal da Kick.</li>
             </ul>
-            <a class="cf-link" href="#ag-kick" data-agcx="ag-kick">Passo a passo da Kick</a>
+            <a class="cf-link" href="#ag-kick">Passo a passo da Kick</a>
           </div>
         </div>
         <p class="cf-exemplo">Exemplo, numa live de 3 horas conversando nos chats e com a extensão ligada pra Kick: só na Twitch são <b>216 Points</b>. Na Twitch e na Kick juntas são <b>468 Points</b> (216 + 252), fora a EXP e o Cash em dobro.</p>
@@ -309,35 +318,36 @@
   </div>
 </section>
 <section class="bloco pagina recomp" id="recompensas" aria-label="Como ganhar">
-  <div class="hero-bg" role="img" aria-label="Arte do BNH: ninja de capuz roxo com raios"></div>
-  <div class="grid-lines"></div>
-  <div class="faixas" aria-hidden="true"><span></span><span></span></div>
   <div class="wrap">
-    <div class="cabeca rev"><span class="script">Assista e</span><h2 class="titulo">Ganhe Rubini Coins</h2>
-      <p>Assista às lives do BNH, junte Points e troque por Rubini Coins na loja. Escolha abaixo onde você assiste e clique pra ver o passo a passo.</p></div>
-    <div class="ag-cxs rev" role="tablist" aria-label="Onde assistir">
-      <a class="ag-cx ag-cx-twitch" href="#ag-twitch" data-agcx="ag-twitch" role="tab" aria-controls="ag-twitch" aria-expanded="false">
-        <span class="ag-cx-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0 1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg></span>
-        <span class="ag-cx-nome">Twitch</span>
-        <span class="ag-cx-desc">O jeito principal. Só assistir com o chat aparecendo, no computador ou no celular.</span>
-        <span class="ag-cx-abrir">Ver passo a passo</span>
+    <div class="cabeca rev"><span class="script">Assista e</span><h2 class="titulo">Ganhe Rubini Coins</h2></div>
+    <div class="gu-lista rev">
+      <a class="gu-box ag-box ag-cor-twitch" href="#ag-twitch">
+        <span class="gu-ico"><span class="ag-cx-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0 1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg></span></span>
+        <span class="gu-txt"><span class="gu-nome">Twitch</span><span class="gu-desc">O jeito principal de ganhar. É só assistir à live com o chat aparecendo, no computador ou no celular.</span></span>
+        <span class="gu-seta" aria-hidden="true">›</span>
       </a>
-      <a class="ag-cx ag-cx-kick" href="#ag-kick" data-agcx="ag-kick" role="tab" aria-controls="ag-kick" aria-expanded="false">
-        <span class="ag-cx-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z"/></svg></span>
-        <span class="ag-cx-nome">Kick</span>
-        <span class="ag-cx-desc">Precisa da extensão do BNH. Ganhos separados da Twitch: nas duas, ganha em dobro.</span>
-        <span class="ag-cx-abrir">Ver passo a passo</span>
+      <a class="gu-box ag-box ag-cor-kick" href="#ag-kick">
+        <span class="gu-ico"><span class="ag-cx-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z"/></svg></span></span>
+        <span class="gu-txt"><span class="gu-nome">Kick</span><span class="gu-desc">Os ganhos são separados da Twitch: com as duas lives abertas, você ganha em dobro. Precisa da extensão do BNH.</span></span>
+        <span class="gu-seta" aria-hidden="true">›</span>
       </a>
-      <a class="ag-cx ag-cx-ext" href="#extensao" data-agcx="extensao" role="tab" aria-controls="extensao" aria-expanded="false">
-        <span class="ag-cx-ico"><span class="ag-cx-ext-img" aria-hidden="true"></span></span>
-        <span class="ag-cx-nome">Extensão</span>
-        <span class="ag-cx-desc">Obrigatória pra farmar na Kick. Também abre a live sozinha no Chrome.</span>
-        <span class="ag-cx-abrir">Ver passo a passo</span>
+      <a class="gu-box ag-box ag-cor-ext" href="#extensao">
+        <span class="gu-ico"><span class="ag-cx-ico"><span class="ag-cx-ext-img" aria-hidden="true"></span></span></span>
+        <span class="gu-txt"><span class="gu-nome">Extensão</span><span class="gu-desc">Obrigatória pra farmar na Kick. Ela também abre a live sozinha no seu Chrome quando o BNH entra ao vivo.</span></span>
+        <span class="gu-seta" aria-hidden="true">›</span>
+      </a>
+      <a class="gu-box ag-box ag-cor-div" href="#divulgacao">
+        <span class="gu-ico"><span class="ag-cx-ico"><img class="ag-div-img" src="@embutir/img/menu-divulgacao.png" alt="" aria-hidden="true"></span></span>
+        <span class="gu-txt"><span class="gu-nome">Divulgue e Ganhe</span><span class="gu-desc">Mande o seu link pros amigos. Quem entrar por ele e vincular a Twitch te dá um Baú do Divulgador.</span></span>
+        <span class="gu-seta" aria-hidden="true">›</span>
       </a>
     </div>
-
-    <div class="ag-painel ag-painel-twitch" id="ag-twitch" hidden>
-      <div class="ag-painel-topo"><span class="ag-cx-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0 1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg></span><div><span class="script">Passo a passo na</span><h3 class="ag-painel-tit">Twitch</h3><p>São só 3 passos, e cada um fica marcado quando você já fez.</p></div><button class="ag-fechar" type="button" aria-label="Fechar">✕</button></div>
+  </div>
+</section>
+<section class="bloco pagina recomp ag-pagina ag-cor-twitch" id="ag-twitch" aria-labelledby="ag-twitch-tit">
+  <div class="wrap">
+    <a class="voltar" href="#recompensas">Voltar para Como ganhar</a>
+      <div class="ag-painel-topo"><span class="ag-cx-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0 1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg></span><div><span class="script">Passo a passo na</span><h2 class="ag-painel-tit" id="ag-twitch-tit">Twitch</h2><p>São só 3 passos, e cada um fica marcado quando você já fez.</p></div></div>
     <div class="passos ag-passos" id="ag-passos">
       <div class="passo ag-passo" id="ag-p1"><span class="ag-feito" hidden>Feito</span><h3>Entre com a Twitch</h3><p>Use a mesma conta da Twitch com que você assiste. É nela que os seus ganhos caem.</p><div class="ag-acao" id="ag-a1"><button class="btn btn-roxo" type="button" id="ag-entrar">Entrar com a Twitch</button></div></div>
       <div class="passo ag-passo" id="ag-p2"><span class="ag-feito" hidden>Feito</span><h3>Assista na Twitch</h3><p>Abra a live do BNH na Twitch, no computador ou no app do celular, com a mesma conta. O chat precisa estar aparecendo, mas não precisa falar nada.</p><div class="ag-acao" id="ag-a2"><a class="btn btn-roxo" href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener">Abrir a live na Twitch</a></div></div>
@@ -346,7 +356,7 @@
     <div class="ag-dica" id="ag-dica">
       <span class="ag-dica-ico" aria-hidden="true"></span>
       <div><b>Dica: extensão do BNH</b><p>Só pra computador. Na Twitch ela é opcional, mas pra farmar na Kick ela é obrigatória. Com a extensão do BNH no Chrome, a live abre sozinha quando o BNH entra ao vivo, na Twitch e na Kick. Ela se conecta sozinha à sua conta quando você abre o site. Na Twitch o resto continua igual: entrar com a sua conta e deixar o chat aparecendo.</p><p class="ag-dica-estado" id="ag-dica-estado" hidden></p></div>
-      <a class="btn btn-linha" id="ag-dica-loja" href="#extensao" data-agcx="extensao">Como instalar</a>
+      <a class="btn btn-linha" id="ag-dica-loja" href="#extensao">Como instalar</a>
     </div>
     <h3 class="ext-h3">O que você ganha a cada 10 minutos</h3>
     <div class="ag-ganhos">
@@ -362,18 +372,20 @@
     <details class="ag-regras"><summary>Regras</summary><ul class="ext-regras">
       <li>Só conta com o BNH ao vivo e com você na live da Twitch, logado com a sua conta e com o chat aparecendo (não precisa falar).</li>
       <li>Abrir várias abas, o celular e o computador juntos não soma: conta uma vez só por conta.</li>
-      <li>Na Kick o tempo conta separado (veja a caixa da <a href="#ag-kick">Kick</a>).</li>
+      <li>Na Kick o tempo conta separado (veja a página da <a href="#ag-kick">Kick</a>).</li>
       <li>Tudo aparece na sua <a href="#minha-conta">Minha conta</a>, com uma linha no extrato pra cada live.</li>
       <li>Quem tentar trapacear perde o que ganhou.</li>
     </ul></details>
-    </div>
-
-    <div class="ag-painel ag-kick" id="ag-kick" hidden>
-      <div class="ag-painel-topo ag-kick-topo"><span class="ag-cx-ico ag-kick-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z"/></svg></span><div><span class="script">Passo a passo na</span><h3 class="ag-painel-tit ag-kick-tit">Kick</h3>
-          <p>O BNH também faz live na Kick. Pra farmar lá, precisa estar com a <a class="mc-link" href="#extensao" data-agcx="extensao">extensão do BNH</a> no Chrome. Os ganhos são <b>separados da Twitch</b>: quem está com as duas lives abertas ganha nas duas, ou seja, Points, EXP e Cash em dobro.</p></div><button class="ag-fechar" type="button" aria-label="Fechar">✕</button></div>
+  </div>
+</section>
+<section class="bloco pagina recomp ag-pagina ag-cor-kick ag-kick" id="ag-kick" aria-labelledby="ag-kick-tit">
+  <div class="wrap">
+    <a class="voltar" href="#recompensas">Voltar para Como ganhar</a>
+      <div class="ag-painel-topo ag-kick-topo"><span class="ag-cx-ico ag-kick-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z"/></svg></span><div><span class="script">Passo a passo na</span><h2 class="ag-painel-tit" id="ag-kick-tit">Kick</h2>
+          <p>O BNH também faz live na Kick. Pra farmar lá, precisa estar com a <a class="mc-link" href="#extensao">extensão do BNH</a> no Chrome. Os ganhos são <b>separados da Twitch</b>: quem está com as duas lives abertas ganha nas duas, ou seja, Points, EXP e Cash em dobro.</p></div></div>
       <div class="passos ag-kick-passos">
         <div class="passo"><h3>Entre com a Twitch aqui no site</h3><p>A sua conta do site é a da Twitch. Se ainda não entrou, clique em <b>Entrar com a Twitch</b> no menu (ou no botão verde aqui embaixo).</p></div>
-        <div class="passo"><h3>Instale a extensão</h3><p>Sem a <a class="mc-link" href="#extensao" data-agcx="extensao">extensão do BNH</a> o farm na Kick não funciona. Ela é grátis, roda no Chrome do computador e se liga na sua conta sozinha quando você abre o site.</p></div>
+        <div class="passo"><h3>Instale a extensão</h3><p>Sem a <a class="mc-link" href="#extensao">extensão do BNH</a> o farm na Kick não funciona. Ela é grátis, roda no Chrome do computador e se liga na sua conta sozinha quando você abre o site.</p></div>
         <div class="passo"><h3>Conecte a sua Kick</h3><p>Clique em <b>Conectar Kick</b> aqui embaixo e entre com a sua conta da Kick, uma vez só. É ela que libera os bônus de sub e de chat e os drops da Kick.</p></div>
         <div class="passo"><h3>Deixe a live da Kick aberta</h3><p>Quando o BNH estiver ao vivo, deixe a aba <b>kick.com/bnhsz</b> aberta nesse mesmo Chrome. Com a extensão ligada, o seu tempo conta sem precisar falar nada.</p></div>
       </div>
@@ -393,7 +405,7 @@
       </div>
       <h4 class="ag-kick-h4">O que precisa pra farmar na Kick</h4>
       <div class="ag-kick-jeitos">
-        <div class="ag-ganho"><b>Extensão ligada</b><p><strong>Obrigatória.</strong> Com a <a class="mc-link" href="#extensao" data-agcx="extensao">extensão do BNH</a> no Chrome do computador, ligada na sua conta, deixe a aba da live da Kick aberta.</p></div>
+        <div class="ag-ganho"><b>Extensão ligada</b><p><strong>Obrigatória.</strong> Com a <a class="mc-link" href="#extensao">extensão do BNH</a> no Chrome do computador, ligada na sua conta, deixe a aba da live da Kick aberta.</p></div>
         <div class="ag-ganho"><b>Kick conectada</b><p>Pra ganhar também os <strong>bônus de sub e de chat</strong> e participar dos <strong>drops</strong> da Kick, clique em <strong>Conectar Kick</strong> aqui em cima.</p></div>
       </div>
       <p class="ag-kick-aviso">A Kick não mostra pro site quem está assistindo (a Twitch mostra). Por isso, pra farmar na Kick, precisa estar com a extensão. No celular, assista pela Twitch.</p>
@@ -406,10 +418,12 @@
         <li>Drops: 3 por hora no chat da Twitch e 3 no chat da Kick. Na Kick, só entra no sorteio quem está com a Kick conectada aqui no site.</li>
         <li>Quem tentar trapacear perde o que ganhou.</li>
       </ul></details>
-    </div>
-
-    <div class="ag-painel ag-painel-ext ex-pagina" id="extensao" hidden>
-      <div class="ag-painel-topo"><span class="ag-cx-ico"><span class="ag-cx-ext-img" aria-hidden="true"></span></span><div><span class="script">Extensão do Chrome</span><h3 class="ag-painel-tit">Live automática</h3><p>A extensão do BNH para o Google Chrome abre a live sozinha (na Twitch e na Kick) quando o BNH fica online. É grátis, leva 1 minuto pra instalar. <b>Pra farmar na Kick ela é obrigatória.</b> Na Twitch é opcional: sem ela você continua ganhando normalmente.</p></div><button class="ag-fechar" type="button" aria-label="Fechar">✕</button></div>
+  </div>
+</section>
+<section class="bloco pagina recomp ag-pagina ag-cor-ext ex-pagina" id="extensao" aria-labelledby="extensao-tit">
+  <div class="wrap">
+    <a class="voltar" href="#recompensas">Voltar para Como ganhar</a>
+      <div class="ag-painel-topo"><span class="ag-cx-ico"><span class="ag-cx-ext-img" aria-hidden="true"></span></span><div><span class="script">Extensão do Chrome</span><h2 class="ag-painel-tit" id="extensao-tit">Live automática</h2><p>A extensão do BNH para o Google Chrome abre a live sozinha (na Twitch e na Kick) quando o BNH fica online. É grátis, leva 1 minuto pra instalar. <b>Pra farmar na Kick ela é obrigatória.</b> Na Twitch é opcional: sem ela você continua ganhando normalmente.</p></div></div>
     <div class="ex-topo">
       <span class="ex-ico" aria-hidden="true"></span>
       <div><b>BNH - Live automática</b><p>Na loja oficial do Chrome (Chrome Web Store). Só para computador.</p><p class="ex-estado" id="ex-estado" hidden></p></div>
@@ -431,13 +445,12 @@
       <div class="passo"><h3>Confira quando quiser</h3><p>Clique no ícone do BNH lá em cima do Chrome: ele mostra se a live está no ar e se a extensão está ligada na sua conta. Também dá pra desligar a abertura automática da Twitch ou da Kick por ali (as duas vêm ligadas).</p></div>
     </div>
     <details class="ag-regras"><summary>Dúvidas</summary><ul class="ext-regras">
-      <li><b>Preciso da extensão pra ganhar Points?</b> Na Twitch, não: é só assistir com o chat aparecendo (veja a caixa da <a href="#ag-twitch">Twitch</a>). Na <a href="#ag-kick">Kick</a>, sim: o farm só funciona com a extensão.</li>
+      <li><b>Preciso da extensão pra ganhar Points?</b> Na Twitch, não: é só assistir com o chat aparecendo (veja a página da <a href="#ag-twitch">Twitch</a>). Na <a href="#ag-kick">Kick</a>, sim: o farm só funciona com a extensão.</li>
       <li><b>Funciona no celular?</b> Não. Extensões só funcionam no Chrome do computador. No celular, assista pelo app da Twitch normalmente (o farm na Kick é só no computador).</li>
       <li><b>Ganho só por ter a extensão?</b> Não. Na Twitch você ganha por estar no chat da live, com ou sem extensão. Na Kick, a aba da live precisa estar aberta.</li>
       <li><b>A live abriu e eu fechei. Ela abre de novo?</b> Se você fechar só a aba, não. Se quiser voltar, clique em “Abrir a live” no ícone do BNH.</li>
       <li><b>Como tiro a extensão?</b> Clique com o botão direito no ícone do BNH no Chrome e escolha “Remover do Chrome”.</li>
     </ul></details>
-    </div>
   </div>
 </section>
 <section class="bloco pagina" id="guias" aria-labelledby="gu-tit">
@@ -610,6 +623,7 @@
 </section>
 <section class="bloco pagina" id="divulgacao" aria-labelledby="dv-tit">
   <div class="wrap">
+    <a class="voltar" href="#recompensas">Voltar para Como ganhar</a>
     <div class="cabeca"><span class="script">Traga a galera</span><h2 class="titulo" id="dv-tit">Divulgue e Ganhe</h2><p>Mande o seu link pros amigos. Cada pessoa que entrar por ele e vincular a Twitch no site te dá um Baú do Divulgador. Quando ela assistir 5 horas de live, você ganha a chave pra abrir.</p></div>
     <div class="dv-link" id="dv-link">
       <div class="dv-link-txt"><small>Seu link de divulgação</small>
@@ -849,10 +863,10 @@
         <div class="lj-onde">
           <div class="cf-lado cf-lado-tw"><div class="cf-lado-tit"><span class="cf-plat"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0 1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg></span>Twitch</div>
             <ul><li><b>10 Points</b> a cada 10 minutos de live.</li><li>É só assistir com a sua conta e o chat aparecendo, no computador ou no celular.</li><li>Sub ganha <b>+30%</b> e quem fala no chat ganha <b>+20%</b>.</li></ul>
-            <a class="cf-link" href="#ag-twitch" data-agcx="ag-twitch">Como ganhar na Twitch</a></div>
+            <a class="cf-link" href="#ag-twitch">Como ganhar na Twitch</a></div>
           <div class="cf-lado cf-lado-kick"><div class="cf-lado-tit"><span class="cf-plat"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z"/></svg></span>Kick</div>
             <ul><li><b>Mais 10 Points</b> a cada 10 minutos de live.</li><li>Precisa da <b>extensão do BNH</b> no Chrome do computador, com a aba da live aberta.</li><li>Com a Kick conectada, sub ganha <b>+60%</b> e quem fala no chat ganha <b>+40%</b>.</li></ul>
-            <a class="cf-link" href="#ag-kick" data-agcx="ag-kick">Como ganhar na Kick</a></div>
+            <a class="cf-link" href="#ag-kick">Como ganhar na Kick</a></div>
         </div>
       </div>
       <div class="passo"><h3><span class="rc" aria-hidden="true"></span>Troque aqui</h3>

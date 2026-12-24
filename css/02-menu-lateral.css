@@ -5,7 +5,6 @@
 .lat-topo{display:flex;align-items:center;justify-content:space-between;padding:22px 22px 18px}
 .lat-topo img{height:38px;width:auto}
 .lat-fechar{display:none;background:none;border:1px solid var(--roxo-sombra);color:var(--branco);width:40px;height:40px;cursor:pointer;font:700 18px var(--f-texto)}
-.lat-rotulo{font:800 10.5px var(--f-texto);letter-spacing:.16em;text-transform:uppercase;color:var(--texto-suave);opacity:.7;padding:0 22px;margin:6px 0 8px}
 .lat-nav{display:flex;flex-direction:column;padding:0 10px}
 .lat-item{display:flex;align-items:center;gap:12px;width:100%;padding:12px 12px;background:none;border:none;border-left:3px solid transparent;color:var(--branco);font:700 13.5px var(--f-texto);text-transform:uppercase;letter-spacing:.07em;text-align:left;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
 .lat-item .lat-ico{width:24px;height:24px;filter:drop-shadow(0 0 6px rgba(40,150,255,.5))}
@@ -27,12 +26,16 @@
 .sub a:hover::before{background:var(--magenta);width:12px}
 .sub .eb{margin-left:auto;font:800 9.5px var(--f-texto);letter-spacing:.1em;text-transform:uppercase;padding:2px 6px;background:rgba(193,60,255,.14);color:var(--magenta-brilho);white-space:nowrap}
 .sub .ext{margin-left:auto;font-size:11px;opacity:.6}
-.lat-pe{margin-top:auto;padding:22px;border-top:1px solid var(--roxo-sombra)}
-.lat-pe .script{font-size:26px;transform:rotate(-4deg);margin:0 0 10px;display:block}
-.lat-redes{display:flex;gap:8px}
-.lat-redes a{flex:1;display:grid;place-items:center;height:40px;border:1px solid var(--roxo-sombra);transition:border-color .2s,background .2s}
-.lat-redes a:hover{border-color:var(--roxo);background:rgba(135,0,255,.14)}
-.lat-redes svg{width:18px;height:18px;fill:var(--branco)}
+/* 24/12: o menu é dividido em 3 painéis (.lat-bl): conta, Navegue pelo site e Segue lá (títulos .bx-cab, iguais aos da direita) */
+.lat-navegue{padding-bottom:8px}
+.lat-navegue .lat-nav{padding:8px 8px 0}
+/* Segue lá: 6 botões quadrados, 2 por linha, ícone na cor da plataforma e o nome à direita */
+.lat-redes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 10px}
+.lat-redes a{--rede:var(--magenta);display:flex;align-items:center;gap:7px;min-width:0;height:42px;padding:0 8px;color:#fff;background:#140c18;border:1px solid var(--roxo-sombra);transition:border-color .2s,background .2s}
+.lat-redes a:hover,.lat-redes a:focus-visible{border-color:var(--rede);background:#22142b}
+.lat-redes svg{flex:none;width:18px;height:18px;fill:var(--rede)}
+.lat-redes b{font:800 12px var(--f-texto);white-space:nowrap}
+.lat-redes .rede-twitch{--rede:#a970ff}.lat-redes .rede-kick{--rede:#53fc18}.lat-redes .rede-youtube{--rede:#ff3d3d}.lat-redes .rede-tiktok{--rede:#fff}.lat-redes .rede-instagram{--rede:#ff5fa2}.lat-redes .rede-discord{--rede:#8794ff}
 
 .conta{margin:0 16px 14px;padding:16px;background:linear-gradient(160deg,rgba(135,0,255,.22),rgba(73,10,93,.25));border:1px solid var(--roxo-sombra);position:relative}
 .conta::before{content:"";position:absolute;left:-1px;top:-1px;width:28px;height:3px;background:var(--magenta)}
@@ -93,3 +96,4 @@
   .nav>.btn{display:none}
 }
 .lat-item .lat-ext{image-rendering:pixelated;filter:drop-shadow(0 0 6px rgba(193,60,255,.5))}
+@media (max-width:1023px){.lat-bl{flex:none;margin:0 14px 14px;background:linear-gradient(180deg,#2a1836,#1b1022);border:1px solid var(--roxo-sombra)}}
