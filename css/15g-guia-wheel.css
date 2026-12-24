@@ -1,7 +1,7 @@
 /* Guias > Wheel of Destiny (#guia-wheel), montado por js/guia-wheel.js */
 .gw-app{display:flex;flex-direction:column;gap:14px;margin-top:8px}
 /* barra de cima: 5 vocações + level à direita */
-.gw-topo{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;align-items:center;padding:8px 10px;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);border-radius:12px}
+.gw-topo{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;align-items:center;padding:8px 10px;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);border-radius:12px}
 .gw-lvl{display:flex;align-items:center;gap:10px;padding-left:14px;border-left:1px solid var(--roxo-sombra);min-width:0}
 .gw-lvl .gw-range{flex:1 1 auto;min-width:60px;margin:0}
 .gw-lvl #gw-level-n{width:78px;padding:4px 8px;background:var(--fundo);border:1px solid var(--roxo-sombra);border-radius:8px;color:var(--magenta-brilho);font:400 20px var(--f-titulo);text-align:right}
@@ -19,9 +19,9 @@
 .gw-bloco p+p{margin-top:8px}
 
 /* vocações */
-.gw-vocs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.gw-vocs{display:grid;grid-template-columns:repeat(5,auto);gap:6px}
 .gw-vocs button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:2px;min-height:40px;padding:2px 6px 2px 0;background:var(--fundo);border:2px solid var(--roxo-sombra);border-radius:10px;color:var(--branco);font:400 14px var(--f-titulo);text-transform:uppercase;letter-spacing:.03em;cursor:pointer;transition:border-color .2s,box-shadow .2s,background .2s}
-.gw-vocs button img{height:30px;width:auto;image-rendering:pixelated}
+.gw-vocs button canvas{flex:0 0 auto;width:52px;height:52px;margin:-7px -9px -7px -7px;image-rendering:pixelated}
 .gw-vocs button:hover{border-color:var(--roxo-claro)}
 .gw-vocs button[aria-pressed="true"]{background:rgba(135,0,255,.22);border-color:var(--magenta);box-shadow:0 0 18px rgba(135,0,255,.45)}
 
@@ -64,7 +64,8 @@
 .gw-enche{opacity:.45;mix-blend-mode:screen;pointer-events:none}
 .gw-enche.cheia{opacity:.7}
 .gw-apagado{opacity:.85}
-.gw-rev-prog{opacity:.75;pointer-events:none}
+.gw-rev-prog{pointer-events:none}
+.gw-bolinha{filter:drop-shadow(0 0 2px var(--c));stroke:var(--c);stroke-width:1;stroke-opacity:.8}
 .gw-vessels{display:flex;justify-content:center;flex-wrap:wrap;gap:clamp(4px,2.2vw,22px);margin:2px 0 8px}
 .gw-vessel{display:flex;flex-direction:column;align-items:center;gap:4px}
 .gw-vessel i{width:34px;height:34px;background:url(mapa/wheel/gemas-aros.png) no-repeat,url(mapa/wheel/gema-fundo.png) no-repeat 0 0;image-rendering:pixelated}
@@ -73,7 +74,7 @@
 .gw-vessel.on i{filter:drop-shadow(0 0 5px rgba(240,212,124,.7))}
 .gw-vessel.on u{background:#d8b85e}
 .gw-rev{cursor:pointer;outline:none}
-.gw-rev:hover circle,.gw-rev.sel circle{stroke:#ffdf8a}
+.gw-rev:hover .gw-rev-aro,.gw-rev.sel .gw-rev-aro,.gw-rev:focus-visible .gw-rev-aro{stroke:#ffdf8a;stroke-width:2}
 .gw-rev-e{font:400 20px var(--f-titulo);fill:#fff;text-anchor:middle}
 .gw-rev-n{font:800 7px var(--f-texto);fill:var(--texto-suave);text-anchor:middle;text-transform:uppercase}
 .gw-rev.on .gw-rev-n{fill:#fff}
@@ -120,12 +121,6 @@
 .gw-resumo li b{white-space:nowrap}
 .gw-resumo li.gw-sub{padding-top:0;font-size:11.5px}
 .gw-resumo li i{font-style:normal;color:#6f5a7c}
-.gw-combina{display:block;margin-top:14px;text-decoration:none;color:var(--branco);border-color:var(--roxo);transition:box-shadow .2s,transform .2s}
-.gw-combina:hover{box-shadow:0 0 22px rgba(135,0,255,.4);transform:translateY(-2px)}
-.gw-combina small{display:block;font:800 10.5px var(--f-texto);text-transform:uppercase;letter-spacing:.1em;color:var(--magenta-brilho)}
-.gw-combina b{display:block;font:400 22px var(--f-titulo);text-transform:uppercase;margin:4px 0}
-.gw-combina span{font-size:13px;color:var(--texto-suave)}
-.gw-fonte{margin-top:10px;font-size:11.5px;color:var(--texto-suave)}
 
 @media (max-width:1100px){
   .gw-topo{grid-template-columns:1fr}
@@ -136,9 +131,8 @@
   .gw-centro{order:-1}
 }
 @media (max-width:560px){
-  .gw-vocs{gap:6px}
+  .gw-vocs{gap:6px;grid-template-columns:repeat(5,minmax(0,1fr))}
   .gw-vocs button{flex-direction:column;gap:0;min-height:0;padding:4px 2px;font-size:11px}
-  .gw-vocs button img{height:28px}
   }
 @media (max-width:480px){
   .gw-gemas{grid-template-columns:repeat(4,1fr);gap:5px}
