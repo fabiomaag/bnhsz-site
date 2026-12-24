@@ -736,7 +736,7 @@
   function pagina(h){
     if(!PRESETS[h.id])return '<section class="bloco pagina gh-pagina gh-embreve" id="pvp-h-'+h.id+'" aria-labelledby="gh-tit-'+h.id+'"><div class="wrap">'+topo(h)+
       '<div class="pvp-breve gh-breve"><span class="tag">Em breve</span><p>Esse guia ainda está sendo montado.</p></div></div></section>';
-    var tabs=VOC.map(function(v,i){return '<button type="button" role="tab" class="gh-voc" data-voc="'+v[0]+'" aria-selected="'+(i?'false':'true')+'">'+v[1]+'</button>'}).join('');
+    var tabs=VOC.map(function(v,i){return '<button type="button" role="tab" class="gh-voc" data-voc="'+v[0]+'" aria-selected="'+(i?'false':'true')+'"><canvas width="104" height="104" data-gw-of="'+v[0]+'" aria-hidden="true"></canvas>'+v[1]+'</button>'}).join('');
     var presets=VOC.map(function(v){
       var pv=(PRESETS[h.id]||{})[v[0]]||{};
       return '<div class="gh-presets" data-vbloco data-voc="'+v[0]+'"'+(v[0]==='knight'?'':' hidden')+'>'+TIPOS.map(function(t){
