@@ -866,7 +866,7 @@ async function sortearGanhador(c) {
   }
   if (semConta.length && conferiu) {
     await falar(semConta.slice(0, 8).map((n) => '@' + n).join(' ') + (semConta.length > 8 ? ' e mais ' + (semConta.length - 8) : '')
-      + (c.plat === 'kick' ? ': para entrar no sorteio dos drops, conecte a sua Kick em bnhsz.com.br (no Assista e ganhe).' : ': para entrar no sorteio dos drops, entre em bnhsz.com.br com a sua Twitch.'));
+      + (c.plat === 'kick' ? ': para entrar no sorteio dos drops, conecte a sua Kick em bnhsz.com.br (na aba Como ganhar).' : ': para entrar no sorteio dos drops, entre em bnhsz.com.br com a sua Twitch.'));
   }
 }
 // o que o overlay da live (?overlay=drops) precisa saber: o drop de agora e quanto falta
