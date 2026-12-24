@@ -45,11 +45,11 @@ body.pagina-conta main>section:not(#minha-conta){display:none}
 .mc-extrato li.ext-live-twitch>svg{color:#a970ff}.mc-extrato li.ext-live-kick>svg{color:#53fc18}
 .mc-futuro{color:var(--texto-suave);font-size:14.5px;margin-bottom:28px}
 .mc-futuro .tag{margin:0 8px 0 0}
-/* abas do extrato (24/12): Recompensas, Games, Gastos, Baús, Outros; no celular quebram em 2 linhas */
+/* abas do extrato (24/12): Ganhos, Baús, Jogos, Outros; no celular, 2 por linha */
 .mc-ext-abas{margin-bottom:14px}
 .lj-abas .lj-ab-games{image-rendering:pixelated;object-fit:contain}
 .mc-extrato li b.mc-ext-rep{color:var(--texto-suave);font-weight:600}
-@media (max-width:560px){.lj-abas.mc-ext-abas{gap:6px}.lj-abas.mc-ext-abas button{flex:1 1 auto;justify-content:center;padding:10px 8px;font-size:10.5px;letter-spacing:.02em;white-space:nowrap}.mc-ext-pags{gap:8px}.mc-ext-btn{white-space:nowrap;padding:8px 10px}.mc-ext-pags span{white-space:nowrap}}
+@media (max-width:560px){.lj-abas.mc-ext-abas{display:grid;grid-template-columns:1fr 1fr;gap:6px}.lj-abas.mc-ext-abas button{flex:1 1 auto;justify-content:center;padding:10px 8px;font-size:10.5px;letter-spacing:.02em;white-space:nowrap}.mc-ext-pags{gap:8px}.mc-ext-btn{white-space:nowrap;padding:8px 10px}.mc-ext-pags span{white-space:nowrap}}
 
 /* Minha conta: botões quadrados (Set outfit, Abrir, Loja, Resgatar...), pedido 24/12 */
 #minha-conta .btn{border-radius:0}
