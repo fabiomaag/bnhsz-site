@@ -1,4 +1,4 @@
-/* Guias "Presets para correr hunt": 7 botões (mesmo estilo do botão principal) e páginas de cada hunt */
+/* Guias "Presets para correr hunt": 8 botões (mesmo estilo do botão principal) e páginas de cada hunt */
 .gh-intro{color:var(--texto-suave);margin:-6px 0 26px;max-width:620px}
 .gh-grade{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:30px 22px}
 .gh-sub{display:block;margin-top:4px;text-align:center;font:600 12px var(--f-texto);letter-spacing:.06em;text-transform:uppercase;color:var(--texto-suave)}

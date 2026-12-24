@@ -1,6 +1,6 @@
 // Guia "Como correr hunt?" (Guias > Como correr hunt?). As 5 vocações desde 24/12;
 // hunt sem preset pronto (sem PRESETS[id]) mostra só "Em breve".
-// Monta os 7 botões da página #pvp-presets e as 7 páginas de guia (#pvp-h-<hunt>).
+// Monta os 8 botões da página #pvp-presets e as 8 páginas de guia (#pvp-h-<hunt>).
 // Cada página: seletor de vocação, 3 presets (Full Set, Custo Benefício, Mendigo) + Imbuements para focar,
 // "Eles batem:", "Eles apanham para:" e "Monstros" (com a vida de cada um).
 //
@@ -280,6 +280,7 @@
     "Crest of the Deep Seas":{desc:"+10 de Speed, equipe caso tiver muitos druids te paralisando."},
     "Crypt Jaw":{st:"Magic Level +4",prot:[["energy",6]]},
     "Crypt Strike":{st:"Atk: 45, Def: 20, Fist Fighting +4, Magic Level +1"},
+    "Conch Shell Horn":{st:"Arm: 0",prot:[["ice",2]]},
     "Dark Vision Bandana":{st:"Arm: 5, Fist Fighting +2",prot:[["energy",4]]},
     "Dauntless Dragon Scale Armor":{st:"Arm: 18, Skill +3",prot:[["physical",8]],aug:["Front Sweep → +4% life leech"]},
     "Dawnfire Pantaloons":{st:"Arm: 8, Magic Level +2",prot:[["physical",3]]},
@@ -321,6 +322,8 @@
     "Gnomish Footwraps":{st:"Arm: 1, Fist Fighting +2",prot:[["physical",2],["poison",3]]},
     "Hellstalker Visor":{st:"Arm: 10, Distance Fighting +2",prot:[["physical",3],["death",6]],aug:["Strong Ethereal Spear → +3% mana leech"]},
     "Iks Footwraps":{st:"Arm: 2, Fist Fighting +2",prot:[["fire",4]]},
+    "Inferniarch Blade":{st:"Atk: 8 + 44 Fire, Def: 31, Sword Fighting +3"},
+    "Inferniarch Battleaxe":{st:"Atk: 8 + 44 Fire, Def: 31, Axe Fighting +3"},
     "Inferniarch Claws":{st:"Atk: 43, Def: 21, Fist Fighting +4"},
     "Inferniarch Flail":{st:"Atk: 8 + 44 Death, Def: 31, Club Fighting +3"},
     "Inferniarch Rod":{st:"Magic Level +3, Earth Magic Level +1",prot:[["death",5]]},
@@ -631,6 +634,46 @@
         arma:X('Bambus Jo','strike void',0,MDUAS('Earth',1))}),utilitarios:U5.k}
   };
 
+  // Ebb and Flow (Soul War): Physical 50, Ice 30, Earth 20 (monstros fracos contra Fire e Energy; não bater de Ice nem Earth).
+  // Item de um espaço leva Ice primeiro; se já protege Ice, leva Earth.
+  B5=CONJ('Gill Necklace','Conch Shell Horn');U5=AMU(['Physical','Ice','Earth'],["Leviathan's Amulet",'Sacred Tree Amulet','Gill Necklace']);
+  var KFOGO='Pode usar qualquer arma de uma mão dos elementos fire ou energy. Não use ice nem earth.';
+  var KSANG=function(alt){var a=SANGUINE();a.desc=KFOGO;a.alt=alt;return a};
+  PRESETS['ebb-and-flow']={
+    knight:{
+      full:B5({capacete:X('Spiritthorn Helmet','epifania void',[X('Antler-Horn Helmet','epifania void')]),armadura:X('Spiritthorn Armor','ice earth'),calca:X('Sanguine Legs',0,[X('Falcon Greaves')]),
+        escudo:X('Soulbastion','ice',[X('Refined Stag Shield','earth')]),bota:X('Pair of Soulwalkers','swift',[X('Frostflower Boots','swift')]),arma:KSANG()}),
+      custo:B5({capacete:X('Antler-Horn Helmet','epifania void'),armadura:X('Falcon Plate','ice earth',[X('Dauntless Dragon Scale Armor','ice earth')]),calca:X('Falcon Greaves'),
+        escudo:X('Stag Shield','earth',[X('Lion Shield','ice')]),bota:X('Frostflower Boots','swift',[VOID_BOOTS()]),arma:X('Inferniarch Blade','strike void',[X('Inferniarch Battleaxe','strike void'),X('Amber Sabre','strike void')],KFOGO)}),
+      mendigo:B5({capacete:X('Crest of the Deep Seas'),armadura:X('Elite Draken Mail','ice earth',[X('Stoic Iks Chestplate','ice earth')]),calca:X('Stoic Iks Culet',0,[X('Ornate Legs')],CULET),
+        escudo:X('Ornate Shield','ice'),arma:X('Naga Axe','strike void',0,KFOGO)}),utilitarios:U5.k},
+    paladin:{
+      full:B5({capacete:X('Alicorn Headguard','precisao void',[X('Moonsilver Trail Hood','precisao void')]),armadura:X('Stag Plate','earth vamp',[X('Soulshell','ice earth')]),calca:X('Sanguine Greaves',0,[X('Falcon Greaves')]),
+        escudo:X('Falcon Escutcheon','ice'),bota:X('Pair of Soulstalkers','swift',[X('Feverbloom Boots','swift')]),arma:ROYAL()}),
+      custo:B5({capacete:X('Lion Spangenhelm','precisao void',[X('Falcon Coif','precisao void')]),armadura:X('Mutated Skin Armor','ice vamp',[X('Ghost Chestplate','ice earth')]),calca:X('Falcon Greaves',0,[X('Mutated Skin Legs')]),
+        escudo:X('Falcon Shield','ice',[X('Death Gaze','ice')]),bota:X('Feverbloom Boots','swift',[X('Winged Boots','swift')]),arma:ROYAL()}),
+      mendigo:B5({capacete:X('Zaoan Helmet','void'),armadura:X('Elite Draken Mail','ice earth',[X('Prismatic Armor','ice')]),calca:X('Prismatic Legs'),escudo:X('Mastermind Shield','ice'),arma:ROYAL()}),utilitarios:U5.k},
+    druid:{
+      full:B5({capacete:X('Arboreal Crown','epifaniaP void',[X('Moonsilver Spirit Mask','epifaniaP void')]),armadura:X('Dwarven Armor','ice earth',[X('Soulshroud','ice earth')]),calca:X('Midnight Sarong',0,[X('Mutant Bone Kilt')]),
+        escudo:X('Lion Spellbook','earth',[X('Arboreal Tome','ice')]),bota:X('Make-Do Boots','swift',[X('Pair of Dreamwalkers','swift')]),arma:X('Soulhexer','strike epifaniaP',[X('Moonsilver Sceptre','strike epifaniaP')])}),
+      custo:B5({capacete:X('Eldritch Hood','void',[X('Tiara of Power')]),armadura:X('Elven Mail','ice earth vamp',[X('Norcferatu Bonecloak','earth')]),calca:X('Midnight Sarong'),
+        escudo:X('Lion Spellbook','earth'),bota:X('Make-Do Boots','swift',[X('Pair of Dreamwalkers','swift')]),arma:X('Deepling Ceremonial Dagger','strike epifaniaP')}),
+      mendigo:B5({capacete:X('Tiara of Power'),armadura:X('Blue Robe','ice earth'),calca:X('Dwarven Legs'),escudo:X('Wooden Spellbook','ice'),arma:X('Deepling Ceremonial Dagger','strike epifaniaP')}),utilitarios:U5.m},
+    sorcerer:{
+      full:B5({capacete:X('Stag Helmet','epifaniaP void',[X('Moonsilver Nimbus Hat','epifaniaP void')]),armadura:X('Soulmantle','ice earth'),calca:X('Dawnfire Pantaloons',0,[X('Soulshanks')]),
+        escudo:X('Lion Spellbook','earth',[X('Arcanomancer Folio','ice')]),bota:X('Sanguine Boots','swift',[X('Pair of Dreamwalkers','swift')]),arma:X('Sanguine Coil','strike epifaniaP',[X('Amber Wand','strike epifaniaP')])}),
+      custo:B5({capacete:X('Eldritch Cowl','void',[X('Tiara of Power')]),armadura:X('Dwarven Armor','ice earth',[X('Elven Mail','ice earth vamp')]),calca:X('Dawnfire Pantaloons'),
+        escudo:X('Lion Spellbook','earth'),bota:X('Stoic Iks Sandals','swift',[X('Pair of Dreamwalkers','swift')]),arma:X('Amber Wand','strike epifaniaP',[X('Inferniarch Wand','strike void')])}),
+      mendigo:B5({capacete:X('Tiara of Power'),armadura:X('Blue Robe','ice earth'),calca:X('Dwarven Legs'),escudo:X('Wooden Spellbook','ice'),arma:X('Naga Wand','strike epifaniaP')}),utilitarios:U5.m},
+    monk:{
+      full:B5({capacete:X('Ethereal Coned Hat','punho void',[X('Moonsilver Strike Helm','punho void')]),armadura:X('Soulgarb','earth vamp',[X('Stag Robe','ice earth')]),calca:X('Sanguine Trousers'),
+        bota:X('Soulsoles','swift',[X('Gnomish Footwraps','swift')]),arma:X('Soulkamas','strike void vamp',[X('Moonsilver Katar','strike void vamp')],MDUAS('Energy'))}),
+      custo:B5({capacete:X('Demon Mengu','punho void'),armadura:X('Merudri Battle Mail','ice vamp',[X('Stoic Iks Robe','ice earth')]),calca:X('Mutant Hide Trousers',0,[X('Jade Legs')]),
+        bota:X('Gnomish Footwraps','swift',[VOID_BOOTS()]),arma:X('Lion Claws','strike void',[X('Inferniarch Claws','strike void')],MDUAS('Energy'))}),
+      mendigo:B5({capacete:X('Dark Vision Bandana','punho void'),armadura:X('Dwarven Armor','ice earth',[X('Blue Robe','ice earth')]),calca:X('Dwarven Legs',0,[X('Jade Legs')]),
+        arma:X('Eldritch Crescent Moon Spade','strike void',0,MDUAS('Energy'))}),utilitarios:U5.k}
+  };
+
   // Imbuements de proteção que combinam com o dano de cada hunt
   var IMB={energia:['Cloud Fabric','Proteção contra energia'],fogo:['Dragon Hide','Proteção contra fogo'],terra:['Snake Skin','Proteção contra terra'],morte:['Lich Shroud','Proteção contra morte']};
 
@@ -698,7 +741,13 @@
    protecoes:[['physical','Physical',50],['energy','Energy',30],['fire','Fire',20]],
    atencao:LV(600),
    notas:NOTAS(['O Gore Horn às vezes te prende no lugar (rooted). Não fique longe do time.','O Hulking Prehemoth joga pedra, ele te acerta de longe.']),
-   monstros:[['Hulking Prehemoth',20700,'hulking-prehemoth',1,'Dodge'],['Emerald Tortoise',22300,'emerald-tortoise',1,'Poison'],['Gore Horn',20620,'gore-horn',0,'Enflame'],['Sabretooth',17300,'sabretooth',1,'Wound'],['Gorerilla',16850,'gorerilla',0,'Freeze']]}
+   monstros:[['Hulking Prehemoth',20700,'hulking-prehemoth',1,'Dodge'],['Emerald Tortoise',22300,'emerald-tortoise',1,'Poison'],['Gore Horn',20620,'gore-horn',0,'Enflame'],['Sabretooth',17300,'sabretooth',1,'Wound'],['Gorerilla',16850,'gorerilla',0,'Freeze']]},
+
+  {id:'ebb-and-flow',nome:'Ebb and Flow',gif:'bony-sea-devil',monstro:'Bony Sea Devil',grupo:'Soul War',
+   protecoes:[['physical','Physical',50],['ice','Ice',30],['poison','Earth',20]],
+   atencao:LV(600),
+   notas:NOTAS(['Os monstros dessa hunt dão medo (fear): seu personagem sai correndo sozinho e você não consegue usar magia nem item até passar. Não tem como curar, então deixe a vida e a mana sempre cheias.','A maré sobe e desce mais ou menos a cada 2 minutos e muda o mapa. Fique de olho no tempo pra não ficar preso longe do time.']),
+   monstros:[['Bony Sea Devil',24000,'bony-sea-devil',1,'Dodge'],['Capricious Phantom',30000,'capricious-phantom',1,'Wound'],['Turbulent Elemental',28000,'turbulent-elemental',1,'Enflame']]}
   ];
 
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
