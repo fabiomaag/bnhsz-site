@@ -1,0 +1,107 @@
+@font-face{font-family:'Anton';font-weight:400;font-display:swap;src:url(@embutir/fontes/anton.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:500;font-display:swap;src:url(@embutir/fontes/montserrat-500.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:700;font-display:swap;src:url(@embutir/fontes/montserrat-700.woff2) format('woff2')}
+:root{
+  --fundo:#140c18;--elevado:#22142b;--linha:#3a2348;--roxo:#8700ff;--magenta:#c13cff;--suave:#b9a8c4;
+  --twitch:#a970ff;--kick:#53fc18;--letra:15px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--fundo);color:#fff;font:500 14px/1.45 Montserrat,system-ui,sans-serif;color-scheme:dark}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.02em}
+svg{width:1em;height:1em;flex:none}
+/* botões quadrados, como todo botão novo do site */
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 12px;border:1px solid var(--linha);border-radius:0;background:var(--elevado);color:#fff;font:700 13px Montserrat,system-ui,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
+.bt:hover{border-color:var(--magenta)}
+.bt[aria-pressed=true]{background:#3d1a5c;border-color:var(--magenta)}
+.bt-forte{background:var(--roxo);border-color:var(--roxo)}
+.bt-forte:hover{background:#9a2bff}
+.bt:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--magenta);outline-offset:1px}
+
+.porta{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.porta img{max-width:70vw;height:auto}
+.porta h1{font-size:34px}
+.porta p{max-width:420px;color:var(--suave)}
+
+.app{height:100dvh;display:flex;flex-direction:column}
+.topo{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:8px 14px;border-bottom:1px solid var(--linha)}
+.topo-logo{height:36px;width:auto}
+.plats{display:flex;gap:16px;margin-right:auto}
+.plat{display:inline-flex;align-items:center;gap:7px;font-size:16px}
+.plat b{font-weight:700;font-variant-numeric:tabular-nums}
+.plat small{color:var(--suave);font-size:12px}
+.plat.twitch svg,.chave.twitch svg{color:var(--twitch)}
+.plat.kick svg,.chave.kick svg{color:var(--kick)}
+.grupo{display:flex}
+.grupo .bt+.bt{margin-left:-1px}
+.grupo .bt[aria-pressed=true]{position:relative}
+.queda{padding:6px 14px;background:#5c1a2b;font-weight:700}
+.abas{display:none}
+
+.colunas{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,360px)}
+.col{position:relative;min-height:0;min-width:0;display:flex;flex-direction:column}
+.col-eventos{border-left:1px solid var(--linha);background:#190f1f}
+.col-eventos h2{font-size:20px;padding:12px 14px 8px}
+.rolo{flex:1;min-height:0;overflow-y:auto;overflow-anchor:none;padding:8px 0;scrollbar-color:var(--linha) transparent}
+.vazio{padding:20px 14px;color:var(--suave)}
+
+.msg{position:relative;padding:4px 14px;font-size:var(--letra);overflow-wrap:anywhere}
+.msg:hover{background:#1e1226}
+.msg>svg{vertical-align:-.12em;margin-right:7px}
+.msg.twitch>svg{color:var(--twitch)}
+.msg.kick>svg{color:var(--kick)}
+.msg time{margin-right:7px;color:#8f7d9b;font-size:.78em;font-variant-numeric:tabular-nums}
+.msg .nome{font-weight:700}
+.msg img{height:1.75em;width:auto;vertical-align:middle;margin:-.3em 1px}
+.msg a{color:var(--magenta)}
+.selo{display:inline-block;margin-right:5px;padding:0 5px;font-size:.68em;font-weight:700;line-height:1.6;vertical-align:.12em;background:#4a3559;color:#fff}
+.selo.dono{background:#a3123c}.selo.mod{background:#00702f}.selo.vip{background:#a1127f}.selo.sub{background:#6420b8}
+.selo.nova{background:#ffc93c;color:#201400}
+.resp{display:block;color:var(--suave);font-size:.8em}
+.msg.destaque{background:#2d1642}
+.msg.chamou{background:#3b1230}
+.msg.apagada .corpo{text-decoration:line-through;opacity:.45}
+.app[data-filtro=twitch] .msg.kick,.app[data-filtro=kick] .msg.twitch{display:none}
+.descer{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);box-shadow:0 4px 18px #000a}
+
+.escrever{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-top:1px solid var(--linha)}
+.para{display:flex;gap:6px}
+.chave[aria-pressed=false]{opacity:.45}
+.escrever input{flex:1 1 180px;min-width:0;height:36px;padding:0 12px;border:1px solid var(--linha);border-radius:0;background:#0f0813;color:#fff;font:500 14px Montserrat,system-ui,sans-serif}
+.escrever input::placeholder{color:#8f7d9b}
+.erro{flex-basis:100%;color:#ff8fa3}
+
+.ev{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:2px 9px;padding:9px 14px;border-bottom:1px solid var(--linha);overflow-wrap:anywhere}
+.ev svg{width:16px;height:16px;margin-top:2px}
+.ev.twitch svg{color:var(--twitch)}.ev.kick svg{color:var(--kick)}
+.ev time{color:#8f7d9b;font-size:12px;font-variant-numeric:tabular-nums}
+.ev b{font-weight:700}
+.ev q{grid-column:2/-1;color:var(--suave);quotes:none}
+.ev.forte{background:#2d1642}
+.ev.novo{animation:chegou 2.5s ease-out}
+@keyframes chegou{from{background:var(--roxo)}}
+.autorizar{margin:0 14px 10px;padding:12px;background:var(--elevado);color:var(--suave)}
+.autorizar .bt{display:flex;margin-top:10px}
+.conta{min-width:20px;padding:0 5px;background:var(--roxo);font-size:12px;line-height:20px;text-align:center}
+
+/* janela estreita (celular ou painel do OBS): uma parte de cada vez */
+@media(max-width:719px){
+  .topo{padding:6px 10px;gap:6px 10px}.topo-logo{display:none}.plats{flex-basis:100%}
+  .topo .bt{min-height:30px;padding:0 9px}
+  .colunas{grid-template-columns:minmax(0,1fr)}
+  .col-eventos{border-left:0}.col-eventos h2{display:none}
+  .col-eventos .rolo{padding-top:0}.autorizar{margin-top:10px}
+  .abas{display:flex}.abas .bt{flex:1;border-width:0 0 2px;border-color:var(--linha);background:none}
+  .abas .bt[aria-pressed=true]{border-color:var(--magenta)}
+  .app[data-aba=chat] .col-eventos,.app[data-aba=eventos] .col-chat{display:none}
+  .msg{padding:4px 10px}.escrever{padding:8px 10px}
+  .chave span{display:none}.escrever input{flex-basis:110px}
+}
+/* ?ver=chat ou ?ver=eventos: só uma parte, pra abrir dois painéis separados no OBS */
+.app[data-so] .abas{display:none}
+.app[data-so] .colunas{grid-template-columns:minmax(0,1fr)}
+.app[data-so=chat] .col-eventos,.app[data-so=eventos] .col-chat,.app[data-so=eventos] .grupo{display:none}
+.app[data-so] .col-eventos{border-left:0}
+@media(prefers-reduced-motion:reduce){.ev.novo{animation:none}}

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Chat do BNH</title>
+<meta name="theme-color" content="#140c18">
+<link rel="manifest" href="app.json">
+<link rel="icon" href="icone-192.png">
+<style>
+<!--@incluir chat/chat.css-->
+</style>
+</head>
+<body>
+<section id="porta" class="porta" hidden>
+  <img src="/logo/bnh-3d-parada.webp" width="280" height="133" alt="BNH">
+  <h1>Chat da live</h1>
+  <p id="porta-txt"></p>
+  <button type="button" id="porta-bt" class="bt bt-forte" hidden>Entrar com a Twitch</button>
+</section>
+
+<div id="app" class="app" hidden>
+  <header class="topo">
+    <img class="topo-logo" src="/logo/bnh-3d-parada.webp" width="84" height="40" alt="BNH">
+    <div class="plats">
+      <span class="plat twitch" id="pl-twitch"><svg aria-hidden="true"><use href="#i-twitch"/></svg><b>–</b><small></small></span>
+      <span class="plat kick" id="pl-kick"><svg aria-hidden="true"><use href="#i-kick"/></svg><b>–</b><small></small></span>
+    </div>
+    <div class="grupo" role="group" aria-label="Quais mensagens mostrar">
+      <button type="button" class="bt" data-filtro="todos">Todos</button>
+      <button type="button" class="bt" data-filtro="twitch">Twitch</button>
+      <button type="button" class="bt" data-filtro="kick">Kick</button>
+    </div>
+    <div class="grupo" role="group" aria-label="Tamanho da letra">
+      <button type="button" class="bt" id="menor" aria-label="Diminuir a letra">A-</button>
+      <button type="button" class="bt" id="maior" aria-label="Aumentar a letra">A+</button>
+    </div>
+  </header>
+  <p id="queda" class="queda" role="status" hidden>Sem conexão com o site. Tentando de novo…</p>
+  <nav class="abas" aria-label="O que mostrar">
+    <button type="button" class="bt" data-aba="chat">Chat</button>
+    <button type="button" class="bt" data-aba="eventos">Eventos <span id="novos-ev" class="conta" hidden></span></button>
+  </nav>
+  <main class="colunas">
+    <section class="col col-chat" aria-label="Chat">
+      <div id="chat" class="rolo" tabindex="0"><p class="vazio">Nenhuma mensagem ainda. Assim que alguém falar na Twitch ou na Kick, aparece aqui.</p></div>
+      <button type="button" id="descer" class="bt bt-forte descer" hidden></button>
+      <form id="form" class="escrever">
+        <div class="para" role="group" aria-label="Mandar para">
+          <button type="button" class="bt chave twitch" data-para="twitch"><svg aria-hidden="true"><use href="#i-twitch"/></svg><span>Twitch</span></button>
+          <button type="button" class="bt chave kick" data-para="kick"><svg aria-hidden="true"><use href="#i-kick"/></svg><span>Kick</span></button>
+        </div>
+        <input id="texto" type="text" maxlength="480" autocomplete="off" placeholder="Escreva para o chat" aria-label="Mensagem">
+        <button class="bt bt-forte" id="enviar">Enviar</button>
+        <p id="erro" class="erro" role="alert" hidden></p>
+      </form>
+    </section>
+    <section class="col col-eventos" aria-label="Eventos">
+      <h2>Eventos</h2>
+      <p id="autorizar" class="autorizar" hidden>Os seguidores e os resgates de pontos da Twitch só aparecem depois que você liberar. <a class="bt bt-forte" href="/api/twitch/autorizar" target="_blank" rel="noopener">Liberar na Twitch</a></p>
+      <div id="eventos" class="rolo" tabindex="0"><p class="vazio">Nenhum evento ainda. Seguidores, subs, bits e raids aparecem aqui.</p></div>
+    </section>
+  </main>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-twitch" viewBox="0 0 24 24"><path fill="currentColor" d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></symbol>
+  <symbol id="i-kick" viewBox="0 0 24 24"><path fill="currentColor" d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z"/></symbol>
+</svg>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+<!--@incluir chat/chat.js-->
+</script>
+</body>
+</html>

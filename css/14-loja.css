@@ -7,8 +7,8 @@
 .lj-topo p{color:var(--texto-suave);font-size:14.5px;max-width:520px}
 .lj-topo .btn{padding:12px 18px;font-size:13px}
 .lj-abas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
-.lj-abas span,.lj-abas button{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;font:800 12.5px var(--f-texto);text-transform:uppercase;letter-spacing:.08em;border:1px solid var(--roxo-sombra);color:var(--texto-suave)}
-.lj-abas button{background:none;cursor:pointer;transition:border-color .2s,color .2s}.lj-abas button:hover{border-color:var(--roxo-claro);color:#fff}
+.lj-abas span,.lj-abas a,.lj-abas button{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;font:800 12.5px var(--f-texto);text-transform:uppercase;letter-spacing:.08em;border:1px solid var(--roxo-sombra);color:var(--texto-suave)}
+.lj-abas a{text-decoration:none}.lj-abas button{background:none;cursor:pointer;transition:border-color .2s,color .2s}.lj-abas a:hover,.lj-abas button:hover{border-color:var(--roxo-claro);color:#fff}
 .lj-abas .on,.lj-abas button.on{background:var(--roxo);border-color:var(--roxo);color:#fff;box-shadow:0 0 18px rgba(135,0,255,.45)}
 .lj-abas small{font-size:10px;padding:2px 6px;background:rgba(193,60,255,.18);color:var(--magenta-brilho)}
 .lj-abas .lj-ab-ico{width:22px;height:22px;flex:none;vertical-align:middle;padding:0;border:0;display:inline-block}

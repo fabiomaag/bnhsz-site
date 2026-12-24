@@ -65,6 +65,8 @@
     });
     sb.rpc('sou_admin').then(function(r){
       admin=r.data===true;$('lat-admin').hidden=!admin;
+      // entrou pelo botão da página do chat (/chat/) e a Twitch devolveu pra cá: volta pra lá
+      try{var vc=+sessionStorage.getItem('bnh-voltar-chat')||0;sessionStorage.removeItem('bnh-voltar-chat');if(admin&&Date.now()-vc<600000){location.href='/chat/';return}}catch(e){}
       if(location.hash==='#admin-resgates')abrirAdmin();
     });
     carregarExtrato(0);
