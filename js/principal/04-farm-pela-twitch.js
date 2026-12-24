@@ -117,5 +117,6 @@
   });
   // voltou da Kick depois de ligar a conta
   if(/[?&]kick=ok\b/.test(location.search)){
-    try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+    try{history.replaceState(null,'',location.pathname+'#ag-kick')}catch(e){}
+    rota();// abre a página da Kick, onde aparece a conta ligada
   }

@@ -37,12 +37,12 @@
     var h=/^#[a-z][a-z0-9-]*$/.test(location.hash)?location.hash:'';
     var on=h==='#minha-conta',ad=h==='#admin-resgates';
     var pg=h?document.querySelector('main>section.pagina'+h):null,alvo=null;
-    // um pedaço de dentro de uma página (ex.: #extensao no Assista e ganhe) abre a página dele
+    // um pedaço de dentro de uma página (ex.: #dv-abrir no Divulgue e Ganhe) abre a página dele
     if(h&&!pg&&!on&&!ad){alvo=document.querySelector(h);pg=alvo&&alvo.closest?alvo.closest('main>section.pagina'):null;if(!pg)alvo=null}
     document.querySelectorAll('main>section.pagina.ativa').forEach(function(x){x.classList.remove('ativa')});if(pg)pg.classList.add('ativa');
     document.body.classList.toggle('pagina-extra',!!pg);document.body.classList.toggle('pagina-conta',on);document.body.classList.toggle('pagina-admin',ad);
     // marca no menu da esquerda a aba aberta (as páginas do Como correr hunt? ficam dentro de Guias)
-    var aba=pg?pg.id:'';if(/^pv[pe]/.test(aba))aba='guias';if(aba==='fast-hands'||aba==='hordas')aba='games';if(pg&&pg.id==='recompensas')aba='recompensas';
+    var aba=pg?pg.id:'';if(/^pv[pe]/.test(aba))aba='guias';if(aba==='fast-hands'||aba==='hordas')aba='games';if(aba==='ag-twitch'||aba==='ag-kick'||aba==='extensao'||aba==='divulgacao')aba='recompensas';
     document.querySelectorAll('.lat-nav [data-sec]').forEach(function(i){i.classList.toggle('ativo',i.getAttribute('data-sec')===aba)});
     if(ad&&window.bnhAbrirAdmin)window.bnhAbrirAdmin();
     if(alvo){setTimeout(function(){alvo.scrollIntoView({block:'start'})},30);return}
