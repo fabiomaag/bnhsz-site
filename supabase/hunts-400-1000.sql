@@ -39,3 +39,11 @@ insert into public.hunts (id, faixa, nome, sprites, level_min, exp_bloco, cash_b
 on conflict (id) do update set
   faixa = excluded.faixa, nome = excluded.nome, sprites = excluded.sprites, level_min = excluded.level_min,
   exp_bloco = excluded.exp_bloco, cash_bloco = excluded.cash_bloco, tipo = excluded.tipo;
+
+-- Hunts de 300+ aceleradas (pedido do BNH em 24/12/2026): 300 -> 400 cai de ~318 para ~200 horas. O Cash não muda.
+update public.hunts set exp_bloco = 510000 where id = 22;
+update public.hunts set exp_bloco = 445000 where id = 23;
+update public.hunts set exp_bloco = 480000 where id = 24;
+
+-- Conferência: tem que aparecer 45 hunts
+select count(*) as total_de_hunts, max(level_min) as maior_level from public.hunts;
