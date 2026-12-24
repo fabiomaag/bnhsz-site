@@ -1,7 +1,9 @@
 /* ===== Chat do BNH (24/12): bnhsz.com.br/chat/ =====
    Junta o chat da Twitch, o da Kick e os eventos. As mensagens chegam por /api/chat/aovivo
    (servidor/chat-unificado.mjs), uma conexão que fica aberta. Só o admin do site entra.
-   ?ver=chat ou ?ver=eventos mostra só uma das partes (dois painéis separados no OBS). */
+   ?ver=chat ou ?ver=eventos mostra só uma das partes (dois painéis separados no OBS).
+   Botão Janelas: abre as partes em janelas separadas, normais (window.open) ou sempre por cima
+   (Document Picture-in-Picture, igual ao Fast Hands); as duas abrem esta mesma página com &janela=1. */
 (function(){
   var SUPABASE_URL='https://gsjecjeozodbcxontbsr.supabase.co';
   var SUPABASE_KEY='sb_publishable_owJ1aRu5gNC-ck2hW4EbCw_2Cro075_'; // chave pública, a mesma do site
@@ -10,9 +12,11 @@
   var app=$('app'),chat=$('chat'),listaEv=$('eventos'),descer=$('descer');
 
   // ---------- preferências (ficam no navegador) ----------
-  var pref={filtro:'todos',letra:15,twitch:true,kick:true};
-  try{Object.assign(pref,JSON.parse(localStorage.getItem('bnh-chat')||'{}'))}catch(e){}
-  function guardar(){try{localStorage.setItem('bnh-chat',JSON.stringify(pref))}catch(e){}}
+  var pref={filtro:'todos',letra:15,twitch:true,kick:true,larg:360,semEv:[],jan:{}}; // semEv = eventos escondidos; jan = tamanho e lugar de cada janela
+  function lido(){try{return JSON.parse(localStorage.getItem('bnh-chat')||'{}')||{}}catch(e){return {}}}
+  Object.assign(pref,lido());
+  // grava só o que mudou: com várias janelas abertas, uma não desfaz a escolha da outra
+  function guardar(){var p=lido();[].forEach.call(arguments,function(k){p[k]=pref[k]});try{localStorage.setItem('bnh-chat',JSON.stringify(p))}catch(e){}}
   function marcar(seletor,dado,valor){document.querySelectorAll(seletor).forEach(function(b){b.setAttribute('aria-pressed',b.dataset[dado]===valor)})}
   function aplicar(){
     app.dataset.filtro=pref.filtro;marcar('[data-filtro].bt','filtro',pref.filtro);
@@ -20,14 +24,15 @@
     document.querySelectorAll('[data-para]').forEach(function(b){b.setAttribute('aria-pressed',!!pref[b.dataset.para])});
     if(colado)irFim();
   }
-  document.querySelectorAll('.bt[data-filtro]').forEach(function(b){b.addEventListener('click',function(){pref.filtro=b.dataset.filtro;guardar();aplicar();irFim()})});
-  document.querySelectorAll('[data-para]').forEach(function(b){b.addEventListener('click',function(){pref[b.dataset.para]=!pref[b.dataset.para];guardar();aplicar()})});
-  function letra(n){pref.letra=Math.max(12,Math.min(28,pref.letra+n));guardar();aplicar()}
+  document.querySelectorAll('.bt[data-filtro]').forEach(function(b){b.addEventListener('click',function(){pref.filtro=b.dataset.filtro;guardar('filtro');aplicar();irFim()})});
+  document.querySelectorAll('[data-para]').forEach(function(b){b.addEventListener('click',function(){pref[b.dataset.para]=!pref[b.dataset.para];guardar(b.dataset.para);aplicar()})});
+  function letra(n){pref.letra=Math.max(12,Math.min(28,pref.letra+n));guardar('letra');aplicar()}
   $('menor').addEventListener('click',function(){letra(-1)});
   $('maior').addEventListener('click',function(){letra(1)});
 
   // ---------- abas (janela estreita) ----------
-  var so=new URLSearchParams(location.search).get('ver');
+  var busca=new URLSearchParams(location.search),so=busca.get('ver'),naJanela=busca.get('janela')==='1';
+  if(naJanela)app.dataset.janela='1';
   if(so==='chat'||so==='eventos')app.dataset.so=so;
   var evNovos=0;
   function aba(n){
@@ -35,6 +40,57 @@
     if(n==='eventos'){evNovos=0;$('novos-ev').hidden=true}else if(colado)irFim();
   }
   document.querySelectorAll('.bt[data-aba]').forEach(function(b){b.addEventListener('click',function(){aba(b.dataset.aba)})});
+
+  // ---------- divisa entre o chat e os eventos: arrastar (ou setas do teclado) muda a largura ----------
+  var divisa=$('divisa');
+  function largura(px){
+    pref.larg=Math.round(Math.max(180,Math.min(innerWidth-260,px)));
+    document.documentElement.style.setProperty('--larg-ev',pref.larg+'px');divisa.setAttribute('aria-valuenow',pref.larg);
+  }
+  document.documentElement.style.setProperty('--larg-ev',pref.larg+'px');
+  divisa.addEventListener('pointerdown',function(e){e.preventDefault();divisa.setPointerCapture(e.pointerId);divisa.classList.add('puxando')});
+  divisa.addEventListener('pointermove',function(e){if(divisa.classList.contains('puxando'))largura(innerWidth-e.clientX-3)});
+  divisa.addEventListener('lostpointercapture',function(){divisa.classList.remove('puxando');guardar('larg')});
+  divisa.addEventListener('keydown',function(e){var d={ArrowLeft:20,ArrowRight:-20}[e.key];if(d){e.preventDefault();largura(pref.larg+d);guardar('larg')}});
+
+  // ---------- janelas separadas ----------
+  var TAM={chat:[420,700],eventos:[360,600],tudo:[900,650]};
+  function endereco(v){return '/chat/?janela=1'+(v==='tudo'?'':'&ver='+v)}
+  function porCima(v){
+    // só existe uma janela por cima no navegador: abrir outra troca a que estava
+    return window.documentPictureInPicture.requestWindow({width:TAM[v][0],height:TAM[v][1]}).then(function(w){
+      var d=w.document,f=d.createElement('iframe');
+      d.title='Chat do BNH';d.body.style.cssText='margin:0;background:#140c18;overflow:hidden';
+      f.src=endereco(v);f.title='Chat do BNH';f.style.cssText='display:block;border:0;width:100vw;height:100vh';d.body.appendChild(f);
+    });
+  }
+  function normal(v){
+    var j=lido().jan&&lido().jan[v]||{w:TAM[v][0],h:TAM[v][1]};
+    var w=window.open(endereco(v),'bnh-chat-'+v,'popup,width='+j.w+',height='+j.h+(j.x!=null?',left='+j.x+',top='+j.y:''));
+    if(!w)throw new Error('bloqueada');
+    w.focus();
+  }
+  if(!('documentPictureInPicture' in window)){document.querySelectorAll('[data-cima]').forEach(function(b){b.hidden=true});$('nota-cima').hidden=true}
+  document.querySelectorAll('[data-abrir]').forEach(function(b){b.addEventListener('click',function(){
+    var v=b.dataset.abrir;$('jan-erro').hidden=true;
+    new Promise(function(ok){ok('cima' in b.dataset?porCima(v):normal(v))}).then(function(){$('janelas').hidePopover()},function(){$('jan-erro').hidden=false});
+  })});
+  // a janela normal lembra o tamanho e o lugar para a próxima vez
+  if(naJanela&&window.top===window)window.addEventListener('pagehide',function(){
+    pref.jan=Object.assign({},lido().jan);pref.jan[so||'tudo']={w:innerWidth,h:innerHeight,x:screenX,y:screenY};guardar('jan');
+  });
+
+  // ---------- quais eventos aparecem (vale para todas as janelas abertas) ----------
+  function evFora(e){return pref.semEv.indexOf(e.tipo)>=0||pref.semEv.indexOf(e.plat)>=0}
+  function filtrarEv(){
+    document.querySelectorAll('[data-ev]').forEach(function(c){c.checked=pref.semEv.indexOf(c.dataset.ev)<0});
+    [].forEach.call(listaEv.querySelectorAll('.ev'),function(li){li.classList.toggle('fora',evFora(li.dataset))});
+  }
+  document.querySelectorAll('[data-ev]').forEach(function(c){c.addEventListener('change',function(){
+    pref.semEv=pref.semEv.filter(function(x){return x!==c.dataset.ev});if(!c.checked)pref.semEv.push(c.dataset.ev);
+    guardar('semEv');filtrarEv();
+  })});
+  window.addEventListener('storage',function(e){if(e.key==='bnh-chat'){pref.semEv=lido().semEv||[];filtrarEv()}});
 
   // ---------- rolagem: segue o chat, mas para se você subir pra ler ----------
   var colado=true,naoLidas=0;
@@ -125,13 +181,14 @@
     if(evs.has(e.id))return;
     evs.add(e.id);tirarVazio(listaEv);
     var li=el('div','ev '+e.plat+(/^(seguiu|resgate)$/.test(e.tipo)?'':' forte')+(novo?' novo':''));
+    li.dataset.tipo=e.tipo;li.dataset.plat=e.plat;if(evFora(e))li.classList.add('fora');
     li.appendChild(icone(e.plat));
     var t=el('span');t.appendChild(el('b','',e.nome));t.appendChild(document.createTextNode(frase(e)));li.appendChild(t);
     li.appendChild(el('time','',hora(e.em,true)));
     if(e.texto)li.appendChild(el('q','',e.texto));
     listaEv.insertBefore(li,listaEv.firstChild); // o mais novo fica em cima
     while(listaEv.children.length>300)listaEv.lastChild.remove();
-    if(novo&&app.dataset.aba!=='eventos'){evNovos++;$('novos-ev').textContent=evNovos;$('novos-ev').hidden=false}
+    if(novo&&app.dataset.aba!=='eventos'&&!evFora(e)){evNovos++;$('novos-ev').textContent=evNovos;$('novos-ev').hidden=false}
   }
   function estado(s){
     ['twitch','kick'].forEach(function(p){
@@ -215,5 +272,5 @@
     }).catch(function(e){erro(e&&e.message&&!/fetch|JSON/i.test(e.message)?e.message:'Não deu para mandar. Tente de novo.')}).then(function(){enviando=false;$('enviar').disabled=false;campo.focus()});
   });
 
-  aplicar();aba(so==='eventos'?'eventos':'chat');ligar();
+  aplicar();filtrarEv();aba(so==='eventos'?'eventos':'chat');ligar();
 })();

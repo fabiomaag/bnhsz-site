@@ -36,6 +36,7 @@
       <button type="button" class="bt" id="menor" aria-label="Diminuir a letra">A-</button>
       <button type="button" class="bt" id="maior" aria-label="Aumentar a letra">A+</button>
     </div>
+    <button type="button" class="bt" id="bt-janelas" popovertarget="janelas"><svg aria-hidden="true"><use href="#i-janela"/></svg>Janelas</button>
   </header>
   <p id="queda" class="queda" role="status" hidden>Sem conexão com o site. Tentando de novo…</p>
   <nav class="abas" aria-label="O que mostrar">
@@ -56,16 +57,47 @@
         <p id="erro" class="erro" role="alert" hidden></p>
       </form>
     </section>
+    <div id="divisa" class="divisa" role="separator" aria-orientation="vertical" aria-label="Largura dos eventos" tabindex="0" title="Arraste para mudar a largura"></div>
     <section class="col col-eventos" aria-label="Eventos">
-      <h2>Eventos</h2>
+      <div class="cab-ev"><h2>Eventos</h2><button type="button" class="bt" popovertarget="escolher">Escolher eventos</button></div>
       <p id="autorizar" class="autorizar" hidden>Os seguidores e os resgates de pontos da Twitch só aparecem depois que você liberar. <a class="bt bt-forte" href="/api/twitch/autorizar" target="_blank" rel="noopener">Liberar na Twitch</a></p>
       <div id="eventos" class="rolo" tabindex="0"><p class="vazio">Nenhum evento ainda. Seguidores, subs, bits e raids aparecem aqui.</p></div>
     </section>
   </main>
 </div>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<div id="janelas" class="painel" popover aria-labelledby="jan-tit">
+  <h2 id="jan-tit">Abrir em outra janela</h2>
+  <p>Cada janela pode ter o tamanho que você quiser, em qualquer monitor.</p>
+  <div class="jan"><span>Só o chat</span><button type="button" class="bt" data-abrir="chat" data-cima>Sempre por cima</button><button type="button" class="bt" data-abrir="chat">Normal</button></div>
+  <div class="jan"><span>Só os eventos</span><button type="button" class="bt" data-abrir="eventos" data-cima>Sempre por cima</button><button type="button" class="bt" data-abrir="eventos">Normal</button></div>
+  <div class="jan"><span>Os dois juntos</span><button type="button" class="bt" data-abrir="tudo" data-cima>Sempre por cima</button><button type="button" class="bt" data-abrir="tudo">Normal</button></div>
+  <p id="nota-cima">Só uma janela por vez pode ficar por cima das outras, e ela fecha se você fechar esta página. As normais continuam abertas.</p>
+  <p id="jan-erro" class="erro" role="alert" hidden>O navegador bloqueou a janela. Clique no ícone de janela bloqueada, na barra de endereço, e permita para este site.</p>
+</div>
+
+<div id="escolher" class="painel" popover aria-labelledby="esc-tit">
+  <h2 id="esc-tit">Quais eventos mostrar</h2>
+  <div class="opcoes">
+    <label><input type="checkbox" data-ev="seguiu">Seguidores</label>
+    <label><input type="checkbox" data-ev="sub">Subs novos</label>
+    <label><input type="checkbox" data-ev="resub">Renovações de sub</label>
+    <label><input type="checkbox" data-ev="presente">Subs de presente</label>
+    <label><input type="checkbox" data-ev="bits">Bits (Twitch)</label>
+    <label><input type="checkbox" data-ev="kicks">Kicks (Kick)</label>
+    <label><input type="checkbox" data-ev="raid">Raids e hosts</label>
+    <label><input type="checkbox" data-ev="resgate">Resgates de pontos</label>
+  </div>
+  <h3>De onde</h3>
+  <div class="opcoes">
+    <label><input type="checkbox" data-ev="twitch">Twitch</label>
+    <label><input type="checkbox" data-ev="kick">Kick</label>
+  </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute;top:0;left:0" aria-hidden="true">
   <symbol id="i-twitch" viewBox="0 0 24 24"><path fill="currentColor" d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></symbol>
+  <symbol id="i-janela" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 5h18v14H3z"/><path fill="currentColor" d="M12 11h7v6h-7z"/></symbol>
   <symbol id="i-kick" viewBox="0 0 24 24"><path fill="currentColor" d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z"/></symbol>
 </svg>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
