@@ -2,3 +2,8 @@
    Em 48, 96 e 144 px fica certinho com "pixelated"; nos tamanhos pequenos o navegador suaviza, senão some pixel. */
 .rc.bau,.bs-ico,.chv{image-rendering:auto!important}
 .bs-card>.bs-ico,.bs-card>.rc.bau,.bs-hr-card .bs-grande,.lj-bau>.rc.bau,.ab-palco .rc.bau,.ab-palco .ab-diario{image-rendering:pixelated!important}
+/* TODOS os baús do mesmo tamanho nos cartões (Baús e Loja), a pedido em 24/12: muda só aqui */
+:root{--bau-tam:144px}
+@media (max-width:900px){:root{--bau-tam:96px}}
+.bs-card>.bs-ico,.bs-card>.rc.bau,.bs-hr-card .bs-grande,#loja .lj-bau>.rc.bau{width:var(--bau-tam)!important;height:var(--bau-tam)!important}
+.bs-card>.bs-ico,.bs-card>.rc.bau,#loja .lj-bau>.rc.bau{margin:0 0 8px!important}
