@@ -1,5 +1,7 @@
   // ===== Rankings =====
-  var rk={dados:null,aba:'nivel',carregando:false,logado:false};
+  // dois filtros na página: Categoria (aba) e Plataforma (plat). dados['todas'] = os rankings de sempre;
+  // dados['twitch'] e dados['kick'] vêm da rankings_plataforma (supabase/rankings-plataforma.sql), só quando a pessoa escolhe
+  var rk={dados:{},aba:'nivel',plat:'todas',carregando:{},logado:false};
   function rkFmt(n){return Number(n||0).toLocaleString('pt-BR')}
   function rkHoras(min){min=Number(min||0);var h=Math.floor(min/60),m=min%60;return h?(h+'h'+(m?' '+(m<10?'0':'')+m+'min':'')):m+'min'}
   function rkEsc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -13,7 +15,7 @@
   function rkAura(x){var a=x.outfit&&x.outfit.aura;return auraDe(a)?a:null}
   // clicar na pessoa abre o perfil público (15c-perfil-publico.js); o login vem do banco (supabase/perfil-publico.sql)
   function rkPerfil(x){return x.login?' data-perfil="'+rkEsc(x.login)+'" tabindex="0" role="button" title="Ver o perfil de '+rkEsc(x.nome)+'"':''}
-  function rkRecarregar(){rk.dados=null;bxrk.dados=null;rkCarregar();bxrkCarregar()}
+  function rkRecarregar(){rk.dados={};bxrk.dados=null;rkCarregar();bxrkCarregar()}
   function rkValor(x,aba){
     if(aba==='nivel')return{v:'Level '+rkFmt(x.level),s:rkFmt(x.valor)+' EXP'};
     if(aba==='horas')return{v:rkHoras(x.valor),s:'assistidas'};
@@ -24,12 +26,12 @@
   // aba Emblemas: os até 5 emblemas equipados no perfil (embImg vem do 15c-perfil-publico.js)
   function rkEmblemas(x,cls){var l=(x.emblemas||[]).slice(0,5);if(!l.length)return'';return '<span class="rk-embs '+cls+'">'+l.map(function(e){return '<span class="rk-emb" title="'+rkEsc(e.nome||'')+'">'+embImg(e.id)+'</span>'}).join('')+'</span>'}
   function rkDesenhar(){
-    var d=rk.dados,aba=rk.aba,podio=$('rk-podio'),lista=$('rk-lista'),msg=$('rk-msg'),eu=$('rk-eu');
-    podio.innerHTML='';lista.innerHTML='';
+    var d=rk.dados[rk.plat],aba=rk.aba,podio=$('rk-podio'),lista=$('rk-lista'),msg=$('rk-msg');
+    podio.innerHTML='';lista.innerHTML='';$('rk-nota').textContent='';
     if(!d){return}
     var r=d[aba]||{lista:[]},l=r.lista||[];
     var vazio={divulgadores:'Ninguém trouxe amigos ainda. Mande o seu link do Divulgue e Ganhe pra ser o primeiro!',emblemas:'Ninguém ganhou emblemas ainda. Assista a próxima live pra ser o primeiro!'};
-    msg.textContent=l.length?'':(!d[aba]&&RK_EXTRA[aba]?'Esse ranking ainda está sendo preparado. Volte daqui a pouco!':(vazio[aba]||'Ninguém entrou nesse ranking ainda. Assista a próxima live pra ser o primeiro!'));
+    msg.textContent=l.length?'':(!d[aba]&&RK_EXTRA[aba]?'Esse ranking ainda está sendo preparado. Volte daqui a pouco!':((rk.plat==='todas'&&vazio[aba])||'Ninguém entrou nesse ranking ainda. Assista a próxima live pra ser o primeiro!'));
     var top='',resto='',desenhar=[];
     l.forEach(function(x){
       var v=rkValor(x,aba),voce=x.eu?'<span class="rk-tag">Você</span>':'';
@@ -43,31 +45,67 @@
     });
     podio.innerHTML=top;lista.innerHTML=resto;
     [].forEach.call(document.querySelectorAll('[data-rk-of]'),function(cv){var it=desenhar[+cv.dataset.rkOf],o=it[1];ofDesenhar(cv,Object.assign({centrar:true},o))});
-    if(rk.logado){
-      var m=r.eu,nomes={nivel:'no nível da conta',horas:'em horas assistidas',points:'em Points dropados',divulgadores:'nos divulgadores',emblemas:'em emblemas'};
-      eu.hidden=false;
-      if(m){var mv=rkValor(m,aba);eu.innerHTML='<span class="rk-pos">#'+m.posicao+'</span><div><small>Sua posição '+nomes[aba]+'</small><b>'+mv.v+'</b> '+(aba==='nivel'?'<span class="rk-sub">('+mv.s+')</span>':'')+'</div>'}
-      else{var como={divulgadores:'Mande o seu link do Divulgue e Ganhe pros amigos pra aparecer aqui.',emblemas:'Ganhe o seu primeiro emblema pra aparecer aqui.'};eu.innerHTML='<div><small>Sua posição '+nomes[aba]+'</small><b>Você ainda não entrou nesse ranking.</b> '+(como[aba]||'Assista a live na Twitch com a sua conta pra aparecer aqui.')+'</div>'}
-    }else{eu.hidden=true}
-    $('rk-fora').hidden=rk.logado;
-    $('rk-nota').textContent=l.length?'Aparecem os 50 primeiros de cada ranking. O BNH não participa dos rankings.':'';
+    $('rk-nota').textContent=l.length?'Aparecem os 50 primeiros de cada ranking. O BNH não participa dos rankings.'+rkNotaPlat():'';
+  }
+  // o que o filtro Plataforma mostra: horas e Points são os ganhos naquela live; nível, amigos e emblemas são da conta inteira
+  function rkNotaPlat(){
+    if(rk.plat==='todas')return '';
+    var n=rk.plat==='kick'?'Kick':'Twitch';
+    if(rk.aba==='horas')return ' Aqui contam só as horas assistidas na '+n+'.';
+    if(rk.aba==='points')return ' Aqui contam só os Points ganhos assistindo a live na '+n+'.';
+    return ' Aqui aparece só quem já assistiu a live na '+n+'.';
   }
   // abas que só existem na página Rankings (o Top 5 da direita não mostra): cada uma vem de uma função própria do banco
   var RK_EXTRA={divulgadores:['ranking_divulgadores',{p_limite:50,p_tipo:'vinculou'}],emblemas:['ranking_emblemas',{p_limite:50}]};
-  function rkCarregar(){
-    if(location.hash!=='#rankings'||rk.carregando)return;
-    rk.carregando=true;if(!rk.dados)$('rk-msg').textContent='Carregando os rankings...';
+  function rkBuscar(plat){
+    if(plat!=='todas')return sb.rpc('rankings_plataforma',{p_plataforma:plat,p_limite:50}).then(function(r){return r.error||!r.data?null:r.data});
     var extras=Object.keys(RK_EXTRA).map(function(k){return sb.rpc(RK_EXTRA[k][0],RK_EXTRA[k][1]).then(function(r){return r.error||!r.data?null:r.data},function(){return null})});
-    Promise.all([sb.rpc('rankings',{p_limite:50})].concat(extras)).then(function(rs){
-      rk.carregando=false;var r=rs[0];
-      if(r.error||!r.data){if(!rk.dados)$('rk-msg').textContent='Os rankings ainda estão sendo preparados. Volte daqui a pouco!';return}
-      var d=r.data;Object.keys(RK_EXTRA).forEach(function(k,i){if(rs[i+1])d[k]=rs[i+1]});
-      rk.dados=d;rkDesenhar();
-    },function(){rk.carregando=false;if(!rk.dados)$('rk-msg').textContent='Não deu pra carregar os rankings agora. Tente de novo em instantes.'});
+    return Promise.all([sb.rpc('rankings',{p_limite:50})].concat(extras)).then(function(rs){
+      if(rs[0].error||!rs[0].data)return null;
+      var d=rs[0].data;Object.keys(RK_EXTRA).forEach(function(k,i){if(rs[i+1])d[k]=rs[i+1]});return d;
+    });
   }
-  [].forEach.call(document.querySelectorAll('[data-rk]'),function(b){b.addEventListener('click',function(){
-    rk.aba=b.dataset.rk;[].forEach.call(document.querySelectorAll('[data-rk]'),function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')});rkDesenhar();
-  })});
+  function rkCarregar(){
+    var plat=rk.plat,dados=rk.dados;
+    if(location.hash!=='#rankings'||rk.carregando[plat]===dados)return;
+    rk.carregando[plat]=dados;if(!dados[plat])$('rk-msg').textContent='Carregando os rankings...';
+    // só mexe na tela se a pessoa ainda está nessa plataforma e a conta não mudou no meio do caminho
+    function fim(d,erro){
+      if(rk.dados!==dados)return;
+      rk.carregando[plat]=null;if(d)dados[plat]=d;
+      if(rk.plat!==plat)return;
+      if(d)rkDesenhar();else if(!dados[plat])$('rk-msg').textContent=erro;
+    }
+    rkBuscar(plat).then(function(d){fim(d,plat==='todas'?'Os rankings ainda estão sendo preparados. Volte daqui a pouco!':'O filtro por plataforma ainda está sendo preparado. Volte daqui a pouco!')},
+      function(){fim(null,'Não deu pra carregar os rankings agora. Tente de novo em instantes.')});
+  }
+  // caixa de escolher (dropdown no visual do BNH): mouse, toque e teclado (setas, Home/End, Enter, Esc). Devolve a função que escolhe um valor
+  function selMontar(id,aoMudar){
+    var cx=$(id),bt=cx.querySelector('.sel-bt'),lista=$(id+'-lista'),ops=[].slice.call(lista.children),foco=0;
+    function atual(){for(var i=0;i<ops.length;i++)if(ops[i].getAttribute('aria-selected')==='true')return i;return 0}
+    function focar(i){foco=Math.max(0,Math.min(ops.length-1,i));ops.forEach(function(o,n){o.classList.toggle('foco',n===foco)});bt.setAttribute('aria-activedescendant',ops[foco].id)}
+    function abrir(v){lista.hidden=!v;cx.classList.toggle('aberto',v);bt.setAttribute('aria-expanded',v?'true':'false');if(v)focar(atual());else bt.removeAttribute('aria-activedescendant')}
+    function escolher(v){
+      var o=ops.filter(function(x){return x.dataset.v===v})[0];abrir(false);if(!o||o===ops[atual()])return;
+      ops.forEach(function(x){x.setAttribute('aria-selected',x===o?'true':'false')});$(id+'-txt').textContent=o.textContent;aoMudar(v);
+    }
+    bt.addEventListener('click',function(){abrir(lista.hidden)});
+    lista.addEventListener('click',function(e){var o=e.target.closest('[data-v]');if(o){escolher(o.dataset.v);bt.focus()}});
+    lista.addEventListener('mousemove',function(e){var o=e.target.closest('[data-v]');if(o)focar(ops.indexOf(o))});
+    bt.addEventListener('keydown',function(e){
+      var k=e.key,on=!lista.hidden;
+      if(k==='Tab'||k==='Escape'){if(on)abrir(false);return}
+      if(['ArrowDown','ArrowUp','Home','End','Enter',' '].indexOf(k)<0)return;
+      e.preventDefault();
+      if(!on)abrir(true);
+      else if(k==='ArrowDown')focar(foco+1);else if(k==='ArrowUp')focar(foco-1);else if(k==='Home')focar(0);else if(k==='End')focar(ops.length-1);
+      else escolher(ops[foco].dataset.v);
+    });
+    document.addEventListener('click',function(e){if(!cx.contains(e.target))abrir(false)});
+    return escolher;
+  }
+  var rkEscolherCat=selMontar('rk-cat',function(v){rk.aba=v;if(rk.dados[rk.plat])rkDesenhar()});
+  selMontar('rk-plat',function(v){rk.plat=v;rkDesenhar();if(!rk.dados[v])rkCarregar()});
   window.addEventListener('hashchange',rkCarregar);
   // painel "Top 5" da coluna da direita: os 5 primeiros do ranking escolhido (Nível, Horas ou Points)
   var bxrk={dados:null,aba:'nivel',carregando:false};
@@ -101,7 +139,7 @@
   [].forEach.call(document.querySelectorAll('[data-bxrk]'),function(b){b.addEventListener('click',function(){
     bxrk.aba=b.dataset.bxrk;[].forEach.call(document.querySelectorAll('[data-bxrk]'),function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')});bxrkDesenhar();
   })});
-  window.bnhRankingsConta=function(logado){if(rk.logado!==logado){rk.logado=logado;rk.dados=null;bxrkCarregar()}rkCarregar()};
+  window.bnhRankingsConta=function(logado){if(rk.logado!==logado){rk.logado=logado;rk.dados={};bxrkCarregar()}rkCarregar()};
   rkCarregar();bxrkCarregar();
 
   // 15/12: o Supabase avisa de novo a cada renovação do login (de hora em hora) e toda vez que a pessoa volta pra aba.

@@ -186,3 +186,29 @@
 .aura:is(.aura-madeira,.aura-pedra,.aura-bronze,.aura-ferro,.aura-prata,.aura-ouro,.aura-platina,.aura-diamante).rk-av{background:transparent;box-shadow:none}
 .aura:is(.aura-madeira,.aura-pedra,.aura-bronze,.aura-ferro,.aura-prata,.aura-ouro,.aura-platina,.aura-diamante):is(.aura-cx,.mc-foto-box,.rk-av)>*{border-color:transparent!important;box-shadow:none!important}
 @media (prefers-reduced-motion:reduce){.aura:is(.aura-bronze,.aura-ferro,.aura-platina,.aura-diamante)::before{animation:none}}
+
+/* ===== 24/12: foto de perfil e outfit SEMPRE redondos, com ou sem aura, em todo o site (pedido do BNH) =====
+   Regra única: a aura copia o formato da caixa, e a caixa é um círculo. Lugar novo que mostre foto ou outfit
+   de alguém: use .aura / .of-palco, ou ponha a classe na lista abaixo. */
+.aura,.of-palco:not(.mc-inv-palco),.mc-foto-box,.mc-foto-box>*,.pp-foto,.pp-foto>*,.pp-res-av,.pp-res-av>img,.rk-boneco-mini,.rk-foto,.bx-rank-av,
+.br-foto,.br-foto>*,.avatar-mini,.ad-foto,.au-quadro,.pr-au,.rl-au,.ab-au,.ov-of{border-radius:50%!important}
+.mc-foto-box>img{object-fit:cover}
+/* o boneco fica inteiro dentro do círculo (nada de pé ou chapéu cortado) */
+.of-palco:not(.mc-inv-palco){overflow:visible}
+.of-palco-p:not(.mc-inv-palco){width:84px;height:84px;margin:0 6px}
+.of-palco-p:not(.mc-inv-palco) canvas{width:64px;height:64px}
+.of-esq .of-palco>canvas{width:80%;height:80%}
+/* setas de girar: nos cantos, fora do anel da aura */
+.of-girar{z-index:5;bottom:-2px}.of-girar-e{left:-12px}.of-girar-d{right:-12px}
+.bn-palco canvas{width:50px;height:50px}
+.au-item .au-quadro canvas{width:48px;height:48px}
+.pr-au canvas,.rl-au canvas,.ab-au canvas{width:76%;height:76%}
+.pp-res-av canvas{width:26px;height:26px}
+/* Inventário e perfil público: com outfit, some o quadro de fora e fica só o círculo */
+.iv-palco:has(>.au-palco){background:none;border-color:transparent}
+.of-esq .iv-palco>.of-palco.au-palco{width:88%;height:88%}
+.of-esq .iv-palco>.au-palco>canvas{width:78%;height:78%}
+/* só ícone de item (baú, chave) ou vazio: continua o quadro de sempre */
+.iv-palco:has(>.iv-ico,>.iv-palco-vazio){border-radius:0!important}
+/* overlay da live: o outfit ganha o mesmo círculo */
+.ov-of{background:radial-gradient(circle at 50% 60%,rgba(135,0,255,.35),transparent 70%),var(--fundo)}
