@@ -15,13 +15,15 @@ header{position:sticky;top:0;z-index:50;background:rgba(20,12,24,.86);backdrop-f
 .nav ul{display:flex;gap:22px;list-style:none;margin-left:auto}
 .nav ul a{font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--texto-suave);transition:color .2s}
 .nav ul a:hover{color:var(--branco)}
-.menu-btn{display:none;margin-left:auto;background:none;border:1px solid var(--roxo-sombra);color:var(--branco);padding:8px 12px;font:700 13px var(--f-texto);text-transform:uppercase;cursor:pointer}
+.menu-btn{display:none;border-radius:var(--raio-botao);margin-left:auto;background:none;border:1px solid var(--roxo-sombra);color:var(--branco);padding:8px 12px;font:700 13px var(--f-texto);text-transform:uppercase;cursor:pointer}
 
 /* botões */
-.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;font:800 14px var(--f-texto);text-transform:uppercase;letter-spacing:.06em;border:none;cursor:pointer;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);transition:transform .15s,filter .15s}
+/* botões: retângulo de cantos redondos com borda fina (24/12: nada de botão na diagonal) */
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;font:800 14px var(--f-texto);text-transform:uppercase;letter-spacing:.06em;border:1px solid var(--roxo-claro);cursor:pointer;border-radius:var(--raio-botao);transition:transform .15s,filter .15s}
 .btn:hover{transform:translateY(-2px);filter:brightness(1.12)}
 .btn-roxo{background:var(--roxo);color:#fff}
-.btn-linha{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px var(--roxo-claro)}
+.btn-linha{background:rgba(135,0,255,.08);color:#fff}
+.btn-linha:hover{background:rgba(135,0,255,.2)}
 .btn svg{width:18px;height:18px;fill:currentColor}
 .nav .btn{padding:10px 16px;font-size:12px}
 
