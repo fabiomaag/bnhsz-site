@@ -152,9 +152,24 @@
 
   var NOMES={points:'Points',rubini_coins:'Rubini Coins',gold_coins:'Cash'};
   function comMoeda(elem,texto,moeda){elem.textContent='';var c=document.createElement('span');c.className=CLASSE_MOEDA[moeda]||'rc';c.setAttribute('aria-hidden','true');elem.appendChild(c);elem.appendChild(document.createTextNode(' '+texto))}
-  /* Extrato em 3 abas (05/12): Recompensas (ganhos + resgates de Rubini Coins), Gastos (loja, boosts, mercado; aba chamava Resgates até 15/12) e Baús (bau_aberturas) */
+  /* Extrato em 5 abas (24/12): Recompensas (só as lives: Twitch e Kick), Games (ganhos nos jogos), Gastos (loja, boosts, mercado),
+     Baús (tabela bau_aberturas) e Outros (o que entra e não é live, jogo nem baú: presente do dia, vendas no Mercado, enviado pelo BNH, resgates de Rubini Coins).
+     Jogo novo: pôr o começo do motivo dele em EXT_JOGOS. */
   var POR_PAGINA=10,extratoPag=0,extratoTotal=0,extratoNovo=true,extratoAba='ganhos';
-  var EXT_VAZIO={ganhos:'Nada por aqui ainda. Tudo que você ganhar nas lives e nas recompensas diárias, e seus resgates de Rubini Coins, aparece nesta lista.',gastos:'Nada por aqui ainda. Compras na Loja (baús, chaves, boosts, Rubini Coins) e no Mercado aparecem nesta lista.',baus:'Você ainda não abriu nenhum baú. Cada baú aberto aparece aqui com o que veio dentro.'};
+  var EXT_VAZIO={ganhos:'Nada por aqui ainda. O que você ganhar assistindo a live na Twitch e na Kick aparece nesta lista.',games:'Nada por aqui ainda. Tudo que você ganhar nos jogos da aba Games aparece nesta lista.',gastos:'Nada por aqui ainda. Compras na Loja (baús, chaves, boosts, Rubini Coins) e no Mercado aparecem nesta lista.',baus:'Você ainda não abriu nenhum baú. Cada baú aberto aparece aqui com o que veio dentro.',outros:'Nada por aqui ainda. Presentes do dia, vendas no Mercado, prêmios enviados pelo BNH e seus resgates de Rubini Coins aparecem nesta lista.'};
+  var EXT_LIVES=['Live de ','Live na Kick de ','Assistiu a live de '],EXT_JOGOS=['Fast Hands','Endless Respawn'];
+  // escolhe as linhas de cada aba (usado também no Extrato do painel ADMIN)
+  function extFiltro(q,aba){
+    function como(l,nao){return l.map(function(t){return 'motivo.'+(nao?'not.':'')+'like."'+t+'*"'}).join(',')}
+    if(aba==='ganhos')return q.gte('quantidade',0).or(como(EXT_LIVES));
+    if(aba==='games')return q.gte('quantidade',0).or(como(EXT_JOGOS));
+    // Gastos = tudo que saiu (valor negativo, menos o resgate de Rubini Coins) + as Rubini Coins que entram junto com a compra do pacote + devoluções de prêmio
+    if(aba==='gastos')return q.or('and(quantidade.lt.0,or(motivo.is.null,motivo.not.like."Resgate para *")),motivo.eq."Compra na loja",motivo.like."Devolução*"');
+    if(aba==='outros')return q.or('and(quantidade.gte.0,motivo.neq."Compra na loja",'+como(EXT_LIVES.concat(EXT_JOGOS,['Devolução','Abriu ']),true)+'),motivo.like."Resgate para *"');
+    return q;
+  }
+  // o banco escreve "Live de 24/12" na live da Twitch; na tela aparece "Live na Twitch de 24/12"
+  function extTitulo(t){return String(t==null?'':t).replace(/^(?:Live de|Assistiu a live de) /,'Live na Twitch de ').replace(/\[([a-z0-9-]+)\]/g,function(m,i){return mkNome(i)})}
   function extVazio(){var ul=$('mc-extrato');ul.textContent='';var li=document.createElement('li');li.className='vazio';li.textContent=EXT_VAZIO[extratoAba];ul.appendChild(li);$('mc-extrato-pags').hidden=true}
   function carregarExtrato(pag){
     if(!usuario)return;pag=Math.max(0,pag||0);
@@ -173,10 +188,7 @@
     }
     function pedir(cols){
       var q=sb.from('extrato').select(cols,{count:'exact'}).eq('perfil_id',usuario.id);
-      // Gastos = tudo que saiu (valor negativo, menos o resgate de Rubini Coins) + as Rubini Coins que entram junto com a compra do pacote + devoluções de prêmio
-      if(aba==='gastos')q=q.or('and(quantidade.lt.0,or(motivo.is.null,motivo.not.like."Resgate para *")),motivo.eq."Compra na loja",motivo.like."Devolução*"');
-      // Recompensas = ganhos (lives, diárias, créditos) + resgates de Rubini Coins ("Resgate para ..."); baús abertos ficam na aba Baús
-      else q=q.or('and(quantidade.gte.0,motivo.neq."Compra na loja",motivo.not.like."Devolução*",motivo.not.like."Abriu *"),motivo.like."Resgate para *"');
+      q=extFiltro(q,aba);
       return q.order('criado_em',{ascending:false}).order('id',{ascending:false}).range(de,ate);
     }
     pedir(extratoNovo?'id,moeda,quantidade,cash,exp,motivo,criado_em':'id,moeda,quantidade,motivo,criado_em').then(function(r){
@@ -192,7 +204,7 @@
   function dataExtrato(d){return new Date(d).toLocaleString('pt-BR',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}
   function linhaExtrato(titulo,quando,ul){
     var li=document.createElement('li'),sp=document.createElement('span'),sm=document.createElement('small'),dir=document.createElement('div');
-    sp.textContent=String(titulo==null?"":titulo).replace(/\[([a-z0-9-]+)\]/g,function(m,i){return mkNome(i)});sm.textContent=dataExtrato(quando);sp.appendChild(sm);dir.className='mc-ext-valores';
+    sp.textContent=extTitulo(titulo);sm.textContent=dataExtrato(quando);sp.appendChild(sm);dir.className='mc-ext-valores';
     li.appendChild(sp);li.appendChild(dir);(ul||$('mc-extrato')).appendChild(li);return dir;
   }
   function paginasExtrato(){
