@@ -3,13 +3,18 @@
   var ST={pendente:'Pendente',pago:'Pago',recusado:'Recusado'};
   function dataHora(d){return new Date(d).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}
   function el(t,c,txt){var e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e}
+  // na aba Pagos, o último que foi marcado como pago aparece primeiro (vale também para prêmios e PIX)
+  function ordemPagos(lista){
+    if(filtro!=='pago')return lista;
+    return lista.sort(function(a,b){return new Date(b.resolvido_em||b.criado_em)-new Date(a.resolvido_em||a.criado_em)});
+  }
   function desenharAdmin(){
     var pend=pedidos.filter(function(p){return p.status==='pendente'});
     $('ad-n-pend').textContent=fmt(pend.length);
     comMoeda($('ad-q-pend'),fmt(pend.reduce(function(a,p){return a+p.quantidade},0)));
     comMoeda($('ad-q-pago'),fmt(pedidos.filter(function(p){return p.status==='pago'}).reduce(function(a,p){return a+p.quantidade},0)));
     var ul=$('ad-lista');ul.textContent='';
-    var lista=pedidos.filter(function(p){return filtro==='todos'||p.status===filtro});
+    var lista=ordemPagos(pedidos.filter(function(p){return filtro==='todos'||p.status===filtro}));
     if(!lista.length){ul.appendChild(el('li','vazio',filtro==='pendente'?'Nenhum pedido esperando. Tudo em dia!':'Nada por aqui.'));return}
     lista.forEach(function(p){
       var li=el('li'),esq=el('div'),pers=el('span','ad-pers',p.personagem),cp=el('button','mc-link','Copiar');
