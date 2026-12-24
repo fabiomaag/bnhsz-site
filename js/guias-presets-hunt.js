@@ -678,6 +678,7 @@
   var IMB={energia:['Cloud Fabric','Proteção contra energia'],fogo:['Dragon Hide','Proteção contra fogo'],terra:['Snake Skin','Proteção contra terra'],morte:['Lich Shroud','Proteção contra morte']};
 
   // textos repetidos das hunts: level mínimo e notas de cada vocação (as da hunt entram depois da montaria)
+  // só as hunts da Rotten Blood têm o aviso de level mínimo (pedido do BNH em 24/12)
   function LV(n){return ['Só entre nessa hunt se seu personagem for no mínimo level '+n+', caso você for abaixo você irá tomar muito mais dano.']}
   function NOTAS(hunt,mago){ // mago: notas só de druid e sorcerer
     var mana='Controle sua mana, deixe ela sempre full pra você tankar um HS na mecânica. Caso tiver com a mana baixa, jogue safe até recuperar a mana.';
@@ -727,25 +728,21 @@
 
   {id:'monster-graveyard',nome:'Gnomprona Vagão 1',sub:'Monster Graveyard',gif:'undertaker',monstro:'Undertaker',grupo:'Gnomprona',
    protecoes:[['physical','Physical',50],['death','Death',25],['poison','Earth',25]],
-   atencao:LV(600),
    notas:NOTAS(['Um dos monstros dessa hunt pode te prender no lugar (rooted). Não fique longe do time.']),
    monstros:[['Undertaker',20100,'undertaker',1,'Dodge'],['Sulphider',21000,'sulphider',1,'Freeze'],['Nighthunter',19200,'nighthunter',1,'Wound'],['Sulphur Spouter',19000,'sulphur-spouter',0,'Divine Wrath'],['Stalking Stalk',17100,'stalking-stalk',0,'Zap']]},
 
   {id:'crystal-enigma',nome:'Gnomprona Vagão 2',sub:'Crystal Enigma',gif:'noxious-ripptor',monstro:'Noxious Ripptor',grupo:'Gnomprona',
    protecoes:[['physical','Physical',50],['energy','Energy',30],['poison','Earth',20]],
-   atencao:LV(600),
    notas:NOTAS(['O Shrieking Cry-Stal dá medo (fear): você perde o controle do personagem e sai correndo. Cuidado pra não puxar mais monstros.']),
    monstros:[['Noxious Ripptor',22700,'noxious-ripptor',1,'Dodge'],['Shrieking Cry-Stal',20650,'shrieking-cry-stal',0,'Poison'],['Mantosaurus',19400,'mantosaurus',1,'Freeze'],['Mercurial Menace',18500,'mercurial-menace',1,'Zap'],['Headpecker',16300,'headpecker',0,'Curse']]},
 
   {id:'sparkling-pools',nome:'Gnomprona Vagão 3',sub:'Sparkling Pools',gif:'hulking-prehemoth',monstro:'Hulking Prehemoth',grupo:'Gnomprona',
    protecoes:[['physical','Physical',50],['energy','Energy',30],['fire','Fire',20]],
-   atencao:LV(600),
    notas:NOTAS(['O Gore Horn às vezes te prende no lugar (rooted). Não fique longe do time.','O Hulking Prehemoth joga pedra, ele te acerta de longe.']),
    monstros:[['Hulking Prehemoth',20700,'hulking-prehemoth',1,'Dodge'],['Emerald Tortoise',22300,'emerald-tortoise',1,'Poison'],['Gore Horn',20620,'gore-horn',0,'Enflame'],['Sabretooth',17300,'sabretooth',1,'Wound'],['Gorerilla',16850,'gorerilla',0,'Freeze']]},
 
   {id:'ebb-and-flow',nome:'Ebb and Flow',gif:'bony-sea-devil',monstro:'Bony Sea Devil',grupo:'Soul War',
    protecoes:[['physical','Physical',50],['ice','Ice',30],['poison','Earth',20]],
-   atencao:LV(600),
    notas:NOTAS(['Os monstros dessa hunt dão medo (fear): seu personagem sai correndo sozinho e você não consegue usar magia até passar. Não tem como curar, então deixe a vida e a mana sempre cheias.','A maré sobe e desce a cada 2 minutos. Fique de olho no tempo pra não ficar preso longe do time.'],
      ['Tomou Fear? Use na hora uma Magic Shield Potion pra ativar o Magic Shield. Com Fear não dá pra soltar o Utamo Vita, mas a potion funciona normalmente e pode salvar sua vida.']),
    monstros:[['Bony Sea Devil',24000,'bony-sea-devil',1,'Dodge'],['Capricious Phantom',30000,'capricious-phantom',1,'Wound'],['Turbulent Elemental',28000,'turbulent-elemental',1,'Enflame']]}
