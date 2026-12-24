@@ -17,7 +17,7 @@
      - começa escolhendo a vocação (o ícone é o outfit dela com as cores da conta); a cada level, 3 opções da vocação.
      - BUILD (24/12, ideia do Vampire Survivors): só cabem HD_VAGAS.mag magias e HD_VAGAS.pas passivas por partida (encheu, as outras
        somem); HD_RIVAL = pares em que pegar um trava o outro; HD_EVO = magia no nível 10 + a passiva certa libera a evolução.
-     - todas as vocações têm as armas giratórias (tipo 'giro', hordas/armas.png). O Doom e a magia ativável saíram em 24/12.
+     - todas as vocações têm as armas giratórias (tipo 'giro': o míssil do ataque automático rodando em volta, com rastro). O Doom e a magia ativável saíram em 24/12.
      - 1 em cada 6 monstros atira reto de onde está (dá para desviar) e os chefes, maiores e com contorno vermelho, arremessam mais.
      - sem nome nem barra de vida em cima das criaturas e sem mostrar o tempo; as melhorias ficam embaixo, no meio,
        com o botão de pausa (que mostra a build).
@@ -56,6 +56,7 @@
   // o que cada monstro arremessa (uma letra por monstro, na ordem de HD_MON): 1 em cada HD_ATIRA monstros ataca de longe, e todos os chefes
   var HD_ARR='TTTTTlmmlemvmEmvmmlmTFMMMMMMeTTTFefeSeMFGFTTTTTTTFFFmMMMMMMMMGGFF'+'efTefTvTEEEGGGFFFMfmmFSMFGTEFlTTTeEGGEFFFTTTSSSFMMEEMTTTTFEFSTMTT';
   var HD_ARR_MI={T:'terra',l:'lanca',m:'machado',e:'espada',v:'virote',f:'flecha',E:'energia',F:'fogo',G:'gelo',S:'santo',M:'morte'};
+  var HD_ARR_EF={terra:'terra',energia:'energia',fogo:'fogo',gelo:'gelo',santo:'santo',morte:'morte'};// batida de cada um
   var HD_ATIRA=6,HD_ARR_VEL=5.2,HD_CHEFE=2.4;// velocidade do arremesso (sqm por segundo; você anda 3,4) e tamanho do chefe
   // mapa.webp: para cada desenho [primeira célula, largura e altura do padrão] (o Tibia escolhe a variação pela posição do sqm)
   var HD_MP={grama:[[0,2,2],[4,4,4]],gramaX:[[20,1,1],[21,1,1],[22,1,1],[23,1,1],[24,1,1],[25,1,1],[26,1,1],[27,1,1],[28,1,1],[29,1,1],[30,1,1],[31,1,1],[32,1,1],[33,1,1],[34,1,1]],pedra:[[35,1,1],[36,1,1],[37,1,1],[38,1,1],[39,1,1],[40,1,1],[41,1,1],[42,1,1],[43,1,1],[44,1,1]],areia:[[45,4,4],[61,4,4],[77,4,4]],agua:[[93,1,1],[94,1,1],[95,1,1],[96,1,1],[97,1,1],[98,1,1],[99,1,1],[100,1,1]],bGrama:[[101,2,1],[103,1,2],[105,2,1],[107,1,2],[109,2,1],[111,2,1],[113,2,1],[115,2,1],[117,1,1],[118,1,1],[119,1,1],[120,1,1]],bAreia:[[121,2,1],[123,2,1],[125,1,1],[126,1,1],[127,1,1],[128,1,1],[129,1,1],[130,1,1],[131,1,1],[132,1,1],[133,1,1],[134,1,1]],bAgua:[[135,3,1],[138,1,3],[141,3,1],[144,1,3],[147,1,1],[148,1,1],[149,1,1],[150,1,1],[151,1,1],[152,1,1],[153,1,1],[154,1,1]],bAreiaAgua:[[155,1,1],[156,1,1],[157,1,1],[158,1,1],[159,1,1],[160,1,1],[161,1,1],[162,1,1],[163,1,1],[164,1,1],[165,1,1],[166,1,1]],rocha:[[167,1,1],[168,1,1]],monte:[[169,1,1],[170,1,1],[171,1,1],[172,1,1],[173,1,1],[174,1,1]],rocha4:[[175,1,1],[176,1,1],[177,1,1],[178,1,1],[179,1,1],[180,1,1],[181,1,1],[182,1,1]],cacto:[[183,1,1],[184,1,1],[185,1,1]],seixo:[[186,1,1],[187,1,1],[188,1,1]],flor:[[189,1,1],[190,1,1],[191,1,1],[192,1,1],[193,1,1],[194,1,1],[195,1,1],[196,1,1],[197,1,1],[198,2,2],[202,2,2],[206,2,2],[210,2,2],[214,1,1],[215,1,1],[216,1,1]],pedrinha:[[217,1,1],[218,1,1],[219,1,1],[220,1,1],[221,1,1]],gema:[[222,5,1],[227,5,1],[232,5,1],[237,5,1],[242,5,1]]};
@@ -79,10 +80,10 @@
   // tipos: tiro (míssil no mais perto), area (em volta de você), onda (na frente), alvoArea (míssil + área no monstro; eco = 2ª área 1 s depois),
   // corrente (pula de monstro em monstro), granada (marca no chão que explode depois);
   // automáticas: buff (Utamo Tempo / Utito Tempo San de vez em quando), paralisa (Paralyze em área), expoe (monstros tomam mais dano);
-  // giro = armas da vocação rodando em volta de você o tempo todo; passivas: vida, vel, atk, forca (+dano), escudo (-dano recebido), coleta (área de coleta)
+  // giro = o ataque automático da vocação rodando em volta de você o tempo todo; passivas: vida, vel, atk, forca (+dano), escudo (-dano recebido), coleta (área de coleta)
   function hdComuns(v,pre,vida,atkTxt,forca){
     var o={};
-    o[pre+'-giro']={voc:v,nome:forca.giro,tipo:'giro',el:forca.el,arma:forca.arma,dano:hdN(8,3),raio:hdN(1.6,.16),armas:function(n){return 1+Math.floor(n/2)},ico:['a',forca.arma],txt:'Sempre ligado: a arma da vocação fica rodando em volta de você e bate em quem encosta'};
+    o[pre+'-giro']={voc:v,nome:forca.giro,tipo:'giro',el:HD_VOC[v].auto.el,dano:hdN(8,3),raio:hdN(1.6,.16),armas:function(n){return 1+Math.floor(n/2)},ico:['g',HD_VOC[v].auto.mi],txt:'Sempre ligado: '+forca.giroTxt+' em volta de você e batem em quem encosta'};
     o[pre+'-forca']={voc:v,nome:forca.nome,tipo:'forca',val:.1,ico:forca.ico,txt:'+10% de dano'};
     o[pre+'-arm']={voc:v,nome:'Pontos de Armadura',tipo:'escudo',val:.05,txt:'-5% de dano recebido'};
     o[pre+'-vida']={voc:v,nome:'Pontos de HP',tipo:'vida',val:vida,txt:'+'+vida+' de vida máxima'};
@@ -116,14 +117,14 @@
     'dr-winter':{voc:'druid',nome:'Exevo Gran Mas Frigo',tipo:'area',el:'gelo',ef:'geloArea',cd:hdC(14,-.9),dano:hdN(43,13),raio:hdN(4,.22),txt:'Eternal Winter: tempestade de gelo enorme em volta'},
     'dr-para':{voc:'druid',nome:'Paralyze',tipo:'paralisa',ef:'paralisa',cd:hdC(14,-.8),raio:hdN(2.6,.3),dur:hdN(1.6,.2),ico:['e','paralisa'],txt:'Automático: runa Paralyze em área, os monstros em volta ficam parados'}
   },
-    hdComuns('knight','kn',30,'Machado',{nome:'Melee Fighting',ico:['m','espada'],el:'fisico',giro:'Espadas Giratórias',arma:0}),
-    hdComuns('paladin','pa',24,'Flechas',{nome:'Distance Fighting',ico:['m','flecha'],el:'santo',giro:'Arcos Giratórios',arma:1}),
-    hdComuns('sorcerer','so',16,'Bolas de fogo',{nome:'Pontos de magia',ico:['e','vermelho'],el:'fogo',giro:'Wands Giratórias',arma:2}),
-    hdComuns('druid','dr',18,'Bolas de gelo',{nome:'Pontos de magia',ico:['e','azul'],el:'gelo',giro:'Rods Giratórias',arma:3}));
+    hdComuns('knight','kn',30,'Machado',{nome:'Melee Fighting',ico:['m','espada'],giro:'Machados Giratórios',giroTxt:'machados rodam'}),
+    hdComuns('paladin','pa',24,'Flechas',{nome:'Distance Fighting',ico:['m','flecha'],giro:'Flechas Giratórias',giroTxt:'flechas rodam'}),
+    hdComuns('sorcerer','so',16,'Bolas de fogo',{nome:'Pontos de magia',ico:['e','vermelho'],giro:'Bolas de Fogo Giratórias',giroTxt:'bolas de fogo rodam'}),
+    hdComuns('druid','dr',18,'Bolas de gelo',{nome:'Pontos de magia',ico:['e','azul'],giro:'Bolas de Gelo Giratórias',giroTxt:'bolas de gelo rodam'}));
   var HD_ICO={vida:['p'],forca:['e','vermelho'],escudo:['i',1],vel:['i',0],atk:null,coleta:['x']};
   var HD_MAX=10,HD_VAGAS={mag:4,pas:3};
   // pares que não podem ficar juntos: pegou um, o outro fica travado até o fim da partida
-  var HD_RIVAL={'kn-gran':'kn-mas','pa-caldera':'pa-grenade','so-gfw':'so-hell','dr-terra':'dr-winter'};
+  var HD_RIVAL={'kn-gran':'kn-mas','pa-caldera':'pa-grenade','so-echo':'so-hell','dr-terra':'dr-winter'};
   ['kn','pa','so','dr'].forEach(function(v){HD_RIVAL[v+'-forca']=v+'-arm'});
   Object.keys(HD_RIVAL).forEach(function(k){HD_RIVAL[HD_RIVAL[k]]=k});
   // evolução: magia no nível máximo + pelo menos 1 nível da passiva que combina com ela
@@ -143,7 +144,7 @@
     return !hdTravada(id)&&hdUsadas(p).length<HD_VAGAS[p?'pas':'mag'];
   }
   function hdPodeEvo(id){var j=hd.j;return !!HD_PAR[id]&&j.sp[id]>=HD_MAX&&!j.evo[id]&&!!j.sp[HD_PAR[id]]}
-  var HD_IMGS={mapa:'mapa.webp',monstros:'monstros.webp',efeitos:'efeitos.webp',pocao:'pocao.png',itens:'itens.png',monstros2:'monstros2.webp',armas:'armas.png'},HD_NIMG=7;
+  var HD_IMGS={mapa:'mapa.webp',monstros:'monstros.webp',efeitos:'efeitos.webp',pocao:'pocao.png',itens:'itens.png',monstros2:'monstros2.webp'},HD_NIMG=6;
   // moedas que caem no chão: Cash (100 cada, ~1.000 por minuto) e Points (1 a cada 10 minutos); desenho das moedas do site
   var HD_CASH=new Image(),HD_PT=new Image();HD_CASH.src='@embutir/img/moeda-gold.png';HD_PT.src='@embutir/img/moeda-points.png';
   var HD_CASH_SEG=6,HD_PT_SEG=600;
@@ -195,7 +196,7 @@
   }
 
   // ===== telas (menu, vocação, level, pausa, morreu) =====
-  function hdTela(html){var t=$('hd-tela');t.hidden=!html;$('hd-tela-in').innerHTML=html||''}
+  function hdTela(html,nivel){var t=$('hd-tela');t.hidden=!html;t.classList.toggle('hd-tela-nivel',!!nivel);t.scrollTop=0;$('hd-tela-in').innerHTML=html||''}
   function hdIco(ico){
     // ícone (canvas 64x64) com um quadro de efeito ou míssil do Tibia
     var c=document.createElement('canvas');c.width=c.height=64;var x=c.getContext('2d');x.imageSmoothingEnabled=false;
@@ -203,8 +204,8 @@
     if(!ico){}
     else if(ico[0]==='p'){x.drawImage(hd.img.pocao,0,0,32,32,8,8,48,48)}
     else if(ico[0]==='i'){x.drawImage(hd.img.itens,ico[1]*32,0,32,32,4,4,56,56)}
-    else if(ico[0]==='a'){x.drawImage(hd.img.armas,ico[1]*32,0,32,32,4,4,56,56)}
-    else if(ico[0]==='x'){[[22,24],[42,30],[30,44]].forEach(function(p,k){var r=k?9:12,g=x.createRadialGradient(p[0],p[1],0,p[0],p[1],r*2);g.addColorStop(0,'#fff');g.addColorStop(.3,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(220,230,255,0)');x.fillStyle=g;x.beginPath();x.arc(p[0],p[1],r*2,0,7);x.fill()})}
+    else if(ico[0]==='g'){for(var g=0;g<3;g++){x.save();x.translate(32,32);x.rotate(g*Math.PI*2/3-.9);x.translate(0,-19);x.drawImage(ef,5*64+32,HD_MI[ico[1]]*64+32,32,32,-15,-15,30,30);x.restore()}}
+    else if(ico[0]==='x'){[[20,22,0],[44,30,1],[26,46,4]].forEach(function(p){var l=hdLosango(p[2]);x.drawImage(l,p[0]-17,p[1]-17,34,34)})}
     else if(ico[0]==='m'){x.drawImage(ef,5*64+32,HD_MI[ico[1]]*64+32,32,32,2,2,60,60)}
     else{var e=HD_EF[ico[1]];x.drawImage(ef,Math.floor(e[1]/2)*64+20,e[0]*64+20,44,44,0,0,64,64)}
     return c.toDataURL();
@@ -242,28 +243,40 @@
   function hdNivel(msg){
     hd.estado='nivel';var j=hd.j,voc=Object.keys(HD_SP).filter(function(id){return HD_SP[id].voc===j.voc}),pool=voc.filter(hdPode),op=[];
     function tira(l){var id=l[Math.floor(Math.random()*l.length)];pool.splice(pool.indexOf(id),1);op.push(id)}
-    var evo=voc.filter(hdPodeEvo).slice(0,3);op=evo.slice();// evolução liberada aparece sempre
-    if(!hdUsadas(false).length)tira(pool.filter(function(id){return !hdPas(id)}));// a primeira escolha sempre tem pelo menos uma magia
-    while(op.length<3&&pool.length)tira(pool);
-    var h='<h3 class="hd-t hd-t-p">Level '+j.lv+'!</h3><p class="hd-sub">Escolha uma melhoria</p>'+hdVagasTxt()+'<div class="hd-cartas">';
-    op.forEach(function(id){var s=HD_SP[id],n=(j.sp[id]||0)+1,ev=evo.indexOf(id)>=0,pas=hdPas(id),riv=HD_RIVAL[id],par=HD_PAR[id];
+    var evo=voc.filter(hdPodeEvo).slice(0,3),duelo=false;
+    function semPar(id){return !(HD_RIVAL[id]&&!j.sp[id]&&hdPode(HD_RIVAL[id]))}// false = ainda tem que escolher entre ela e a rival
+    if(msg&&hd.op){op=hd.op.op;duelo=hd.op.duelo}// só um aviso (não deu pra roletar): mantém as mesmas opções
+    else{
+      op=evo.slice();// evolução liberada aparece sempre
+      // a primeira escolha sempre tem pelo menos uma magia
+      if(!op.length&&pool.length)tira(hdUsadas(false).length?pool:pool.filter(function(id){return !hdPas(id)}));
+      // caiu uma que trava outra: a tela vira a escolha entre as duas, sozinhas
+      if(op.length===1&&!evo.length&&!semPar(op[0])){op.push(HD_RIVAL[op[0]]);duelo=true}
+      else{pool=pool.filter(semPar);while(op.length<3&&pool.length)tira(pool)}
+      hd.op={op:op,duelo:duelo};
+    }
+    var h='<div class="hd-up'+(hd.upLv!==j.lv?' anima':'')+'"><i class="hd-up-raios"></i><span class="hd-up-s">Level up!</span><b class="hd-up-n">Level '+j.lv+'</b><i class="hd-up-linha"></i>'+[0,1,2,3,4,5,6,7].map(function(k){return '<i class="hd-up-l" style="--k:'+k+'"></i>'}).join('')+'</div><div class="hd-esc">'+
+      (duelo?'<h3 class="hd-t hd-t-p hd-t-duelo">Escolha um dos dois</h3><p class="hd-duelo-txt">Só <b>uma</b> destas entra na sua build. A outra fica <b>travada</b> até o fim da partida.</p>':'<p class="hd-sub">Escolha uma melhoria</p>')+hdVagasTxt()+'<div class="hd-cartas'+(duelo?' hd-duelo':'')+'">';
+    hd.upLv=j.lv;
+    op.forEach(function(id,k){var s=HD_SP[id],n=(j.sp[id]||0)+1,ev=evo.indexOf(id)>=0,pas=hdPas(id),riv=HD_RIVAL[id],par=HD_PAR[id];
+      if(duelo&&k)h+='<strong class="hd-ou">ou</strong>';
       h+='<button type="button" class="hd-carta'+(ev?' hd-carta-evo':'')+'" data-sp="'+id+'"><img src="'+hdIco(hdIcoSp(id))+'" alt=""><b>'+s.nome+'</b><em>'+(ev?'Evolução!':n===1?(pas?'Nova passiva':'Nova magia'):'Nível '+n)+'</em><span>'+(ev?hdDescEvo(id):hdDesc(id,n))+'</span>'+
-        (n===1&&riv&&!j.sp[riv]?'<i class="hd-c-trava">Trava '+HD_SP[riv].nome+'</i>':'')+
+        (n===1&&riv&&!j.sp[riv]?'<i class="hd-c-trava">Você fica sem '+HD_SP[riv].nome+'</i>':'')+
         (!ev&&par&&!j.evo[id]&&!hdTravada(par)?'<i class="hd-c-evo">Evolui com '+HD_SP[par].nome+'</i>':'')+'</button>'});
     if(!op.length)h+='<button type="button" class="hd-carta" data-sp="pocao"><img src="'+hdIco(['p'])+'" alt=""><b>Poção</b><span>Recupera 40% da vida</span></button>';
     // roletar: troca as 3 opções por outras, 1 Point cada vez (só logado)
     var rol=usuario?'<button type="button" class="hd-roletar" data-hd="roletar"'+(hd.roletando?' disabled':'')+'><img src="@embutir/img/moeda-points.png" alt=""> Roletar opções <b>1 Point</b></button><small class="hd-rol-saldo">Você tem '+hdMil(saldoPoints)+' Points</small>'
       :'<small class="hd-rol-saldo">Entre com a Twitch para roletar as opções (1 Point cada).</small>';
-    hdTela(h+'</div><div class="hd-rol">'+rol+(msg?'<small class="hd-rol-msg">'+hdEsc(msg)+'</small>':'')+'</div>');
+    hdTela(h+'</div><div class="hd-rol">'+rol+(msg?'<small class="hd-rol-msg">'+hdEsc(msg)+'</small>':'')+'</div></div>',true);
   }
   function hdVagasTxt(){return '<p class="hd-vagas"><span>Magias <b>'+hdUsadas(false).length+'/'+HD_VAGAS.mag+'</b></span><span>Passivas <b>'+hdUsadas(true).length+'/'+HD_VAGAS.pas+'</b></span></p>'}
   function hdDescEvo(id){
-    var s=HD_SP[id],d=[];if(s.dano)d.push('+60% de dano');if(s.raio||s.alc)d.push('área maior');if(s.armas)d.push('+2 armas');if(s.qtd)d.push('+1 alvo');if(s.pulos)d.push('pula em mais 3');
+    var s=HD_SP[id],d=[];if(s.dano)d.push('+60% de dano');if(s.raio||s.alc)d.push('área maior');if(s.armas)d.push('+2 girando');if(s.qtd)d.push('+1 alvo');if(s.pulos)d.push('pula em mais 3');
     if(s.dur)d.push('dura mais');if(s.cd)d.push('25% mais rápida');return 'Forma final: '+d.join(', ');
   }
   function hdDesc(id,n){
     var s=HD_SP[id];
-    if(s.tipo==='giro')return n===1?s.txt:'dano '+Math.round(s.dano(n-1))+' → '+Math.round(s.dano(n))+(s.armas(n)>s.armas(n-1)?', '+s.armas(n)+' armas girando':'')+', área maior';
+    if(s.tipo==='giro')return n===1?s.txt:'dano '+Math.round(s.dano(n-1))+' → '+Math.round(s.dano(n))+(s.armas(n)>s.armas(n-1)?', '+s.armas(n)+' girando':'')+', área maior';
     if(!s.cd)return s.txt;var t=s.txt;
     if(!s.dano)return n===1?t:hdDescAtual(id,n);
     if(n>1){var d2=[];var a=Math.round(s.dano(n)),b=Math.round(s.dano(n-1));if(a!==b)d2.push('dano '+b+' → '+a);
@@ -373,9 +386,9 @@
   // ===== partida =====
   function hdComecar(voc){
     var v=HD_VOC[voc];
-    hdNovoMapa(Math.floor(Math.random()*1e9));// um mapa novo a cada partida
+    hd.upLv=0;hd.op=null;hdNovoMapa(Math.floor(Math.random()*1e9));// um mapa novo a cada partida
     hd.j={voc:voc,t:0,lv:1,xp:0,mortos:0,sp:{},cds:{auto:0},vida:v.vida,vidaMax:v.vida,x:HD_T/2,y:HD_T/2,dir:2,anda:0,
-      mon:[],tiros:[],efs:[],txts:[],itens:[],marcas:[],ecos:[],evo:{},arr:[],arrFila:0,nasc:0,giro:0,spawn:0,horda:60,chefe:300,niveis:0,banner:null,utamo:0,utito:0,cash:0,pts:0,cashB:0,ptB:0};
+      mon:[],tiros:[],efs:[],txts:[],itens:[],marcas:[],ecos:[],evo:{},pronta:{},arr:[],arrFila:0,nasc:0,giro:0,spawn:0,horda:60,chefe:300,niveis:0,banner:null,utamo:0,utito:0,cash:0,pts:0,cashB:0,ptB:0};
     hdCheio(true);hdTela('');$('hd-hud').hidden=false;$('hd-barra').hidden=false;hd.estado='jogando';hdTamanho();hdMagias();hdIniciar(voc);hd.ult=performance.now();hdLoop();
   }
   function hdEscolher(id){
@@ -383,11 +396,11 @@
     hdMagias();j.niveis--;if(j.niveis>0){hdSobe();hdNivel();return}
     hdTela('');hd.estado='jogando';hd.ult=performance.now();hdLoop();
   }
-  function hdSobe(){var j=hd.j,p=HD_VOC[j.voc].porLv;j.lv++;j.vidaMax+=p;j.vida+=p;j.subiu={t:0,de:j.lv-1}}
+  function hdSobe(){var j=hd.j,p=HD_VOC[j.voc].porLv;j.lv++;j.vidaMax+=p;j.vida+=p}
   function hdSoma(tipo){var j=hd.j,t=0;for(var id in j.sp){var s=HD_SP[id];if(s.tipo===tipo)t+=s.val*j.sp[id]}return t}
   function hdMagias(){
     // embaixo, no meio da tela: ataque automático + cada melhoria com o nível dela
-    var j=hd.j,v=HD_VOC[j.voc],h='<span class="hd-mg hd-mg-auto" data-cd="auto" title="Ataque automático: '+v.auto.nome+'"><img src="'+hdIco(['m',v.auto.mi])+'" alt=""><i class="hd-mg-cd"></i></span>';
+    var j=hd.j,v=HD_VOC[j.voc],h='<span class="hd-mg hd-mg-auto" title="Ataque automático: '+v.auto.nome+'"><img src="'+hdIco(['m',v.auto.mi])+'" alt=""></span>';
     // as vagas vazias aparecem tracejadas: primeiro as magias, depois as passivas
     [false,true].forEach(function(p){var l=hdUsadas(p);h+='<i class="hd-mg-sep"></i>';
       l.forEach(function(id){var ev=j.evo[id];h+='<span class="hd-mg'+(ev?' hd-mg-evo':'')+'" title="'+hdEsc(HD_SP[id].nome)+(ev?' (evoluída)':' (nível '+j.sp[id]+')')+'"'+(HD_SP[id].cd?' data-cd="'+id+'"':'')+'><img src="'+hdIco(hdIcoSp(id))+'" alt="">'+(HD_SP[id].cd?'<i class="hd-mg-cd"></i><u></u>':'')+'<b>'+(ev?'★':j.sp[id])+'</b></span>'});
@@ -395,13 +408,13 @@
     $('hd-magias').innerHTML=h;
     hd.cdEls=[].map.call($('hd-magias').querySelectorAll('[data-cd]'),function(el){return{id:el.dataset.cd,el:el,cd:el.querySelector('.hd-mg-cd'),seg:el.querySelector('u'),g:-1,txt:''}});hdRecarga();
   }
-  // recarga em cima de cada magia: a sombra gira e vai abrindo até a magia sair de novo, com os segundos que faltam no meio
+  // recarga em cima de cada magia: a sombra gira e vai abrindo, com os segundos que faltam no meio.
+  // Pronta (esperando um monstro chegar perto): só a imagem, sem nada em cima; volta a carregar quando a magia sai
   function hdRecarga(){
     var j=hd.j;(hd.cdEls||[]).forEach(function(o){
-      var tot=o.id==='auto'?HD_VOC[j.voc].auto.cd*Math.max(.35,1-hdSoma('atk')):hdV(o.id,'cd',j.sp[o.id]),f=Math.max(0,j.cds[o.id]||0),g=Math.round(Math.max(0,1-f/tot)*120)*3;
-      if(o.g>=0&&g<o.g-90){o.el.classList.remove('hd-soltou');void o.el.offsetWidth;o.el.classList.add('hd-soltou')}// acabou de soltar: pisca
-      if(g!==o.g){o.g=g;o.cd.style.setProperty('--g',g+'deg')}
-      if(o.seg){var t=f>.2?(f<1?f.toFixed(1).replace('.',','):String(Math.ceil(f))):'';if(t!==o.txt){o.txt=t;o.seg.textContent=t}}
+      var f=j.pronta[o.id]?0:Math.max(0,j.cds[o.id]||0),g=f>0?Math.floor(Math.max(0,1-f/hdV(o.id,'cd',j.sp[o.id]))*120)*3:360,t=f>0?String(Math.ceil(f)):'';
+      if(g!==o.g){o.g=g;o.cd.style.setProperty('--g',g+'deg');o.cd.hidden=g>=360}
+      if(t!==o.txt){o.txt=t;o.seg.textContent=t}
     });
   }
 
@@ -617,7 +630,7 @@
   // arremesso de monstro: sai do monstro em linha reta para onde você estava e não muda de direção
   function hdArremessa(m,ang,vel){
     var j=hd.j;if(j.arr.length>160)return;var v=(vel||HD_ARR_VEL)*HD_T;
-    j.arr.push({x:m.x,y:m.y-(m.chefe?24:10),vx:Math.cos(ang)*v,vy:Math.sin(ang)*v,vida:m.chefe?3:2.4,mi:HD_ARR_MI[HD_ARR.charAt(m.t)],dano:m.dano*(m.chefe?.7:1),r:m.chefe?19:14,esc:m.chefe?1.5:1});
+    j.arr.push({x:m.x,y:m.y-(m.chefe?24:10),vx:Math.cos(ang)*v,vy:Math.sin(ang)*v,vida:m.chefe?3:2.4,mi:HD_ARR_MI[HD_ARR.charAt(m.t)],dano:m.dano*(m.chefe?.7:1),r:m.chefe?25:19,esc:m.chefe?1.5:1});
   }
   // chefe: alterna leque na sua direção, roda de arremessos para todos os lados e rajada de 3
   function hdChefeAtaca(m,ang){
@@ -632,8 +645,19 @@
     var j=hd.j,h=Math.min(HD_HUNTS.length-1,Math.floor(j.t/HD_HUNT_SEG)),r=Math.random()*5,k=r<3?h:r<4.5?h-1:h-2;if(k<0)k=0;
     var l=HD_HUNTS[k];return l[Math.floor(Math.random()*l.length)];
   }
-  // experiência no chão: pedrinhas do Tibia (safira, esmeralda, rubi, ametista, diamante) conforme o valor
-  function hdGemaTipo(xp){return xp<4?0:xp<12?1:xp<40?2:xp<150?3:4}
+  // experiência no chão: losangos nas cores dos prêmios dos baús (azul, roxo, rosa, vermelho, dourado), do menor para o maior valor
+  function hdGemaTipo(xp){return xp<4?0:xp<12?1:xp<30?2:xp<75?3:4}
+  var HD_XP_COR=[['#4b69ff','#a9b8ff','#2438b0'],['#8847ff','#cdb0ff','#4d1fae'],['#e83cf5','#ffb3ff','#8d1496'],['#f04444','#ffb0a8','#931b1b'],['#ffd700','#fff6b0','#b07a00']],hdLosangos=[];
+  function hdLosango(g){// desenho 48x48 guardado: brilho + 4 faces + contorno
+    if(hdLosangos[g])return hdLosangos[g];var cv=document.createElement('canvas');cv.width=cv.height=96;var c=cv.getContext('2d'),C=HD_XP_COR[g],w=17,h=25;c.translate(48,48);
+    function face(x,y,cor){c.fillStyle=cor;c.beginPath();c.moveTo(0,0);c.lineTo(x,0);c.lineTo(0,y);c.closePath();c.fill()}
+    function volta(){c.beginPath();c.moveTo(0,-h);c.lineTo(w,0);c.lineTo(0,h);c.lineTo(-w,0);c.closePath()}
+    c.shadowColor=C[0];c.shadowBlur=20;c.fillStyle=C[0];volta();c.fill();c.fill();c.shadowBlur=0;
+    face(-w,-h,C[1]);face(w,-h,C[0]);face(-w,h,C[0]);face(w,h,C[2]);
+    c.strokeStyle='#12081a';c.lineWidth=3;c.lineJoin='round';volta();c.stroke();
+    c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.moveTo(-5,-13);c.lineTo(-2,-7);c.lineTo(-7,-4);c.closePath();c.fill();
+    return hdLosangos[g]=cv;
+  }
   function hdSoltaXp(x,y,xp){
     var j=hd.j,l=j.itens;
     if(l.length>350){var mi=null,md=4*HD_T*4*HD_T;for(var i=0;i<l.length;i++){var o=l[i];if(!o.xp||o.puxa)continue;var dx=o.x-x,dy=o.y-y,q=dx*dx+dy*dy;if(q<md){md=q;mi=o}}
@@ -647,12 +671,12 @@
     if(!hdBloqP(o.x,ny)){o.y=ny;mv+=Math.abs(dy)}
     return mv;
   }
-  // onde está cada arma giratória: até 4 num anel só; com mais, metade fica num anel de dentro (rodando para o outro lado)
-  var HD_GIRO={knight:'kn-giro',paladin:'pa-giro',sorcerer:'so-giro',druid:'dr-giro'},HD_ARMA_ANG=[-Math.PI/4,-Math.PI*3/4,-Math.PI/4,-Math.PI/2];
+  // onde está cada míssil giratório: até 4 num anel só; com mais, metade fica num anel de dentro (rodando para o outro lado)
+  var HD_GIRO={knight:'kn-giro',paladin:'pa-giro',sorcerer:'so-giro',druid:'dr-giro'},HD_RASTRO={fisico:['205,205,225','255,255,255'],fogo:['255,70,10','255,190,60'],gelo:['50,150,255','200,240,255']};// cor de fora e de dentro do rastro
   function hdArmas(id){
     var j=hd.j,n=j.sp[id],q=hdV(id,'armas',n),R=hdV(id,'raio',n)*HD_T,den=q>4?Math.floor(q/2):0,fora=q-den,l=[],i,a;
-    for(i=0;i<fora;i++){a=j.giro+i/fora*Math.PI*2;l.push({x:j.x+Math.cos(a)*R,y:j.y-6+Math.sin(a)*R,a:a})}
-    for(i=0;i<den;i++){a=-j.giro*1.2+i/den*Math.PI*2;l.push({x:j.x+Math.cos(a)*R*.5,y:j.y-6+Math.sin(a)*R*.5,a:a})}
+    for(i=0;i<fora;i++){a=j.giro+i/fora*Math.PI*2;l.push({x:j.x+Math.cos(a)*R,y:j.y-6+Math.sin(a)*R,a:a,R:R,s:1})}
+    for(i=0;i<den;i++){a=-j.giro*1.2+i/den*Math.PI*2;l.push({x:j.x+Math.cos(a)*R*.5,y:j.y-6+Math.sin(a)*R*.5,a:a,R:R*.5,s:-1})}
     return l;
   }
   function hdPasso(dt){
@@ -672,7 +696,7 @@
     var V=HD_VOC[j.voc];j.cds.auto-=dt;
     if(j.cds.auto<=0){var al=hdPerto(j.x,j.y,9*HD_T);if(al){hdTiro({ax:al.x,ay:al.y,dano:V.auto.dano,el:V.auto.el,mi:V.auto.mi,ef:V.auto.ef,fura:1});if(!j.andando)hdVira(al.x-j.x,al.y-j.y);j.cds.auto=V.auto.cd*Math.max(.35,1-hdSoma('atk'))}else j.cds.auto=.1}
     // magias (cada uma no seu tempo)
-    for(var id in j.sp){var s=HD_SP[id];if(!s.cd)continue;j.cds[id]=(j.cds[id]||0)-dt;if(j.cds[id]<=0){if(hdLanca(id,j.sp[id]))j.cds[id]=hdV(id,'cd',j.sp[id]);else j.cds[id]=.15}}
+    for(var id in j.sp){var s=HD_SP[id];if(!s.cd)continue;j.cds[id]=(j.cds[id]||0)-dt;if(j.cds[id]<=0){if(hdLanca(id,j.sp[id])){j.cds[id]=hdV(id,'cd',j.sp[id]);j.pronta[id]=false}else{j.cds[id]=.15;j.pronta[id]=true}}}
     // nascer monstros (cada vez mais e mais fortes)
     var f=hdCampo(),diag=Math.hypot(hd.vw,hd.vh),maxVivos=Math.min(320,40+j.t*.3),porSeg=Math.min(12,.75+j.t*.009),dist=diag/2+40;
     j.spawn+=dt*porSeg;while(j.spawn>=1){j.spawn--;if(j.mon.length<maxVivos)hdNasce(hdTipo(),hdLugar(Math.random()*Math.PI*2,dist))}
@@ -716,10 +740,10 @@
     }
     // arremessos dos monstros
     j.arrFila=Math.min(4,j.arrFila+dt*Math.min(7,1+j.t/110));// quantos podem sair por segundo na tela toda (cresce com o tempo)
-    for(i=j.arr.length-1;i>=0;i--){var ar=j.arr[i];ar.x+=ar.vx*dt;ar.y+=ar.vy*dt;ar.vida-=dt;var ax2=ar.x-j.x,ay2=ar.y-(j.y-6);
-      if(ax2*ax2+ay2*ay2<ar.r*ar.r){var da=Math.max(1,Math.round(ar.dano*esc*(.8+Math.random()*.4)));j.vida-=da;j.txts.push({x:j.x,y:j.y-30,t:0,dur:.8,txt:da,cor:'#ff3b3b'});hdEf(j.x,j.y,'sangue');ar.vida=0}
+    for(i=j.arr.length-1;i>=0;i--){var ar=j.arr[i];ar.x+=ar.vx*dt;ar.y+=ar.vy*dt;ar.vida-=dt;var ax2=ar.x-j.x,ay2=ar.y-(j.y-2);// encostou no corpo do personagem: dá o dano, mostra a batida e some ali mesmo
+      if(ax2*ax2+ay2*ay2<ar.r*ar.r){var da=Math.max(1,Math.round(ar.dano*esc*(.8+Math.random()*.4)));j.vida-=da;j.txts.push({x:j.x,y:j.y-30,t:0,dur:.8,txt:da,cor:'#ff3b3b'});hdEf(j.x,j.y,'sangue');hdEf(j.x,j.y-2,HD_ARR_EF[ar.mi]||'puff');ar.vida=0}
       if(ar.vida<=0)j.arr.splice(i,1)}
-    // armas giratórias
+    // mísseis giratórios
     var gid=HD_GIRO[j.voc];
     if(j.sp[gid]){j.giro+=dt*2.6;var gs=hdArmas(gid),gd=hdV(gid,'dano',j.sp[gid]);
       for(i=0;i<j.mon.length;i++){m=j.mon[i];if(m.gir>0||m.hp<=0)continue;for(var g2=0;g2<gs.length;g2++){var gx2=m.x-gs[g2].x,gy2=m.y-6-gs[g2].y,gr=m.r+15;if(gx2*gx2+gy2*gy2<gr*gr){m.gir=.55;hdBate(m,hdDano(gd),HD_SP[gid].el);break}}}}
@@ -753,7 +777,6 @@
     if(j.efs.length>700)j.efs.splice(0,j.efs.length-700);
     for(i=j.txts.length-1;i>=0;i--){j.txts[i].t+=dt;if(j.txts[i].t>=j.txts[i].dur)j.txts.splice(i,1)}
     if(j.txts.length>150)j.txts.splice(0,j.txts.length-150);
-    if(j.subiu){j.subiu.t+=dt;if(j.subiu.t>3)j.subiu=null}
     hdHud();
     if(j.vida<=0){j.vida=0;hdHud();hdDesenhar();hdMorreu();return}
     if(j.niveis>0){hdSobe();hdHud();hd.teclas={};hd.toque=null;hdDesenhar();hdNivel()}
@@ -805,12 +828,9 @@
     hdChao(c,S,cx,cy,ox,oy);
     c.setTransform(S,0,0,S,ox,oy);
     var I=hd.img,i;
-    // experiência (com um brilho para achar no chão) e poções
+    // experiência (losangos) e poções
     for(i=0;i<j.itens.length;i++){var it=j.itens[i];if(Math.abs(it.x-j.x)>vw||Math.abs(it.y-j.y)>vh)continue;
-      if(it.xp){// experiência = brilhozinho branco (maior quanto mais experiência)
-        var rr=(2.2+it.g*.7)*(1+.15*Math.sin(it.f*6+it.x)),gr=c.createRadialGradient(it.x,it.y,0,it.x,it.y,rr*3.2);
-        gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.3,'rgba(255,255,255,.75)');gr.addColorStop(1,'rgba(220,230,255,0)');
-        c.fillStyle=gr;c.beginPath();c.arc(it.x,it.y,rr*3.2,0,7);c.fill()}
+      if(it.xp){var rr=20+it.g*3.5,fl=Math.sin(it.f*4+it.x)*1.5;c.imageSmoothingEnabled=true;c.drawImage(hdLosango(it.g),it.x-rr/2,it.y-rr/2+fl,rr,rr);c.imageSmoothingEnabled=false}
       else if(it.moeda){// Cash e Points: moeda caindo e quicando, com brilho
         var mz=it.z||0,pt=it.moeda==='pt',mr=pt?13:10,gl=c.createRadialGradient(it.x,it.y-mz,0,it.x,it.y-mz,mr*2.2);
         gl.addColorStop(0,pt?'rgba(200,120,255,.55)':'rgba(255,215,90,.45)');gl.addColorStop(1,'rgba(0,0,0,0)');
@@ -843,9 +863,13 @@
       else c.drawImage(IM,(m.dir*8+q)*64,ln*64,64,64,Math.round(m.x)-48,Math.round(m.y)-50,64,64);
       c.globalAlpha=1;
     }
-    // armas giratórias, com a ponta virada para fora
-    var gi=HD_GIRO[j.voc];if(j.sp[gi]){var ga=HD_SP[gi].arma,gz=28+j.sp[gi]*.8+(j.evo[gi]?6:0);hdArmas(gi).forEach(function(w){c.save();c.translate(w.x,w.y);c.rotate(w.a-HD_ARMA_ANG[ga]);
-      if(j.evo[gi]){c.shadowColor='#ffd23f';c.shadowBlur=12}c.drawImage(I.armas,ga*32,0,32,32,-gz/2,-gz/2,gz,gz);c.restore()})}
+    // mísseis giratórios: o desenho do ataque automático virado para onde roda, deixando um rastro no círculo
+    var gi=HD_GIRO[j.voc];if(j.sp[gi]){var gv=HD_VOC[j.voc].auto,gz=30+j.sp[gi]*1.2+(j.evo[gi]?6:0),gc=HD_RASTRO[gv.el],ge=!!j.evo[gi];c.save();
+      hdArmas(gi).forEach(function(w){
+        var comp=Math.min(1.7,80/w.R)*(ge?1.3:1),N=26,k,f,ar;
+        for(var ps=0;ps<2;ps++)for(k=N;k>0;k--){f=1-k/N;ar=w.a-w.s*comp*k/N;c.fillStyle='rgba('+gc[ps]+','+((ps?.3:.2)*f).toFixed(3)+')';c.beginPath();c.arc(j.x+Math.cos(ar)*w.R,j.y-6+Math.sin(ar)*w.R,gz*(ps?.15:.3)*f+1,0,7);c.fill()}
+        c.save();c.translate(w.x,w.y);c.rotate(w.a+w.s*Math.PI/2);c.drawImage(I.efeitos,5*64+32,HD_MI[gv.mi]*64+32,32,32,-gz/2,-gz/2,gz,gz);c.restore()});
+      c.restore()}
     // arremessos dos monstros: com um brilho vermelho atrás, para você ver e desviar
     for(i=0;i<j.arr.length;i++){var w=j.arr[i],wl=Math.hypot(w.vx,w.vy),wr=15*w.esc,wg=c.createRadialGradient(w.x,w.y,0,w.x,w.y,wr);wg.addColorStop(0,'rgba(255,60,30,.85)');wg.addColorStop(.5,'rgba(255,30,20,.4)');wg.addColorStop(1,'rgba(255,0,0,0)');
       c.fillStyle=wg;c.beginPath();c.arc(w.x,w.y,wr,0,7);c.fill();c.drawImage(I.efeitos,hdD9(w.vx/wl,w.vy/wl)*64,HD_MI[w.mi]*64,64,64,w.x-48*w.esc,w.y-48*w.esc,64*w.esc,64*w.esc)}
@@ -862,7 +886,6 @@
     var VW=hd.vw,VH=hd.vh;c.setTransform(S,0,0,S,0,0);
     if(j.utamo>0||j.utito>0){c.fillStyle=j.utamo>0?'rgba(60,140,255,.08)':'rgba(255,60,60,.08)';c.fillRect(0,0,VW,VH)}
     if(j.banner){c.globalAlpha=Math.min(1,(3.5-j.banner.t)*2);c.font='bold 15px Verdana,Tahoma,sans-serif';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#000';c.strokeText(j.banner.txt,VW/2,74);c.fillStyle=j.banner.cor||'#ff9a1f';c.fillText(j.banner.txt,VW/2,74);c.globalAlpha=1}
-    if(j.subiu){c.font='bold 13px Verdana,Tahoma,sans-serif';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#000';var msg='Você subiu do Level '+j.subiu.de+' para o Level '+j.lv+'.';c.strokeText(msg,VW/2,VH/2-44);c.fillStyle='#fff';c.fillText(msg,VW/2,VH/2-44)}
     if(hd.toque&&Math.hypot(hd.toque.dx,hd.toque.dy)>8){var r=hdCv.getBoundingClientRect(),k=VW/r.width,px=(hd.toque.x-r.left)*k,py=(hd.toque.y-r.top)*k;c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;c.beginPath();c.arc(px,py,26,0,7);c.stroke();var dl=Math.min(26,Math.hypot(hd.toque.dx,hd.toque.dy)*k),an=Math.atan2(hd.toque.dy,hd.toque.dx);c.fillStyle='rgba(193,60,255,.6)';c.beginPath();c.arc(px+Math.cos(an)*dl,py+Math.sin(an)*dl,11,0,7);c.fill()}
   }
   window.addEventListener('resize',function(){if(location.hash==='#hordas')hdDesenhar()});
