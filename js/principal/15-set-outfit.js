@@ -112,8 +112,8 @@
   function ofMostrarBonus(){
     var el=$('mc-bonus'),nomes=Object.keys(ofBonusAtivos).map(function(k){return ofBonusAtivos[k].nome});
     var c=0,x=0;Object.keys(ofBonusAtivos).forEach(function(k){c+=Number(ofBonusAtivos[k].cash)||0;x+=Number(ofBonusAtivos[k].exp)||0});
-    // Minha conta > Meu outfit: só o total, outfits completos + auras somados (24/12)
-    el.textContent='Bônus: '+(ofTxtBonus({cash:c,exp:x})||'+0%').replace(/% /g,'%\u00a0');el.title=nomes.length?'A cada 10 min de live. Outfits completos e auras: '+nomes.join(', '):'';
+    // Minha conta > Meu outfit: só o total, outfits completos + auras somados; à direita do "Bônus:", Cash em cima e EXP embaixo, alinhados (24/12)
+    $('mc-bonus-v').innerHTML=[[c,'Cash'],[x,'EXP']].map(function(v){return '<span><b>'+(ofPct(v[0]))+'</b> '+v[1]+'</span>'}).join('');el.title=nomes.length?'A cada 10 min de live. Outfits completos e auras: '+nomes.join(', '):'';
   }
   // tabela de bônus de cada outfit (pública: a janela de prêmios dos baús também usa, mesmo sem login).
   // so_outfit (15/12, supabase/bonus-auras-outfits.sql) = vale só de ter o outfit (Retros, que não têm addon)
