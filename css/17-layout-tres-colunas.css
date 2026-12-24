@@ -31,6 +31,8 @@ body{background:var(--fundo)}
 .centro .br-lv{min-width:64px;padding:0 11px}
 .centro .br-div{height:20px;margin:0 2px}
 .centro .br-entrar{padding:0 16px;font-size:12px}
+/* telas menores de computador: botões mais justos, pra caber tudo numa linha só */
+@media (min-width:1024px) and (max-width:1439px){.centro .barra{padding:6px 18px;gap:3px}.centro .br-atalhos,.centro .br-fora,.centro .br-dentro{gap:4px}.centro .br-loja{padding:0 9px;font-size:11px;letter-spacing:.03em;gap:5px}.centro .br-entrar{padding:0 11px;gap:6px;letter-spacing:.03em}.centro .br-saldo{padding:0 10px;gap:5px}.centro .br-saldo .br-sep{margin:0 2px}.centro .br-lv{min-width:60px;padding:0 10px}.centro .br-sair{width:28px}.centro .br-div{margin:0}}
 
 /* as 3 colunas */
 .site{position:relative;max-width:var(--max-site);margin:26px auto 0;padding:0 20px;display:grid;grid-template-columns:var(--col-esq) minmax(0,1fr) var(--col-dir);gap:var(--gap);align-items:start}

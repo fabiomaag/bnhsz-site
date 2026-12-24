@@ -30,6 +30,7 @@
   <a class="topo-logo" href="#inicio" aria-label="BNH, página inicial"><img class="logo-anim" src="logo/bnh-3d-parada.webp" data-anim="logo/bnh-3d.webp" data-video="logo/bnh-3d.webm" data-parada="logo/bnh-3d-parada.webp" width="560" height="266" alt="BNH"></a>
 <div class="barra" id="barra">
   <div class="br-atalhos" id="br-atalhos">
+  <a class="br-loja br-ganhar" href="#recompensas" title="Como ganhar Rubini Coins"><span class="rc" aria-hidden="true"></span><span>Como ganhar</span></a>
   <a class="br-loja" href="#loja" title="Abrir a loja"><span class="rc lc" aria-hidden="true"></span><span>Loja</span></a>
   </div>
   <span class="br-div" aria-hidden="true"></span>
@@ -37,8 +38,10 @@
   <span class="br-div" aria-hidden="true"></span>
   <div class="br-fora">
     <button class="br-entrar" type="button" data-entrar><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.3 3 3 6.4v13.1h4.5V22H10l2.5-2.5h3.7l4.8-4.8V3H4.3zm15.9 10.9-2.8 2.8h-4.5L10.5 19v-2.3H6.8V4.7h13.4v9.2zM17.4 8h-1.7v4.9h1.7V8zm-4.6 0h-1.7v4.9h1.7V8z"/></svg>Entrar</button>
+    <button class="br-entrar br-kick" type="button" data-kick="curto" title="Entrar com a sua conta da Kick" aria-label="Entrar com a Kick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z"/></svg><span>Entrar</span></button>
   </div>
   <div class="br-dentro" hidden>
+    <button class="br-entrar br-kick" type="button" id="br-kick" data-kick="curto" title="Entrar com a sua conta da Kick" aria-label="Entrar com a Kick" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z"/></svg><span>Entrar</span></button>
     <a class="br-saldo" href="#minha-conta" title="Seus saldos (abrir Minha conta)"><span class="rc pc" aria-hidden="true"></span><b id="br-points">0</b><span class="sr">Points</span><i class="br-sep" aria-hidden="true"></i><span class="rc" aria-hidden="true"></span><b id="br-rubini">0</b><span class="sr">Rubini Coins</span><i class="br-sep" aria-hidden="true"></i><span class="rc gc" aria-hidden="true"></span><b id="br-gold">0</b><span class="sr">Cash</span></a>
     <a class="br-lv" id="br-lv" href="#leveling" title="Level da conta (abrir Leveling)" hidden><span class="br-lv-n"><small>Lv</small><b id="br-lv-num">0</b></span><span class="br-lv-barra" aria-hidden="true"><i id="br-lv-barra"></i></span><span class="sr">Level da conta</span></a>
     <a class="br-foto" href="#minha-conta" aria-label="Minha conta" title="Minha conta"><img id="br-foto" alt="" hidden><span id="br-inicial">?</span></a>
@@ -82,7 +85,7 @@
   </div>
   <p class="lat-rotulo">Navegue pelo site</p>
   <nav class="lat-nav" aria-label="Principal">
-    <div class="grupo"><a class="lat-item lat-link" href="#recompensas" data-sec="recompensas"><span class="rc lat-ico" aria-hidden="true"></span>Assista e ganhe</a></div><div class="grupo"><a class="lat-item lat-link" href="#divulgacao" data-sec="divulgacao"><img class="lat-ico lat-gif lat-div" src="@embutir/img/menu-divulgacao.png" alt="" aria-hidden="true">Divulgue e Ganhe</a></div><div class="grupo"><a class="lat-item lat-link" href="#loja" data-sec="loja"><span class="rc lc lat-ico lat-loja" aria-hidden="true"></span>Loja</a></div><div class="grupo"><a class="lat-item lat-link" href="#baus" data-sec="baus"><span class="rc bau lat-ico lat-bau" aria-hidden="true"></span>Baús</a></div><div class="grupo"><a class="lat-item lat-link" href="#mercado" data-sec="mercado"><img class="lat-ico lat-gif lat-pixel lat-mk" src="@embutir/img/menu-mercado.png" alt="" aria-hidden="true">Mercado<i class="mk-bolinha" id="mk-bolinha" hidden></i></a></div><div class="grupo"><a class="lat-item lat-link" href="#leveling" data-sec="leveling"><img class="lat-ico lat-gif lat-xp" src="@embutir/img/menu-leveling.gif" alt="" aria-hidden="true">Leveling</a></div><div class="grupo"><a class="lat-item lat-link" href="#rankings" data-sec="rankings"><img class="lat-ico lat-gif lat-trofeu" src="@embutir/img/menu-rankings-trofeu.png" alt="" aria-hidden="true">Rankings</a></div><div class="grupo"><a class="lat-item lat-link" href="#guias" data-sec="guias"><img class="lat-ico lat-gif" src="@embutir/img/menu-guias.gif" alt="" aria-hidden="true">Guias</a></div><div class="grupo"><a class="lat-item lat-link" href="#games" data-sec="games"><img class="lat-ico lat-gif lat-pixel lat-games" src="@embutir/img/menu-games.gif" alt="" aria-hidden="true">Games</a></div>
+    <div class="grupo"><a class="lat-item lat-link" href="#recompensas" data-sec="recompensas"><span class="rc lat-ico" aria-hidden="true"></span>Como ganhar</a></div><div class="grupo"><a class="lat-item lat-link" href="#divulgacao" data-sec="divulgacao"><img class="lat-ico lat-gif lat-div" src="@embutir/img/menu-divulgacao.png" alt="" aria-hidden="true">Divulgue e Ganhe</a></div><div class="grupo"><a class="lat-item lat-link" href="#loja" data-sec="loja"><span class="rc lc lat-ico lat-loja" aria-hidden="true"></span>Loja</a></div><div class="grupo"><a class="lat-item lat-link" href="#baus" data-sec="baus"><span class="rc bau lat-ico lat-bau" aria-hidden="true"></span>Baús</a></div><div class="grupo"><a class="lat-item lat-link" href="#mercado" data-sec="mercado"><img class="lat-ico lat-gif lat-pixel lat-mk" src="@embutir/img/menu-mercado.png" alt="" aria-hidden="true">Mercado<i class="mk-bolinha" id="mk-bolinha" hidden></i></a></div><div class="grupo"><a class="lat-item lat-link" href="#leveling" data-sec="leveling"><img class="lat-ico lat-gif lat-xp" src="@embutir/img/menu-leveling.gif" alt="" aria-hidden="true">Leveling</a></div><div class="grupo"><a class="lat-item lat-link" href="#rankings" data-sec="rankings"><img class="lat-ico lat-gif lat-trofeu" src="@embutir/img/menu-rankings-trofeu.png" alt="" aria-hidden="true">Rankings</a></div><div class="grupo"><a class="lat-item lat-link" href="#guias" data-sec="guias"><img class="lat-ico lat-gif" src="@embutir/img/menu-guias.gif" alt="" aria-hidden="true">Guias</a></div><div class="grupo"><a class="lat-item lat-link" href="#games" data-sec="games"><img class="lat-ico lat-gif lat-pixel lat-games" src="@embutir/img/menu-games.gif" alt="" aria-hidden="true">Games</a></div>
   </nav>
   <div class="lat-pe">
     <span class="script">Segue lá</span>
@@ -232,7 +235,7 @@
           </ul>
           <div class="cf-selos"><span>Twitch: sub <b>+30%</b>, chat <b>+20%</b></span><span>Kick: sub <b>+60%</b>, chat <b>+40%</b></span></div>
           <p class="cf-mini">E todo dia tem um presente novo no calendário, lá em cima.</p>
-          <a class="cf-link" href="#recompensas">Assista e ganhe</a>
+          <a class="cf-link" href="#recompensas">Como ganhar</a>
         </article>
 
         <article class="cf-card">
@@ -305,7 +308,7 @@
     </div>
   </div>
 </section>
-<section class="bloco pagina recomp" id="recompensas" aria-label="Assista e ganhe">
+<section class="bloco pagina recomp" id="recompensas" aria-label="Como ganhar">
   <div class="hero-bg" role="img" aria-label="Arte do BNH: ninja de capuz roxo com raios"></div>
   <div class="grid-lines"></div>
   <div class="faixas" aria-hidden="true"><span></span><span></span></div>
