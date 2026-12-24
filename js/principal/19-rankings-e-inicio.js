@@ -126,17 +126,14 @@
   var rkEscolherCat=selMontar('rk-cat',function(v){rk.aba=v;rk.pag=1;if(rk.dados[rk.plat])rkDesenhar()});
   selMontar('rk-plat',function(v){rk.plat=v;rk.pag=1;rkDesenhar();if(!rk.dados[v])rkCarregar()});
   window.addEventListener('hashchange',rkCarregar);
-  // painel "Top 5" da coluna da direita: os 5 primeiros do ranking escolhido (Nível, Horas ou Points)
+  // painel "Top 5" da coluna da direita: os 5 primeiros do ranking escolhido (só Nível e Horas; Points saiu a pedido em 24/12)
   var bxrk={dados:null,aba:'nivel',carregando:false};
   function bxrkDesenhar(){
     var lista=$('bx-rank-lista'),msg=$('bx-rank-msg');if(!lista)return;
     if(!bxrk.dados){lista.innerHTML='';return}
     var l=((bxrk.dados[bxrk.aba]||{}).lista||[]).slice(0,5),h='',desenhar=[];
     l.forEach(function(x){
-      var of=rkOutfit(x),val;
-      if(bxrk.aba==='nivel')val='Lv '+rkFmt(x.level);
-      else if(bxrk.aba==='horas')val=rkHoras(x.valor);
-      else val='<span class="rc pc" aria-hidden="true"></span>'+rkFmt(x.valor);
+      var of=rkOutfit(x),val=bxrk.aba==='horas'?rkHoras(x.valor):'Lv '+rkFmt(x.level);
       var url=x.foto&&/^https:\/\//.test(x.foto)?x.foto:'';
       var av=of?'<canvas class="bx-rank-av" width="40" height="40" data-bxrk-of="'+(desenhar.push(of)-1)+'" role="img" aria-label="Outfit de '+rkEsc(x.nome)+'"></canvas>':(url?'<img class="bx-rank-av" src="'+rkEsc(url)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<span class="bx-rank-av" aria-hidden="true">'+rkEsc((x.nome||'?').charAt(0).toUpperCase())+'</span>');
       h+='<li class="p'+x.posicao+(x.eu?' eu':'')+'"'+rkPerfil(x)+'><span class="bx-rank-n">'+x.posicao+'</span>'+auraEnvolve(av,rkAura(x),'aura-p aura-redonda')+'<span class="bx-rank-nome">'+rkEsc(x.nome)+'</span><span class="bx-rank-val">'+val+'</span></li>';

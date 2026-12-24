@@ -106,7 +106,7 @@ body{background:var(--fundo)}
 /* 1b. Top 5 (mini ranking) */
 .bx-rank{--cor:#ffc832}
 .bx-rank-ico{image-rendering:pixelated}
-.bx-rank-abas{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:10px}
+.bx-rank-abas{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-bottom:10px}
 .bx-rank-abas button{padding:7px 4px;font:800 10.5px var(--f-texto);letter-spacing:.08em;text-transform:uppercase;color:var(--texto-suave);background:#140c18;border:1px solid var(--painel-borda);cursor:pointer;transition:color .2s,border-color .2s,background .2s}
 .bx-rank-abas button:hover{color:#fff}
 .bx-rank-abas button.on{color:#fff;background:linear-gradient(180deg,#3a1658,#24103a);border-color:#8a45c8;box-shadow:inset 0 1px 0 rgba(231,166,255,.2)}
@@ -120,7 +120,6 @@ body{background:var(--fundo)}
 .bx-rank-av{flex:none;width:40px;height:40px;image-rendering:pixelated;background:var(--roxo-profundo);border:1px solid var(--painel-borda);border-radius:50%;object-fit:cover;overflow:hidden;display:grid;place-items:center;font:400 15px/1 var(--f-titulo);color:#fff}
 .bx-rank-nome{flex:1;min-width:0;font-weight:700;font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bx-rank-val{flex:none;font:800 11.5px var(--f-texto);color:var(--magenta-brilho);display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
-.bx-rank-val .rc{width:15px;height:15px}
 .bx-rank-msg{font-size:12.5px;color:var(--texto-suave);text-align:center;margin:6px 0 0}
 .bx-rank-msg:empty{display:none}
 
