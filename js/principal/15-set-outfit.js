@@ -82,7 +82,15 @@
     $('of-mini-info').textContent=(o.sexo==='female'?'Female':'Male')+' · '+ofTxtAddons(o.addons)+(auraDe(ofMeu.aura)?' · '+auraDe(ofMeu.aura).nome:'');
     // aura escolhida: em volta do Meu outfit e da foto da Minha conta
     auraPor($('of-mini').parentNode,ofMeu.aura);auraPor(document.querySelector('.mc-foto-box'),ofMeu.aura);
+    gwDesenharVocs();
   }
+  // Guias > Wheel of Destiny: outfits das 5 vocações com os 2 addons, nas cores e no sexo do outfit da conta (sem login: roxo)
+  var GW_OUTFIT={knight:'knight',paladin:'hunter',sorcerer:'mage',druid:'druid',monk:'monk'},GW_SEM_LOGIN=[95,90,90,90];
+  function gwDesenharVocs(){
+    if(location.hash!=='#guia-wheel')return;
+    [].forEach.call(document.querySelectorAll('[data-gw-of]'),function(cv){ofDesenhar(cv,{outfit:GW_OUTFIT[cv.dataset.gwOf],sexo:ofMeu.sexo,cores:usuario?ofMeu.cores:GW_SEM_LOGIN,addons:3,centrar:true})});
+  }
+  window.addEventListener('hashchange',gwDesenharVocs);
   function outfitDoPerfil(p){
     ofMeu={outfit:p.outfit||'citizen',sexo:p.outfit_sexo==='female'?'female':'male',cores:(p.outfit_cores&&p.outfit_cores.length===4)?p.outfit_cores.slice():OF_PADRAO.cores.slice(),addons:p.outfit_addons||0,aura:auraDe(p.aura)?p.aura:null};
     ofMostrarMeu();
