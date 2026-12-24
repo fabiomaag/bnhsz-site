@@ -1,5 +1,6 @@
 /* ===== 14/12 Games (#games) e o jogo Fast Hands (#fast-hands) ===== */
-.lat-item .lat-games{width:26px;height:26px}
+/* ícone da aba Jogos no menu (controle, img/menu-jogos.png): 24px como os outros */
+.lat-item .lat-games{filter:drop-shadow(0 0 5px rgba(193,60,255,.55))}
 /* desenho pequeno da caixa na página Games: grade 4x4 com 4 roxos */
 .fh-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;width:92px;height:92px;padding:7px;background:#0f0913;border:2px solid var(--roxo-profundo);border-radius:10px;transform:rotate(-6deg);box-shadow:0 0 22px rgba(135,0,255,.35)}
 .fh-mini i{border-radius:4px;background:#26162f}
