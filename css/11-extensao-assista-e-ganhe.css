@@ -138,3 +138,14 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 .ag-pagina .ag-regras a{color:var(--magenta-brilho);text-decoration:underline}
 @media(max-width:900px){.ex-serve{grid-template-columns:1fr}}
 @media(max-width:640px){#dv-abrir{grid-template-columns:1fr}}
+/* 24/12: os 3 passos da Twitch em caixas iguais às da página inicial (.cf-card), sem "Feito"; os 3 botões do mesmo tamanho e na mesma linha */
+.ag-caixas{gap:14px}
+.ag-caixas .ag-passo{padding:18px 18px 20px;background:rgba(20,12,24,.78);border:1px solid rgba(193,60,255,.22);border-top:3px solid var(--roxo);transition:border-color .2s}
+.ag-caixas .ag-passo:hover{border-color:rgba(193,60,255,.55)}
+.ag-caixas .ag-passo>.ag-acao{align-self:end}
+.ag-caixas .ag-passo h3{font-size:16px;letter-spacing:.02em}
+.ag-caixas .ag-acao .btn{width:100%;min-height:48px;padding:12px 8px;font-size:13px;letter-spacing:.04em;justify-content:center;text-align:center}
+.ag-caixas .ag-ligada,.ag-caixas .ag-ligada:hover{opacity:.45;filter:saturate(.6);cursor:default;transform:none;box-shadow:none}
+.principal .passos.ag-caixas{grid-template-columns:1fr}
+@media(min-width:701px){.principal .passos.ag-caixas{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,auto)}.ag-caixas .ag-passo{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0;align-content:start}}
+@media(min-width:701px) and (max-width:1439px){.ag-caixas .ag-passo{padding:16px 12px}.ag-caixas .ag-acao .btn{padding:12px 4px;font-size:12px;letter-spacing:0}}
