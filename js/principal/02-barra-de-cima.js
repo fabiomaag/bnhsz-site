@@ -176,12 +176,23 @@
   // o banco escreve "Live de 24/12" na live da Twitch; na tela aparece "Live na Twitch de 24/12"
   function extTitulo(t){t=String(t||'').replace(/^Endless Respawn/,'Tibia Survivors');return String(t==null?'':t).replace(/^(?:Live de|Assistiu a live de) /,'Live na Twitch de ').replace(/\[([a-z0-9-]+)\]/g,function(m,i){return mkNome(i)})}
   function extVazio(){var ul=$('mc-extrato');ul.textContent='';var li=document.createElement('li');li.className='vazio';li.textContent=EXT_VAZIO[extratoAba];ul.appendChild(li);$('mc-extrato-pags').hidden=true}
+  /* Trocar de aba ou de página não encolhe a caixa (24/12): ela guarda a altura que já tem e a lista antiga fica apagadinha até a nova chegar.
+     Só volta ao tamanho normal ao fechar o Extrato na seta (ou se a largura da tela mudar). */
+  var extCorpo=$('mc-ext-cx').querySelector('.mc-caixa-corpo'),extLargura=window.innerWidth;
+  function extSegurar(){
+    if($('mc-ext-cx').open&&extCorpo.offsetHeight)extCorpo.style.minHeight=extCorpo.offsetHeight+'px';
+    $('mc-extrato').classList.add('carregando');
+  }
+  function extSoltar(){extCorpo.style.minHeight=''}
+  $('mc-ext-cx').addEventListener('toggle',function(){if(!this.open)extSoltar()});
+  window.addEventListener('resize',function(){if(window.innerWidth!==extLargura){extLargura=window.innerWidth;extSoltar()}});
   function carregarExtrato(pag){
     if(!usuario)return;pag=Math.max(0,pag||0);
     var de=pag*POR_PAGINA,ate=de+POR_PAGINA-1,aba=extratoAba;
     function chegou(r,desenhar){
       if(aba!==extratoAba)return;
-      if(!r.data){if(r.error)extVazio();return}
+      $('mc-extrato').classList.remove('carregando');
+      if(!r.data){extVazio();return}
       if(!r.data.length&&pag>0){carregarExtrato(pag-1);return}
       extratoPag=pag;extratoTotal=r.count||r.data.length;
       if(!r.data.length){extVazio();return}
@@ -260,10 +271,10 @@
   document.querySelectorAll('[data-ext]').forEach(function(bt){bt.addEventListener('click',function(){
     if(extratoAba===bt.getAttribute('data-ext'))return;extratoAba=bt.getAttribute('data-ext');
     document.querySelectorAll('[data-ext]').forEach(function(o){var on=o===bt;o.classList.toggle('on',on);o.setAttribute('aria-pressed',on?'true':'false')});
-    extVazio();carregarExtrato(0);
+    extSegurar();if(usuario)carregarExtrato(0);else{$('mc-extrato').classList.remove('carregando');extVazio()}
   })});
-  $('mc-ext-ant').addEventListener('click',function(){carregarExtrato(extratoPag-1)});
-  $('mc-ext-prox').addEventListener('click',function(){carregarExtrato(extratoPag+1)});
+  $('mc-ext-ant').addEventListener('click',function(){extSegurar();carregarExtrato(extratoPag-1)});
+  $('mc-ext-prox').addEventListener('click',function(){extSegurar();carregarExtrato(extratoPag+1)});
 
   var usuario=null,admin=false,saldoRubini=0,saldoPoints=0,saldoGold=0;
 

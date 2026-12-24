@@ -156,6 +156,11 @@
 .mc-caixa-corpo{padding:16px 18px 18px}
 .mc-caixa-corpo .mc-ext-pags{margin-bottom:0}
 .mc-caixa-corpo .mc-extrato:last-child{margin-bottom:0}
+/* Extrato: a altura fica guardada ao trocar de aba (extSegurar no 02-barra-de-cima) e os botões de página ficam sempre embaixo */
+#mc-ext-cx .mc-caixa-corpo{display:flex;flex-direction:column}
+#mc-ext-cx .mc-ext-pags{margin-top:auto}
+#mc-extrato{transition:opacity .15s}
+#mc-extrato.carregando{opacity:.4;pointer-events:none}
 /* Emblemas: 5 equipados + grade 5x5 */
 .me-tit{font:800 11px var(--f-texto);letter-spacing:.14em;text-transform:uppercase;color:var(--magenta-brilho)}
 .me-eq-cab,.me-grade-cab{display:flex;align-items:baseline;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin-bottom:8px}
