@@ -148,3 +148,9 @@
 .cf-hsp img[src*="rat.gif"]{transform:scale(1.9);transform-origin:50% 92%}
 .cf-hsp img[src*="cobra-"]{transform:scale(1.45);transform-origin:50% 92%}
 @media (max-width:380px){.cf-hsp{width:40px}.cf-hsp img+img{display:none}}
+/* 24/12: os 3 passos ocupam a mesma altura da caixa da direita, cada um na sua faixa, sem sobra em cima nem embaixo */
+@media (min-width:761px){.cf-dpassos{height:var(--cf-cx);justify-content:stretch;gap:10px}.cf-dpassos .cf-num{flex:1;margin:0;gap:10px}.cf-dpassos .cf-num li{flex:1}}
+.cf-dpassos .cf-num li{align-items:center;gap:14px;padding:10px 16px;font-size:15px;line-height:1.5;background:linear-gradient(90deg,rgba(135,0,255,.16),rgba(135,0,255,.03));border-left:3px solid var(--roxo)}
+.cf-dpassos .cf-num li>b{width:34px;height:34px;margin:0;border-radius:0;background:var(--roxo);border:0;font:400 20px var(--f-titulo)}
+.cf-dpassos .cf-comando{align-self:stretch;text-align:center;padding:10px 12px}
+@media (max-width:1439px){.cf-dpassos .cf-num li{gap:10px;padding:8px 10px;font-size:13.5px;line-height:1.45}.cf-dpassos .cf-num li>b{width:28px;height:28px;font-size:16px}}
