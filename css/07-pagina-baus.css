@@ -49,7 +49,8 @@
 .bs-abrir[disabled]{opacity:.55;cursor:not-allowed}
 .bs-grade{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin-bottom:36px}
 .bs-raridade{grid-template-columns:repeat(3,1fr)}
-.bs-loja{grid-template-columns:repeat(4,1fr)}
+.bs-loja{grid-template-columns:repeat(3,1fr)}
+.bs-card[hidden]{display:none}
 .bs-card{position:relative;display:flex;flex-direction:column;align-items:center;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);padding:34px 16px 18px;text-align:center;overflow:hidden}
 .bs-card .bs-ico{width:96px;height:96px;margin-bottom:8px}
 .bs-card .rc.bau{width:84px;height:84px;margin:6px 0 14px}
@@ -73,7 +74,7 @@
 .bs-sel{position:absolute;top:0;left:0;padding:5px 12px;background:var(--magenta);color:#fff;font:800 10.5px var(--f-texto);letter-spacing:.1em;text-transform:uppercase;z-index:1}
 .bs-fora-aviso{text-align:center;color:var(--texto-suave);font-size:14px;margin:-24px auto 32px;max-width:560px}
 .bs-fora-aviso button{background:none;border:0;color:var(--roxo-claro);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
-@media (max-width:900px){.bs-raridade,.bs-loja{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){.bs-raridade{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.bs-grade{grid-template-columns:1fr 1fr;gap:12px}.bs-card{padding:30px 10px 14px}.bs-card .bs-ico{width:72px;height:72px}.bs-card .rc.bau{width:64px;height:64px}.bs-nome{font-size:19px}.bs-pilula{font-size:12px}.bs-card .bs-pilula .bs-ico,.bs-card .bs-pilula .rc.bau,.bs-pilula .bs-ico,.bs-pilula .rc,.bs-pilula .chv{width:28px;height:28px}}
 /* Baús da Loja: nome sempre em uma linha (letra diminui um pouco só quando o cartão é estreito) */
 .bs-loja .bs-card{container-type:inline-size}
@@ -113,3 +114,6 @@
 .bs-hr-card.aberto .bs-grande{animation:none;filter:grayscale(.55) brightness(.8) drop-shadow(0 8px 12px rgba(0,0,0,.55))}
 .bs-hr-card.aberto .bs-grande::before{display:none}
 @media (prefers-reduced-motion:reduce){.bs-hr-card .bs-grande,.bs-hr-card .bs-grande::before,.bs-hr-card .bs-grande::after{animation:none}}
+/* 24/12: Baús da Loja sempre 3 por linha (pedido do BNH), aqui e na Loja; no celular 2, com o último na largura toda */
+#loja #lj-baus,#loja #lj-chaves{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:560px){.bs-loja,#loja #lj-baus,#loja #lj-chaves{grid-template-columns:1fr 1fr}.bs-loja .bs-card:last-child:nth-child(odd),#lj-baus .lj-bau:last-child:nth-child(odd),#lj-chaves .lj-bau:last-child:nth-child(odd){grid-column:1/-1}}

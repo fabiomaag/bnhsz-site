@@ -5,6 +5,8 @@
     {id:'barbarian',nome:'Barbarian',m:143,f:147,g:'livre'},{id:'druid',nome:'Druid',m:144,f:148,g:'livre'},{id:'nobleman',nome:'Nobleman',m:132,f:140,g:'livre'},{id:'oriental',nome:'Oriental',m:146,f:150,g:'livre'},{id:'summoner',nome:'Summoner',m:133,f:141,g:'livre'},{id:'warrior',nome:'Warrior',m:134,f:142,g:'livre'},{id:'wizard',nome:'Wizard',m:145,f:149,g:'livre'},{id:'beggar',nome:'Beggar',m:153,f:157,g:'livre'},{id:'assassin',nome:'Assassin',m:152,f:156,g:'livre'},
     {id:'pirate',nome:'Pirate',m:151,f:155,g:'livre'},{id:'shaman',nome:'Shaman',m:154,f:158,g:'livre'},{id:'norseman',nome:'Norseman',m:251,f:252,g:'livre'},{id:'jester',nome:'Jester',m:273,f:270,g:'livre'},
     {id:'retro-knight',nome:'Retro Knight',m:970,f:971,g:'diario'},{id:'retro-citizen',nome:'Retro Citizen',m:974,f:975,g:'diario'},{id:'retro-warrior',nome:'Retro Warrior',m:962,f:963,g:'diario'},{id:'retro-summoner',nome:'Retro Summoner',m:964,f:965,g:'diario'},{id:'retro-hunter',nome:'Retro Hunter',m:972,f:973,g:'diario'},{id:'retro-mage',nome:'Retro Mage',m:968,f:969,g:'diario'},{id:'retro-nobleman',nome:'Retro Nobleman',m:966,f:967,g:'diario'},
+    // 24/12 (supabase/bau-obsidiana.sql): saem no Baú de Obsidiana; +2,5% Cash e +2,5% EXP cada um completo
+    {id:'brotherhood',nome:'Brotherhood',m:278,f:279,g:'obsidiana'},{id:'nightmare',nome:'Nightmare',m:268,f:269,g:'obsidiana'},
     {id:'golden',nome:'Golden Outfit',m:1210,f:1211,g:'twitch'},
     // 12/12 (supabase/divulgacao.sql): metas de divulgação (25/50/100 pessoas), já com os 2 addons; só aparecem pra quem ganhou
     {id:'recruiter',nome:'Recruiter',m:746,f:745,g:'twitch'},{id:'entrepreneur',nome:'Entrepreneur',m:472,f:471,g:'twitch'},{id:'royal-costume',nome:'Royal Costume',m:1457,f:1456,g:'twitch'}
@@ -169,13 +171,13 @@
     $('of-addon-dica').hidden=!(outro&~pode);$('of-addon-dica').textContent=(outro&~pode)?'O addon '+((outro&~pode)&2?2:1)+' do '+ofAchar(e.outfit).nome+' que você ganhou é só no '+(e.sexo==='male'?'Female':'Male')+'. Troque pra '+(e.sexo==='male'?'Female':'Male')+' pra usar.':'';
     [].forEach.call(ofJanela.querySelectorAll('[data-parte]'),function(b){var p=+b.dataset.parte;b.classList.toggle('ativo',p===ofParte);b.querySelector('i').style.background=ofHex(e.cores[p])});
     [].forEach.call($('of-cores').children,function(b){b.classList.toggle('ativo',+b.dataset.cor===e.cores[ofParte])});
-    var lista=$('of-lista'),h='',grupos=[['livre','Liberados',''],['diario','Saem no Baú Diário',''],['twitch','Especiais','']];
+    var lista=$('of-lista'),h='',grupos=[['livre','Liberados',''],['diario','Saem no Baú Diário',''],['obsidiana','Saem no Baú de Obsidiana',''],['twitch','Especiais','']];
     grupos.forEach(function(g){
       // 07/12: o Golden Outfit não sai mais em baú nenhum (Baú da Twitch acabou); só aparece pra quem já tem
       if(g[0]==='twitch'&&!OUTFITS.some(function(o){return o.g==='twitch'&&o.m&&ofPodeOutfit(o.id)}))return;
       h+='<p class="of-grupo">'+g[1]+' <span>'+g[2]+'</span></p><div class="of-itens">';
       OUTFITS.forEach(function(o){if(o.g!==g[0]||!o.m)return;var ok=ofPodeOutfit(o.id);if(o.g==='twitch'&&!ok)return;
-        h+='<button type="button" class="of-item'+(o.id===e.outfit?' ativo':'')+(ok?'':' trava')+'" data-outfit="'+o.id+'"'+(ok?'':' aria-disabled="true" title="'+(o.g==='sub'?'Só para subs do canal':o.g==='diario'?'Sai no Baú Diário (Lendário)':o.g==='twitch'?'Sai no Baú da Twitch (Lendário)':'Em breve: conquiste no site')+'"')+'><canvas width="64" height="64"></canvas><span>'+o.nome+'</span>'+(ok?'':'<b aria-hidden="true">🔒</b>')+'</button>'});
+        h+='<button type="button" class="of-item'+(o.id===e.outfit?' ativo':'')+(ok?'':' trava')+'" data-outfit="'+o.id+'"'+(ok?'':' aria-disabled="true" title="'+(o.g==='sub'?'Só para subs do canal':o.g==='diario'?'Sai no Baú Diário (Lendário)':o.g==='obsidiana'?'Os addons saem no Baú de Obsidiana da Loja e liberam o outfit junto':o.g==='twitch'?'Sai no Baú da Twitch (Lendário)':'Em breve: conquiste no site')+'"')+'><canvas width="64" height="64"></canvas><span>'+o.nome+'</span>'+(ok?'':'<b aria-hidden="true">🔒</b>')+'</button>'});
       h+='</div>';
     });
     lista.innerHTML=h;
@@ -187,7 +189,7 @@
     h+='<button type="button" class="au-item'+(!e.aura?' ativo':'')+'" data-aura=""><span class="au-quadro au-nenhuma" aria-hidden="true">∅</span><span>Nenhuma</span></button>';
     AURAS.forEach(function(a){var ok=!!ofAuras[a.id];
       h+='<button type="button" class="au-item'+(e.aura===a.id?' ativo':'')+(ok?'':' trava')+'" data-aura="'+a.id+'"'+(ok?(auraBonusTxt(a.id)?' title="Bônus: '+auraBonusTxt(a.id)+'"':''):' aria-disabled="true" title="'+auraOnde(a.id)+(auraBonusTxt(a.id)?'. Bônus: '+auraBonusTxt(a.id):'')+'"')+'><span class="au-quadro'+auraCls(a.id)+'"><canvas width="64" height="64"></canvas></span><span>'+a.nome+'</span>'+(ok?'':'<b aria-hidden="true">🔒</b>')+'</button>'});
-    h+='</div><p class="au-dica">A aura fica em volta da sua foto e do seu outfit, aqui na Minha conta e nos Rankings. As auras saem nos baús (passe o mouse no cadeado pra ver onde): depois de ganhar, aplique pelo Inventário. As auras dos Baús da Loja (Pedra a Diamante) também dão bônus de Cash/EXP enquanto estiverem na sua conta.</p>';
+    h+='</div><p class="au-dica">A aura fica em volta da sua foto e do seu outfit, aqui na Minha conta e nos Rankings. As auras saem nos baús (passe o mouse no cadeado pra ver onde): depois de ganhar, aplique pelo Inventário. As auras dos Baús da Loja (Pedra a Obsidiana) também dão bônus de Cash/EXP enquanto estiverem na sua conta.</p>';
     $('of-auras').innerHTML=h;
     [].forEach.call($('of-auras').querySelectorAll('.au-quadro canvas'),function(cv){ofDesenhar(cv,{outfit:e.outfit,sexo:e.sexo,cores:e.cores,addons:e.addons,centrar:true})});
   }
