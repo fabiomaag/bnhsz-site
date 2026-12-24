@@ -35,6 +35,8 @@
   var UTEIS;
   // paladin, sorcerer e monk (24/12): mesmo colar, anel, mochila, bota e extra dos outros.
   // Regra do jogo: item que já tem proteção de um elemento não aceita imbuement do mesmo elemento.
+  // paladin corre hunt de Royal Star + shield (nunca arco e quiver); shield sempre com imbuement de energy na Darklight (pedido do BNH)
+  var ROYAL=function(){return I('Royal Star',0,{st:'Atk: 64 + 2 Fire, Range: 5',desc:'Só level 120 ou mais.'})};
   var FRACOS='Os monstros dessa hunt são fracos contra fire e earth.';
   var BASE=function(o){o.colar=PNECK();o.anel=PRING();o.mochila=I('Moon Backpack');o.arma=SANGUINE();o.bota=VOID_BOOTS();o.extra=CONCH();return o};
   var PRESETS={
@@ -88,20 +90,20 @@
         full:DBASE({capacete:I('Alicorn Headguard',['precisao','void'],{st:'Arm: 11, Distance Fighting +3',prot:[['physical',5],['energy',5],['ice',5],['death',5],['fire',5],['poison',5],['holy',5]],alt:[I('Moonsilver Trail Hood',['precisao','void'],{st:'Arm: 12, Distance Fighting +4, Holy Magic Level +2',prot:[['physical',6],['poison',10]],desc:'Só level 800 ou mais.'})]}),
           armadura:I('Soulshell',['energy','ice'],{st:'Arm: 18, Distance Fighting +4',prot:[['physical',3],['fire',15]],alt:[I('Stag Plate',['energy','vamp'],{st:'Arm: 17, Distance Fighting +3, Shielding +3',prot:[['physical',3],['ice',8]],aug:['Divine Grenade → +1% critical hit chance']})]}),
           calca:I('Sanguine Greaves',0,{st:'Arm: 11, Distance Fighting +4, Holy Magic Level +1',prot:[['physical',7],['energy',9]],aug:['Avatar of Light → -900s cooldown','Divine Caldera → +8% critical extra damage']}),
-          escudo:I('Alicorn Quiver',0,{st:'Magic Level +1',desc:'Perfect Shot +20 a 3 sqms de distância.'}),
+          escudo:I('Falcon Escutcheon',['energy'],{st:'Def: 52',prot:[['physical',7],['fire',15]]}),
           bota:VOID_BOOTS([I('Pair of Soulstalkers',0,{st:'Arm: 3, Speed +20, Distance Fighting +1',prot:[['physical',5]]})]),
-          arma:I('Sanguine Bow',['strike','void','vamp'],{st:'Atk: +9, Hit: +6%, Distance Fighting +3',prot:[['poison',6]],desc:FRACOS,alt:[I('Sanguine Crossbow',['strike','void','vamp'],{st:'Atk: +10, Hit: +7%, Distance Fighting +3',prot:[['fire',6]]})]})}),
+          arma:ROYAL()}),
         custo:DBASE({capacete:I('Stoic Iks Casque',['precisao','void'],{st:'Arm: 8, Distance Fighting +2',prot:[['physical',3],['energy',6]],aug:['Divine Missile → +13% base damage'],alt:[I('Falcon Coif',['precisao','void'],{st:'Arm: 10, Distance Fighting +2, Shielding +2',prot:[['physical',3],['fire',10]]})]}),
           armadura:I('Ghost Chestplate',['energy','ice'],{st:'Arm: 17, Distance Fighting +2',prot:[['physical',3]],alt:[I('Unerring Dragon Scale Armor',['ice','vamp'],{st:'Arm: 17, Distance Fighting +3, Holy Magic Level +1',prot:[['energy',10]],aug:['Strong Ethereal Spear → +4% life leech'],desc:'Atenção: tem -5% de Earth.'})]}),
           calca:I('Falcon Greaves',0,{st:'Arm: 10, Distance Fighting +3',prot:[['physical',7],['ice',7]]}),
-          escudo:I('Naga Quiver',0,{prot:[['ice',2]]}),
+          escudo:I('Falcon Shield',['energy'],{st:'Def: 51',prot:[['physical',6],['fire',10]],alt:[I('Death Gaze',['energy'],{st:'Def: 50'})]}),
           bota:VOID_BOOTS([I('Stag Shinguards',0,{st:'Arm: 2, Speed +10, Distance Fighting +1',prot:[['physical',2],['energy',5]],aug:['Divine Grenade → +8% critical extra damage']})]),
-          arma:I('Amber Bow',['strike','void','vamp'],{st:'Atk: +7, Hit: +6%, Distance Fighting +3',prot:[['energy',5]],desc:FRACOS})}),
+          arma:ROYAL()}),
         mendigo:DBASE({capacete:I('Zaoan Helmet',['void'],{st:'Arm: 9',prot:[['physical',5]]}),
           armadura:I('Elite Draken Mail',['energy','ice'],{st:'Arm: 15, Speed +10',alt:[I('Prismatic Armor',['energy'],{st:'Arm: 15, Speed +15',prot:[['physical',5]]})]}),
           calca:I('Prismatic Legs',0,{st:'Arm: 8, Distance Fighting +2',prot:[['physical',3]],alt:[I('Bast Legs',0,{st:'Arm: 8, Distance Fighting +2',prot:[['energy',4]]})]}),
-          escudo:I('Jungle Quiver'),
-          arma:I('Jungle Bow',['strike','void'],{st:'Atk: +6, Hit: +5%, Distance Fighting +1',prot:[['physical',3]],desc:FRACOS})}),
+          escudo:I('Mastermind Shield',['energy'],{st:'Def: 49'}),
+          arma:ROYAL()}),
         utilitarios:UTEIS
       },
       sorcerer:{
