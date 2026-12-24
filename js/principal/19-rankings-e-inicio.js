@@ -1,7 +1,8 @@
   // ===== Rankings =====
   // dois filtros na página: Categoria (aba) e Plataforma (plat). dados['todas'] = os rankings de sempre;
   // dados['twitch'] e dados['kick'] vêm da rankings_plataforma (supabase/rankings-plataforma.sql), só quando a pessoa escolhe
-  var rk={dados:{},aba:'nivel',plat:'todas',carregando:{},logado:false};
+  var RK_TOP=100,RK_POR_PAG=20; // vai até o top 100 (o banco também para no 100), 20 pessoas por página
+  var rk={dados:{},aba:'nivel',plat:'todas',pag:1,carregando:{},logado:false};
   function rkFmt(n){return Number(n||0).toLocaleString('pt-BR')}
   function rkHoras(min){min=Number(min||0);var h=Math.floor(min/60),m=min%60;return h?(h+'h'+(m?' '+(m<10?'0':'')+m+'min':'')):m+'min'}
   function rkEsc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -27,13 +28,14 @@
   function rkEmblemas(x,cls){var l=(x.emblemas||[]).slice(0,5);if(!l.length)return'';return '<span class="rk-embs '+cls+'">'+l.map(function(e){return '<span class="rk-emb" title="'+rkEsc(e.nome||'')+'">'+embImg(e.id)+'</span>'}).join('')+'</span>'}
   function rkDesenhar(){
     var d=rk.dados[rk.plat],aba=rk.aba,podio=$('rk-podio'),lista=$('rk-lista'),msg=$('rk-msg');
-    podio.innerHTML='';lista.innerHTML='';$('rk-nota').textContent='';
+    podio.innerHTML='';lista.innerHTML='';$('rk-nota').textContent='';rkPaginas(0);
     if(!d){return}
-    var r=d[aba]||{lista:[]},l=r.lista||[];
+    var r=d[aba]||{lista:[]},l=(r.lista||[]).slice(0,RK_TOP);
     var vazio={divulgadores:'Ninguém trouxe amigos ainda. Mande o seu link do Divulgue e Ganhe pra ser o primeiro!',emblemas:'Ninguém ganhou emblemas ainda. Assista a próxima live pra ser o primeiro!'};
     msg.textContent=l.length?'':(!d[aba]&&RK_EXTRA[aba]?'Esse ranking ainda está sendo preparado. Volte daqui a pouco!':((rk.plat==='todas'&&vazio[aba])||'Ninguém entrou nesse ranking ainda. Assista a próxima live pra ser o primeiro!'));
     var top='',resto='',desenhar=[];
-    l.forEach(function(x){
+    var pags=Math.ceil(l.length/RK_POR_PAG);rk.pag=Math.max(1,Math.min(rk.pag,pags));
+    l.slice((rk.pag-1)*RK_POR_PAG,rk.pag*RK_POR_PAG).forEach(function(x){
       var v=rkValor(x,aba),voce=x.eu?'<span class="rk-tag">Você</span>':'';
       var of=rkOutfit(x);
       if(x.posicao<=3){
@@ -43,10 +45,27 @@
       }
       else{var lc=(x.eu?'rk-voce':'')+(aba==='emblemas'?' rk-li-emb':'');resto+='<li'+(lc?' class="'+lc.trim()+'"':'')+rkPerfil(x)+'><span class="rk-n">'+x.posicao+'</span>'+auraEnvolve(of?'<canvas class="rk-boneco-mini" width="40" height="40" data-rk-of="'+(desenhar.push([0,of])-1)+'" role="img" aria-label="Outfit de '+rkEsc(x.nome)+'"></canvas>':rkFoto(x),rkAura(x),of?'aura-p':'aura-p aura-redonda')+'<span class="rk-nome">'+rkEsc(x.nome)+'</span>'+voce+(aba==='emblemas'?rkEmblemas(x,'rk-embs-lista'):'')+'<span class="rk-valor">'+v.v+'<span class="rk-sub">'+v.s+'</span></span></li>'}
     });
-    podio.innerHTML=top;lista.innerHTML=resto;
+    podio.innerHTML=top;lista.innerHTML=resto;rkPaginas(pags);
     [].forEach.call(document.querySelectorAll('[data-rk-of]'),function(cv){var it=desenhar[+cv.dataset.rkOf],o=it[1];ofDesenhar(cv,Object.assign({centrar:true},o))});
-    $('rk-nota').textContent=l.length?'Aparecem os 50 primeiros de cada ranking. O BNH não participa dos rankings.'+rkNotaPlat():'';
+    $('rk-nota').textContent=l.length?'Aparecem os '+RK_TOP+' primeiros de cada ranking. O BNH não participa dos rankings.'+rkNotaPlat():'';
   }
+  // botões das páginas (1 = do 1º ao 20º ... 5 = do 81º ao 100º); com uma página só, não aparecem
+  function rkPaginas(n){
+    var h='';
+    if(n>1){
+      h='<button type="button" class="rk-pag rk-pag-seta" data-rk-pag="'+(rk.pag-1)+'" aria-label="Página anterior"'+(rk.pag===1?' disabled':'')+'><i aria-hidden="true"></i></button>';
+      for(var i=1;i<=n;i++)h+='<button type="button" class="rk-pag'+(i===rk.pag?' on':'')+'" data-rk-pag="'+i+'" aria-label="Página '+i+'"'+(i===rk.pag?' aria-current="page"':'')+'>'+i+'</button>';
+      h+='<button type="button" class="rk-pag rk-pag-seta prox" data-rk-pag="'+(rk.pag+1)+'" aria-label="Próxima página"'+(rk.pag===n?' disabled':'')+'><i aria-hidden="true"></i></button>';
+    }
+    $('rk-pags').innerHTML=h;$('rk-pags').hidden=!h;
+  }
+  $('rk-pags').addEventListener('click',function(e){
+    var b=e.target.closest('[data-rk-pag]');if(!b||b.disabled||+b.dataset.rkPag===rk.pag)return;
+    rk.pag=+b.dataset.rkPag;rkDesenhar();
+    var on=$('rk-pags').querySelector('.on');if(on)on.focus({preventScroll:true});
+    // volta pro começo da lista, senão a pessoa fica no fim da página nova
+    document.querySelector('#rankings .rk-filtros').scrollIntoView({block:'start'});
+  });
   // o que o filtro Plataforma mostra: horas e Points são os ganhos naquela live; nível, amigos e emblemas são da conta inteira
   function rkNotaPlat(){
     if(rk.plat==='todas')return '';
@@ -56,11 +75,11 @@
     return ' Aqui aparece só quem já assistiu a live na '+n+'.';
   }
   // abas que só existem na página Rankings (o Top 5 da direita não mostra): cada uma vem de uma função própria do banco
-  var RK_EXTRA={divulgadores:['ranking_divulgadores',{p_limite:50,p_tipo:'vinculou'}],emblemas:['ranking_emblemas',{p_limite:50}]};
+  var RK_EXTRA={divulgadores:['ranking_divulgadores',{p_limite:RK_TOP,p_tipo:'vinculou'}],emblemas:['ranking_emblemas',{p_limite:RK_TOP}]};
   function rkBuscar(plat){
-    if(plat!=='todas')return sb.rpc('rankings_plataforma',{p_plataforma:plat,p_limite:50}).then(function(r){return r.error||!r.data?null:r.data});
+    if(plat!=='todas')return sb.rpc('rankings_plataforma',{p_plataforma:plat,p_limite:RK_TOP}).then(function(r){return r.error||!r.data?null:r.data});
     var extras=Object.keys(RK_EXTRA).map(function(k){return sb.rpc(RK_EXTRA[k][0],RK_EXTRA[k][1]).then(function(r){return r.error||!r.data?null:r.data},function(){return null})});
-    return Promise.all([sb.rpc('rankings',{p_limite:50})].concat(extras)).then(function(rs){
+    return Promise.all([sb.rpc('rankings',{p_limite:RK_TOP})].concat(extras)).then(function(rs){
       if(rs[0].error||!rs[0].data)return null;
       var d=rs[0].data;Object.keys(RK_EXTRA).forEach(function(k,i){if(rs[i+1])d[k]=rs[i+1]});return d;
     });
@@ -104,8 +123,8 @@
     document.addEventListener('click',function(e){if(!cx.contains(e.target))abrir(false)});
     return escolher;
   }
-  var rkEscolherCat=selMontar('rk-cat',function(v){rk.aba=v;if(rk.dados[rk.plat])rkDesenhar()});
-  selMontar('rk-plat',function(v){rk.plat=v;rkDesenhar();if(!rk.dados[v])rkCarregar()});
+  var rkEscolherCat=selMontar('rk-cat',function(v){rk.aba=v;rk.pag=1;if(rk.dados[rk.plat])rkDesenhar()});
+  selMontar('rk-plat',function(v){rk.plat=v;rk.pag=1;rkDesenhar();if(!rk.dados[v])rkCarregar()});
   window.addEventListener('hashchange',rkCarregar);
   // painel "Top 5" da coluna da direita: os 5 primeiros do ranking escolhido (Nível, Horas ou Points)
   var bxrk={dados:null,aba:'nivel',carregando:false};
