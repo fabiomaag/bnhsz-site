@@ -30,6 +30,7 @@
 import http from 'node:http';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import * as chatBnh from './chat-unificado.mjs'; // 24/12: página bnhsz.com.br/chat/ (chat Twitch + Kick e eventos)
 
 const PORTA = Number(process.env.PORTA || 3000);
 const CANAL = (process.env.CANAL || 'bnhsz').toLowerCase();
@@ -63,7 +64,7 @@ const extAtivaEm = new Map();   // perfil -> último sinal da extensão conectad
 const EXT_JANELA = 6 * 60000;   // a extensão avisa de 2 em 2 min; sem sinal por 6 min = desligada
 const extAtiva = (perfilId) => Date.now() - (extAtivaEm.get(perfilId) || 0) < EXT_JANELA;
 const leituraChat = { ok: null, em: 0, total: 0, comConta: 0, contaram: 0, erro: '' };
-const ESCOPOS = 'channel:read:subscriptions moderator:read:chatters user:write:chat moderator:manage:announcements';
+const ESCOPOS = 'channel:read:subscriptions moderator:read:chatters user:write:chat moderator:manage:announcements moderator:read:followers channel:read:redemptions';
 // ---------- contador de mensagens (emblemas do chat) ----------
 // Só conta durante a live, não conta o BNH nem os robôs, e no máximo 1 mensagem a cada 3 s por pessoa
 // (quem floda o chat não sobe de nível mais rápido).
@@ -274,6 +275,7 @@ function ligarChat() {
     for (const linha of String(ev.data).split('\r\n')) {
       if (!linha) continue;
       if (linha.startsWith('PING')) { ws.send('PONG :tmi.twitch.tv'); continue; }
+      try { chatBnh.feedTwitch(linha); } catch (e) { log('erro no chat do BNH (Twitch):', e.message); }
       if (linha.includes(' PRIVMSG #')) lerMensagem(linha);
     }
   };
@@ -489,7 +491,9 @@ async function assinarChatKick() {
     const tk = bnh ? bnh.access_token : null;
     const j = await kickApi('events/subscriptions?broadcaster_user_id=' + liveKick.broadcasterId, {}, tk);
     farmKick.assinaturas = (j && j.data || []).map((x) => ({ id: x.id, evento: x.event, canal: x.broadcaster_user_id, metodo: x.method, criada: x.created_at }));
-    const tem = (j && j.data || []).find((x) => x.event === 'chat.message.sent' && String(x.broadcaster_user_id) === String(liveKick.broadcasterId));
+    const jaTem = (nome) => (j && j.data || []).find((x) => x.event === nome && String(x.broadcaster_user_id) === String(liveKick.broadcasterId));
+    await assinarEventosKick(chatBnh.EVENTOS_KICK.filter((nome) => !jaTem(nome)), tk);
+    const tem = jaTem('chat.message.sent');
     if (tem) { farmKick.assinatura = tem.id || true; farmKick.assinaturaErro = ''; return; }
     const r = await kickApi('events/subscriptions', { method: 'POST', body: JSON.stringify({ broadcaster_user_id: Number(liveKick.broadcasterId), events: [{ name: 'chat.message.sent', version: 1 }], method: 'webhook' }) }, tk);
     const d = r && r.data && r.data[0];
@@ -500,6 +504,18 @@ async function assinarChatKick() {
     if (farmKick.assinaturaErro !== e.message) log('erro ao assinar o chat da Kick:', e.message);
     farmKick.assinaturaErro = e.message;
   }
+}
+// 24/12: seguidores, subs etc. da Kick pra página do chat. Um pedido por evento: se a Kick recusar um, os outros valem.
+async function assinarEventosKick(nomes, tk) {
+  const erros = [];
+  for (const name of nomes) {
+    try {
+      const r = await kickApi('events/subscriptions', { method: 'POST', body: JSON.stringify({ broadcaster_user_id: Number(liveKick.broadcasterId), events: [{ name, version: 1 }], method: 'webhook' }) }, tk);
+      const d = r && r.data && r.data[0];
+      if (d && d.error) throw new Error(d.error);
+    } catch (e) { erros.push(name + ': ' + e.message); }
+  }
+  farmKick.eventosErro = erros;
 }
 // assinatura do webhook: a Kick assina "id.horário.corpo" com a chave dela (RSA/SHA-256)
 let chavePublicaKick = null, chavePublicaKickEm = 0;
@@ -531,6 +547,7 @@ export function lerMensagemKick(ev, agora = Date.now(), origem = 'webhook') {
   const conteudo = String(ev.content || '').trim();
   ultimasKick.push({ de: origem, u: s.username || '', c: conteudo.slice(0, 30), criada: ev.created_at || null, chegou: new Date(agora).toISOString() });
   if (ultimasKick.length > 12) ultimasKick.shift();
+  try { chatBnh.feedKickMensagem(ev, agora); } catch (e) { log('erro no chat do BNH (Kick):', e.message); }
   const id = String(uid);
   if ((s.username || s.slug || '').toLowerCase() === KICK_CANAL) return false;
   falouKick.set(id, agora);
@@ -584,6 +601,8 @@ async function ligarChatKick() {
       let d; try { d = typeof m.data === 'string' ? JSON.parse(m.data) : m.data; } catch { return; }
       chatKick.msgs++;
       lerMensagemKick(d, Date.now(), 'tempo-real');
+    } else if (String(m.event).startsWith('App\\Events\\')) {
+      try { chatBnh.feedKickTempoReal(m.event, typeof m.data === 'string' ? JSON.parse(m.data) : m.data); } catch (e) { log('erro no evento da Kick:', e.message); }
     }
   };
   wsKick.onclose = (e) => {
@@ -1149,6 +1168,33 @@ function bearer(req) { const h = req.headers.authorization || ''; return h.start
 
 const estadosOAuth = new Map();
 
+// ---------- 24/12: página do chat do BNH (bnhsz.com.br/chat/) ----------
+// Só o admin do site abre (sou_admin no banco, com o login da própria pessoa).
+const adminsVistos = new Map(); // chave do site -> { ok, em }
+async function ehAdmin(tokenSite) {
+  if (!tokenSite) return false;
+  if (TESTE) return tokenSite === 'teste';
+  const c = adminsVistos.get(tokenSite);
+  if (c && Date.now() - c.em < 10 * 60000) return c.ok;
+  const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/sou_admin', {
+    method: 'POST', headers: { apikey: SUPABASE_PUBLICA, Authorization: 'Bearer ' + tokenSite, 'Content-Type': 'application/json' }, body: '{}',
+  });
+  if (r.status >= 500) throw new Error('sou_admin ' + r.status); // banco fora do ar: não é "não é admin"
+  const ok = r.ok && (await r.json()) === true;
+  if (adminsVistos.size > 200) adminsVistos.clear();
+  adminsVistos.set(tokenSite, { ok, em: Date.now() });
+  return ok;
+}
+async function estadoDoChat() {
+  const e = await espectadoresAgora(), a = lerAutorizacao();
+  return {
+    twitch: { chat: TESTE || (!!ws && ws.readyState === 1), aoVivo: e.twitch.aoVivo, espectadores: e.twitch.espectadores },
+    kick: { chat: TESTE || chatKick.ligado, aoVivo: e.kick.aoVivo, espectadores: e.kick.espectadores },
+    faltaAutorizarTwitch: !(a && (a.escopos || []).includes('moderator:read:followers')),
+  };
+}
+const ligarEventosTwitch = () => { if (!TESTE && TWITCH_ID) chatBnh.ligarEventSub({ chave: chaveBnh, clientId: TWITCH_ID, log }); };
+
 async function rotear(req, res) {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname;
@@ -1273,6 +1319,7 @@ async function rotear(req, res) {
     farmKick.chegaram = (farmKick.chegaram || 0) + 1;
     if (!ok) { farmKick.recusados = (farmKick.recusados || 0) + 1; return json(res, 401, { erro: 'assinatura' }); }
     if (req.headers['kick-event-type'] === 'chat.message.sent') { try { lerMensagemKick(JSON.parse(corpo), Date.now(), 'webhook'); } catch {} }
+    else { try { chatBnh.feedKickWebhook(req.headers['kick-event-type'], JSON.parse(corpo), id); } catch (e) { log('erro no evento da Kick:', e.message); } }
     return json(res, 200, { ok: true });
   }
 
@@ -1326,8 +1373,25 @@ async function rotear(req, res) {
     const v = await fetch('https://id.twitch.tv/oauth2/validate', { headers: { Authorization: 'OAuth ' + j.access_token } }).then((x) => x.json());
     if ((v.login || '').toLowerCase() !== CANAL) return html(res, 403, 'Conta errada', 'Só a conta da Twitch do canal ' + CANAL + ' pode autorizar. Saia da Twitch e entre com a conta certa.');
     salvarAutorizacao({ user_id: v.user_id, login: v.login, access_token: j.access_token, refresh_token: j.refresh_token, expira: Date.now() + j.expires_in * 1000, escopos: v.scopes || [] });
-    atualizarSubs();
-    return html(res, 200, 'Pronto!', 'O site agora consegue ver quem está no chat da live (para dar os Points), quem é inscrito (Points em dobro para os subs) e mandar os avisos de drop no chat pela sua conta.');
+    atualizarSubs(); ligarEventosTwitch();
+    return html(res, 200, 'Pronto!', 'O site agora consegue ver quem está no chat da live (para dar os Points), quem é inscrito, os novos seguidores e resgates de pontos (para o feed de eventos) e mandar os avisos de drop no chat pela sua conta.');
+  }
+
+  // página do chat do BNH: a conexão fica aberta e as mensagens vão chegando por ela
+  if (p === '/api/chat/aovivo') {
+    if (!await ehAdmin(bearer(req))) return json(res, 403, { erro: 'Esta página é só do BNH.' });
+    return chatBnh.abrirPagina(req, res, await estadoDoChat());
+  }
+  if (p === '/api/chat/enviar' && req.method === 'POST') {
+    if (!await ehAdmin(bearer(req))) return json(res, 403, { erro: 'Esta página é só do BNH.' });
+    const c = await lerCorpo(req), texto = String(c.texto || '').trim();
+    if (!texto || texto.length > 480) return json(res, 400, { erro: 'Escreva uma mensagem de até 480 letras.' });
+    const para = [['twitch', c.twitch, enviarChat], ['kick', c.kick, enviarKick]].filter((x) => x[1]);
+    if (!para.length) return json(res, 400, { erro: 'Escolha pelo menos um chat.' });
+    const r = await Promise.allSettled(para.map((x) => x[2](texto)));
+    const erros = {};
+    r.forEach((x, i) => { if (x.status === 'rejected') { erros[para[i][0]] = true; log('erro ao mandar no chat (' + para[i][0] + '):', x.reason.message); } });
+    return json(res, 200, { erros });
   }
 
   // overlay da live (?overlay=drops): o drop de agora e quanto falta
@@ -1362,6 +1426,7 @@ async function rotear(req, res) {
         webhooks_chegaram: farmKick.chegaram || 0, webhooks_recusados: farmKick.recusados || 0,
         mensagens_recebidas: farmKick.eventos, ultima_mensagem_ha_seg: farmKick.eventoEm ? Math.round((Date.now() - farmKick.eventoEm) / 1000) : null,
         farm: { ha_seg: farmKick.em ? Math.round((Date.now() - farmKick.em) / 1000) : null, falaram_no_chat: farmKick.chat, com_extensao: farmKick.ext, contas: farmKick.contas, contaram: farmKick.contaram, erro: farmKick.erro || undefined } },
+      chat_do_bnh: { eventos_twitch: chatBnh.estadoEventSub(), eventos_kick_erros: farmKick.eventosErro },
       subs_na_lista: subs.size, extensoes_ativas: [...extAtivaEm.values()].filter((t) => Date.now() - t < EXT_JANELA).length, conferido_ha_seg: live.conferidoEm ? Math.round((Date.now() - live.conferidoEm) / 1000) : null,
     });
   }
@@ -1388,6 +1453,9 @@ export function iniciar() {
   conferirLiveKick().then(assinarChatKick); setInterval(conferirLiveKick, 60000);
   ligarChatKick();
   setInterval(assinarChatKick, 30 * 60000);
+  // 24/12: página do chat
+  ligarEventosTwitch();
+  setInterval(async () => { if (chatBnh.temPaginaAberta()) try { chatBnh.mandarEstado(await estadoDoChat()); } catch {} }, 15000);
   setTimeout(farmarNaKick, 45000); setInterval(farmarNaKick, 5 * 60000);
   // limpa a memória de vez em quando
   setInterval(() => {
