@@ -8,7 +8,7 @@ juntando as partes abaixo com `node montar.mjs` (o Dockerfile faz isso sozinho n
 
 - `pagina.html`: o HTML (topo com logo, menu lateral, caixa do meio `main.principal` com a
   página inicial `#inicio` e as páginas `#recompensas`, `#loja`, `#baus`, `#rankings`..., e os 4 painéis `aside.direita`).
-  Cada aba do menu abre uma página (`section.pagina`); a página inicial tem só o resumo "Como funciona" (o título "Assista a live" e o player da Twitch foram tirados em 22/12).
+  Cada aba do menu abre uma página (`section.pagina`); a página inicial tem só o resumo "Como funciona", com as caixas Baús, Drops, Outfits e Leveling de fora a fora desde 24/12 (o título "Assista a live" e o player da Twitch foram tirados em 22/12).
   As marcações `<!--@incluir ...-->` puxam o CSS e o JS; procure a seção pelo `id`.
 - `css/` (todos os arquivos viram um único `<style>`, em ordem alfabética; a ordem importa):
   (REGRA desde 24/12: o `.btn` é retângulo de cantos redondos, `border-radius:var(--raio-botao)`, com borda fina. QUADRADOS, a pedido: Minha conta/Sair/Entrar do menu, abrir baú, todos os da Loja e das janelas de compra/resgate, Twitch/Kick e Parcerias do painel direito, abas e TODO BOTÃO NOVO. Na diagonal, só o painel superior)
