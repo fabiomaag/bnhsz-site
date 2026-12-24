@@ -157,8 +157,10 @@
 .gh-atencao .gh-avisos li::before{background:#ffbe3c;color:#140c18}
 
 /* Guias: caixas largas, uma por guia (14/12) */
-.gu-lista{display:flex;flex-direction:column;gap:18px}
-.gu-box{display:flex;align-items:center;gap:26px;width:100%;padding:18px 26px 18px 18px;background:linear-gradient(90deg,rgba(135,0,255,.16),rgba(34,20,43,.92) 45%);border:2px solid var(--roxo-profundo);border-radius:14px;color:var(--branco);text-decoration:none;transition:border-color .2s,box-shadow .2s,transform .2s}
+/* 24/12: todas as caixas de Guias e Games do MESMO tamanho, com espaço para 3 linhas de frase
+   (min-height igual nas duas abas; 1fr iguala se alguma frase passar disso). No celular a frase quebra em mais linhas. */
+.gu-lista{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;gap:18px}
+.gu-box{display:flex;align-items:center;gap:26px;width:100%;min-height:162px;padding:18px 26px 18px 18px;background:linear-gradient(90deg,rgba(135,0,255,.16),rgba(34,20,43,.92) 45%);border:2px solid var(--roxo-profundo);border-radius:14px;color:var(--branco);text-decoration:none;transition:border-color .2s,box-shadow .2s,transform .2s}
 a.gu-box:hover,a.gu-box:focus-visible{border-color:var(--roxo);transform:translateY(-3px);box-shadow:0 0 0 4px rgba(135,0,255,.15),0 0 28px rgba(135,0,255,.35)}
 .gu-ico{flex:0 0 120px;width:120px;display:grid;place-items:center}
 .gu-ico .pvp-cena{width:120px}
@@ -171,11 +173,21 @@ a.gu-box:hover .gu-nome{color:var(--magenta-brilho)}
 a.gu-box:hover .gu-seta{transform:translateX(5px);color:var(--magenta-brilho)}
 .gu-breve{cursor:default;opacity:.72;border-style:dashed}
 .gu-breve .tag{align-self:flex-start;margin-top:4px}
+@media (min-width:641px) and (max-width:1400px){
+  .gu-box{gap:18px;padding-right:18px}
+  .gu-desc{font-size:14px}
+}
 @media (max-width:640px){
-  .gu-box{gap:14px;padding:14px 14px 14px 10px}
+  .gu-box{gap:14px;min-height:142px;padding:14px 14px 14px 10px}
+  .gu-ico .hd-mini{width:76px;height:76px}
+  .gu-ico .fh-mini{width:76px;height:76px}
+  .gu-nome .hd-beta{margin-left:2px;padding:2px 5px;font-size:9px;letter-spacing:.04em}
   .gu-ico,.gu-ico .pvp-cena{flex-basis:84px;width:84px}
   .gu-roda{width:64px;height:64px}
   .gu-nome{font-size:24px}
   .gu-desc{font-size:13px}
   .gu-seta{display:none}
 }
+@media (max-width:510px){.gu-box{min-height:182px}.gu-nome{font-size:22px}}
+@media (max-width:389px){.gu-box{min-height:246px}}
+@media (max-width:340px){.gu-box{min-height:310px}}
