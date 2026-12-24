@@ -143,6 +143,24 @@ async function helix(caminho, token) {
   return r.json();
 }
 
+// ---------- a mesma live, mesmo se ela cair ----------
+// Cada live vira UMA linha no extrato (uma da Twitch e uma da Kick), que vai somando pelo id da live.
+// Se a transmissão cai e volta, a Twitch e a Kick dão um id novo; aqui, voltando em até 30 min,
+// continua valendo o id de antes (guardado em /data/lives.json, pra sobreviver a uma publicação do site).
+const ARQ_LIVES = PASTA_DADOS + '/lives.json';
+const LIVE_VOLTA = 30 * 60000;
+let livesGuardadas = null;
+export function mesmaLive(plat, real, inicio, agora = Date.now()) {
+  if (!livesGuardadas) { try { livesGuardadas = JSON.parse(fs.readFileSync(ARQ_LIVES, 'utf8')) || {}; } catch { livesGuardadas = {}; } }
+  let g = livesGuardadas[plat];
+  if (!g || (g.real !== real && agora - g.visto > LIVE_VOLTA)) g = { id: real, inicio };
+  else if (g.real !== real) log('live da ' + plat + ' voltou: ' + real + ' continua como ' + g.id);
+  livesGuardadas[plat] = { ...g, real, visto: agora };
+  try { fs.mkdirSync(PASTA_DADOS, { recursive: true }); fs.writeFileSync(ARQ_LIVES, JSON.stringify(livesGuardadas)); }
+  catch (e) { log('erro ao guardar a live:', e.message); }
+  return { id: g.id, inicio: g.inicio };
+}
+
 // ---------- está ao vivo? ----------
 async function conferirLive() {
   if (TESTE) { Object.assign(live, { aoVivo: true, id: 'teste-1', inicio: new Date().toISOString(), titulo: 'Live de teste', conferidoEm: Date.now() }); return; }
@@ -152,7 +170,7 @@ async function conferirLive() {
     const s = j.data && j.data[0];
     const antes = live.aoVivo;
     if (s && s.type === 'live') {
-      Object.assign(live, { aoVivo: true, id: s.id, inicio: s.started_at, titulo: s.title, jogo: s.game_name, espectadores: s.viewer_count });
+      Object.assign(live, { aoVivo: true, ...mesmaLive('twitch', s.id, s.started_at), titulo: s.title, jogo: s.game_name, espectadores: s.viewer_count });
     } else {
       Object.assign(live, { aoVivo: false, espectadores: 0 });
     }
@@ -445,10 +463,9 @@ export function aplicarCanalKick(c, agora = Date.now()) {
   if (st.is_live) {
     const ini = st.start_time && !/^0001/.test(st.start_time) ? st.start_time : null;
     // id da live = horário em que começou (a API pública da Kick não dá um número da live)
-    if (!liveKick.aoVivo || (ini && liveKick.inicio !== ini)) {
-      liveKick.inicio = ini || new Date(agora).toISOString();
-      liveKick.id = 'kick-' + liveKick.inicio;
-    }
+    if (ini) liveKick.real = ini;
+    else if (!liveKick.aoVivo || !liveKick.real) liveKick.real = new Date(agora).toISOString();
+    Object.assign(liveKick, mesmaLive('kick', 'kick-' + liveKick.real, liveKick.real, agora));
     liveKick.aoVivo = true;
   } else {
     liveKick.aoVivo = false;
