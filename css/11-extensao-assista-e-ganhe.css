@@ -126,7 +126,7 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 .ag-chamada .ag-cx-ico svg{width:26px;height:26px}
 .ag-chamada b{display:block;font:400 22px/1.15 var(--f-titulo);text-transform:uppercase;color:var(--cor)}
 .ag-chamada small{display:block;margin-top:2px;font-size:14.5px;color:var(--texto-suave)}
-.ag-chamada .gu-seta{display:block;margin-left:auto;font-size:36px;color:var(--cor)}
+.ag-chamada .gu-seta{display:block;margin-left:auto;width:12px;height:18px;color:var(--cor)}
 .ag-pagina .ag-ganhos{margin-bottom:32px}
 .ag-pagina .ag-bonus-item b{min-width:78px;font-size:30px;text-align:center}
 .ag-bonus-img{flex:none;width:52px;height:52px;margin:0 13px;background:center/contain no-repeat;image-rendering:pixelated}

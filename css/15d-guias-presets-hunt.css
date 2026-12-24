@@ -169,7 +169,8 @@ a.gu-box:hover,a.gu-box:focus-visible{border-color:var(--roxo);transform:transla
 .gu-nome{font-family:var(--f-titulo);font-weight:400;font-size:32px;line-height:1.05;text-transform:uppercase;transition:color .2s}
 a.gu-box:hover .gu-nome{color:var(--magenta-brilho)}
 .gu-desc{color:var(--texto-suave);font-size:15px;line-height:1.5;max-width:640px}
-.gu-seta{font:400 54px/1 var(--f-titulo);color:var(--roxo-claro);transition:transform .2s,color .2s}
+/* 24/12: triângulo cheio no lugar da setinha (o texto › do HTML fica escondido) */
+.gu-seta{flex:none;width:16px;height:24px;font-size:0;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%);color:var(--roxo-claro);transition:transform .2s,color .2s}
 a.gu-box:hover .gu-seta{transform:translateX(5px);color:var(--magenta-brilho)}
 .gu-breve{cursor:default;opacity:.72;border-style:dashed}
 .gu-breve .tag{align-self:flex-start;margin-top:4px}
