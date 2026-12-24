@@ -1,4 +1,4 @@
-// Guia "Como correr hunt?" (Guias > Como correr hunt?). Só Knight e Druid por enquanto;
+// Guia "Como correr hunt?" (Guias > Como correr hunt?). As 5 vocações desde 24/12;
 // hunt sem preset pronto (sem PRESETS[id]) mostra só "Em breve".
 // Monta os 7 botões da página #pvp-presets e as 7 páginas de guia (#pvp-h-<hunt>).
 // Cada página: seletor de vocação, 3 presets (Full Set, Custo Benefício, Mendigo) + Imbuements para focar,
@@ -6,16 +6,17 @@
 //
 // COMO MONTAR UM PRESET: preencha PRESETS['<hunt>']['<vocacao>']['<preset>'] assim:
 //   PRESETS['darklight-core']={knight:{full:{capacete:{nome:'Nome do item',img:'mapa/itens/x.gif',imbuements:['Imbuement 1','Imbuement 2']}, ...}}}
-// Vocações: knight, druid (as outras saíram em 09/12). Presets: full, custo, mendigo.
+// Vocações: knight, paladin, druid, sorcerer, monk. Presets: full, custo, mendigo.
 // Espaços: capacete, colar, mochila, arma, armadura, escudo, anel, calca, extra, bota.
 // Ao passar o mouse no item aparece o nome e os imbuements dele.
 (function(){
-  var VOC=[['knight','Knight'],['druid','Druid']];
+  var VOC=[['knight','Knight'],['paladin','Paladin'],['druid','Druid'],['sorcerer','Sorcerer'],['monk','Monk']];
   var TIPOS=[['full','Full Set'],['custo','Custo Benefício'],['mendigo','Mendigo']];
   var SLOTS=['colar','capacete','mochila','arma','armadura','escudo','anel','calca','extra','bota'];
   // Itens (imagem em mapa/itens/<id>.png).
   // imbuements: 'energy'/'ice' (ícone mapa/elementos/imbue-*.png) ou texto. prot: [[elemento,%]] com o ícone do elemento. desc: texto.
-  var IMBU={energy:'Proteção contra Energy',ice:'Proteção contra Ice',death:'Proteção contra Death',epifania:'Intricate Epiphany (Magic Level)',epifaniaP:'Powerful Epiphany (Magic Level)',strike:'Powerful Strike (critical)',void:'Powerful Void (mana leech)'};
+  var IMBU={energy:'Proteção contra Energy',ice:'Proteção contra Ice',death:'Proteção contra Death',epifania:'Intricate Epiphany (Magic Level)',epifaniaP:'Powerful Epiphany (Magic Level)',strike:'Powerful Strike (critical)',void:'Powerful Void (mana leech)',vamp:'Powerful Vampirism (life leech)',precisao:'Powerful Precision (Distance)',punho:'Powerful Punch (Fist Fighting)'};
+  var IMBU_TXT={vamp:1,precisao:1,punho:1}; // ainda sem ícone: aparece só o texto
   var IMBU_IMG={epifaniaP:'mapa/elementos/imbue-epifania.png'}; // os outros: mapa/elementos/imbue-<chave>.png
   function I(nome,imb,o){o=o||{};return {alt:o.alt,nome:nome,img:o.img===null?'':'mapa/itens/'+nome.toLowerCase().replace(/ /g,'-').replace(/'/g,'')+'.'+(o.ext||'png'),imbuements:imb||[],prot:o.prot,desc:o.desc,st:o.st,aug:o.aug}}
   // st: atributos (Arm, Skill...), prot: proteções com ícone, aug: augments, desc: texto embaixo (pode ser lista)
@@ -32,6 +33,9 @@
   var LION=function(alt){return I('Lion Spellbook',['energy'],{st:'Def: 32, Magic Level +4',prot:[['physical',3],['ice',7]],alt:alt})};
   var DBASE=function(o){o.colar=PNECK();o.anel=PRING();o.mochila=I('Moon Backpack');o.bota=o.bota||VOID_BOOTS();o.extra=CONCH();return o};
   var UTEIS;
+  // paladin, sorcerer e monk (24/12): mesmo colar, anel, mochila, bota e extra dos outros.
+  // Regra do jogo: item que já tem proteção de um elemento não aceita imbuement do mesmo elemento.
+  var FRACOS='Os monstros dessa hunt são fracos contra fire e earth.';
   var BASE=function(o){o.colar=PNECK();o.anel=PRING();o.mochila=I('Moon Backpack');o.arma=SANGUINE();o.bota=VOID_BOOTS();o.extra=CONCH();return o};
   var PRESETS={
     'darklight-core':{
@@ -79,6 +83,62 @@
           escudo:I('Wooden Spellbook',['energy'],{st:'Def: 26, Magic Level +2',prot:[['poison',5,'Earth']]}),
           arma:I('Energized Limb',['strike','epifaniaP'],{st:'Range: 5, Magic Level +1',prot:[['energy',10]]})}),
         utilitarios:UTEIS.filter(function(it){return it.nome!=='Tropical Marinated Tiger'&&it.nome!=='Crest of the Deep Seas'})
+      },
+      paladin:{
+        full:DBASE({capacete:I('Alicorn Headguard',['precisao','void'],{st:'Arm: 11, Distance Fighting +3',prot:[['physical',5],['energy',5],['ice',5],['death',5],['fire',5],['poison',5],['holy',5]],alt:[I('Moonsilver Trail Hood',['precisao','void'],{st:'Arm: 12, Distance Fighting +4, Holy Magic Level +2',prot:[['physical',6],['poison',10]],desc:'Só level 800 ou mais.'})]}),
+          armadura:I('Soulshell',['energy','ice'],{st:'Arm: 18, Distance Fighting +4',prot:[['physical',3],['fire',15]],alt:[I('Stag Plate',['energy','vamp'],{st:'Arm: 17, Distance Fighting +3, Shielding +3',prot:[['physical',3],['ice',8]],aug:['Divine Grenade → +1% critical hit chance']})]}),
+          calca:I('Sanguine Greaves',0,{st:'Arm: 11, Distance Fighting +4, Holy Magic Level +1',prot:[['physical',7],['energy',9]],aug:['Avatar of Light → -900s cooldown','Divine Caldera → +8% critical extra damage']}),
+          escudo:I('Alicorn Quiver',0,{st:'Magic Level +1',desc:'Perfect Shot +20 a 3 sqms de distância.'}),
+          bota:VOID_BOOTS([I('Pair of Soulstalkers',0,{st:'Arm: 3, Speed +20, Distance Fighting +1',prot:[['physical',5]]})]),
+          arma:I('Sanguine Bow',['strike','void','vamp'],{st:'Atk: +9, Hit: +6%, Distance Fighting +3',prot:[['poison',6]],desc:FRACOS,alt:[I('Sanguine Crossbow',['strike','void','vamp'],{st:'Atk: +10, Hit: +7%, Distance Fighting +3',prot:[['fire',6]]})]})}),
+        custo:DBASE({capacete:I('Stoic Iks Casque',['precisao','void'],{st:'Arm: 8, Distance Fighting +2',prot:[['physical',3],['energy',6]],aug:['Divine Missile → +13% base damage'],alt:[I('Falcon Coif',['precisao','void'],{st:'Arm: 10, Distance Fighting +2, Shielding +2',prot:[['physical',3],['fire',10]]})]}),
+          armadura:I('Ghost Chestplate',['energy','ice'],{st:'Arm: 17, Distance Fighting +2',prot:[['physical',3]],alt:[I('Unerring Dragon Scale Armor',['ice','vamp'],{st:'Arm: 17, Distance Fighting +3, Holy Magic Level +1',prot:[['energy',10]],aug:['Strong Ethereal Spear → +4% life leech'],desc:'Atenção: tem -5% de Earth.'})]}),
+          calca:I('Falcon Greaves',0,{st:'Arm: 10, Distance Fighting +3',prot:[['physical',7],['ice',7]]}),
+          escudo:I('Naga Quiver',0,{prot:[['ice',2]]}),
+          bota:VOID_BOOTS([I('Stag Shinguards',0,{st:'Arm: 2, Speed +10, Distance Fighting +1',prot:[['physical',2],['energy',5]],aug:['Divine Grenade → +8% critical extra damage']})]),
+          arma:I('Amber Bow',['strike','void','vamp'],{st:'Atk: +7, Hit: +6%, Distance Fighting +3',prot:[['energy',5]],desc:FRACOS})}),
+        mendigo:DBASE({capacete:I('Zaoan Helmet',['void'],{st:'Arm: 9',prot:[['physical',5]]}),
+          armadura:I('Elite Draken Mail',['energy','ice'],{st:'Arm: 15, Speed +10',alt:[I('Prismatic Armor',['energy'],{st:'Arm: 15, Speed +15',prot:[['physical',5]]})]}),
+          calca:I('Prismatic Legs',0,{st:'Arm: 8, Distance Fighting +2',prot:[['physical',3]],alt:[I('Bast Legs',0,{st:'Arm: 8, Distance Fighting +2',prot:[['energy',4]]})]}),
+          escudo:I('Jungle Quiver'),
+          arma:I('Jungle Bow',['strike','void'],{st:'Atk: +6, Hit: +5%, Distance Fighting +1',prot:[['physical',3]],desc:FRACOS})}),
+        utilitarios:UTEIS
+      },
+      sorcerer:{
+        full:DBASE({capacete:I('Stag Helmet',['epifaniaP','void'],{st:'Arm: 8, Magic Level +2, Fire Magic Level +2',prot:[['physical',2],['energy',8]],aug:['Great Fire Wave → +6.5% critical extra damage'],alt:[I('Moonsilver Nimbus Hat',['epifaniaP','void'],{st:'Arm: 10, Magic Level +4',prot:[['physical',3],['ice',8]],aug:['Death Echo → +8% critical extra damage'],desc:'Só level 800 ou mais.'})]}),
+          armadura:I('Soulmantle',['energy','ice'],{st:'Arm: 17, Magic Level +4',prot:[['physical',4]]}),
+          calca:I('Dawnfire Pantaloons',0,{st:'Arm: 8, Magic Level +2',prot:[['physical',3]],alt:[I('Soulshanks',0,{st:'Arm: 10, Magic Level +3',prot:[['death',10]]})]}),
+          escudo:I('Arcanomancer Folio',['energy'],{st:'Def: 36, Magic Level +5, Fire Magic Level +1, Energy Magic Level +1',prot:[['physical',3],['fire',8]],alt:[I('Stag Spellbook',['ice'],{st:'Def: 34, Magic Level +5',prot:[['physical',2],['energy',6]],aug:['Great Fire Wave → +1% critical hit chance']})]}),
+          bota:VOID_BOOTS([I('Sanguine Boots',0,{st:'Arm: 3, Magic Level +2, Speed +10, Death Magic Level +1',prot:[['physical',2],['ice',8]],aug:['Avatar of Storm → -900s cooldown',"Hell's Core → +8% critical extra damage",'Energy Wave → +8% critical extra damage']})]),
+          arma:I('Energized Limb',['strike','epifaniaP'],{st:'Range: 5, Magic Level +1',prot:[['energy',10]],desc:FRACOS,alt:[I('Sanguine Coil',['strike','void'],{st:'Magic Level +4, Fire Magic Level +1, Energy Magic Level +1',prot:[['poison',7]]})]})}),
+        custo:DBASE({capacete:I('Gnome Helmet',['epifaniaP','void'],{st:'Arm: 8, Magic Level +2',prot:[['physical',3],['energy',8]],desc:'Atenção: tem -2% de Ice.',alt:[TIARA()]}),
+          armadura:I('Dwarven Armor',['energy','ice'],{st:'Arm: 10',prot:[['physical',5]],alt:[I('Elven Mail',['energy','ice','death'],{st:'Arm: 9'})]}),
+          calca:I('Gnome Legs',0,{st:'Arm: 9, Magic Level +2',prot:[['energy',7]],desc:'Atenção: tem -2% de Ice.'}),
+          escudo:LION(),
+          arma:I('Energized Limb',['strike','epifaniaP'],{st:'Range: 5, Magic Level +1',prot:[['energy',10]],desc:FRACOS,alt:[I('Amber Wand',['strike','void'],{st:'Magic Level +2, Energy Magic Level +2',prot:[['ice',6]]})]})}),
+        mendigo:DBASE({capacete:TIARA(),
+          armadura:I('Blue Robe',['energy','ice'],{st:'Arm: 11'}),
+          calca:I('Dwarven Legs',0,{st:'Arm: 7',prot:[['physical',3]]}),
+          escudo:I('Wooden Spellbook',['energy'],{st:'Def: 26, Magic Level +2',prot:[['poison',5,'Earth']]}),
+          arma:I('Energized Limb',['strike','epifaniaP'],{st:'Range: 5, Magic Level +1',prot:[['energy',10]],desc:FRACOS})}),
+        utilitarios:UTEIS.filter(function(it){return it.nome!=='Tropical Marinated Tiger'&&it.nome!=='Crest of the Deep Seas'})
+      },
+      monk:{ // arma de monk é de duas mãos: o espaço do escudo fica vazio
+        full:DBASE({capacete:I('Ethereal Coned Hat',['punho','void'],{st:'Arm: 7, Fist Fighting +3, Magic Level +2',prot:[['physical',4],['fire',8]],alt:[I('Moonsilver Strike Helm',['punho','void'],{st:'Arm: 8, Fist Fighting +4, Magic Level +3',prot:[['physical',5],['poison',8]],aug:['Thousand Fist Blows → +12% critical extra damage','Restore Balance → +10% mean healing'],desc:'Só level 800 ou mais.'})]}),
+          armadura:I('Stag Robe',['energy','ice'],{st:'Arm: 10, Fist Fighting +4',prot:[['physical',4]],aug:['Spiritual Outburst → +1% critical hit chance'],alt:[I('Soulgarb',['energy','vamp'],{st:'Arm: 11, Fist Fighting +4, Magic Level +2',prot:[['physical',4],['ice',8]]})]}),
+          calca:I('Sanguine Trousers',0,{st:'Arm: 6, Fist Fighting +4, Magic Level +2',prot:[['physical',4],['energy',8]],aug:['Avatar of Balance → -900s cooldown','Chained Penance → +8% critical extra damage']}),
+          bota:VOID_BOOTS([I('Soulsoles',0,{st:'Arm: 2, Speed +20, Fist Fighting +3',prot:[['physical',3],['ice',6]]})]),
+          arma:I('Sanguine Claws',['strike','void','vamp'],{st:'Atk: 45, Def: 21, Fist Fighting +4, Magic Level +2',desc:['Arma de Earth, os monstros dessa hunt são fracos contra ela.','Arma de duas mãos, não dá pra usar escudo.']})}),
+        custo:DBASE({capacete:I('Demon Mengu',['punho','void'],{st:'Arm: 6, Fist Fighting +2, Magic Level +1',prot:[['physical',2],['death',6]],aug:['Flurry of Blows → +3% mana leech']}),
+          armadura:I('Naga Tanko',['energy','ice'],{st:'Arm: 10, Fist Fighting +3, Magic Level +2',prot:[['physical',2],['fire',6]],alt:[I('Stoic Iks Robe',['ice','vamp'],{st:'Arm: 9, Fist Fighting +4',prot:[['physical',2],['energy',5]],aug:['Spirit Mend → +8% base healing']})]}),
+          calca:I('Mutant Hide Trousers',0,{st:'Arm: 6, Fist Fighting +2, Magic Level +1',prot:[['physical',2],['poison',5]]}),
+          bota:VOID_BOOTS([I('Eldritch Monk Boots',0,{st:'Arm: 2, Fist Fighting +2, Magic Level +1',prot:[['energy',5]]})]),
+          arma:I('Naga Katar',['strike','void'],{st:'Atk: 43, Def: 21, Fist Fighting +3, Magic Level +1',desc:['Arma de Earth, os monstros dessa hunt são fracos contra ela.','Arma de duas mãos, não dá pra usar escudo.'],alt:[I('Falcon Sai',['strike','void'],{st:'Atk: 43, Def: 20, Fist Fighting +4'})]})}),
+        mendigo:DBASE({capacete:I('Dark Vision Bandana',['punho','void'],{st:'Arm: 5, Fist Fighting +2',prot:[['energy',4]]}),
+          armadura:I('Dwarven Armor',['energy','ice'],{st:'Arm: 10',prot:[['physical',5]],alt:[I('Blue Robe',['energy','ice'],{st:'Arm: 11'})]}),
+          calca:I('Dwarven Legs',0,{st:'Arm: 7',prot:[['physical',3]],alt:[I('Legs of Wisdom',0,{st:'Arm: 4, Fist Fighting +1',prot:[['energy',3]]})]}),
+          arma:I('Bambus Jo',['strike','void'],{st:'Atk: 40, Def: 19, Fist Fighting +2',desc:['Arma de Earth, os monstros dessa hunt são fracos contra ela.','Arma de duas mãos, não dá pra usar escudo.']})}),
+        utilitarios:UTEIS
       }
     }
   };
@@ -97,7 +157,10 @@
    fraco:[['Fogo',115],['Terra',113],['Físico',105]],forte:[['Energia',53],['Gelo',66],['Morte',98],['Sagrado',98]],
    notas:{
      knight:['Sempre use montaria, vai te dar +10 de speed e dependendo do set que você tiver usando vai fazer muita diferença.','O Darkfield dá Agony: 2% da sua vida máxima por segundo, por 11 segundos, e não tem defesa. Tome cuidado pra não pisar nos fields.','As Darklight Matters são monstros Ranged, use e abuse disso pra sair de traps e se movimentar na hunt.','Corra sempre utilizando a magia Utamo Tempo.','Quando ficar trapado, utilize o Exori Scu sempre que possível.'],
-     druid:['Sempre use montaria, vai te dar +10 de speed e dependendo do set que você tiver usando vai fazer muita diferença.','O Darkfield dá Agony: 2% da sua vida máxima por segundo, por 11 segundos, e não tem defesa. Tome cuidado pra não pisar nos fields.','As Darklight Matters são monstros Ranged, use e abuse disso pra sair de traps e se movimentar na hunt.','Controle sua mana, deixe ela sempre full pra você tankar um HS na mecânica. Caso tiver com a mana baixa, jogue safe até recuperar a mana.']},
+     druid:['Sempre use montaria, vai te dar +10 de speed e dependendo do set que você tiver usando vai fazer muita diferença.','O Darkfield dá Agony: 2% da sua vida máxima por segundo, por 11 segundos, e não tem defesa. Tome cuidado pra não pisar nos fields.','As Darklight Matters são monstros Ranged, use e abuse disso pra sair de traps e se movimentar na hunt.','Controle sua mana, deixe ela sempre full pra você tankar um HS na mecânica. Caso tiver com a mana baixa, jogue safe até recuperar a mana.'],
+     paladin:['Sempre use montaria, vai te dar +10 de speed e dependendo do set que você tiver usando vai fazer muita diferença.','O Darkfield dá Agony: 2% da sua vida máxima por segundo, por 11 segundos, e não tem defesa. Tome cuidado pra não pisar nos fields.','As Darklight Matters são monstros Ranged, use e abuse disso pra sair de traps e se movimentar na hunt.','Use o Utamo Tempo San pra fugir de trap: dá 80% de speed por 10 segundos e você continua atacando, só que com 30% menos dano.'],
+     sorcerer:['Sempre use montaria, vai te dar +10 de speed e dependendo do set que você tiver usando vai fazer muita diferença.','O Darkfield dá Agony: 2% da sua vida máxima por segundo, por 11 segundos, e não tem defesa. Tome cuidado pra não pisar nos fields.','As Darklight Matters são monstros Ranged, use e abuse disso pra sair de traps e se movimentar na hunt.','Controle sua mana, deixe ela sempre full pra você tankar um HS na mecânica. Caso tiver com a mana baixa, jogue safe até recuperar a mana.'],
+     monk:['Sempre use montaria, vai te dar +10 de speed e dependendo do set que você tiver usando vai fazer muita diferença.','O Darkfield dá Agony: 2% da sua vida máxima por segundo, por 11 segundos, e não tem defesa. Tome cuidado pra não pisar nos fields.','As Darklight Matters são monstros Ranged, use e abuse disso pra sair de traps e se movimentar na hunt.','Deixe a Virtue of Sustain (Utura Tio) ligada, ela aumenta suas curas.','A TibiaWiki não recomenda a Darklight Core pra Monk. Se for, vá com cuidado redobrado e sempre em team.']},
    // [nome, life, gif, Prey de DEF (1), charm (imagem mapa/charms/<charm>.gif)]
    monstros:[['Darklight Source',31550,'darklight-source',0,'Wound'],['Darklight Matter',30150,'darklight-matter',1,'Enflame'],['Darklight Striker',29700,'darklight-striker',1,'Poison'],['Walking Pillar',38000,'walking-pillar',1,'Dodge']]},
 
@@ -149,12 +212,12 @@
 
   var ELN={physical:'Physical',fire:'Fire',poison:'Earth',energy:'Energy',ice:'Ice',holy:'Holy',death:'Death'};
   function dica(it){
-    var im=(it.imbuements||[]).map(function(k){return IMBU[k]?'<i><img src="'+(IMBU_IMG[k]||'mapa/elementos/imbue-'+k+'.png')+'?v=2" alt="">'+esc(IMBU[k])+'</i>':'<i class="txt">'+esc(k)+'</i>'}).join('');
+    var im=(it.imbuements||[]).map(function(k){return IMBU[k]&&!IMBU_TXT[k]?'<i><img src="'+(IMBU_IMG[k]||'mapa/elementos/imbue-'+k+'.png')+'?v=2" alt="">'+esc(IMBU[k])+'</i>':'<i class="txt">'+esc(IMBU[k]||k)+'</i>'}).join('');
     var pr=(it.prot||[]).map(function(e){return '<i><img class="el" src="mapa/elementos/'+e[0]+'.png?v=2" alt="">'+esc(e[2]||ELN[e[0]])+' <b>+'+e[1]+'%</b></i>'}).join('');
     var ag=(it.aug||[]).map(function(t){return '<i class="txt">'+esc(t)+'</i>'}).join('');
     var ds=[].concat(it.desc||[]).map(function(t){return '<small>'+esc(t)+'</small>'}).join('');
     // opções secundárias: imagem do item + nome + ícones dos imbuements
-    if(it.alt&&it.alt.length)ds+='<em class="gh-alt"><span class="gh-im-tit">Opção secundária:</span>'+it.alt.map(function(a,i){return (i?'<span class="gh-alt-ou">ou</span>':'')+'<span class="gh-alt-it"><img class="gh-alt-img" src="'+esc(a.img)+'" alt=""><span class="gh-alt-txt"><b>'+esc(a.nome)+'</b>'+(a.st?'<span class="gh-alt-st">'+esc(a.st)+'</span>':'')+(a.prot||[]).map(function(e){return '<span class="gh-alt-imb"><img class="el" src="mapa/elementos/'+e[0]+'.png?v=2" alt="">'+esc(e[2]||ELN[e[0]])+' <b>+'+e[1]+'%</b></span>'}).join('')+(a.aug&&a.aug.length?'<span class="gh-alt-st">Augments: '+a.aug.map(esc).join('; ')+'</span>':'')+(a.desc?'<span class="gh-alt-st">'+esc(a.desc)+'</span>':'')+(a.imbuements||[]).map(function(k){return '<span class="gh-alt-imb"><img src="'+(IMBU_IMG[k]||'mapa/elementos/imbue-'+k+'.png')+'?v=2" alt="">'+esc(IMBU[k]||k)+'</span>'}).join('')+'</span></span>'}).join('')+'</em>';
+    if(it.alt&&it.alt.length)ds+='<em class="gh-alt"><span class="gh-im-tit">Opção secundária:</span>'+it.alt.map(function(a,i){return (i?'<span class="gh-alt-ou">ou</span>':'')+'<span class="gh-alt-it"><img class="gh-alt-img" src="'+esc(a.img)+'" alt=""><span class="gh-alt-txt"><b>'+esc(a.nome)+'</b>'+(a.st?'<span class="gh-alt-st">'+esc(a.st)+'</span>':'')+(a.prot||[]).map(function(e){return '<span class="gh-alt-imb"><img class="el" src="mapa/elementos/'+e[0]+'.png?v=2" alt="">'+esc(e[2]||ELN[e[0]])+' <b>+'+e[1]+'%</b></span>'}).join('')+(a.aug&&a.aug.length?'<span class="gh-alt-st">Augments: '+a.aug.map(esc).join('; ')+'</span>':'')+(a.desc?'<span class="gh-alt-st">'+esc(a.desc)+'</span>':'')+(a.imbuements||[]).map(function(k){return '<span class="gh-alt-imb'+(IMBU_TXT[k]?' txt">':'"><img src="'+(IMBU_IMG[k]||'mapa/elementos/imbue-'+k+'.png')+'?v=2" alt="">')+esc(IMBU[k]||k)+'</span>'}).join('')+'</span></span>'}).join('')+'</em>';
     return '<span class="gh-dica" role="tooltip"><b>'+esc(it.nome)+'</b>'+(it.st?'<span class="gh-st">'+esc(it.st)+'</span>':'')+(pr?'<em class="prot">'+pr+'</em>':'')+(ag?'<em class="aug"><span>Augments:</span>'+ag+'</em>':'')+(im?'<em><span class="gh-im-tit">Imbuements:</span>'+im+'</em>':'')+ds+'</span>';
   }
   function item(it,cls){
