@@ -5,8 +5,8 @@
      Metas 25/50/100 (contam só quem assistiu 5 horas) e ranking só aparecem aqui. */
   var DV_REF='bnh-ref',DV_SITE='https://bnhsz.com.br/?ref=',dv={dados:null,rk:{},carregando:false,rkCarregando:{},em:0,rkEm:{},aba:'vinculou'};
   // 14/12: 2 rankings em abas (supabase/divulgacao-2-rankings.sql): 'vinculou' = vincularam a Twitch pelo link; '5h' = vincularam e assistiram 5 horas
-  var DV_RK={vinculou:{nota:'Quem trouxe mais gente que vinculou a Twitch no site pelo link. O BNH não participa.',sub:'vincularam a Twitch',eu:'vincularam a Twitch pelo seu link',fora:'Assim que alguém vincular a Twitch pelo seu link, você aparece aqui.'},
-    '5h':{nota:'Quem trouxe mais gente que vinculou a Twitch e assistiu 5 horas de live. O BNH não participa.',sub:'assistiram 5h',eu:'assistiram 5 horas pelo seu link',fora:'Assim que alguém do seu link assistir 5 horas, você aparece aqui.'}};
+  var DV_RK={vinculou:{nota:'Quem trouxe mais gente que entrou no site com a Twitch. O BNH não participa.',sub:'vincularam a Twitch',eu:'vincularam a Twitch pelo seu link',fora:'Assim que um amigo novo entrar no site pelo seu link, você aparece aqui.'},
+    '5h':{nota:'Quem trouxe mais gente que já assistiu 5 horas de live na Twitch. O BNH não participa.',sub:'assistiram 5h',eu:'assistiram 5 horas pelo seu link',fora:'Assim que alguém do seu link assistir 5 horas, você aparece aqui.'}};
   var DV_METAS=[
     {n:1,p:25,cls:'m1',emb:'divulgador-bronze',nome:'Bronze',bau:'raro',bauNome:'Baú Raro',of:'recruiter',ofNome:'Recruiter',exp:'1%'},
     {n:2,p:50,cls:'m2',emb:'divulgador-prata',nome:'Prata',bau:'epico',bauNome:'Baú Épico',of:'entrepreneur',ofNome:'Entrepreneur',exp:'1,5%'},

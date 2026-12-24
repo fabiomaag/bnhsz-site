@@ -3,7 +3,7 @@
   // e soma os ganhos de quem tem conta no site. Aqui o site só pergunta "estou farmando?".
   var farm={estado:null,dados:null},farmPedindo=false,kickPerfil={login:null};// kickPerfil: conta da Kick ligada (21/12); estado: null = conferindo, 'ok' = respondeu, 'erro' = não deu pra conferir
   function carregarFarm(){
-    extTalvezConectar();desenharDica();
+    extTalvezConectar();desenharExt();
     if(!usuario){farm.estado=null;farm.dados=null;kickPerfil.login=null;desenharStatus();desenharKick();return}
     if(farmPedindo)return;farmPedindo=true;
     sb.auth.getSession().then(function(r){
@@ -26,50 +26,36 @@
   window.addEventListener('message',function(e){
     if(e.source!==window||!e.data||e.data.tipo!=='bnh-extensao')return;
     ext.instalada=true;ext.conectada=!!e.data.conectado;ext.id=e.data.id||'';ext.nome=e.data.nome||'';
-    extConectando=false;extTalvezConectar();desenharDica();
+    extConectando=false;extTalvezConectar();desenharExt();
   });
   window.postMessage({tipo:'bnh-pergunta'},location.origin);
   function extTalvezConectar(){
     if(!ext.instalada||!usuario||extConectando||extTentativas>=3)return;
     if(ext.conectada&&ext.id===usuario.id)return;
-    extConectando=true;extTentativas++;desenharDica();
+    extConectando=true;extTentativas++;desenharExt();
     sb.auth.getSession().then(function(r){
       var s=r.data&&r.data.session;if(!s)throw new Error('sem sessão');
       return fetch('/api/extensao/conectar',{method:'POST',headers:{Authorization:'Bearer '+s.access_token}}).then(function(x){return x.json().then(function(j){
         if(!x.ok||!j.token)throw new Error(j.erro||'erro');
         window.postMessage({tipo:'bnh-conectar',token:j.token,id:j.id||usuario.id,nome:j.nome},location.origin);
       })});
-    }).catch(function(){extConectando=false;desenharDica()});
+    }).catch(function(){extConectando=false;desenharExt()});
   }
-  function desenharDica(){
-    var box=$('ag-dica'),est=$('ag-dica-estado');if(!box||!est)return;
-    var ok=ext.instalada&&ext.conectada&&usuario&&ext.id===usuario.id;
-    box.classList.toggle('conectada',!!ok);
-    $('ag-dica-loja').hidden=ext.instalada;
-    est.className='ag-dica-estado'+(ok?' ok':'');
-    if(!ext.instalada){est.hidden=true;return}
-    est.hidden=false;
-    est.textContent=ok?'Extensão conectada na sua conta. Está tudo certo!'
-      :!usuario?'Extensão instalada. Entre com a Twitch (passo 1) pra ela se conectar à sua conta.'
-      :extConectando?'Conectando a extensão à sua conta…'
-      :'Não deu pra conectar a extensão agora. Recarregue a página pra tentar de novo.';
-    desenharPaginaExt(ok);
+  // página Extensão (#extensao): marca os passos e mostra se ela já está ligada na conta
+  function extLigada(){return !!(ext.instalada&&ext.conectada&&usuario&&ext.id===usuario.id)}
+  function desenharExt(){
+    if(!$('ex-estado'))return;
+    var ok=extLigada();
+    marcarPasso('ex-p1',ext.instalada);marcarPasso('ex-p2',ext.instalada);marcarPasso('ex-p3',ok);
+    $('ex-loja').hidden=ext.instalada;$('ex-entrar').hidden=!!usuario;
+    passoTxt('ex-estado',!ext.instalada?'':ok?'Extensão ligada na sua conta. Está tudo certo!'
+      :!usuario?'Extensão instalada! Agora entre com a Twitch.'
+      :extConectando?'Ligando na sua conta…'
+      :'Não deu pra ligar na sua conta. Recarregue a página.',ok?'ok':'');
+    desenharKick();
   }
-  // página Extensão (#extensao): mostra se já está instalada e ligada na conta
-  function desenharPaginaExt(ok){
-    var est=$('ex-estado'),bt=$('ex-loja'),topo=est&&est.closest('.ex-topo');if(!est)return;
-    if(topo)topo.classList.toggle('conectada',!!ok);
-    if(bt)bt.hidden=ext.instalada;
-    if(!ext.instalada){est.hidden=true;return}
-    est.hidden=false;est.className='ex-estado'+(ok?' ok':'');
-    est.textContent=ok?'✓ Instalada e ligada na sua conta. Está tudo certo!'
-      :!usuario?'Instalada! Agora entre com a Twitch aqui no site pra ela se ligar na sua conta.'
-      :extConectando?'Instalada. Ligando na sua conta…'
-      :'Instalada, mas não deu pra ligar na sua conta agora. Recarregue a página pra tentar de novo.';
-  }
-  function desenharExt(){desenharDica()}// chamada ao sair da conta
 
-  // ===== 21/12: Kick (Assista e ganhe > caixa da Kick) =====
+  // ===== 21/12: Kick (Como ganhar > Kick) =====
   // A pessoa liga a conta da Kick (o servidor faz o login da Kick e guarda kick_id/kick_login no perfil).
   // O estado ao vivo vem do /api/meu-farm (campo kick).
   function kickDoPerfil(p){
@@ -85,31 +71,22 @@
       return fetch('/api/kick/ligar',{method:'POST',headers:{Authorization:'Bearer '+s.access_token}}).then(function(x){return x.json()});
     }).then(function(j){if(!j||!j.url)throw new Error((j&&j.erro)||'Não deu pra abrir a Kick agora.');location.href=j.url});
   }
+  // página da Kick (#ag-kick): os 3 passos. O botão "Entrar com a Kick" é um [data-kick] (clique em 02-barra-de-cima)
   function desenharKick(){
-    var txt=$('ag-kick-txt'),lig=$('ag-kick-ligar'),des=$('ag-kick-desligar');if(!txt)return;
-    var k=farm.dados&&farm.dados.kick,esc=function(t){return String(t).replace(/[<>&"]/g,'')};
-    if(!usuario){txt.innerHTML='Entre com a Twitch aqui no site e depois ligue a sua conta da Kick.';lig.hidden=false;lig.textContent='Entrar com a Twitch';des.hidden=true;return}
-    lig.textContent='Conectar Kick';
-    if(!kickPerfil.login){
-      txt.innerHTML='Sua conta da Kick ainda não está ligada. Ligue pra ganhar os bônus de sub e chat e participar dos drops da Kick. Pra farmar, precisa da extensão do BNH.'+(k&&k.extensao?' <span class="ok">Extensão com a live da Kick aberta: seu tempo já está contando.</span>':'');
-      lig.hidden=false;des.hidden=true;return;
-    }
-    lig.hidden=true;des.hidden=false;
-    var linha='Kick ligada: <b>'+esc(kickPerfil.login)+'</b>.';
-    if(k&&k.aoVivo){
-      linha+=' <span class="vivo">● BNH ao vivo na Kick.</span> ';
-      linha+=k.contando?'<span class="ok">Você está farmando na Kick.</span>'
-        :k.extensao?'<span class="ok">Vimos você na Kick, os ganhos caem em até 10 minutos.</span>'
-        :'Pra farmar na Kick, precisa estar com a extensão do BNH e a aba da live aberta.';
-    }else if(k){linha+=' Quando o BNH entrar ao vivo na Kick, é só deixar a aba da live aberta com a extensão do BNH.'}
-    txt.innerHTML=linha;
+    if(!$('ag-kick-txt'))return;
+    var k=usuario&&farm.dados&&farm.dados.kick,ligada=!!(usuario&&kickPerfil.login),naLive=!!(k&&k.extensao),extOk=extLigada()||naLive,ganhando=!!(k&&k.aoVivo&&k.extensao&&k.contando);
+    marcarPasso('ag-k1',ligada);$('ag-kick-ligar').hidden=ligada;$('ag-kick-desligar').hidden=!ligada;
+    passoTxt('ag-kick-txt',ligada?'Você entrou como '+kickPerfil.login+'.':'','ok');
+    marcarPasso('ag-k2',extOk);$('ag-kick-instalar').hidden=extOk;
+    $('ag-kick-instalar').textContent=ext.instalada?'Ver a extensão':'Instalar a extensão';
+    passoTxt('ag-kick-ext',extOk?'Extensão ligada na sua conta.':ext.instalada?(usuario?'Extensão instalada, falta ligar na sua conta.':'Extensão instalada. Entre com a Twitch pra ligar na sua conta.'):'',extOk?'ok':'');
+    marcarPasso('ag-k3',ganhando);
+    if(!k)passoTxt('ag-kick-live','');
+    else if(ganhando)passoTxt('ag-kick-live','Você está ganhando na Kick agora. Boa live!','ok');
+    else if(k.aoVivo&&naLive)passoTxt('ag-kick-live','Vimos você na live! Os ganhos caem em até 10 minutos.','ok');
+    else if(k.aoVivo)passoTxt('ag-kick-live','O BNH está ao vivo na Kick!','vivo');
+    else passoTxt('ag-kick-live','O BNH está offline na Kick agora.');
   }
-  $('ag-kick-ligar').addEventListener('click',function(){
-    var bt=this;if(!usuario){var e=document.querySelector('[data-entrar]');if(e)e.click();return}
-    bt.disabled=true;bt.textContent='Abrindo a Kick…';
-    ligarKick()
-      .catch(function(e){bt.disabled=false;bt.textContent='Conectar Kick';$('ag-kick-txt').textContent=e.message||'Não deu pra abrir a Kick agora. Tente de novo.'});
-  });
   $('ag-kick-desligar').addEventListener('click',function(){
     if(!confirm('Desconectar a sua conta da Kick do site? Você fica sem os bônus de sub e chat e sem os drops da Kick até ligar de novo.'))return;
     var bt=this;bt.disabled=true;
