@@ -11,7 +11,7 @@
 .rc-48.gc{filter:drop-shadow(0 0 10px rgba(255,190,40,.5))}
 .rc-48.pc{filter:drop-shadow(0 0 10px rgba(193,60,255,.6))}
 .ico .rc{width:48px;height:48px;filter:drop-shadow(0 0 10px rgba(193,60,255,.6))}
-:root{--icone-bau:url(@embutir/img/icone-bau.png);--moeda-loja:url(@embutir/img/moeda-loja.png)}
+:root{--icone-bau:var(--bau-ouro);--moeda-loja:url(@embutir/img/moeda-loja.png)}
 .bau{--moeda-rubini:var(--icone-bau)}
 .ico .rc.bau{filter:drop-shadow(0 0 10px rgba(255,190,40,.55))}
 .lc{--moeda-rubini:var(--moeda-loja)}

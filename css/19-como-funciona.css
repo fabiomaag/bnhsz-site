@@ -20,14 +20,14 @@
 .cf-card>p{color:var(--texto-suave);font-size:14px;line-height:1.5}
 .cf-card b{color:#fff}
 .cf-ico{position:absolute;top:12px;right:14px;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,rgba(193,60,255,.28),transparent 70%)}
-.cf-bau{width:44px;height:44px;background:center/contain no-repeat;image-rendering:pixelated}
+.cf-bau{width:48px;height:48px;background:center/contain no-repeat}
 .cf-xp-g{width:40px;height:40px}
 .cf-outfit{width:64px;height:70px;background:url(@embutir/img/como-funciona-outfit.png) center/contain no-repeat;image-rendering:pixelated;margin:-14px -6px 0 0}
 
 .cf-lista{list-style:none;display:flex;flex-direction:column;gap:8px;margin:2px 0;padding:0}
 .cf-lista li{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--texto-suave);line-height:1.4}
 .cf-lista li>.rc,.cf-lista li>.ico-xp{flex:none;width:22px;height:22px}
-.cf-bau-p{flex:none;width:28px;height:28px;background:center/contain no-repeat;image-rendering:pixelated}
+.cf-bau-p{flex:none;width:28px;height:28px;background:center/contain no-repeat}
 .cf-num li{align-items:flex-start}
 .cf-num li>b{flex:none;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:rgba(135,0,255,.35);border:1px solid var(--magenta);font-size:12px;margin-top:1px}
 
