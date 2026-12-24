@@ -322,21 +322,33 @@
         <article class="cf-card">
           <span class="cf-ico"><span class="ico-xp cf-xp-g" aria-hidden="true"></span></span>
           <h3>Leveling</h3>
-          <p>Sua conta tem level, igual no Tibia. A EXP de cada 10 minutos vem da <b>hunt</b> que você escolher.</p>
-          <ul class="cf-lista cf-num">
-            <li><b>1</b><span>Escolha a sua hunt na página Leveling.</span></li>
-            <li><b>2</b><span>Subiu de level? Hunts melhores liberam, com mais EXP e Cash.</span></li>
-            <li><b>3</b><span>Quer ir mais rápido? Boosts de <b>+50%</b> e <b>+100%</b> de EXP ou Cash na Loja.</span></li>
-          </ul>
-          <p class="cf-mini">A troca de hunt é sempre sua: o site nunca troca sozinho.</p>
+          <p>Sua conta tem level, igual no Tibia. A cada <b>10 minutos</b> assistindo à live, você recebe a experiência e o Cash da hunt.</p>
+          <div class="cf-drops">
+            <div class="cf-dpassos">
+              <ul class="cf-lista cf-num">
+                <li><b>1</b><span>Escolha a sua hunt na página <a href="#leveling">Leveling</a>. Conforme o seu level for aumentando, vá para hunts melhores. <b>Esse processo é manual.</b></span></li>
+                <li><b>2</b><span>Quer ir mais rápido? Você pode comprar boosts de <b>50%</b> e <b>100%</b> de EXP ou Cash na <a href="#loja">Loja</a>.</span></li>
+                <li><b>3</b><span>Quanto mais difícil for a hunt, <b>mais Cash</b> ela vai te dar. E esse Cash você pode trocar por baús na <a href="#loja">Loja</a> e farmar ainda mais.</span></li>
+              </ul>
+            </div>
+            <ul class="cf-dpremios cf-dhunts" aria-label="Algumas hunts e quanto elas dão a cada 10 minutos">
+              <li><span class="cf-hsp" aria-hidden="true"><img src="mapa/sprites/rat.gif" alt="" width="64" height="64" loading="lazy"><img src="mapa/sprites/cave-rat.gif" alt="" width="64" height="64" loading="lazy"></span><span class="cf-htx"><span class="cf-hnome"><b>Rat e Cave Rat</b><i>Level 0</i></span><span class="cf-hganho"><span><em>+280</em> EXP</span><span><span class="rc gc" aria-hidden="true"></span><em>+1.000</em> Cash</span></span></span></li>
+              <li><span class="cf-hsp" aria-hidden="true"><img src="mapa/sprites/dragon.gif" alt="" width="64" height="64" loading="lazy"><img src="mapa/sprites/dragon-lord.gif" alt="" width="64" height="64" loading="lazy"></span><span class="cf-htx"><span class="cf-hnome"><b>Dragon e Dragon Lord</b><i>Level 100+</i></span><span class="cf-hganho"><span><em>+158.000</em> EXP</span><span><span class="rc gc" aria-hidden="true"></span><em>+4.700</em> Cash</span></span></span></li>
+              <li><span class="cf-hsp" aria-hidden="true"><img src="mapa/sprites/cobra-assassin.gif" alt="" width="64" height="64" loading="lazy"><img src="mapa/sprites/cobra-vizier.gif" alt="" width="64" height="64" loading="lazy"></span><span class="cf-htx"><span class="cf-hnome"><b>Cobras</b><i>Level 400+</i></span><span class="cf-hganho"><span><em>+785.000</em> EXP</span><span><span class="rc gc" aria-hidden="true"></span><em>+11.900</em> Cash</span></span></span></li>
+              <li><span class="cf-hsp" aria-hidden="true"><img src="mapa/sprites/emerald-tortoise.gif" alt="" width="64" height="64" loading="lazy"><img src="mapa/sprites/hulking-prehemoth.gif" alt="" width="64" height="64" loading="lazy"></span><span class="cf-htx"><span class="cf-hnome"><b>Gnomprona 3</b><i>Level 700+</i></span><span class="cf-hganho"><span><em>+1.765.000</em> EXP</span><span><span class="rc gc" aria-hidden="true"></span><em>+20.500</em> Cash</span></span></span></li>
+              <li><span class="cf-hsp" aria-hidden="true"><img src="mapa/sprites/darklight-striker.gif" alt="" width="64" height="64" loading="lazy"><img src="mapa/sprites/darklight-source.gif" alt="" width="64" height="64" loading="lazy"></span><span class="cf-htx"><span class="cf-hnome"><b>Darklight Core</b><i>Level 1000+</i></span><span class="cf-hganho"><span><em>+2.990.000</em> EXP</span><span><span class="rc gc" aria-hidden="true"></span><em>+29.600</em> Cash</span></span></span></li>
+            </ul>
+          </div>
           <a class="cf-link" href="#leveling">Ir pro Leveling</a>
         </article>
       </div>
 
       <div class="cf-final">
         <p>Pronto pra começar?</p>
-        <button class="btn btn-roxo" type="button" data-entrar>Entrar com a Twitch</button>
-        <a class="btn btn-linha" href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener">Abrir a live</a>
+        <button class="cf-bt" type="button" data-entrar id="cf-tw-entrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0 1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg><span>Entrar com a Twitch</span></button>
+        <a class="cf-bt" id="cf-tw-live" href="https://www.twitch.tv/bnhsz" target="_blank" rel="noopener" aria-label="Abrir a live na Twitch" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0 1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg><span>Abrir a live</span></a>
+        <button class="cf-bt cf-bt-kick" type="button" data-kick id="cf-kick-entrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z"/></svg><span>Entrar com a Kick</span></button>
+        <a class="cf-bt cf-bt-kick" id="cf-kick-live" href="https://kick.com/bnhsz" target="_blank" rel="noopener" aria-label="Abrir a live na Kick" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z"/></svg><span>Abrir a live</span></a>
       </div>
     </div>
   </div>

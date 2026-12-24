@@ -41,7 +41,6 @@
 
 .cf-final{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin-top:26px;padding:22px;text-align:center;background:linear-gradient(90deg,rgba(135,0,255,.05),rgba(135,0,255,.2),rgba(135,0,255,.05));border:1px solid rgba(193,60,255,.3)}
 .cf-final p{width:100%;font:400 26px var(--f-titulo);text-transform:uppercase}
-.cf-final [data-entrar][hidden]{display:none}
 
 /* 21/12: passo da Kick (verde) e bloco "Farme em dobro" (Twitch + Kick) */
 .cf-passos li.cf-passo-kick{background:linear-gradient(180deg,rgba(83,252,24,.14),rgba(83,252,24,.04));border-color:rgba(83,252,24,.45)}
@@ -72,8 +71,8 @@
 
 /* 24/12: caixas de fora a fora (Baús, Drops, Outfits, Leveling); Recompensas e "Loja e resgate" saíram a pedido */
 .cf-cabeca p b{color:#fff}
-.cf-passos p a,.cf-bgrupo p a{color:var(--magenta);font-weight:700}
-.cf-passos p a:hover,.cf-bgrupo p a:hover{color:#fff}
+.cf-passos p a,.cf-bgrupo p a,.cf-dpassos a{color:var(--magenta);font-weight:700}
+.cf-passos p a:hover,.cf-bgrupo p a:hover,.cf-dpassos a:hover{color:#fff}
 .cf-troque{margin-top:16px;text-align:center;font-size:16px;line-height:1.5;color:#fff}
 .cf-troque a{font:400 20px/1 var(--f-titulo);letter-spacing:.03em;color:var(--magenta);text-decoration:underline;text-underline-offset:4px}
 .cf-troque a:hover{color:#fff}
@@ -120,3 +119,32 @@
 .cf-dico canvas{display:block;width:100%;height:100%}
 .cf-dico canvas[hidden]{display:none}
 .cf-dico.cf-of-conta{background-image:none}
+/* 24/12: Leveling igual às outras caixas; à direita, 5 hunts da mais fácil pra mais difícil (valores = tabela hunts) */
+.cf-dhunts{grid-template-columns:minmax(0,1fr);gap:6px;padding:10px}
+.cf-dpremios.cf-dhunts li{flex-direction:row;gap:12px;height:100%;padding:0 12px 0 6px;text-align:left;background:rgba(20,12,24,.55);border-left:3px solid var(--roxo);transition:background .15s}
+.cf-dpremios.cf-dhunts li:hover{background:rgba(135,0,255,.25)}
+.cf-hsp{flex:none;display:flex;width:96px;justify-content:center}
+.cf-hsp img{width:56px;height:56px;margin:0 -6px;image-rendering:pixelated}
+.cf-htx{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.cf-hnome{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cf-hnome b{font-size:14px;line-height:1.2}
+.cf-hnome i{flex:none;padding:2px 7px;font:700 11px/1.4 var(--f-texto);color:#fff;background:rgba(135,0,255,.45);border:1px solid rgba(193,60,255,.5)}
+.cf-hganho{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12.5px;font-weight:500;color:var(--texto-suave)}
+.cf-hganho>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.cf-hganho em{font-style:normal;font-weight:700;color:var(--magenta)}
+.cf-hganho>span+span em{color:#5fe37a}
+.cf-hganho .rc{width:15px;height:15px}
+@media (max-width:1439px){.cf-dpremios.cf-dhunts li{gap:8px;padding-right:8px}.cf-hsp{width:64px}.cf-hsp img{width:44px;height:44px;margin:0 -7px}.cf-hnome b{font-size:12.5px}.cf-hnome i{font-size:10px;padding:2px 5px}.cf-hganho{font-size:11.5px;gap:1px 8px}}
+
+/* Pronto pra começar?: 2 botões quadrados; viram "Abrir a live" conforme a conta (cfFim em 02-barra-de-cima) */
+.cf-bt{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:270px;height:50px;padding:0 22px;font:800 14px var(--f-texto);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;color:#fff;background:linear-gradient(180deg,#9b2cff,#6c00cc);border:1px solid #a855ff;cursor:pointer;transition:filter .15s}
+.cf-bt:hover{filter:brightness(1.15)}
+.cf-bt:disabled{cursor:default;opacity:.85}
+.cf-bt[hidden]{display:none}
+.cf-bt svg{width:20px;height:20px;flex:none}
+.cf-bt.cf-bt-kick{color:#0b1a05;background:#53fc18;border-color:#53fc18}
+@media (max-width:560px){.cf-bt{width:100%;min-width:0}}
+/* desenhos pequenos (ratos e cobras) aproximados, com os pés no chão */
+.cf-hsp img[src*="rat.gif"]{transform:scale(1.9);transform-origin:50% 92%}
+.cf-hsp img[src*="cobra-"]{transform:scale(1.45);transform-origin:50% 92%}
+@media (max-width:380px){.cf-hsp{width:40px}.cf-hsp img+img{display:none}}
