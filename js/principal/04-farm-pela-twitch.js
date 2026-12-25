@@ -76,9 +76,13 @@
     if(!$('ag-kick-ligar'))return;
     var k=usuario&&farm.dados&&farm.dados.kick,ligada=!!(usuario&&kickPerfil.login),extOk=extLigada()||!!(k&&k.extensao);
     $('ag-kick-ligar').hidden=ligada;$('ag-kick-ligada').hidden=!ligada;$('ag-kick-desligar').hidden=!ligada;
-    $('ag-kick-instalar').hidden=extOk;$('ag-kick-ext-ok').hidden=!extOk;
-    $('ag-kick-instalar').textContent=ext.instalada?'Ver a extensão':'Instalar a extensão';
-    passoTxt('ag-kick-ext',extOk||!ext.instalada?'':usuario?'Extensão instalada, falta ligar na sua conta.':'Extensão instalada. Entre com a Twitch pra ligar na sua conta.');
+    botaoExtensao('ag-kick',extOk);botaoExtensao('ag-tw',extOk);
+  }
+  // passo 2 da Kick (ag-kick) e da Twitch (ag-tw): instalar a extensão ou, já ligada na conta, o botão apagado com o selo
+  function botaoExtensao(p,ok){
+    var b=$(p+'-instalar');b.hidden=ok;$(p+'-ext-ok').hidden=!ok;
+    b.textContent=ext.instalada?'Ver a extensão':'Instalar a extensão';
+    passoTxt(p+'-ext',ok||!ext.instalada?'':usuario?'Extensão instalada, falta ligar na sua conta.':'Extensão instalada. Entre com a Twitch pra ligar na sua conta.');
   }
   $('ag-kick-desligar').addEventListener('click',function(){
     if(!confirm('Desconectar a sua conta da Kick do site? Você fica sem os bônus de sub e chat e sem os drops da Kick até ligar de novo.'))return;
