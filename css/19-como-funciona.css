@@ -167,3 +167,17 @@
 .cf-aura.aura-obsidiana{--au-f:9px}
 @media (max-width:1439px){.cf-aura{width:36px;height:36px}.cf-aura.aura-obsidiana{--au-f:7px}}
 @media (prefers-reduced-motion:reduce){.cf-bau-g::before,.cf-dico::before{animation:none}}
+/* botão quadrado que abre a live, à direita dos passos 1 (Twitch) e 2 (Kick); não muda o tamanho da caixa */
+.cf-ir{flex:none;align-self:center;position:relative;width:44px;height:44px;margin-left:auto;color:#fff;background:linear-gradient(180deg,#9a26ff,#7a00e6);border:1px solid #a855ff;transition:filter .2s}
+.cf-ir:hover,.cf-ir:focus-visible{filter:brightness(1.18)}
+.cf-ir-ic{position:absolute;left:9px;bottom:9px;width:20px;height:20px}
+.cf-ir-seta{position:absolute;right:5px;top:5px;width:9px;height:9px}
+.cf-passo-kick .cf-ir{color:#0b1a05;background:#53fc18;border-color:#8bff62}
+/* caixa mais estreita: a frase quebra sozinha e aperta um pouco, para a caixa seguir da mesma altura */
+.cf{container-type:inline-size}
+.cf-passos p br{display:none}
+@container (min-width:890px){.cf-passos p br{display:inline}}
+@container (max-width:889px){
+  .cf-passos li:has(.cf-ir){padding-block:12px}
+  .cf-passos li:has(.cf-ir) p{font-size:12px;line-height:1.25;margin-top:3px}
+}
