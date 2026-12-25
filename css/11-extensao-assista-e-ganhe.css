@@ -6,10 +6,6 @@
 .ag-passo{position:relative;border-top-color:var(--roxo-profundo)}
 @media(min-width:901px){.ag-passos{grid-template-rows:repeat(4,auto)}.ag-passo{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0;align-content:start}.ag-passo>.ag-acao{align-self:start}}
 .ag-acao .ext-caixa:first-child,.ag-acao #ext-loja[hidden]+.tag[hidden]+.ext-caixa{margin-top:0}
-.ag-passo .ag-feito{position:absolute;top:18px;right:0;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;font:800 11px var(--f-texto);letter-spacing:.1em;text-transform:uppercase;color:#0f2a1e;background:#3ee6a0}
-.ag-passo .ag-feito[hidden]{display:none}
-.ag-passo .ag-feito::before{content:"\2713";font-size:13px}
-.ag-passo.feito{border-top-color:var(--roxo)}
 .ag-passo .ext-caixa.ok{padding:0;background:none;border:0;font-size:14px}
 .ag-passo>.btn,.ag-acao{margin-top:14px}
 .ag-acao p{margin:0 0 10px;font-size:14px;color:var(--texto-suave)}
@@ -29,7 +25,7 @@
 .ag-regras{margin-top:8px;border:1px solid var(--roxo-sombra);background:var(--fundo-elevado);padding:14px 18px}
 .ag-regras summary{cursor:pointer;font:800 14px var(--f-texto);text-transform:uppercase;letter-spacing:.06em}
 .ag-regras ul{margin-top:10px}
-@media(max-width:900px){.ag-ganhos,.ag-bonus{grid-template-columns:1fr}.ag-passo .ag-feito{top:22px}}
+@media(max-width:900px){.ag-ganhos,.ag-bonus{grid-template-columns:1fr}}
 .ext-passos .passo .btn{margin-top:14px}
 .btn[hidden],.tag[hidden]{display:none!important}
 .ext-caixa{margin-top:14px;padding:14px 16px;background:var(--fundo-elevado);border:1px solid var(--roxo-sombra);font-size:14.5px}
@@ -111,7 +107,6 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 .ag-pagina .btn{border-radius:0}
 .ag-pagina .ag-passo{border-top-color:var(--cor)}
 .ag-pagina .ag-passo::before{color:var(--cor)}
-.ag-pagina .ag-passo.feito{border-top-color:#3ee6a0}
 .ag-pagina .ag-passo p b,.ag-pagina .ag-ganho strong{color:#fff}
 .ag-pagina .ag-acao p:last-child{margin-bottom:0}
 .ag-pagina .ag-acao p.vivo{color:#ff4d5e}
@@ -157,3 +152,6 @@ body.pagina-extra main>section.pagina.ativa{display:block}
 .ag-kick .ag-caixas .ag-passo:hover{border-color:rgba(83,252,24,.55);border-top-color:var(--kick)}
 .ag-kick .ag-caixas .ag-ligada,.ag-kick .ag-caixas .ag-ligada:hover{background:rgba(83,252,24,.14);border-color:#a6ff85}
 .ag-caixas .ag-kick-sair{margin:0 0 10px;font-size:14px;line-height:1.5}
+/* e na Extensão, com o rosa dela */
+.ex-pagina .ag-caixas .ag-passo,.ex-pagina .ag-caixas .ag-passo:hover{border-top-color:var(--cor)}
+@media(min-width:701px) and (max-width:1439px){.ex-pagina .ag-caixas .ag-acao .btn{padding:12px 1px;gap:5px}}
