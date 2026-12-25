@@ -32,6 +32,14 @@
   // Quantas horas de live pra juntar um preço: 60 Points por hora, sub ganha +30% (78)
   function mostrarErro(t){erro.textContent=t;erro.hidden=!t}
 
+  // subabas do menu da esquerda: só um grupo aberto por vez
+  function abrirSubabas(aba){document.querySelectorAll('.lat-nav a[aria-controls]').forEach(function(a){
+    var v=a.getAttribute('data-sec')===aba;a.setAttribute('aria-expanded',v?'true':'false');$(a.getAttribute('aria-controls')).classList.toggle('aberto',v)})}
+  // clicar de novo na aba em que a pessoa já está fecha (ou reabre) as subabas
+  document.querySelectorAll('.lat-nav a[aria-controls]').forEach(function(a){a.addEventListener('click',function(e){
+    if(location.hash!==a.getAttribute('href'))return;
+    e.preventDefault();abrirSubabas(a.getAttribute('aria-expanded')==='true'?'':a.getAttribute('data-sec'))})});
+
   // "Minha conta" funciona como uma página separada
   function rota(){
     // o jogo mudou de nome em 24/12: o link antigo continua abrindo
@@ -44,8 +52,12 @@
     document.querySelectorAll('main>section.pagina.ativa').forEach(function(x){x.classList.remove('ativa')});if(pg)pg.classList.add('ativa');
     document.body.classList.toggle('pagina-extra',!!pg);document.body.classList.toggle('pagina-conta',on);document.body.classList.toggle('pagina-admin',ad);
     // marca no menu da esquerda a aba aberta (as páginas do Como correr hunt? ficam dentro de Guias)
-    var aba=pg?pg.id:'';if(/^pv[pe]/.test(aba))aba='guias';if(aba==='fast-hands'||aba==='tibia-survivors')aba='games';if(aba==='ag-twitch'||aba==='ag-kick'||aba==='extensao'||aba==='divulgacao')aba='recompensas';
+    var aba=pg?pg.id:'';if(/^pv[pe]/.test(aba)||aba==='guia-wheel')aba='guias';if(aba==='fast-hands'||aba==='tibia-survivors')aba='games';if(aba==='ag-twitch'||aba==='ag-kick'||aba==='extensao'||aba==='divulgacao')aba='recompensas';
     document.querySelectorAll('.lat-nav [data-sec]').forEach(function(i){i.classList.toggle('ativo',i.getAttribute('data-sec')===aba)});
+    // subabas: abre só as da aba atual (as das outras somem) e marca a subaba em que a pessoa está
+    var sub=alvo?alvo.id:pg?pg.id:'';if(/^pvp-/.test(sub))sub='pvp-presets';
+    abrirSubabas(aba);
+    document.querySelectorAll('.lat-nav [data-sub]').forEach(function(i){if(i.getAttribute('data-sub')===sub)i.setAttribute('aria-current','page');else i.removeAttribute('aria-current')});
     if(ad&&window.bnhAbrirAdmin)window.bnhAbrirAdmin();
     if(alvo){setTimeout(function(){alvo.scrollIntoView({block:'start'})},30);return}
     // leva pro começo da caixa do meio (sem pular pro topo se ela já está na tela)
