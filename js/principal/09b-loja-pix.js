@@ -103,4 +103,4 @@
   }
   [].forEach.call(document.querySelectorAll('[data-filtro]'),function(b){b.addEventListener('click',function(){setTimeout(desenharAdminPix,0)})});
   // As ofertas só são pedidas ao banco quando a pessoa abre a aba PIX (e ficam guardadas por 1 hora).
-  (function(){var ab=document.querySelector('.lj-abas [data-aba="pix"]');if(ab)ab.addEventListener('click',function(){if(!ofertasPix)carregarPix()})})();
+  (function(){var ab=document.querySelector('.lj-abas [data-aba="pix"]');if(!ab)return;ab.addEventListener('click',function(){if(!ofertasPix)carregarPix()});if(ab.classList.contains('on'))carregarPix()})();

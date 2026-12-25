@@ -382,11 +382,6 @@
   desenharInventario();
 
 
-  // abas da loja
-  [].forEach.call(document.querySelectorAll('.lj-abas [data-aba]'),function(b){
-    b.addEventListener('click',function(){
-      [].forEach.call(document.querySelectorAll('.lj-abas [data-aba]'),function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false');$('lj-aba-'+x.dataset.aba).hidden=!on});
-    });
-  });
+  // a troca das abas da loja fica no 02-barra-de-cima (junto com as subabas do menu)
   carregarPremios();
 
