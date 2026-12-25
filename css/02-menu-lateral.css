@@ -16,7 +16,7 @@
 .lat-item[aria-expanded="true"]{background:rgba(135,0,255,.16);border-left-color:var(--roxo)}
 .lat-item[aria-expanded="true"] .seta{transform:rotate(225deg) translate(-2px,-2px);border-color:var(--magenta)}
 .lat-item.ativo{border-left-color:var(--magenta);color:var(--magenta-brilho)}
-/* subabas (Como ganhar, Baús, Guias e Jogos): sem ícone, só uma setinha ">" à esquerda. A escrita fica alinhada
+/* subabas (Como ganhar, Loja, Baús, Guias e Jogos): sem ícone, só uma setinha ">" à esquerda. A escrita fica alinhada
    com a escrita da aba (3 borda + 12 espaço + 24 ícone + 12 espaço = 51px = 25 da lista + 26 da subaba).
    A subaba aberta ganha um destaque em volta, com a barra roxa à esquerda */
 .sub{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .25s ease,visibility .25s}

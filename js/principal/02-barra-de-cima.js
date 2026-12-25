@@ -40,11 +40,24 @@
     if(location.hash!==a.getAttribute('href'))return;
     e.preventDefault();abrirSubabas(a.getAttribute('aria-expanded')==='true'?'':a.getAttribute('data-sec'))})});
 
+  function marcarSubaba(sub){document.querySelectorAll('.lat-nav [data-sub]').forEach(function(i){if(i.getAttribute('data-sub')===sub)i.setAttribute('aria-current','page');else i.removeAttribute('aria-current')})}
+
+  // abas da Loja: cada uma tem o seu endereço (#loja-baus...), usado pelas subabas do menu
+  var LOJA_ABAS={'loja-rubini-coins':'rc','loja-dinheiro':'pix','loja-baus':'baus','loja-premios':'premios','loja-boosts':'leveling'};
+  var ljBotoes=[].slice.call(document.querySelectorAll('.lj-abas [data-aba]'));
+  function lojaEndereco(){var b=ljBotoes.filter(function(x){return x.classList.contains('on')})[0];return Object.keys(LOJA_ABAS).filter(function(k){return b&&LOJA_ABAS[k]===b.dataset.aba})[0]||''}
+  ljBotoes.forEach(function(b){b.addEventListener('click',function(){
+    ljBotoes.forEach(function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false');$('lj-aba-'+x.dataset.aba).hidden=!on});
+    // clicou na aba de dentro da Loja: o endereço e a subaba do menu acompanham
+    if(/^#loja(-|$)/.test(location.hash)){var e=lojaEndereco();if(location.hash!=='#'+e)history.replaceState(null,'',location.pathname+location.search+'#'+e);marcarSubaba(e)}
+  })});
+
   // "Minha conta" funciona como uma página separada
   function rota(){
     // o jogo mudou de nome em 24/12: o link antigo continua abrindo
     if(location.hash==='#hordas')history.replaceState(null,'',location.pathname+location.search+'#tibia-survivors');
     var h=/^#[a-z][a-z0-9-]*$/.test(location.hash)?location.hash:'';
+    var lj=LOJA_ABAS[h.slice(1)];if(lj){h='#loja';ljBotoes.forEach(function(b){if(b.dataset.aba===lj&&!b.classList.contains('on'))b.click()})}
     var on=h==='#minha-conta',ad=h==='#admin-resgates';
     var pg=h?document.querySelector('main>section.pagina'+h):null,alvo=null;
     // um pedaço de dentro de uma página (ex.: #dv-abrir no Divulgue e Ganhe) abre a página dele
@@ -55,9 +68,9 @@
     var aba=pg?pg.id:'';if(/^pv[pe]/.test(aba)||aba==='guia-wheel')aba='guias';if(aba==='fast-hands'||aba==='tibia-survivors')aba='games';if(aba==='ag-twitch'||aba==='ag-kick'||aba==='extensao'||aba==='divulgacao')aba='recompensas';
     document.querySelectorAll('.lat-nav [data-sec]').forEach(function(i){i.classList.toggle('ativo',i.getAttribute('data-sec')===aba)});
     // subabas: abre só as da aba atual (as das outras somem) e marca a subaba em que a pessoa está
-    var sub=alvo?alvo.id:pg?pg.id:'';if(/^pvp-/.test(sub))sub='pvp-presets';
+    var sub=alvo?alvo.id:pg?pg.id:'';if(/^pvp-/.test(sub))sub='pvp-presets';if(sub==='loja')sub=lojaEndereco();
     abrirSubabas(aba);
-    document.querySelectorAll('.lat-nav [data-sub]').forEach(function(i){if(i.getAttribute('data-sub')===sub)i.setAttribute('aria-current','page');else i.removeAttribute('aria-current')});
+    marcarSubaba(sub);
     if(ad&&window.bnhAbrirAdmin)window.bnhAbrirAdmin();
     if(alvo){setTimeout(function(){alvo.scrollIntoView({block:'start'})},30);return}
     // leva pro começo da caixa do meio (sem pular pro topo se ela já está na tela)
