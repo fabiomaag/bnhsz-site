@@ -7,20 +7,9 @@
   lat.querySelector('.lat-fechar').addEventListener('click',function(){abrir(false);b.focus()});
   fundo.addEventListener('click',function(){abrir(false)});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&lat.classList.contains('aberto')){abrir(false);b.focus()}});
-  lat.addEventListener('click',function(e){var a=e.target.closest('a');if(a)abrir(false)});
-  // abrir e fechar as subopções
-  var grupos=lat.querySelectorAll('button.lat-item');
-  grupos.forEach(function(g){g.addEventListener('click',function(){
-    var s=document.getElementById(g.getAttribute('aria-controls')),v=g.getAttribute('aria-expanded')!=='true';
-    g.setAttribute('aria-expanded',v);s.classList.toggle('aberto',v);
-    // ao abrir, também leva para a parte do site
-    var destino={}[g.getAttribute('aria-controls')];
-    if(v&&destino){
-      if(location.hash!==destino)location.hash=destino;
-      else{var d=document.querySelector(destino);if(d)d.scrollIntoView({behavior:'smooth',block:'start'})}
-    }
-  })});
-  // a aba aberta fica marcada no menu pela função rota (js/principal/02-barra-de-cima.js)
+  // no celular, a aba que tem subabas não fecha o menu, pra dar pra escolher a subaba
+  lat.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&!a.hasAttribute('aria-controls'))abrir(false)});
+  // a aba aberta e as subabas ficam marcadas no menu pela função rota (js/principal/02-barra-de-cima.js)
   // modo leve
   var t=document.getElementById('leve'),k='bnh-leve';
   // logo 3D: no Chrome/Firefox/Edge/Android toca o vídeo com fundo transparente (leve);
