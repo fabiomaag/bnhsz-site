@@ -16,12 +16,12 @@
 .lat-item[aria-expanded="true"]{background:rgba(135,0,255,.16);border-left-color:var(--roxo)}
 .lat-item[aria-expanded="true"] .seta{transform:rotate(225deg) translate(-2px,-2px);border-color:var(--magenta)}
 .lat-item.ativo{border-left-color:var(--magenta);color:var(--magenta-brilho)}
-/* subabas (Como ganhar, Baús, Guias e Jogos): sem ícone, só uma setinha ">" embaixo da primeira letra da aba
-   (3 borda + 12 espaço + 24 ícone + 12 espaço = 51px = 41 da lista + 10 da subaba); embaixo do ícone fica vazio.
+/* subabas (Como ganhar, Baús, Guias e Jogos): sem ícone, só uma setinha ">" à esquerda. A escrita fica alinhada
+   com a escrita da aba (3 borda + 12 espaço + 24 ícone + 12 espaço = 51px = 25 da lista + 26 da subaba).
    A subaba aberta ganha um destaque em volta, com a barra roxa à esquerda */
 .sub{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .25s ease,visibility .25s}
 .sub.aberto{grid-template-rows:1fr;visibility:visible}
-.sub>ul{overflow:hidden;min-height:0;list-style:none;margin:0 0 0 41px;padding:0}
+.sub>ul{overflow:hidden;min-height:0;list-style:none;margin:0 0 0 25px;padding:0}
 .sub li:first-child{padding-top:5px}.sub li:last-child{padding-bottom:7px}
 .sub a{display:flex;align-items:center;gap:11px;padding:8px 6px 8px 7px;border:1px solid transparent;border-left-width:3px;font:600 13.5px/1.3 var(--f-texto);color:var(--texto-suave);text-decoration:none;transition:color .2s,background .2s,border-color .2s}
 .sub a::before{content:"";flex:none;box-sizing:border-box;width:7px;height:7px;margin-left:-2px;border-top:2px solid var(--texto-suave);border-right:2px solid var(--texto-suave);transform:rotate(45deg);transition:border-color .2s}
@@ -29,6 +29,10 @@
 .sub a:hover::before,.sub a:focus-visible::before{border-color:var(--magenta)}
 .sub a[aria-current]{color:var(--branco);background:rgba(135,0,255,.3);border-color:rgba(193,60,255,.5);border-left-color:var(--magenta)}
 .sub a[aria-current]::before{border-color:var(--magenta-brilho)}
+/* avisos à direita do nome: <i class="sub-aviso hot">Hot</i> (vermelho) ou <i class="sub-aviso new">New</i> (verde) */
+.sub-aviso{flex:none;margin-left:auto;padding:3px 6px;border-radius:3px;font:800 9.5px/1.1 var(--f-texto);letter-spacing:.05em;text-transform:uppercase;color:#fff}
+.sub-aviso.hot{background:#e0242f}
+.sub-aviso.new{background:#0d8a43}
 /* 24/12: o menu é dividido em 3 painéis (.lat-bl): conta, Navegue pelo site e Segue lá (títulos .bx-cab, iguais aos da direita) */
 .lat-navegue{padding-bottom:8px}
 .lat-navegue .lat-nav{padding:8px 8px 0}
