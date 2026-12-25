@@ -41,19 +41,24 @@
       })});
     }).catch(function(){extConectando=false;desenharExt()});
   }
-  // página Extensão (#extensao): marca os passos e mostra se ela já está ligada na conta
+  // página Extensão (#extensao): cada passo tem um botão; feito, vira o botão apagado com o selo (.ag-ligada)
   function extLigada(){return !!(ext.instalada&&ext.conectada&&usuario&&ext.id===usuario.id)}
   function desenharExt(){
     if(!$('ex-estado'))return;
-    var ok=extLigada();
-    marcarPasso('ex-p1',ext.instalada);marcarPasso('ex-p2',ext.instalada);marcarPasso('ex-p3',ok);
-    $('ex-loja').hidden=ext.instalada;$('ex-entrar').hidden=!!usuario;
-    passoTxt('ex-estado',!ext.instalada?'':ok?'Extensão ligada na sua conta. Está tudo certo!'
-      :!usuario?'Extensão instalada! Agora entre com a Twitch.'
-      :extConectando?'Ligando na sua conta…'
-      :'Não deu pra ligar na sua conta. Recarregue a página.',ok?'ok':'');
+    var ok=extLigada(),falhou=!!(ext.instalada&&usuario&&!ok&&!extConectando);
+    $('ex-loja').hidden=$('ex-ja').hidden=ext.instalada;$('ex-loja-ok').hidden=$('ex-ja-ok').hidden=!ext.instalada;
+    passoTxt('ex-falta',extProcurou&&!ext.instalada?'Ainda não achamos a extensão neste navegador.':'');
+    $('ex-entrar').hidden=!!usuario;$('ex-denovo').hidden=!falhou;
+    $('ex-conta-ok').hidden=!usuario||falhou;$('ex-conta-ok').textContent=ok?'Extensão ligada':'Conta conectada';
+    passoTxt('ex-estado',!ext.instalada||ok||!usuario?'':extConectando?'Ligando na sua conta…':'Não deu pra ligar na sua conta.');
     desenharKick();
   }
+  // "Já instalei": o navegador só enxerga a extensão nova depois de recarregar a página; se ela não aparecer, avisa
+  var extProcurou=false;
+  try{extProcurou=sessionStorage.getItem('bnh-ext-procura')==='1';sessionStorage.removeItem('bnh-ext-procura')}catch(e){}
+  if(extProcurou)setTimeout(desenharExt,1500);
+  $('ex-ja').addEventListener('click',function(){try{sessionStorage.setItem('bnh-ext-procura','1')}catch(e){}location.reload()});
+  $('ex-denovo').addEventListener('click',function(){location.reload()});
 
   // ===== 21/12: Kick (Como ganhar > Kick) =====
   // A pessoa liga a conta da Kick (o servidor faz o login da Kick e guarda kick_id/kick_login no perfil).

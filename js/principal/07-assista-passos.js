@@ -1,5 +1,4 @@
-  // ===== Como ganhar: marca "Feito" nos 3 passos da Extensão (na Twitch e na Kick saiu a pedido em 24/12) =====
-  function marcarPasso(id,v){var el=$(id);if(!el)return;el.classList.toggle('feito',!!v);el.querySelector('.ag-feito').hidden=!v}
+  // ===== Como ganhar: textos e botões dos passos (o "Feito" saiu das 3 páginas a pedido em 24/12) =====
   // texto curto dentro de um passo: cls 'ok' = verde, 'vivo' = vermelho, '' = normal; sem texto, some
   function passoTxt(id,t,cls){var p=$(id);if(!p)return;p.textContent=t||'';p.className=cls||'';p.hidden=!t}
   // Twitch: 3 passos em caixas; com a conta ligada o botão do passo 1 fica apagado; o passo 2 (extensão) é do botaoExtensao, em 04-farm-pela-twitch, e o 3 abre a live
